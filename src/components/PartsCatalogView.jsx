@@ -292,6 +292,25 @@ export default function PartsCatalogView({
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [itemsPerPage, setItemsPerPage] = useState(initialAdvanced.perPage || 12);
 
+  // Lo que cambia en la URL desde fuera (buscador del header, enlace de categoria, boton atras) se
+  // adopta durante el render y no en un efecto: asi el efecto que escribe la URL ya ve el estado
+  // nuevo. Con efectos escribia el estado viejo sobre la URL nueva y ambos se pisaban sin parar
+  // hasta "Maximum update depth exceeded" (produccion, 29-nov).
+  const urlCategory = initialCatalogFilter?.category || 'TODAS';
+  const urlSubcategory = initialCatalogFilter?.subcategory || 'TODAS';
+  const urlState = { category: urlCategory, subcategory: urlSubcategory, query: initialSearchQuery, page: initialPage };
+  const [seenUrl, setSeenUrl] = useState(urlState);
+  const categoryChanged = seenUrl.category !== urlCategory || seenUrl.subcategory !== urlSubcategory;
+  if (categoryChanged || seenUrl.query !== initialSearchQuery || seenUrl.page !== initialPage) {
+    setSeenUrl(urlState);
+    if (categoryChanged) {
+      setSelectedCategory(urlCategory);
+      setSelectedSubcategory(urlSubcategory);
+    }
+    if (seenUrl.query !== initialSearchQuery) setSearchQuery(initialSearchQuery);
+    if (seenUrl.page !== initialPage) setCurrentPage(initialPage);
+  }
+
   const selectCarouselCategory = (category) => {
     const matchedHeader = HEADER_CATEGORIES.find((h) => h.id === category.id);
     const targetCategory = matchedHeader ? matchedHeader.id : category.nombre;
@@ -865,17 +884,6 @@ export default function PartsCatalogView({
   });
   const [expandedCategories, setExpandedCategories] = useState({});
 
-  useEffect(() => {
-    if (initialCatalogFilter?.category) setSelectedCategory(initialCatalogFilter.category);
-    if (initialCatalogFilter?.subcategory) setSelectedSubcategory(initialCatalogFilter.subcategory);
-  }, [initialCatalogFilter?.category, initialCatalogFilter?.subcategory]);
-
-  // El término de búsqueda también llega por URL (`/repuestos?q=...`), tanto desde
-  // el buscador del header como al abrir o compartir un enlace.
-  useEffect(() => {
-    setSearchQuery(initialSearchQuery);
-  }, [initialSearchQuery]);
-
   const keepCompatibleOffRef = useRef(initialAdvanced.onlyCompatible === false);
   useEffect(() => {
     setActiveVehicle(initialActiveVehicle);
@@ -885,10 +893,6 @@ export default function PartsCatalogView({
       else setOnlyCompatible(true);
     }
   }, [initialActiveVehicle]);
-
-  useEffect(() => {
-    setCurrentPage(initialPage);
-  }, [initialPage]);
 
   // El borrador ya está en el render actual (cada `onChange` re-renderiza), así que
   // confirmar es copiarlo tal cual al estado que alimenta la consulta.
