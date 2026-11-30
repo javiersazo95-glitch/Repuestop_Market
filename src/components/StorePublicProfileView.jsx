@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useDocumentTitle, useNoIndexWhen } from '../routes/useDocumentTitle';
 import { storeSeo, usePageSeo } from '../routes/pageSeo';
 import { qk } from '../services/queryKeys';
+import { esNoPublicado } from '../utils/publicacion';
 import {
   ShieldCheck, MapPin, Star, Package, Clock,
   ArrowLeft, X, CheckCircle2, Truck,
@@ -72,12 +73,12 @@ export default function StorePublicProfileView({
   // tienda. Antes devolvia null y el componente caia en un objeto de demostracion, asi
   // que una tienda inexistente -o bloqueada, que ahora responde 404- se veia como una
   // ficha normal con nombre y RUT de otra empresa.
-  const { data: fetchedStore, isLoading: storeLoading, isError: storeError } = useQuery({
+  const { data: fetchedStore, isLoading: storeLoading, error: storeError, refetch: retryStore } = useQuery({
     queryKey: qk.store(initialStoreId),
     queryFn: async ({ signal }) => adaptStore(await getStoreProfileApi(initialStoreId, { signal })),
     enabled: Boolean(initialStoreId),
-    retry: false,
   });
+  const storeNotPublished = esNoPublicado(storeError);
 
   // Normaliza lo que llega por `state` desde el directorio para pintar la cabecera
   // mientras viaja la ficha completa. NO inventa valores: un dato que el backend no
@@ -114,18 +115,19 @@ export default function StorePublicProfileView({
 
   // Mientras viaja la ficha se usa lo precargado del directorio, que son datos reales.
   const previewStore = resolveStore(store);
-  // Si la ficha fallo, la precarga NO sirve de reemplazo: llegar desde un directorio ya
-  // cargado en otra pestana mostraria igual una tienda que el backend acaba de dejar de
+  // Si el backend dice que no existe, la precarga NO sirve de reemplazo: llegar desde un
+  // directorio ya cargado en otra pestana mostraria igual una tienda que acaba de dejar de
   // publicar. El 404 manda sobre lo que traiamos en la mano.
-  const currentStore = storeError ? null : (fetchedStore || previewStore);
-  // Sin ficha y sin precarga no hay nada que mostrar: o no existe, o dejo de ser
-  // publica (suspendida o bloqueada por mediacion, que responden 404).
-  const storeUnavailable = storeError || (!currentStore && !storeLoading);
+  const currentStore = storeNotPublished ? null : (fetchedStore || previewStore);
+  // No existe, o dejo de ser publica (suspendida o bloqueada por mediacion, que responden
+  // 404). Un fallo pasajero no cuenta: ver utils/publicacion.
+  const storeUnavailable = storeNotPublished || (!currentStore && !storeLoading && !storeError);
+  const storeFailed = Boolean(storeError) && !storeNotPublished && !currentStore;
   // Titulo y SEO con la ficha completa: quien entra directo (Google, un enlace compartido) no
   // trae la precarga del directorio y antes veia "Tienda | RepuesTop".
   useDocumentTitle(currentStore?.nombre || 'Tienda');
-  usePageSeo(fetchedStore && !storeError ? storeSeo(fetchedStore) : null);
-  useNoIndexWhen(Boolean(storeUnavailable));
+  usePageSeo(fetchedStore && !storeNotPublished ? storeSeo(fetchedStore) : null);
+  useNoIndexWhen(storeUnavailable);
   const storeId = currentStore?.id;
   const rating = Number(currentStore?.rating ?? 0);
   const reviewCount = Number(currentStore?.reviewCount ?? 0);
@@ -256,6 +258,15 @@ export default function StorePublicProfileView({
               </p>
               <button type="button" className="btn-auth-primary" onClick={onBackToStores}>
                 Ver todas las tiendas
+              </button>
+            </>
+          ) : storeFailed ? (
+            <>
+              <span className="store-unavailable-icon"><StoreIcon size={30} /></span>
+              <h2>No pudimos cargar la tienda</h2>
+              <p>{storeError.message}</p>
+              <button type="button" className="btn-auth-primary" onClick={() => retryStore()}>
+                Reintentar
               </button>
             </>
           ) : (
