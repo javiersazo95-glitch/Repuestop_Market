@@ -2,8 +2,11 @@ import { useState } from 'react';
 import { ChevronDown, Headphones, MessageCircle } from 'lucide-react';
 import Reveal from './Reveal';
 import { FAQS } from './data';
+import { useRemoteData } from '../../remoteConfig/hooks';
+import { conTarifas } from '../../utils/textoTarifas';
 
 export default function FaqSection({ onContact }: { onContact: () => void }) {
+  useRemoteData(); // repinta los textos cuando llegan las tasas vigentes
   const [open, setOpen] = useState<number | null>(0);
 
   return (
@@ -64,7 +67,7 @@ export default function FaqSection({ onContact }: { onContact: () => void }) {
                   aria-labelledby={buttonId}
                   hidden={!isOpen}
                 >
-                  <p>{faq.a}</p>
+                  <p>{conTarifas(faq.a)}</p>
                 </div>
               </Reveal>
             );

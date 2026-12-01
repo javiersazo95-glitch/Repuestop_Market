@@ -49,6 +49,10 @@ export const ROUTES = {
   workshopRegister: '/taller/registro',
   workshop: '/talleres/:workshopId',
   sellerRegister: '/vender',
+  // Activacion de la tienda con pago: aqui vuelve Flow (`?resultado=`) y a aqui lleva el correo de aprobacion.
+  activateStore: '/activar-tienda',
+  // Confirmacion de la baja del plan (publica: la sesion ya se cerro).
+  planCancelled: '/baja-registrada',
   // Página a la que lleva el QR de un taller: bienvenida con su código y la vía para crear la cuenta (web o app).
   referral: '/r/:code',
   purchaseSuccess: '/compra-exitosa',

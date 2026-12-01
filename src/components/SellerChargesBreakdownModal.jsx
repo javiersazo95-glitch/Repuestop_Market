@@ -2,6 +2,9 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { Info, Receipt, Percent, Landmark, CreditCard, RotateCcw, Wallet } from 'lucide-react';
 
+import { standardRateLabel } from '../utils/pricing';
+import { useRemoteData } from '../remoteConfig/hooks';
+
 function formatCLP(value) {
   return `$${Math.round(Number(value || 0)).toLocaleString('es-CL')}`;
 }
@@ -31,6 +34,7 @@ export default function SellerChargesBreakdownModal({
   netAmount = 0,
   onClose,
 }) {
+  useRemoteData(); // repinta los textos cuando llegan las tasas vigentes
   const saleTotal = Math.max(0, subtotal + shippingFee - discount);
   const commissionNet = Math.round(commissionWithIva / (1 + IVA));
   const commissionIva = commissionWithIva - commissionNet;
@@ -152,9 +156,9 @@ export default function SellerChargesBreakdownModal({
         )}
 
         <p className="commission-footer-note">
-          La tarifa de servicio estándar de RepuesTop es 7% + IVA sobre cada venta, sin tramos ni tope.
+          La tarifa de servicio estándar de RepuesTop es {standardRateLabel()} + IVA sobre cada venta, sin tramos ni tope.
           Las Tiendas Fundadoras tienen una marcha blanca con tarifa 0% desde su aprobación (1 mes si postularon desde el 11 de noviembre de 2026; 2 meses si postularon antes)
-          (solo pagan Flow); después rige el 7% + IVA.
+          (solo pagan Flow); después rige el {standardRateLabel()} + IVA.
         </p>
 
         <button type="button" className="btn-auth-primary" onClick={onClose}>

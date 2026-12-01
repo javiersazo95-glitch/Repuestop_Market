@@ -15,6 +15,8 @@ import ProfileMoreMenu from './ProfileMoreMenu';
 import AssistantVisibilityScreen from './assistant/visibility/AssistantVisibilityScreen';
 import { AssistantMissingPopup, AssistantReminderIcon, AssistantVisibilityCard } from './assistant/visibility/AssistantReminder';
 import { useAssistantReminder } from '../utils/assistantReminder';
+import ActivacionTiendaAviso from './ActivacionTiendaAviso';
+import { getActivacionTiendaApi } from '../services/api';
 import '../styles/assistant.css';
 import '../styles/assistant-visibility.css';
 import { MOBILE_APP_TABS } from '../data/mobileAppTabs';
@@ -172,6 +174,8 @@ const SELLER_SIDEBAR_GROUPS = [
     items: [
       { id: 'tienda_datos', label: 'Mi tienda y datos', icon: Store },
       { id: 'retiros', label: 'Retirar dinero', icon: Wallet },
+      // Solo para tiendas con el modelo de suscripcion.
+      { id: 'mi_plan', label: 'Mi plan', icon: CreditCard, href: ROUTES.activateStore, soloConPlan: true },
       // Acceso asistido: sale a produccion con el flag `global.acceso-asistido` (apagado si no hay bootstrap).
       { id: 'ayuda_carga', label: 'Ayuda con la carga', icon: LifeBuoy, flag: 'global.acceso-asistido', flagFallback: false }
     ]
@@ -718,6 +722,13 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // «Estás perdiendo clientes» una vez y después un ícono de advertencia junto a la campana, hasta que registre.
   const assistantReminder = useAssistantReminder(effectiveSellerId, Boolean(isSeller && !isSellerBlocked));
   const openAssistantScreen = useCallback(() => setActiveTab('tienda_asistente'), [setActiveTab]);
+  const { data: planTienda } = useQuery({
+    queryKey: ['activacion-tienda', effectiveSellerId],
+    queryFn: () => getActivacionTiendaApi(effectiveSellerId),
+    enabled: Boolean(isSeller && effectiveSellerId),
+    staleTime: 60 * 1000,
+  });
+  const tienePlan = planTienda?.modelo === 'SUSCRIPCION';
   // Un usuario esta bloqueado por un lado u otro, nunca ambos a la vez en la
   // practica (son dos suspensiones independientes en el backend).
   const blockReason = isSellerBlocked ? sellerBlockReason : buyerBlockReason;
@@ -1793,7 +1804,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
               <div key={group.title || 'general'} className="sidebar-nav-group">
                 {group.title && <span className="sidebar-group-title">{group.title}</span>}
                 <div className="sidebar-group-items">
-                  {group.items.map((tab) => {
+                  {group.items.filter((tab) => !tab.soloConPlan || tienePlan).map((tab) => {
                     const Icon = tab.icon;
                     const isActive = !tab.href && activeTab === tab.id;
                     return (
@@ -1874,6 +1885,10 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   onOpenWorkshop={() => setActiveTab('mi_taller')}
                   onOpenService={() => setActiveTab('diagnostico')}
                 />
+              )}
+              {/* Modelo con suscripcion: sin activar, la tienda no se ve. Va antes que todo lo demas. */}
+              {activeTab === 'resumen' && isSeller && !isSellerBlocked && !isBuyerBlocked && (
+                <ActivacionTiendaAviso sellerId={effectiveSellerId} />
               )}
               {/* Acceso asistido: si soporte pide entrar (o ya está dentro), lo primero que ve el vendedor, con el contador. */}
               {activeTab === 'resumen' && isSeller && accesoAsistidoHabilitado && !isSellerBlocked && !isBuyerBlocked && (

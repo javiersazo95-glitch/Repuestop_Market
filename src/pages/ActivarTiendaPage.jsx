@@ -1,0 +1,243 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { AlertCircle, CheckCircle2, CreditCard, Loader2, ShieldCheck, Store } from 'lucide-react';
+import { activarTiendaApi, cambiarTarjetaTiendaApi, getActivacionTiendaApi } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { ROUTES } from '../routes/paths';
+import { useDocumentTitle } from '../routes/useDocumentTitle';
+import { montoCLP, fechaLarga, diasHasta, historialCobros } from '../utils/activacionTienda';
+import MiPlanBaja from '../components/MiPlanBaja';
+import '../styles/activar-tienda.css';
+
+/** Lo que Flow o el backend informan al volver (`?resultado=`). */
+const AVISOS = {
+  activada: null,
+  tarjeta_no_inscrita: 'La tarjeta no quedó inscrita y no se hizo ningún cobro. Puedes intentarlo nuevamente.',
+  pago_rechazado: 'Tu banco rechazó el pago y no se hizo ningún cobro. Intenta con la misma tarjeta o con otra.',
+  pendiente: 'Todavía estamos confirmando tu activación. No vuelvas a pagar: pulsa «Revisar mi activación» en unos minutos.',
+  error: 'No pudimos terminar la activación. Pulsa el botón para continuar; si ya habías pagado, no se cobrará de nuevo.',
+};
+
+/** Lo mismo para una tienda ya activada, que vuelve de cambiar su tarjeta. */
+const AVISOS_TARJETA = {
+  tarjeta_actualizada: 'Guardamos tu tarjeta nueva. Si tenías un cobro pendiente, lo intentaremos en ella.',
+  tarjeta_no_inscrita: 'La tarjeta nueva no quedó inscrita. Puedes intentarlo nuevamente.',
+  pendiente: 'Todavía estamos confirmando tu tarjeta. Revisa esta página en unos minutos.',
+  error: 'No pudimos confirmar tu tarjeta nueva. Intenta nuevamente.',
+};
+
+/**
+ * Activacion de la tienda (modelo con suscripcion): la tienda acepta los montos aqui, porque la
+ * pagina de Flow donde inscribe la tarjeta no los muestra. Ya activada, muestra su plan, permite
+ * cambiar la tarjeta y pagar una mensualidad pendiente.
+ */
+export default function ActivarTiendaPage() {
+  const { user, role } = useAuth();
+  const sellerId = role === 'SELLER' ? user?.sellerId : null;
+  const [params, setParams] = useSearchParams();
+  const resultado = params.get('resultado');
+  const [datos, setDatos] = useState(null);
+  const [error, setError] = useState('');
+  const [acepta, setAcepta] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [avisoPlan, setAvisoPlan] = useState('');
+  useDocumentTitle(datos && !datos.pendienteActivacion ? 'Mi plan' : 'Activa tu tienda');
+
+  const cargar = useCallback(async () => {
+    if (!sellerId) return;
+    try {
+      setDatos(await getActivacionTiendaApi(sellerId));
+    } catch (err) {
+      setError(err?.message || 'No pudimos cargar tu activación.');
+    }
+  }, [sellerId]);
+
+  useEffect(() => { cargar(); }, [cargar]);
+
+  const activar = async () => {
+    setOcupado(true);
+    setError('');
+    try {
+      const inicio = await activarTiendaApi(sellerId, {
+        aceptaCondiciones: acepta,
+        implementacionMonto: datos.plan.implementacionMonto,
+        mensualidadMonto: datos.plan.mensualidadMonto,
+      });
+      if (inicio.url) {
+        window.location.assign(inicio.url);
+        return;
+      }
+      setParams({ resultado: String(inicio.resultado).toLowerCase() }, { replace: true });
+      await cargar();
+    } catch (err) {
+      setError(err?.message || 'No se pudo iniciar la activación.');
+      await cargar();
+    }
+    setOcupado(false);
+  };
+
+  const alCambiarPlan = async (que) => {
+    setAvisoPlan(que === 'garantia' ? 'Listo: sumamos los meses gratis a tu plan.' : '');
+    setParams({}, { replace: true });
+    await cargar();
+  };
+
+  const cambiarTarjeta = async () => {
+    setOcupado(true);
+    setError('');
+    try {
+      const inicio = await cambiarTarjetaTiendaApi(sellerId);
+      if (inicio.url) {
+        window.location.assign(inicio.url);
+        return;
+      }
+    } catch (err) {
+      setError(err?.message || 'No pudimos abrir Flow para cambiar tu tarjeta.');
+    }
+    setOcupado(false);
+  };
+
+  if (!sellerId) {
+    return (
+      <Tarjeta icono={Store} titulo="Esta página es para tiendas">
+        <p>Ingresa con la cuenta de tu casa de repuestos para activarla.</p>
+        <Link className="at-boton at-boton-principal" to={ROUTES.home}>Ir al inicio</Link>
+      </Tarjeta>
+    );
+  }
+  if (!datos) {
+    return (
+      <Tarjeta icono={error ? AlertCircle : Loader2} titulo={error ? 'No pudimos cargar tu activación' : 'Cargando…'}>
+        {error && <><p role="alert">{error}</p><button type="button" className="at-boton at-boton-principal" onClick={() => { setError(''); cargar(); }}>Reintentar</button></>}
+      </Tarjeta>
+    );
+  }
+  if (!datos.plan) {
+    return (
+      <Tarjeta icono={CheckCircle2} titulo="Tu tienda no necesita activación">
+        <p>Mantienes las condiciones con las que te incorporaste.</p>
+        <Link className="at-boton at-boton-principal" to={ROUTES.profile}>Ir a mi perfil</Link>
+      </Tarjeta>
+    );
+  }
+
+  const { plan } = datos;
+  if (!datos.pendienteActivacion) {
+    const impaga = datos.estadoSuscripcion === 'IMPAGA';
+    const pausada = datos.estadoSuscripcion === 'PAUSADA';
+    const avisoTarjeta = avisoPlan || AVISOS_TARJETA[resultado];
+    const recien = resultado === 'activada';
+    const baja = datos.bajaEnCurso;
+    // Con la baja pedida o el cobro en pausa no hay proximo cobro que mostrar.
+    const sinCobros = baja || pausada;
+    const diasGratis = !sinCobros && datos.estadoSuscripcion === 'PRUEBA' ? diasHasta(datos.primerCobro) : 0;
+    const historial = historialCobros(datos.cobros);
+    return (
+      <Tarjeta
+        icono={impaga || pausada || baja ? AlertCircle : CheckCircle2}
+        titulo={impaga ? 'Tienes una mensualidad pendiente' : baja ? 'Mi plan' : pausada ? 'Tu mensualidad está en pausa'
+          : recien ? '¡Tu tienda está activa!' : 'Mi plan'}
+      >
+        <p role="status">
+          {impaga ? 'Tu tienda dejó de mostrarse en RepuesTop. Vuelve a verse apenas se pague; los pedidos que ya te pagaron siguen en curso.'
+            : baja ? 'Pediste la baja de tu plan.'
+            : pausada ? 'Mientras tu cuenta esté desactivada o suspendida no se te cobra la mensualidad. El cobro se reanuda solo cuando tu cuenta vuelve.'
+              : 'Ya se ve en RepuesTop y puede vender.'}
+        </p>
+        {avisoTarjeta && <p className="at-aviso" role="status">{avisoTarjeta}</p>}
+        <dl className="at-montos">
+          <div><dt>Plan</dt><dd>{plan.nombre}</dd></div>
+          {!sinCobros && (datos.primerCobro && datos.estadoSuscripcion === 'PRUEBA'
+            ? <div><dt>Primera mensualidad</dt><dd>{montoCLP(plan.mensualidadMonto)} el {fechaLarga(datos.primerCobro)}</dd></div>
+            : <div><dt>Mensualidad</dt><dd>{montoCLP(plan.mensualidadMonto)}</dd></div>)}
+          {diasGratis > 0 && <div><dt>Días sin mensualidad</dt><dd>{diasGratis}</dd></div>}
+          {datos.tarjetaUltimos4 && <div><dt>Tarjeta</dt><dd>{datos.tarjetaTipo} terminada en {datos.tarjetaUltimos4}</dd></div>}
+        </dl>
+        {historial.length > 0 && (
+          <section className="at-bloque">
+            <h2>Tus cobros</h2>
+            <ul className="at-cobros">
+              {historial.map((c) => <li key={c.clave}><span>{c.concepto}{c.fecha ? ` · ${c.fecha}` : ''}</span><strong>{c.monto} · {c.estado}</strong></li>)}
+            </ul>
+          </section>
+        )}
+        {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
+        {impaga && datos.pagoPendienteUrl && (
+          <a className="at-boton at-boton-principal" href={datos.pagoPendienteUrl}>Pagar ahora</a>
+        )}
+        {!sinCobros && (
+          <button type="button" className="at-boton at-boton-secundario" onClick={cambiarTarjeta} disabled={ocupado}>
+            {ocupado ? <Loader2 size={18} className="spin" /> : <CreditCard size={18} />}
+            Cambiar tarjeta
+          </button>
+        )}
+        <Link className={`at-boton ${impaga ? 'at-boton-secundario' : 'at-boton-principal'}`} to={ROUTES.profile}>Ir a mi perfil</Link>
+        <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={alCambiarPlan} />
+      </Tarjeta>
+    );
+  }
+  if (!datos.aprobada) {
+    return (
+      <Tarjeta icono={ShieldCheck} titulo="Estamos revisando tu tienda">
+        <p>Podrás activarla cuando aprobemos tus documentos. Te avisaremos por correo.</p>
+        <Link className="at-boton at-boton-principal" to={ROUTES.profile}>Ir a mi perfil</Link>
+      </Tarjeta>
+    );
+  }
+
+  const aviso = AVISOS[resultado];
+  return (
+    <Tarjeta icono={Store} titulo="Activa tu tienda">
+      <p>Aprobamos tus documentos. Al activarla, tu tienda se publica en RepuesTop y puede vender.</p>
+      {aviso && <p className="at-aviso" role="status">{aviso}</p>}
+
+      <section className="at-bloque">
+        <h2>Plan {plan.nombre}</h2>
+        <ul>{plan.beneficios.map((b) => <li key={b}>{b}</li>)}</ul>
+      </section>
+
+      <dl className="at-montos">
+        <div><dt>Hoy, implementación (pago único)</dt><dd>{montoCLP(plan.implementacionMonto)}</dd></div>
+        <div><dt>Desde el {fechaLarga(datos.primerCobro)}, cada mes</dt><dd>{montoCLP(plan.mensualidadMonto)}</dd></div>
+      </dl>
+      <p className="at-nota">
+        Montos con IVA incluido.{' '}
+        {datos.dentroCupo
+          ? `Estás entre las primeras tiendas: ${plan.mesesGratis} meses sin mensualidad. Si al terminar no estás conforme, puedes pedir ${plan.garantiaMeses} meses más, una sola vez.`
+          : 'La primera mensualidad se cobra 30 días después de activar.'}
+        {' '}Además, cada venta paga la tarifa de servicio y el costo de Flow, como indica tu contrato.
+      </p>
+
+      <label className="at-acepto">
+        <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} disabled={ocupado} />
+        <span>
+          Acepto estos montos y autorizo a que se cobren automáticamente en la tarjeta que inscriba:
+          {' '}{montoCLP(plan.implementacionMonto)} ahora y {montoCLP(plan.mensualidadMonto)} cada mes desde el {fechaLarga(datos.primerCobro)}.
+          Si un cobro mensual no se paga, mi tienda deja de mostrarse hasta ponerme al día.
+        </span>
+      </label>
+
+      {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
+
+      <button type="button" className="at-boton at-boton-principal" onClick={activar} disabled={!acepta || ocupado}>
+        {ocupado ? <Loader2 size={18} className="spin" /> : <CreditCard size={18} />}
+        {resultado === 'pendiente' ? 'Revisar mi activación' : 'Inscribir tarjeta y activar'}
+      </button>
+      <p className="at-nota">Vas a inscribir tu tarjeta en la página segura de Flow. RepuesTop no ve ni guarda sus datos.</p>
+    </Tarjeta>
+  );
+}
+
+function Tarjeta({ icono: Icono, titulo, children }) {
+  return (
+    <main className="at-pagina">
+      <section className="at-tarjeta">
+        <div className="at-titulo">
+          <span className="at-icono"><Icono size={22} aria-hidden="true" /></span>
+          <h1>{titulo}</h1>
+        </div>
+        {children}
+      </section>
+    </main>
+  );
+}

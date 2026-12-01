@@ -98,7 +98,9 @@
   .light-market-header .header-search-console { height: 42px; }
   .light-market-header .search-input-wrapper { min-width: 0; padding: 0 8px; }
   .light-market-header .search-input-main { text-overflow: ellipsis; }
-  .light-market-header .btn-search-blue { min-width: 40px; width: 40px; height: 42px; padding: 0; }
+  .light-market-header .btn-search-blue { min-width: 40px; width: 40px; height: 42px; padding: 0; justify-content: center; }
+  /* Sin espacio para el texto queda solo la lupa (antes se cortaba entre 641 y 768 px). */
+  .light-market-header .btn-search-blue span { display: none; }
 
   /* Menu lateral: cabecera de perfil en una fila (antes 226px centrada). */
   .mobile-drawer-head { padding: 14px 56px 14px 14px; align-items: stretch; }

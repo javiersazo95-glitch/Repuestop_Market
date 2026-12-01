@@ -1477,6 +1477,33 @@ export async function revocarAccesoAsistidoApi(sellerId, accesoId) {
 }
 
 /** Pagina del enlace del correo (publica: el token firmado es la autorizacion). */
+export async function getActivacionTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion`, { method: 'GET' });
+}
+
+/** Meses gratis extra que se ofrecen a quien quiere darse de baja en su ultimo mes gratis. */
+export async function pedirGarantiaTiendaApi(sellerId, motivo) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/garantia`, {
+    method: 'POST',
+    body: JSON.stringify({ motivo }),
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
+/** Pagina de Flow para reemplazar la tarjeta de la mensualidad. */
+export async function cambiarTarjetaTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/tarjeta`, { method: 'POST' });
+}
+
+export async function activarTiendaApi(sellerId, body) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/activacion`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+    // Puede incluir un cobro y la creacion de la suscripcion en Flow: mas que los 15 s por defecto.
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
 export async function getConsentimientoAccesoApi(token) {
   return fetchApi(`/acceso-asistido/consentimiento/${encodeURIComponent(token)}`, { method: 'GET' });
 }

@@ -1,0 +1,48 @@
+/* Activacion de la tienda (modelo con suscripcion): pagina y aviso del perfil. */
+.at-pagina { min-height: 70vh; display: flex; justify-content: center; padding: 2rem 1rem; }
+.at-tarjeta { width: 100%; max-width: 640px; display: grid; gap: 1rem; align-content: start; padding: 1.75rem; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); color: #0f172a; }
+.at-tarjeta p { margin: 0; line-height: 1.55; }
+.at-titulo { display: flex; align-items: center; gap: 12px; }
+.at-titulo h1 { margin: 0; font-size: 1.4rem; line-height: 1.25; }
+.at-icono { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 12px; background: #e8f1ff; color: #0066ff; }
+.at-bloque { padding: 0.9rem 1rem; border-radius: 12px; background: #f1f5f9; }
+.at-bloque h2 { margin: 0 0 0.35rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; }
+.at-bloque ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; }
+.at-montos { margin: 0; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+.at-montos > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 1rem; }
+.at-montos > div + div { border-top: 1px solid #e2e8f0; }
+.at-montos dt { color: #475569; }
+.at-montos dd { margin: 0; font-weight: 800; text-align: right; }
+.at-nota { color: #475569; font-size: 0.9rem; }
+.at-acepto { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.9rem 1rem; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 0.92rem; line-height: 1.5; cursor: pointer; }
+.at-acepto input { width: 18px; height: 18px; margin-top: 2px; flex: 0 0 auto; accent-color: #0066ff; }
+.at-aviso { padding: 0.8rem 1rem; border-radius: 12px; background: #fef3c7; color: #78350f; }
+.at-aviso-error { background: #fee2e2; color: #991b1b; }
+.at-boton { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 46px; padding: 0.6rem 1.2rem; border: 1px solid transparent; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.at-boton-principal { background: #0066ff; border-color: #0066ff; color: #fff; }
+.at-boton-principal:hover:not(:disabled) { background: #0052cc; border-color: #0052cc; color: #fff; }
+.at-boton-secundario { background: #fff; border-color: #cbd5e1; color: #0f172a; }
+.at-boton-secundario:hover:not(:disabled) { border-color: #0066ff; color: #0052cc; }
+.at-boton-peligro { background: #dc2626; border-color: #dc2626; color: #fff; }
+.at-boton-peligro:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; }
+/* Visible y separado del resto, sin competir con las acciones principales. */
+.at-boton-baja { margin-top: 0.5rem; background: #fff; border-color: #fca5a5; color: #b91c1c; }
+.at-boton-baja:hover:not(:disabled) { border-color: #dc2626; background: #fef2f2; }
+.at-enlace { justify-self: center; border: 0; background: none; padding: 0.4rem; color: #475569; font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer; }
+.at-baja { display: grid; gap: 0.75rem; }
+.at-baja h2 { display: flex; align-items: center; gap: 0.4rem; }
+.at-motivo { width: 100%; box-sizing: border-box; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; resize: vertical; }
+.at-pendientes { color: #78350f; }
+.at-bloque ul.at-cobros { padding-left: 0; list-style: none; }
+.at-cobros li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.92rem; }
+.at-boton:disabled { opacity: 0.5; cursor: not-allowed; }
+.at-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; padding: 1rem 1.2rem; margin-bottom: 1rem; border: 1px solid #fcd34d; border-radius: 14px; background: #fffbeb; color: #78350f; }
+.at-banner > div { flex: 1; min-width: 220px; }
+.at-banner p { margin: 0.2rem 0 0; font-size: 0.92rem; }
+@media (max-width: 640px) {
+  .at-tarjeta { padding: 1.1rem; }
+  .at-titulo h1 { font-size: 1.2rem; }
+  .at-montos > div { flex-direction: column; gap: 0.2rem; }
+  .at-montos dd { text-align: left; }
+  .at-banner .at-boton { width: 100%; }
+}

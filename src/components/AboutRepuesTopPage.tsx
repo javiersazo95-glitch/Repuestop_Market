@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import Reveal from './about/Reveal';
 import './about/about.css';
+import { standardRateLabel } from '../utils/pricing';
+import { useRemoteData } from '../remoteConfig/hooks';
 
 interface AboutRepuesTopPageProps {
   onBack: () => void;
@@ -52,7 +54,8 @@ interface FaqGroup {
   items: [string, string][];
 }
 
-const FAQ_GROUPS: FaqGroup[] = [
+function faqGroups(): FaqGroup[] {
+  return [
   {
     id: 'generales',
     label: 'Generales',
@@ -96,7 +99,7 @@ const FAQ_GROUPS: FaqGroup[] = [
     height: 782,
     caption: 'Monedero de Monedas RepuesTop',
     items: [
-      ['¿Cuánto cuesta usar RepuesTop?', 'Nada. Buscar por patente, comparar, pedir cotizaciones y comprar es gratis para cualquier persona, y publicar tu catálogo como casa de repuestos tampoco tiene costo. La plataforma cobra una tarifa de servicio solo sobre las ventas concretadas: 7% + IVA por venta. Las primeras 100 tiendas aprobadas como Fundadoras tienen su primer mes gratis (0%) desde su aprobación y después pasan al 7% + IVA; el costo de la pasarela Flow se mantiene en ambos casos.'],
+      ['¿Cuánto cuesta usar RepuesTop?', `Nada. Buscar por patente, comparar, pedir cotizaciones y comprar es gratis para cualquier persona, y publicar tu catálogo como casa de repuestos tampoco tiene costo. La plataforma cobra una tarifa de servicio solo sobre las ventas concretadas: ${standardRateLabel()} + IVA por venta. Las primeras 100 tiendas aprobadas como Fundadoras tienen su primer mes gratis (0%) desde su aprobación y después pasan al ${standardRateLabel()} + IVA; el costo de la pasarela Flow se mantiene en ambos casos.`],
       ['¿Cuándo se cobra la tarifa de servicio?', 'Solo cuando una venta se concreta, y se descuenta de esa misma venta. No hay suscripción, ni cobro por publicar, ni costo por recibir cotizaciones: si no vendes, no pagas nada.'],
       ['¿Qué son las Monedas RepuesTop?', 'Son el saldo interno de la plataforma y son totalmente opcionales. Cada Moneda equivale a $50 CLP y sirven para impulsar un repuesto al posicionamiento Top Ventas. Tus 2 primeros repuestos Top no cuestan Monedas.'],
       ['¿Qué formas de pago están disponibles?', 'Pagas con tarjeta de crédito, débito o Redcompra a través de Flow, con la opción de simular cuotas antes de confirmar. Los datos de tu tarjeta se ingresan solo en la pasarela, nunca en RepuesTop.'],
@@ -119,7 +122,8 @@ const FAQ_GROUPS: FaqGroup[] = [
       ['¿RepuesTop me va a pedir mi contraseña o los datos de mi tarjeta?', 'Nunca. No pedimos tu contraseña por correo, chat ni teléfono, y los datos de tu tarjeta se ingresan únicamente en la pasarela de pago. Cualquier mensaje que te los pida, aunque parezca de RepuesTop, es un intento de fraude.'],
     ],
   },
-];
+  ];
+}
 
 const BUYER_POINTS = [
   'Compara precios y disponibilidad',
@@ -285,7 +289,8 @@ const MURAL_POINTS = [
  * Como se financia la plataforma. Es lo unico que se cobra, y la vista no lo decia en
  * ninguna parte: un comprador no tiene forma de saber que usarla no le cuesta nada.
  */
-const PRICING_CARDS: { Icon: LucideIcon; tag: string; title: string; text: string; points: string[] }[] = [
+function pricingCards(): { Icon: LucideIcon; tag: string; title: string; text: string; points: string[] }[] {
+  return [
   {
     Icon: Users,
     tag: 'Para quien compra',
@@ -298,7 +303,7 @@ const PRICING_CARDS: { Icon: LucideIcon; tag: string; title: string; text: strin
     tag: 'Para quien vende',
     title: 'Comisión solo al vender',
     text: 'Publicar tu catálogo es gratis. La tarifa de servicio se cobra únicamente sobre las ventas concretadas.',
-    points: ['Fundadoras: 1 mes gratis desde la aprobación (primeras 100 tiendas)', 'Después, 7% + IVA por venta', 'Si no vendes, no pagas nada'],
+    points: ['Fundadoras: 1 mes gratis desde la aprobación (primeras 100 tiendas)', `Después, ${standardRateLabel()} + IVA por venta`, 'Si no vendes, no pagas nada'],
   },
   {
     Icon: Coins,
@@ -307,7 +312,8 @@ const PRICING_CARDS: { Icon: LucideIcon; tag: string; title: string; text: strin
     text: 'Solo si quieres más visibilidad: impulsar un repuesto a Top Ventas.',
     points: ['Se compran cuando las necesitas', 'Nunca son obligatorias', 'Tus 2 primeros repuestos Top no cuestan Monedas'],
   },
-];
+  ];
+}
 
 /** Por que conviene tener la app ademas de la web. */
 const APP_POINTS = [
@@ -388,6 +394,9 @@ export default function AboutRepuesTopPage({
   // Los cuatro botones de "Pantallas reales" ahora cambian de panel. Antes los tres ultimos
   // navegaban fuera de la pagina, asi que el unico modulo que se podia ver era el directorio.
   const [activeModule, setActiveModule] = useState(0);
+  useRemoteData(); // repinta los textos cuando llegan las tasas vigentes
+  const FAQ_GROUPS = faqGroups();
+  const PRICING_CARDS = pricingCards();
   const currentFaqGroup = FAQ_GROUPS[activeFaqGroup];
   const goCatalog = onOpenCatalog || onBack;
   const goStores = onOpenStores || onBack;
@@ -732,7 +741,7 @@ export default function AboutRepuesTopPage({
             <Reveal as="header" className="rt-section-head">
               <p className="rt-kicker">Sin suscripciones ni costos ocultos</p>
               <h2 id="rt-pricing-title">Usar RepuesTop es <span>100% gratis</span></h2>
-              <p>Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Y para las casas de repuestos, publicar el catálogo tampoco. La plataforma se financia con la tarifa de servicio de cada venta (7% + IVA; las primeras 100 tiendas Fundadoras tienen 1 mes gratis desde su aprobación) y con las Monedas, que son opcionales.</p>
+              <p>Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Y para las casas de repuestos, publicar el catálogo tampoco. La plataforma se financia con la tarifa de servicio de cada venta ({standardRateLabel()} + IVA; las primeras 100 tiendas Fundadoras tienen 1 mes gratis desde su aprobación) y con las Monedas, que son opcionales.</p>
             </Reveal>
 
             <div className="rt-pricing__grid">

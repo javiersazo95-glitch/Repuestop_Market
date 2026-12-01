@@ -39,6 +39,8 @@ const ProfilePage = lazy(() => import('../pages/ProfilePage'));
 const SellerRegisterPage = lazy(() => import('../pages/SellerRegisterPage'));
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 const PurchaseSuccessPage = lazy(() => import('../pages/PurchaseSuccessPage'));
+const ActivarTiendaPage = lazy(() => import('../pages/ActivarTiendaPage'));
+const BajaProgramadaPage = lazy(() => import('../pages/BajaProgramadaPage'));
 
 export default function AppRoutes() {
   return (
@@ -59,6 +61,8 @@ export default function AppRoutes() {
               <Route path={ROUTES.sharedQuote} element={<SharedQuotePage />} />
               {/* Publica: el enlace del correo de acceso asistido se abre sin sesion; el token firmado es la autorizacion. */}
               <Route path={ROUTES.accesoSoporte} element={<AccesoSoportePage />} />
+              <Route path={ROUTES.activateStore} element={<RequireAuth><ActivarTiendaPage /></RequireAuth>} />
+              <Route path={ROUTES.planCancelled} element={<BajaProgramadaPage />} />
               <Route path={ROUTES.talleres} element={<TalleresPage />} />
               {/* Enlaces viejos del Mural de Anuncios: el anuncio ya no existe, el buscador de
                   talleres es su reemplazo. */}
