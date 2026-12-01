@@ -17,6 +17,7 @@ import AssistantVisibilityScreen from './assistant/visibility/AssistantVisibilit
 import { AssistantMissingPopup, AssistantReminderIcon, AssistantVisibilityCard } from './assistant/visibility/AssistantReminder';
 import { useAssistantReminder } from '../utils/assistantReminder';
 import ActivacionTiendaAviso from './ActivacionTiendaAviso';
+import { tieneMiPlan } from '../utils/activacionTienda';
 import MiTiendaPersonalizar from './MiTiendaPersonalizar';
 import { getActivacionTiendaApi } from '../services/api';
 import '../styles/assistant.css';
@@ -732,7 +733,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     enabled: Boolean(isSeller && effectiveSellerId),
     staleTime: 60 * 1000,
   });
-  const tienePlan = planTienda?.modelo === 'SUSCRIPCION';
+  const tienePlan = tieneMiPlan(planTienda);
   // Un usuario esta bloqueado por un lado u otro, nunca ambos a la vez en la
   // practica (son dos suspensiones independientes en el backend).
   const blockReason = isSellerBlocked ? sellerBlockReason : buyerBlockReason;

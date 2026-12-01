@@ -17,10 +17,31 @@ export default function ActivacionTiendaAviso({ sellerId }) {
   });
 
   const impaga = data?.estadoSuscripcion === 'IMPAGA';
-  const porActivar = Boolean(data?.pendienteActivacion && data.aprobada);
+  const esActual = data?.modelo === 'LEGADO';
+  const porActivar = Boolean(data?.pendienteActivacion && data.aprobada && !esActual);
   const baja = Boolean(data?.bajaEnCurso);
   const plazo = impaga ? data.plazoHasta : null;
-  if (!impaga && !porActivar && !baja) return null;
+  // Tienda actual (D23): año sin mensualidad por terminar, plazo para inscribir la tarjeta o tienda oculta.
+  const actual = esActual && Boolean(data.finGratis) && !data.estadoSuscripcion;
+  const actualOculta = actual && Boolean(data.pendienteActivacion);
+  const actualPlazo = actual && !actualOculta && Boolean(data.plazoSinTarjetaHasta);
+  const actualPorTerminar = actual && !actualOculta && !actualPlazo && Boolean(data.inscripcionAbierta);
+  if (!impaga && !porActivar && !baja && !actualOculta && !actualPlazo && !actualPorTerminar) return null;
+  if (actualOculta || actualPlazo || actualPorTerminar) {
+    return (
+      <div className="at-banner" role="status">
+        <Store size={22} aria-hidden="true" />
+        <div>
+          <strong>{actualOculta ? 'Tu tienda dejó de verse en RepuesTop'
+            : actualPlazo ? 'Inscribe tu tarjeta para seguir' : 'Tu año sin mensualidad está por terminar'}</strong>
+          <p>{actualOculta ? 'Inscribe tu tarjeta para volver a vender. Los pedidos ya pagados siguen en curso.'
+            : actualPlazo ? `Tienes hasta el ${fechaLarga(data.plazoSinTarjetaHasta)} para inscribirla; después tu tienda se oculta.`
+              : `Termina el ${fechaLarga(data.finGratis)}. No pagas implementación.`}</p>
+        </div>
+        <Link className="at-boton at-boton-principal" to={ROUTES.activateStore}>Inscribir mi tarjeta</Link>
+      </div>
+    );
+  }
 
   return (
     <div className="at-banner" role="status">

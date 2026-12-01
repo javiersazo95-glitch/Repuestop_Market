@@ -14,6 +14,7 @@
 .at-montos dt { color: #475569; }
 .at-montos dd { margin: 0; font-weight: 800; text-align: right; }
 .at-nota { color: #475569; font-size: 0.9rem; }
+.at-contador { display: flex; align-items: center; gap: 0.4rem; padding: 0.6rem 0.9rem; border-radius: 10px; background: #e8f1ff; color: #0b3d91; font-size: 0.95rem; }
 .at-acepto { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.9rem 1rem; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 0.92rem; line-height: 1.5; cursor: pointer; }
 .at-acepto input { width: 18px; height: 18px; margin-top: 2px; flex: 0 0 auto; accent-color: #0066ff; }
 .at-aviso { padding: 0.8rem 1rem; border-radius: 12px; background: #fef3c7; color: #78350f; }

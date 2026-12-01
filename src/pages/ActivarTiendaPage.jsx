@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, CreditCard, Loader2, ShieldCheck, Store } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, CreditCard, EyeOff, Gift, Loader2, ShieldCheck, Store } from 'lucide-react';
 import { activarTiendaApi, cambiarTarjetaTiendaApi, getActivacionTiendaApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
-import { montoCLP, fechaLarga, diasHasta, historialCobros } from '../utils/activacionTienda';
+import { montoCLP, fechaLarga, diasHasta, historialCobros, tiempoRestante, textoRestante } from '../utils/activacionTienda';
 import MiPlanBaja from '../components/MiPlanBaja';
 import { useParametro } from '../remoteConfig/hooks';
 import '../styles/activar-tienda.css';
@@ -42,7 +42,7 @@ export default function ActivarTiendaPage() {
   const [acepta, setAcepta] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [avisoPlan, setAvisoPlan] = useState('');
-  useDocumentTitle(datos && !datos.pendienteActivacion ? 'Mi plan' : 'Activa tu tienda');
+  useDocumentTitle(datos && (datos.modelo === 'LEGADO' || !datos.pendienteActivacion) ? 'Mi plan' : 'Activa tu tienda');
   // Dias que la tienda sigue visible si un cobro mensual falla (parametro del mantenedor).
   const plazoDias = useParametro('tienda.suscripcion.plazo.dias', 7);
 
@@ -57,12 +57,12 @@ export default function ActivarTiendaPage() {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  const activar = async () => {
+  const activar = async (aceptaDirecto = false) => {
     setOcupado(true);
     setError('');
     try {
       const inicio = await activarTiendaApi(sellerId, {
-        aceptaCondiciones: acepta,
+        aceptaCondiciones: acepta || aceptaDirecto === true,
         implementacionMonto: datos.plan.implementacionMonto,
         mensualidadMonto: datos.plan.mensualidadMonto,
       });
@@ -125,6 +125,51 @@ export default function ActivarTiendaPage() {
   }
 
   const { plan } = datos;
+  // Tienda actual (D23): un año sin mensualidad; al terminar inscribe su tarjeta, sin implementación.
+  if (datos.modelo === 'LEGADO' && !datos.estadoSuscripcion) {
+    const oculta = datos.pendienteActivacion;
+    const enPlazo = Boolean(datos.plazoSinTarjetaHasta) && !oculta;
+    const terminado = oculta || enPlazo;
+    const avisoActual = AVISOS[resultado];
+    return (
+      <Tarjeta
+        icono={oculta ? EyeOff : enPlazo ? Clock : Gift}
+        titulo={oculta ? 'Tu tienda dejó de mostrarse' : enPlazo ? 'Inscribe tu tarjeta para seguir' : 'Tu año sin mensualidad'}
+      >
+        {oculta
+          ? <p className="at-aviso at-aviso-error" role="status">Vuelve a verse apenas inscribas tu tarjeta. Los pedidos ya pagados siguen en curso.</p>
+          : enPlazo
+            ? <p className="at-aviso" role="status">Tienes hasta el {fechaLarga(datos.plazoSinTarjetaHasta)} para inscribirla. Tu tienda se sigue viendo.</p>
+            : <p>Termina el {fechaLarga(datos.finGratis)}. No pagas implementación.</p>}
+        {!oculta && (
+          <Contador
+            hasta={enPlazo ? datos.plazoSinTarjetaHasta : datos.finGratis}
+            incluirDia={enPlazo}
+            etiqueta={enPlazo ? 'Para inscribirla quedan' : 'Te quedan'}
+          />
+        )}
+        {avisoActual && <p className="at-aviso" role="status">{avisoActual}</p>}
+        <dl className="at-montos">
+          <div><dt>{terminado ? 'Mensualidad' : 'Mensualidad desde esa fecha'}</dt><dd>{montoCLP(plan.mensualidadMonto)}</dd></div>
+          <div><dt>Implementación</dt><dd>{montoCLP(0)}</dd></div>
+        </dl>
+        {datos.inscripcionAbierta && (
+          <>
+            {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
+            <button type="button" className="at-boton at-boton-principal" onClick={() => activar(true)} disabled={ocupado}>
+              {ocupado ? <Loader2 size={18} className="spin" /> : <CreditCard size={18} />}
+              {resultado === 'pendiente' ? 'Revisar mi inscripción' : 'Inscribir mi tarjeta'}
+            </button>
+            <p className="at-nota">
+              Montos con IVA incluido. Al inscribirla autorizas el cobro automático de {montoCLP(plan.mensualidadMonto)} al mes
+              {terminado ? ', desde hoy.' : ` desde el ${fechaLarga(datos.finGratis)}.`}
+              {' '}Se inscribe en la página segura de Flow; RepuesTop no ve ni guarda los datos de tu tarjeta.
+            </p>
+          </>
+        )}
+      </Tarjeta>
+    );
+  }
   if (!datos.pendienteActivacion) {
     const impaga = datos.estadoSuscripcion === 'IMPAGA';
     const pausada = datos.estadoSuscripcion === 'PAUSADA';
@@ -233,6 +278,22 @@ export default function ActivarTiendaPage() {
       </button>
       <p className="at-nota">Vas a inscribir tu tarjeta en la página segura de Flow. RepuesTop no ve ni guarda sus datos.</p>
     </Tarjeta>
+  );
+}
+
+/** Cuenta regresiva en días y horas; se actualiza cada minuto y desaparece al llegar a cero. */
+function Contador({ hasta, incluirDia = false, etiqueta }) {
+  const [ahora, setAhora] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setAhora(new Date()), 60000);
+    return () => clearInterval(id);
+  }, []);
+  const t = tiempoRestante(hasta, { incluirDia, ahora });
+  if (t.termino) return null;
+  return (
+    <p className="at-contador" role="timer">
+      <Clock size={16} aria-hidden="true" /> {etiqueta} <strong>{textoRestante(t)}</strong>
+    </p>
   );
 }
 
