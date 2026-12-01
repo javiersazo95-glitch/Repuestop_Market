@@ -1538,6 +1538,11 @@ export async function pedirGarantiaTiendaApi(sellerId, motivo) {
 }
 
 /** Pagina de Flow para reemplazar la tarjeta de la mensualidad. */
+/** Enlace de un solo uso a la factura o boleta de un cobro del plan (solo la dueña de la tienda). */
+export async function getDocumentoCobroTiendaApi(sellerId, cobroId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/cobros/${encodeURIComponent(cobroId)}/documento/url`, { method: 'GET' });
+}
+
 export async function cambiarTarjetaTiendaApi(sellerId) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/tarjeta`, { method: 'POST' });
 }

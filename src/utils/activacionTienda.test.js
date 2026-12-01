@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inicioDiaChile, textoRestante, tieneMiPlan, tiempoRestante } from './activacionTienda';
+import { historialCobros, inicioDiaChile, textoRestante, tieneMiPlan, tiempoRestante } from './activacionTienda';
 
 describe('contador del año sin mensualidad', () => {
   it('el día empieza a medianoche de Chile: -03 en verano y -04 en invierno', () => {
@@ -39,5 +39,19 @@ describe('quién ve «Mi plan»', () => {
     expect(tieneMiPlan({ modelo: 'LEGADO', finGratis: '2027-01-15', inscripcionAbierta: false })).toBe(false);
     expect(tieneMiPlan({ modelo: 'LEGADO' })).toBe(false);
     expect(tieneMiPlan(null)).toBe(false);
+  });
+});
+
+describe('cobros en «Mi plan»', () => {
+  it('muestra tipo y folio solo cuando el documento ya se emitió, sin tocar el archivo', () => {
+    const lista = historialCobros([
+      { id: 1, concepto: 'IMPLEMENTACION', estado: 'PAGADO', monto: 50000, pagadoAt: '2026-12-01T12:00:00Z', documentoTipo: 'FACTURA', documentoFolio: '123' },
+      { id: 2, concepto: 'MENSUALIDAD', estado: 'PAGADO', monto: 10000, periodoDesde: '2027-01-15', documentoTipo: 'BOLETA', documentoFolio: '9' },
+      { id: 3, concepto: 'MENSUALIDAD', estado: 'PAGADO', monto: 10000, periodoDesde: '2027-02-15' },
+      { id: 4, concepto: 'IMPLEMENTACION', estado: 'RECHAZADO', monto: 50000 },
+    ]);
+    expect(lista).toHaveLength(3);
+    expect(lista.map((c) => c.documento)).toEqual(['Factura N.º 123', 'Boleta N.º 9', '']);
+    expect(lista.map((c) => c.id)).toEqual([1, 2, 3]);
   });
 });

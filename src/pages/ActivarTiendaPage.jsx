@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Clock, CreditCard, EyeOff, Gift, Loader2, ShieldCheck, Store } from 'lucide-react';
-import { activarTiendaApi, cambiarTarjetaTiendaApi, getActivacionTiendaApi } from '../services/api';
+import { activarTiendaApi, cambiarTarjetaTiendaApi, getActivacionTiendaApi, getDocumentoCobroTiendaApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
@@ -42,6 +42,7 @@ export default function ActivarTiendaPage() {
   const [acepta, setAcepta] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [avisoPlan, setAvisoPlan] = useState('');
+  const [abriendoDocumento, setAbriendoDocumento] = useState(null);
   useDocumentTitle(datos && (datos.modelo === 'LEGADO' || !datos.pendienteActivacion) ? 'Mi plan' : 'Activa tu tienda');
   // Dias que la tienda sigue visible si un cobro mensual falla (parametro del mantenedor).
   const plazoDias = useParametro('tienda.suscripcion.plazo.dias', 7);
@@ -83,6 +84,19 @@ export default function ActivarTiendaPage() {
     setAvisoPlan(que === 'garantia' ? 'Listo: sumamos los meses gratis a tu plan.' : '');
     setParams({}, { replace: true });
     await cargar();
+  };
+
+  /** Abre la factura o boleta de un cobro; el enlace es de un solo uso, asi que se pide al hacer clic. */
+  const verDocumento = async (cobroId) => {
+    setAbriendoDocumento(cobroId);
+    setError('');
+    try {
+      const { url } = await getDocumentoCobroTiendaApi(sellerId, cobroId);
+      window.open(url, '_blank', 'noopener');
+    } catch (err) {
+      setError(err?.message || 'No pudimos abrir el documento. Intenta nuevamente.');
+    }
+    setAbriendoDocumento(null);
   };
 
   const cambiarTarjeta = async () => {
@@ -208,7 +222,22 @@ export default function ActivarTiendaPage() {
           <section className="at-bloque">
             <h2>Tus cobros</h2>
             <ul className="at-cobros">
-              {historial.map((c) => <li key={c.clave}><span>{c.concepto}{c.fecha ? ` · ${c.fecha}` : ''}</span><strong>{c.monto} · {c.estado}</strong></li>)}
+              {historial.map((c) => (
+                <li key={c.clave}>
+                  <span>{c.concepto}{c.fecha ? ` · ${c.fecha}` : ''}</span>
+                  <strong>
+                    {c.monto} · {c.estado}
+                    {c.documento && (
+                      <>
+                        {' · '}{c.documento}{' · '}
+                        <button type="button" className="at-enlace" onClick={() => verDocumento(c.id)} disabled={abriendoDocumento === c.id}>
+                          {abriendoDocumento === c.id ? 'Abriendo…' : 'Ver'}
+                        </button>
+                      </>
+                    )}
+                  </strong>
+                </li>
+              ))}
             </ul>
           </section>
         )}

@@ -69,6 +69,9 @@ export function historialCobros(cobros = []) {
     .filter((c) => !(c.concepto === 'IMPLEMENTACION' && c.estado === 'RECHAZADO'))
     .map((c, i) => ({
       clave: `${c.concepto}-${c.periodoDesde || c.pagadoAt || i}`,
+      id: c.id,
+      // Solo hay documento cuando RepuesTop ya lo emitio: aparece tipo y folio, y el archivo se pide aparte.
+      documento: c.documentoFolio ? `${c.documentoTipo === 'BOLETA' ? 'Boleta' : 'Factura'} N.º ${c.documentoFolio}` : '',
       concepto: c.concepto === 'IMPLEMENTACION' ? 'Implementación' : 'Mensualidad',
       fecha: c.periodoDesde ? fechaLarga(c.periodoDesde) : c.pagadoAt ? fechaLarga(String(c.pagadoAt).slice(0, 10)) : '',
       monto: montoCLP(c.monto),
