@@ -22,11 +22,14 @@ import App from './App.jsx'
 import { initSentry } from './sentry.js'
 import { watchStaleChunks } from './utils/staleDeploy.js'
 import { captureCaptadorReferralFromUrl } from './utils/captadorReferral.js'
+import { registrarOrigenVisita } from './utils/origenVisita.js'
 
 initSentry()
 watchStaleChunks()
 // `?ref=CODIGO`: link que comparte un captador; precarga el codigo en el registro.
 captureCaptadorReferralFromUrl()
+// De donde llega la visita (anuncios): antes de que el enrutador cambie la direccion.
+registrarOrigenVisita()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
