@@ -7,6 +7,7 @@ import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
 import { montoCLP, fechaLarga, diasHasta, historialCobros } from '../utils/activacionTienda';
 import MiPlanBaja from '../components/MiPlanBaja';
+import { useParametro } from '../remoteConfig/hooks';
 import '../styles/activar-tienda.css';
 
 /** Lo que Flow o el backend informan al volver (`?resultado=`). */
@@ -42,6 +43,8 @@ export default function ActivarTiendaPage() {
   const [ocupado, setOcupado] = useState(false);
   const [avisoPlan, setAvisoPlan] = useState('');
   useDocumentTitle(datos && !datos.pendienteActivacion ? 'Mi plan' : 'Activa tu tienda');
+  // Dias que la tienda sigue visible si un cobro mensual falla (parametro del mantenedor).
+  const plazoDias = useParametro('tienda.suscripcion.plazo.dias', 7);
 
   const cargar = useCallback(async () => {
     if (!sellerId) return;
@@ -125,6 +128,8 @@ export default function ActivarTiendaPage() {
   if (!datos.pendienteActivacion) {
     const impaga = datos.estadoSuscripcion === 'IMPAGA';
     const pausada = datos.estadoSuscripcion === 'PAUSADA';
+    // Con plazo debe una mensualidad pero la tienda se sigue viendo.
+    const conPlazo = impaga && Boolean(datos.plazoHasta);
     const avisoTarjeta = avisoPlan || AVISOS_TARJETA[resultado];
     const recien = resultado === 'activada';
     const baja = datos.bajaEnCurso;
@@ -139,7 +144,8 @@ export default function ActivarTiendaPage() {
           : recien ? '¡Tu tienda está activa!' : 'Mi plan'}
       >
         <p role="status">
-          {impaga ? 'Tu tienda dejó de mostrarse en RepuesTop. Vuelve a verse apenas se pague; los pedidos que ya te pagaron siguen en curso.'
+          {conPlazo ? `Tienes hasta el ${fechaLarga(datos.plazoHasta)} para pagar. Mientras tanto tu tienda se sigue viendo.`
+            : impaga ? 'Tu tienda dejó de mostrarse en RepuesTop. Vuelve a verse apenas se pague; los pedidos que ya te pagaron siguen en curso.'
             : baja ? 'Pediste la baja de tu plan.'
             : pausada ? 'Mientras tu cuenta esté desactivada o suspendida no se te cobra la mensualidad. El cobro se reanuda solo cuando tu cuenta vuelve.'
               : 'Ya se ve en RepuesTop y puede vender.'}
@@ -213,7 +219,9 @@ export default function ActivarTiendaPage() {
         <span>
           Acepto estos montos y autorizo a que se cobren automáticamente en la tarjeta que inscriba:
           {' '}{montoCLP(plan.implementacionMonto)} ahora y {montoCLP(plan.mensualidadMonto)} cada mes desde el {fechaLarga(datos.primerCobro)}.
-          Si un cobro mensual no se paga, mi tienda deja de mostrarse hasta ponerme al día.
+          {plazoDias > 0
+              ? ` Si un cobro mensual falla tengo ${plazoDias} días para pagarlo; después mi tienda deja de mostrarse hasta ponerme al día.`
+              : ' Si un cobro mensual no se paga, mi tienda deja de mostrarse hasta ponerme al día.'}
         </span>
       </label>
 
