@@ -537,6 +537,32 @@ export async function uploadProfileImageApi(file) {
   return data;
 }
 
+export async function getPersonalizacionTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion`, { method: 'GET' });
+}
+
+/** Un campo ausente no se toca; vacio lo borra. */
+export async function guardarPersonalizacionTiendaApi(sellerId, cambios) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion`, {
+    method: 'PUT',
+    body: JSON.stringify(cambios),
+  });
+}
+
+export async function subirPortadaTiendaApi(sellerId, file) {
+  const formData = new FormData();
+  formData.append('file', await compressImageFile(file));
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion/portada`, {
+    method: 'POST',
+    body: formData,
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
+export async function getDestacadosTiendaApi(storeId) {
+  return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/destacados`, { method: 'GET' });
+}
+
 export async function getStoreCoverTemplatesApi() {
   return fetchApi('/users/perfil/portadas-plantilla', { method: 'GET' });
 }

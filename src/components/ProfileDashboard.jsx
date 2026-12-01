@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Palette,
   ArrowLeft, LayoutGrid, Package, Heart, UserCog, Store, ShoppingBag,
   MessageSquare, LogOut, Star, TrendingUp, Truck, Check, Save, X,
   Clock, ShieldCheck, PackageCheck, Loader2, Inbox, Search,
@@ -16,6 +17,7 @@ import AssistantVisibilityScreen from './assistant/visibility/AssistantVisibilit
 import { AssistantMissingPopup, AssistantReminderIcon, AssistantVisibilityCard } from './assistant/visibility/AssistantReminder';
 import { useAssistantReminder } from '../utils/assistantReminder';
 import ActivacionTiendaAviso from './ActivacionTiendaAviso';
+import MiTiendaPersonalizar from './MiTiendaPersonalizar';
 import { getActivacionTiendaApi } from '../services/api';
 import '../styles/assistant.css';
 import '../styles/assistant-visibility.css';
@@ -173,6 +175,7 @@ const SELLER_SIDEBAR_GROUPS = [
     flag: 'market.perfil.vendedor.mi-tienda',
     items: [
       { id: 'tienda_datos', label: 'Mi tienda y datos', icon: Store },
+      { id: 'tienda_personalizar', label: 'Personalizar mi tienda', icon: Palette },
       { id: 'retiros', label: 'Retirar dinero', icon: Wallet },
       // Solo para tiendas con el modelo de suscripcion.
       { id: 'mi_plan', label: 'Mi plan', icon: CreditCard, href: ROUTES.activateStore, soloConPlan: true },
@@ -228,6 +231,7 @@ const SELLER_BLOCKED_HIDDEN_TABS = [
   'preguntas_productos',
   'tienda_datos',
   'tienda_redes',
+  'tienda_personalizar',
   'tienda_envios',
   'tienda_marcas',
   'mi_taller',
@@ -2060,6 +2064,19 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   quoteSummary={quoteSummary}
                   activeQuoteSource={activeQuoteSource}
                   onSelectQuote={(conversation, options) => { setQuoteOpenReport(Boolean(options?.openReport)); setSelectedQuote(conversation); }}
+                />
+              )}
+
+              {activeTab === 'tienda_personalizar' && isSeller && !isSellerBlocked && (
+                <MiTiendaPersonalizar
+                  sellerId={effectiveSellerId}
+                  storeName={storeInfo?.storeName || user?.storeName}
+                  portadaPerfil={user?.coverUrl}
+                  onCambiarPlantilla={handleOpenCoverTemplates}
+                  onPortadaSubida={(url) => {
+                    queryClient.invalidateQueries({ queryKey: qk.sellerStore(effectiveSellerId) });
+                    return refreshProfile({ coverUrl: resolveMediaUrl(url) });
+                  }}
                 />
               )}
 

@@ -8,7 +8,7 @@ import { esNoPublicado } from '../utils/publicacion';
 import {
   ShieldCheck, MapPin, Star, Package, Clock,
   ArrowLeft, X, CheckCircle2, Truck, Banknote,
-  Heart, Share2, PenLine, Tag, Store as StoreIcon,
+  Heart, Share2, PenLine, Tag, Store as StoreIcon, Megaphone,
   MessageCircle, MessageSquareText, Send, Mail, Link2, MoreHorizontal
 } from 'lucide-react';
 import ReviewsModal from './reviews/ReviewsModal';
@@ -20,6 +20,9 @@ import { adaptStore, DEFAULT_STORE_COVER } from '../services/adapters';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
 import { useMarketplace } from '../context/MarketplaceContext';
 import PartsCatalogView from './PartsCatalogView';
+import TiendaDestacados from './TiendaDestacados';
+import { colorDeTienda } from '../utils/tiendaColores';
+import '../styles/tienda-personalizada.css';
 import { useCatalogUrlState } from '../routes/useCatalogUrlState';
 import { useIsMobile } from '../hooks/useIsMobile';
 import SocialIcon from './SocialIcon';
@@ -108,6 +111,8 @@ export default function StorePublicProfileView({
       facebookUrl: inputStore.facebookUrl || null,
       tiktokUrl: inputStore.tiktokUrl || null,
       descripcion: inputStore.descripcion || '',
+      colorTienda: inputStore.colorTienda || null,
+      avisoTienda: inputStore.avisoTienda || '',
       direccion: inputStore.direccion || '',
       telefono: inputStore.telefono || '',
       email: inputStore.email || '',
@@ -280,7 +285,7 @@ export default function StorePublicProfileView({
   }
 
   return (
-    <div className="store-public-profile-wrapper">
+    <div className={`store-public-profile-wrapper${currentStore.colorTienda ? ' tienda-con-color' : ''}`} style={{ '--tienda-color': colorDeTienda(currentStore.colorTienda) }}>
       {/* 1. Header Banner & Store Info */}
       <div className="store-header-banner">
         <div className="store-cover-image">
@@ -652,6 +657,17 @@ export default function StorePublicProfileView({
             )}
           </div>
         </div>
+
+      {currentStore.avisoTienda && (
+        <div className="container">
+          <aside className="tienda-aviso" aria-label="Aviso de la tienda">
+            <Megaphone size={18} aria-hidden="true" />
+            <p>{currentStore.avisoTienda}</p>
+          </aside>
+        </div>
+      )}
+
+      <TiendaDestacados storeId={storeId} onView={onQuickView} />
 
       {/* Inventario de la tienda: el MISMO catálogo de /repuestos (filtros en el servidor, paginado
           real) con la tienda fija. Antes era un panel propio con 4 filtros que filtraba en el

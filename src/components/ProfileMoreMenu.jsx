@@ -82,6 +82,7 @@ const MENUS = {
       t('Métodos de envío', Truck, COLORS.orders, { tab: 'tienda_envios' }),
       t('Datos bancarios', CreditCard, COLORS.quotes, { tab: 'tienda_bancarios' }),
       t('Marcas especialistas', CarFront, COLORS.workshops, { tab: 'tienda_marcas' }),
+      t('Personalizar mi tienda', Store, COLORS.person, { tab: 'tienda_personalizar' }),
       t('Cambiar contraseña', Lock, COLORS.lock, { tab: 'cambiar_clave' }),
     ]],
     ['Información y ayuda', HELP_SECTION],

@@ -1,0 +1,37 @@
+/* Pagina publica de una tienda con su color (--tienda-color) y su editor en el perfil. */
+/* Solo si la tienda eligio color: sin elegirlo, la pagina se ve como siempre. */
+.store-public-profile-wrapper.tienda-con-color .store-header-banner { border-bottom: 4px solid var(--tienda-color); }
+.store-public-profile-wrapper.tienda-con-color .metric-icon-box:not(.is-rating) { color: var(--tienda-color) !important; }
+.tienda-aviso { display: flex; gap: 0.7rem; align-items: flex-start; margin-top: 1rem; padding: 0.85rem 1rem; border: 1px solid var(--tienda-color, #0F4EC2); border-left-width: 6px; border-radius: 12px; background: #fff; color: #0f172a; }
+.tienda-aviso svg { flex: 0 0 auto; margin-top: 2px; color: var(--tienda-color, #0F4EC2); }
+.tienda-aviso p { margin: 0; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.tienda-destacados { margin-top: 1.5rem; }
+.tienda-destacados h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.8rem; font-size: 1.15rem; }
+.tienda-destacados h2 svg { color: var(--tienda-color, #0F4EC2); }
+.tienda-destacados-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+@media (max-width: 640px) {
+  .tienda-destacados-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+}
+
+.pt-editor { display: grid; gap: 1rem; max-width: 760px; }
+.pt-bloque { display: grid; gap: 0.7rem; padding: 1.1rem 1.2rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+.pt-bloque h3 { margin: 0; font-size: 1rem; }
+.pt-bloque p { margin: 0; color: #475569; font-size: 0.9rem; line-height: 1.5; }
+.pt-bloque textarea, .pt-bloque input[type='search'] { width: 100%; box-sizing: border-box; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; resize: vertical; }
+.pt-contador { justify-self: end; color: #64748b; font-size: 0.8rem; }
+.pt-portada { width: 100%; aspect-ratio: 4 / 1; object-fit: cover; border-radius: 10px; background: #e2e8f0; }
+.pt-acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pt-boton { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 42px; padding: 0.5rem 1.1rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; font: inherit; font-weight: 700; cursor: pointer; }
+.pt-boton.principal { background: #0F4EC2; border-color: #0F4EC2; color: #fff; }
+.pt-boton:disabled { opacity: 0.5; cursor: not-allowed; }
+.pt-colores { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.pt-color { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 40px; padding: 0.35rem 0.8rem; border: 2px solid #e2e8f0; border-radius: 999px; background: #fff; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.pt-color[aria-pressed='true'] { border-color: #0f172a; font-weight: 700; }
+.pt-color span { width: 18px; height: 18px; border-radius: 50%; }
+.pt-productos { display: grid; gap: 0.35rem; max-height: 320px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.pt-productos label { display: flex; gap: 0.6rem; align-items: center; padding: 0.55rem 0.7rem; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.92rem; cursor: pointer; }
+.pt-productos input { width: 18px; height: 18px; flex: 0 0 auto; }
+.pt-elegidos { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.pt-elegidos button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 999px; background: #f1f5f9; font: inherit; font-size: 0.82rem; cursor: pointer; }
+.pt-mensaje { padding: 0.7rem 0.9rem; border-radius: 10px; background: #dcfce7; color: #166534; }
+.pt-mensaje.error { background: #fee2e2; color: #991b1b; }
