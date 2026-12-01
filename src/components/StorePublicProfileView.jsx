@@ -2,7 +2,8 @@ import React, { useCallback, useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useDocumentTitle, useNoIndexWhen } from '../routes/useDocumentTitle';
-import { storeSeo, usePageSeo } from '../routes/pageSeo';
+import { storeSeo, storeTitle, usePageSeo } from '../routes/pageSeo';
+import { useSobreTienda } from '../hooks/useSobreTienda';
 import { qk } from '../services/queryKeys';
 import { esNoPublicado } from '../utils/publicacion';
 import {
@@ -21,6 +22,11 @@ import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
 import { useMarketplace } from '../context/MarketplaceContext';
 import PartsCatalogView from './PartsCatalogView';
 import TiendaDestacados from './TiendaDestacados';
+import TiendaSobre from './TiendaSobre';
+import TiendaPestanas from './TiendaPestanas';
+import TiendaFilas from './TiendaFilas';
+import TiendaPatente from './TiendaPatente';
+import { useVistaTienda } from '../hooks/useVistaTienda';
 import { colorDeTienda } from '../utils/tiendaColores';
 import '../styles/tienda-personalizada.css';
 import { useCatalogUrlState } from '../routes/useCatalogUrlState';
@@ -132,8 +138,9 @@ export default function StorePublicProfileView({
   const storeFailed = Boolean(storeError) && !storeNotPublished && !currentStore;
   // Titulo y SEO con la ficha completa: quien entra directo (Google, un enlace compartido) no
   // trae la precarga del directorio y antes veia "Tienda | RepuesTop".
-  useDocumentTitle(currentStore?.nombre || 'Tienda');
-  usePageSeo(fetchedStore && !storeNotPublished ? storeSeo(fetchedStore) : null);
+  useDocumentTitle(storeTitle(currentStore) || 'Tienda');
+  const { data: sobreTienda } = useSobreTienda(fetchedStore?.id);
+  usePageSeo(fetchedStore && !storeNotPublished ? storeSeo(fetchedStore, sobreTienda) : null);
   useNoIndexWhen(storeUnavailable);
   const storeId = currentStore?.id;
   const rating = Number(currentStore?.rating ?? 0);
@@ -180,7 +187,16 @@ export default function StorePublicProfileView({
   // Total que informa el catálogo de abajo: con patente, la métrica de la cabecera habla de los
   // compatibles (el mismo universo que la grilla) y no del inventario completo.
   const [catalogResults, setCatalogResults] = useState({ total: 0, vehicleActive: false });
-  const vehicleFilterActive = catalogResults.vehicleActive;
+  const vistas = useVistaTienda(storeId);
+  // Solo cuenta con el catalogo a la vista: en «Inicio» el numero es el de la tienda.
+  const vehicleFilterActive = vistas.mostrarCatalogo && catalogResults.vehicleActive;
+  // Con pestañas lleva a «Todos los repuestos»; sin ellas, baja hasta el catalogo.
+  const busquedaPorPatente = (
+    <TiendaPatente vehiculo={initialActiveVehicle} onVehiculo={onVehicleChange}
+      onVerRepuestos={vistas.conPestanas
+        ? vistas.abrirTodos
+        : () => document.querySelector('.parts-catalog-view-wrapper')?.scrollIntoView({ behavior: 'smooth' })} />
+  );
 
   // Cierra el menú de compartir al hacer clic fuera, mismo patrón que los demás
   // dropdowns del header.
@@ -356,10 +372,6 @@ export default function StorePublicProfileView({
                   {isVerified && <span className="badge-official-store">Tienda verificada</span>}
                 </div>
 
-                {currentStore.descripcion && (
-                  <p className="store-description-text">{currentStore.descripcion}</p>
-                )}
-
                 <p className="store-subtitle-meta">
                   <span className="meta-item"><MapPin size={14} /> {currentStore.ciudad}</span>
                 </p>
@@ -459,7 +471,7 @@ export default function StorePublicProfileView({
                       ))}
                     </div>
                     <small className="rating-opinions-count">
-                      {reviewCount > 0 ? `(${reviewCount.toLocaleString('es-CL')} opiniones)` : 'Sin evaluaciones'}
+                      {reviewCount > 0 ? `(${reviewCount.toLocaleString('es-CL')} ${reviewCount === 1 ? 'opinión' : 'opiniones'})` : 'Sin evaluaciones'}
                     </small>
                   </div>
                 </div>
@@ -491,7 +503,6 @@ export default function StorePublicProfileView({
             <div className="store-mobile-identity-copy">
               <h1>{currentStore.nombre}</h1>
               {isVerified && <span className="badge-official-store">Tienda verificada</span>}
-              {currentStore.descripcion && <p>{currentStore.descripcion}</p>}
               <span className="store-mobile-identity-location"><MapPin size={13} /> {currentStore.ciudad}</span>
               {/* Debajo de la portada, nunca sobre ella: en el celular la imagen queda limpia. */}
               {renderSocialLinks('is-mobile')}
@@ -577,7 +588,7 @@ export default function StorePublicProfileView({
               <button type="button" className="metric-strip-item store-metric-button" onClick={() => setReviewsOpen(true)} aria-label="Ver opiniones de la tienda">
                 <span className="metric-icon-box is-rating"><Star size={22} /></span>
                 <div className="metric-text-box">
-                  <small>{reviewCount > 0 ? `${reviewCount.toLocaleString('es-CL')} evaluaciones` : 'Calificación de la tienda'}</small>
+                  <small>{reviewCount > 0 ? `${reviewCount.toLocaleString('es-CL')} ${reviewCount === 1 ? 'evaluación' : 'evaluaciones'}` : 'Calificación de la tienda'}</small>
                   <strong className="store-metric-rating">
                     {rating > 0 ? rating.toFixed(1) : '—'}
                     <MessageSquareText size={14} />
@@ -658,6 +669,13 @@ export default function StorePublicProfileView({
           </div>
         </div>
 
+      {vistas.conPestanas ? (
+        <TiendaPestanas vistas={vistas}>{busquedaPorPatente}</TiendaPestanas>
+      ) : vistas.listo && (
+        // Sin pestañas la patente queda igual en su lugar, a la derecha.
+        <div className="container"><div className="tv-barra sin-pestanas">{busquedaPorPatente}</div></div>
+      )}
+
       {currentStore.avisoTienda && (
         <div className="container">
           <aside className="tienda-aviso" aria-label="Aviso de la tienda">
@@ -667,26 +685,40 @@ export default function StorePublicProfileView({
         </div>
       )}
 
-      <TiendaDestacados storeId={storeId} onView={onQuickView} />
+      {vistas.mostrarInicio && (
+        <>
+          {/* Primero quien es la tienda y despues lo que vende. */}
+          <TiendaSobre key={storeId} storeId={storeId} nombre={currentStore.nombre} descripcion={currentStore.descripcion} />
+
+          <TiendaDestacados storeId={storeId} onView={onQuickView} />
+
+          {vistas.conPestanas && (
+            <TiendaFilas storeId={storeId} categorias={vistas.categorias} onView={onQuickView} onVerMas={vistas.abrirCategoria} />
+          )}
+        </>
+      )}
 
       {/* Inventario de la tienda: el MISMO catálogo de /repuestos (filtros en el servidor, paginado
           real) con la tienda fija. Antes era un panel propio con 4 filtros que filtraba en el
           navegador sobre los primeros 100 productos. */}
-      <PartsCatalogView
-        lockedStoreId={storeId}
-        storeName={currentStore.nombre}
-        activeVehicle={initialActiveVehicle}
-        onVehicleChange={onVehicleChange}
-        onQuickView={onQuickView}
-        onOpenQuote={onOpenQuote}
-        onResultsChange={setCatalogResults}
-        initialCatalogFilter={catalogUrl.filter}
-        initialSearchQuery={catalogUrl.query}
-        initialPage={catalogUrl.page}
-        initialShowAll={catalogUrl.showAll}
-        initialAdvancedFilters={catalogUrl.advanced}
-        onNavigationStateChange={syncStoreCatalogUrl}
-      />
+      {vistas.mostrarCatalogo && (
+        <PartsCatalogView
+          key={vistas.montaje}
+          lockedStoreId={storeId}
+          storeName={currentStore.nombre}
+          activeVehicle={vistas.enPestanaDeMarca ? null : initialActiveVehicle}
+          onVehicleChange={onVehicleChange}
+          onQuickView={onQuickView}
+          onOpenQuote={onOpenQuote}
+          onResultsChange={setCatalogResults}
+          initialCatalogFilter={catalogUrl.filter}
+          initialSearchQuery={catalogUrl.query}
+          initialPage={catalogUrl.page}
+          initialShowAll={catalogUrl.showAll}
+          initialAdvancedFilters={catalogUrl.advanced}
+          onNavigationStateChange={syncStoreCatalogUrl}
+        />
+      )}
 
       <ReviewsModal
         open={reviewsOpen}

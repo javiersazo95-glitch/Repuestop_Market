@@ -1,38 +1,44 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ImageUp, Loader2, X } from 'lucide-react';
+import { ImageUp, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  getPersonalizacionTiendaApi, getSellerInventoryApi, guardarPersonalizacionTiendaApi, resolveMediaUrl, subirPortadaTiendaApi,
+  getPersonalizacionTiendaApi, guardarPersonalizacionTiendaApi, resolveMediaUrl, subirPortadaTiendaApi,
 } from '../services/api';
+import MiTiendaDestacados from './MiTiendaDestacados';
+import MiTiendaSobre from './MiTiendaSobre';
+import MiTiendaFotos from './MiTiendaFotos';
+import MiTiendaCompartir from './MiTiendaCompartir';
 import { COLORES_TIENDA, COLOR_REPUESTOP } from '../utils/tiendaColores';
 import { storePath } from '../routes/paths';
 import '../styles/tienda-personalizada.css';
 
-const MAX_DESCRIPCION = 500;
 const MAX_AVISO = 160;
 
 /**
- * "Personalizar mi tienda": portada propia, descripcion, aviso, color y destacados. Lo guardado se
+ * "Personalizar mi tienda": imágenes (portada y fotos), color, aviso, «Sobre la tienda» y destacados. Lo guardado se
  * publica de inmediato; RepuesTop revisa las portadas y los textos no admiten datos de contacto.
  */
 export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfil, onCambiarPlantilla, onPortadaSubida }) {
   const queryClient = useQueryClient();
   const archivoRef = useRef(null);
   const [datos, setDatos] = useState(null);
-  const [descripcion, setDescripcion] = useState('');
+  // Los campos de «Sobre la tienda», que se guardan junto con el resto.
+  const [sobre, setSobre] = useState({ descripcion: '', anioInicio: '', horario: '', atributos: [] });
   const [aviso, setAviso] = useState('');
   const [color, setColor] = useState('');
   const [destacados, setDestacados] = useState([]);
-  const [nombres, setNombres] = useState({});
-  const [busqueda, setBusqueda] = useState('');
-  const [productos, setProductos] = useState([]);
   const [ocupado, setOcupado] = useState('');
   const [mensaje, setMensaje] = useState(null);
 
   const aplicar = (respuesta) => {
     setDatos(respuesta);
-    setDescripcion(respuesta.descripcion || '');
+    setSobre({
+      descripcion: respuesta.descripcion || '',
+      anioInicio: respuesta.anioInicio ? String(respuesta.anioInicio) : '',
+      horario: respuesta.horario || '',
+      atributos: respuesta.atributos || [],
+    });
     setAviso(respuesta.aviso || '');
     setColor(respuesta.color || '');
     setDestacados(respuesta.destacados || []);
@@ -55,23 +61,9 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
     }).catch(() => undefined);
   }, [sellerId, portadaPerfil, queryClient]);
 
-  useEffect(() => {
-    if (!sellerId) return undefined;
-    const control = new AbortController();
-    const espera = setTimeout(() => {
-      getSellerInventoryApi(sellerId, { size: 20, texto: busqueda.trim() || undefined, signal: control.signal })
-        .then((pagina) => {
-          const lista = (pagina?.content || []).filter((p) => p.activo !== false);
-          setProductos(lista);
-          setNombres((actual) => ({ ...actual, ...Object.fromEntries(lista.map((p) => [p.id, p.nombrePublicado || p.repuestoNombre])) }));
-        })
-        .catch(() => undefined);
-    }, 300);
-    return () => { clearTimeout(espera); control.abort(); };
-  }, [sellerId, busqueda]);
-
   const refrescarPublica = () => {
     queryClient.invalidateQueries({ queryKey: ['tienda-destacados'] });
+    queryClient.invalidateQueries({ queryKey: ['tienda-sobre'] });
     queryClient.invalidateQueries({ queryKey: ['stores'] });
   };
 
@@ -79,7 +71,9 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
     setOcupado('guardar');
     setMensaje(null);
     try {
-      aplicar(await guardarPersonalizacionTiendaApi(sellerId, { descripcion, aviso, color, destacados }));
+      // El horario viaja solo si se cambió: así no se pisa el del registro.
+      const horario = sobre.horario && sobre.horario !== datos.horario ? sobre.horario : undefined;
+      aplicar(await guardarPersonalizacionTiendaApi(sellerId, { ...sobre, horario, aviso, color, destacados }));
       refrescarPublica();
       setMensaje({ texto: 'Guardado. Puede tardar unos minutos en verse en tu tienda.' });
     } catch (err) {
@@ -108,22 +102,17 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
     setOcupado('');
   };
 
-  const alternar = (id) => {
-    setDestacados((actual) => (actual.includes(id) ? actual.filter((x) => x !== id)
-      : actual.length >= datos.maximoDestacados ? actual : [...actual, id]));
-  };
-
   if (!datos) {
     return <div className="pt-editor">{mensaje ? <p className="pt-mensaje error" role="alert">{mensaje.texto}</p> : <p><Loader2 size={18} className="spin" /> Cargando…</p>}</div>;
   }
-  const lleno = destacados.length >= datos.maximoDestacados;
 
   return (
     <div className="pt-editor">
       <section className="pt-bloque">
-        <h3>Portada</h3>
+        <h3>Imágenes</h3>
+        <p>JPG, PNG o WEBP, hasta 5 MB, sin teléfonos, correos ni direcciones web. Se publican al subirlas; RepuesTop las revisa y puede retirarlas.</p>
+        <div className="pt-campo">Portada (horizontal)</div>
         {datos.portadaUrl && <img className="pt-portada" src={resolveMediaUrl(datos.portadaUrl)} alt="Portada actual de tu tienda" />}
-        <p>Sube una foto horizontal de tu local o tu marca (JPG, PNG o WEBP, hasta 5 MB), sin teléfonos, correos ni direcciones web: RepuesTop la revisa y puede retirarla.</p>
         <div className="pt-acciones">
           <input ref={archivoRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={subir} />
           <button type="button" className="pt-boton principal" onClick={() => archivoRef.current?.click()} disabled={Boolean(ocupado)}>
@@ -131,21 +120,12 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
           </button>
           {onCambiarPlantilla && <button type="button" className="pt-boton" onClick={onCambiarPlantilla}>Elegir una plantilla</button>}
         </div>
-      </section>
-
-      <section className="pt-bloque">
-        <h3>Descripción</h3>
-        <textarea rows={4} maxLength={MAX_DESCRIPCION} value={descripcion} onChange={(e) => setDescripcion(e.target.value)}
-          aria-label="Descripción de tu tienda" placeholder="Qué vendes, para qué vehículos y qué te distingue" />
-        <span className="pt-contador">{descripcion.length}/{MAX_DESCRIPCION}</span>
-      </section>
-
-      <section className="pt-bloque">
-        <h3>Aviso</h3>
-        <p>Un mensaje corto arriba de tu tienda, por ejemplo vacaciones o una promoción. Déjalo vacío para quitarlo.</p>
-        <textarea rows={2} maxLength={MAX_AVISO} value={aviso} onChange={(e) => setAviso(e.target.value)}
-          aria-label="Aviso de tu tienda" placeholder="Este viernes atendemos hasta las 14:00" />
-        <span className="pt-contador">{aviso.length}/{MAX_AVISO}</span>
+        <MiTiendaFotos sellerId={sellerId} fotos={datos.fotos} maximo={datos.maximoFotos}
+          onFotos={(respuesta) => {
+            // Solo las fotos: lo que se este escribiendo no se pisa.
+            setDatos(respuesta);
+            refrescarPublica();
+          }} />
       </section>
 
       <section className="pt-bloque">
@@ -163,31 +143,17 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
       </section>
 
       <section className="pt-bloque">
-        <h3>Repuestos destacados ({destacados.length}/{datos.maximoDestacados})</h3>
-        <p>Aparecen primero en tu tienda. Es distinto del Producto TOP, que te destaca en las búsquedas de RepuesTop.</p>
-        {destacados.length > 0 && (
-          <div className="pt-elegidos">
-            {destacados.map((id) => (
-              <button key={id} type="button" onClick={() => alternar(id)} aria-label={`Quitar ${nombres[id] || 'repuesto'}`}>
-                {nombres[id] || `Repuesto ${id}`} <X size={13} />
-              </button>
-            ))}
-          </div>
-        )}
-        <input type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} aria-label="Buscar en tu inventario" placeholder="Busca en tu inventario" />
-        {productos.length === 0 ? <p>No hay repuestos publicados que coincidan.</p> : (
-          <ul className="pt-productos">
-            {productos.map((p) => (
-              <li key={p.id}>
-                <label>
-                  <input type="checkbox" checked={destacados.includes(p.id)} disabled={lleno && !destacados.includes(p.id)} onChange={() => alternar(p.id)} />
-                  {nombres[p.id]}
-                </label>
-              </li>
-            ))}
-          </ul>
-        )}
+        <h3>Aviso</h3>
+        <p>Un mensaje corto arriba de tu tienda, por ejemplo vacaciones o una promoción. Déjalo vacío para quitarlo.</p>
+        <textarea rows={2} maxLength={MAX_AVISO} value={aviso} onChange={(e) => setAviso(e.target.value)}
+          aria-label="Aviso de tu tienda" placeholder="Este viernes atendemos hasta las 14:00" />
+        <span className="pt-contador">{aviso.length}/{MAX_AVISO}</span>
       </section>
+
+      <MiTiendaSobre datos={datos} campos={sobre}
+        onCampo={(campo, valor) => setSobre((actual) => ({ ...actual, [campo]: valor }))} />
+
+      <MiTiendaDestacados sellerId={sellerId} elegidos={destacados} maximo={datos.maximoDestacados} onChange={setDestacados} />
 
       {mensaje && <p className={`pt-mensaje ${mensaje.error ? 'error' : ''}`} role={mensaje.error ? 'alert' : 'status'}>{mensaje.texto}</p>}
       <div className="pt-acciones">
@@ -196,6 +162,9 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
         </button>
         <Link className="pt-boton" to={storePath({ id: sellerId, nombre: storeName })}>Ver mi tienda</Link>
       </div>
+
+      {/* Al final: primero se arma la tienda y despues se comparte. */}
+      <MiTiendaCompartir sellerId={sellerId} storeName={storeName} />
     </div>
   );
 }

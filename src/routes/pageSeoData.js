@@ -103,8 +103,17 @@ export function productSeo(product) {
   };
 }
 
-/** Ficha de tienda -> descripcion, canonical, logo y JSON-LD (AutoPartsStore + BreadcrumbList). */
-export function storeSeo(store) {
+/** Titulo de la pagina de una tienda: nombre, rubro y comuna, que es como la buscan. */
+export function storeTitle(store) {
+  if (!store?.nombre) return '';
+  return store.comuna ? `${store.nombre}, casa de repuestos en ${store.comuna}` : store.nombre;
+}
+
+/**
+ * Ficha de tienda -> descripcion, canonical, imagen para compartir y JSON-LD (AutoPartsStore +
+ * BreadcrumbList). `sobre` es lo que la tienda cuenta de si misma (año y fotos); puede faltar.
+ */
+export function storeSeo(store, sobre = null) {
   if (!store?.id || !store.nombre) return null;
   const path = storePath(store);
   const url = `${SITE_URL}${path}`;
@@ -112,12 +121,18 @@ export function storeSeo(store) {
   const publicaciones = Number(store.totalPublicaciones) > 0
     ? `${store.totalPublicaciones} ${Number(store.totalPublicaciones) === 1 ? 'repuesto publicado' : 'repuestos publicados'}`
     : '';
+  // Con historia propia cada tienda tiene una descripcion distinta, que es lo que mira Google.
+  const historia = String(store.descripcion || '').replace(/\s+/g, ' ').trim().replace(/\.+$/, '');
   const description = recortar([
     `${store.nombre}, casa de repuestos en ${lugar}`,
+    historia,
     publicaciones,
     'Compra con pago seguro en RepuesTop.',
   ].filter(Boolean).join('. '));
   const logo = absoluta(store.logoUrl);
+  const portada = absoluta(store.coverUrl);
+  const fotos = (sobre?.fotos || []).map(absoluta).filter(Boolean);
+  const imagenes = [...new Set([portada, ...fotos, logo].filter(Boolean))];
   const redes = [store.instagramUrl, store.facebookUrl, store.tiktokUrl].map(absoluta).filter(Boolean);
 
   const tiendaLd = {
@@ -125,8 +140,10 @@ export function storeSeo(store) {
     '@id': `${url}#tienda`,
     name: store.nombre,
     url,
-    description,
-    ...(logo ? { logo, image: logo } : {}),
+    description: historia ? recortar(historia, 500) : description,
+    ...(logo ? { logo } : {}),
+    ...(imagenes.length ? { image: imagenes } : {}),
+    ...(sobre?.anioInicio ? { foundingDate: String(sobre.anioInicio) } : {}),
     address: {
       '@type': 'PostalAddress',
       ...(store.comuna ? { addressLocality: store.comuna } : {}),
@@ -146,7 +163,9 @@ export function storeSeo(store) {
   return {
     description,
     path,
-    image: logo,
+    // La que se ve al compartir el enlace.
+    image: imagenes[0] || null,
+    imageAlt: `${store.nombre}, casa de repuestos en ${lugar}`,
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -220,6 +239,8 @@ export function storeFromDto(dto) {
     region: dto.region || '',
     ciudad: [dto.comuna, dto.region].filter(Boolean).join(', '),
     totalPublicaciones: numero(dto.productCount ?? dto.totalPublicaciones ?? dto.totalProductos) ?? 0,
+    descripcion: dto.description || dto.descripcion || dto.giro || '',
+    coverUrl: dto.coverUrl || null,
     logoUrl: dto.logoUrl || dto.userProfileUrl || null,
     instagramUrl: dto.instagramUrl || null,
     facebookUrl: dto.facebookUrl || null,

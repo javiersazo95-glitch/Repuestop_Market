@@ -559,6 +559,27 @@ export async function subirPortadaTiendaApi(sellerId, file) {
   });
 }
 
+export async function subirFotoTiendaApi(sellerId, file) {
+  const formData = new FormData();
+  formData.append('file', await compressImageFile(file));
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion/fotos`, {
+    method: 'POST',
+    body: formData,
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
+export async function quitarFotoTiendaApi(sellerId, url) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion/fotos/quitar`, {
+    method: 'POST',
+    body: JSON.stringify({ url }),
+  });
+}
+
+export async function getSobreTiendaApi(storeId) {
+  return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/sobre`, { method: 'GET' });
+}
+
 export async function getDestacadosTiendaApi(storeId) {
   return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/destacados`, { method: 'GET' });
 }
@@ -1555,13 +1576,14 @@ export async function getStoreProfileApi(storeId) {
   return fetchApi(`/tiendas/${storeId}`, { method: 'GET' });
 }
 
-export async function getStoreProductsApi(storeId, { page = 0, size = 12, texto, categoriaId, marca, signal } = {}) {
+export async function getStoreProductsApi(storeId, { page = 0, size = 12, texto, categoriaId, marca, sort, signal } = {}) {
   const params = new URLSearchParams({ page: String(page), size: String(size) });
   if (texto) params.set('texto', texto);
   if (categoriaId) params.set('categoriaId', String(categoriaId));
   // `marca` es la marca de VEHICULO, no la del repuesto: el backend la resuelve como filtro
   // de compatibilidad, asi que el resultado incluye ademas los repuestos universales.
   if (marca) params.set('marca', marca);
+  if (sort) params.set('sort', sort);
   // El `signal` llegaba y se descartaba: al cambiar de tienda rapido quedaban peticiones
   // vivas que ya no le sirven a nadie.
   return fetchApi(`/tiendas/${storeId}/productos?${params.toString()}`, { method: 'GET', signal });
@@ -2371,6 +2393,11 @@ export async function resumeSellerProductApi(proveedorId, productoId) {
   return fetchApi(`/proveedores/${proveedorId}/inventario/${productoId}/retomar`, {
     method: 'POST',
   });
+}
+
+/** Un producto del inventario propio (tambien si esta pausado). */
+export async function getSellerProductApi(proveedorId, productoId, { signal } = {}) {
+  return fetchApi(`/proveedores/${proveedorId}/inventario/${productoId}`, { method: 'GET', signal });
 }
 
 /**

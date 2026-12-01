@@ -14,14 +14,15 @@ import { qk } from '../services/queryKeys';
 import { matchesBackendCategory, useCategories } from '../data/categories';
 import { usePartConditions } from '../data/productConditions';
 import {
-  getPartCategoriesApi, getPublicProductsApi, getVehicleCatalogPartsApi, searchVehicleByPatenteApi, getAddressesApi,
+  getPartCategoriesApi, getPublicProductsApi, getVehicleCatalogPartsApi, getAddressesApi,
   getPartSubcategoriesApi, getPartBrandsApi,
   getVehicleCascadeOptionsApi, getPublishedFilterOptionsApi, getPublicPartOriginsApi, getCatalogFilterOptionsApi,
   getVehicleFilterOptionsApi
 } from '../services/api';
-import { adaptPage, adaptProduct, adaptCompatibleOffersPage, adaptVehicle } from '../services/adapters';
+import { adaptPage, adaptProduct, adaptCompatibleOffersPage } from '../services/adapters';
 import { useScrollMemory } from '../routes/useScrollMemory';
-import { normalizePlate, sanitizePlateInput, isValidPlate } from '../utils/vehicleLookup';
+import { sanitizePlateInput } from '../utils/vehicleLookup';
+import { consultarPatente, revisarPatente, transmisionLabel } from '../utils/buscarVehiculo';
 import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../hooks/useFavorites';
 import TextSearchWithSuggestions from './TextSearchWithSuggestions';
@@ -116,15 +117,6 @@ const formatCLP = (value) => `$${Number(value || 0).toLocaleString('es-CL')}`;
  * que el selector de la app: cerrado ocupa una sola línea, y desde 10 opciones muestra un
  * campo para acotar la lista. La opción elegida nunca desaparece al buscar.
  */
-/** "Automatica CVT" -> "Automática"; "Mecánica" -> "Mecánica". Sin dato, nada. */
-function transmisionLabel(value) {
-  const text = String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  if (!text || text.includes('no informad')) return '';
-  if (/(^|\W)(mec|mecanic|manual|mt)/.test(text)) return 'Mecánica';
-  if (/(^|\W)(aut|automatic|cvt|at)/.test(text)) return 'Automática';
-  return value;
-}
-
 /**
  * Vehículo de su tarjeta (patente o filtro avanzado) en UNA línea compuesta, como en la app:
  * "Toyota Yaris 2018 · 1.5 GLI · Automática · ABCD11". La grilla con una etiqueta por dato
@@ -940,41 +932,24 @@ export default function PartsCatalogView({
    * de buscar por texto la patente se mandaba como texto (?q=DLZP74) y reemplazaba lo escrito.
    */
   const handlePatentSearch = async (rawValue) => {
-    const value = String(rawValue || '').trim();
-    if (!value) {
-      setPatentError('Ingresa una patente válida (ej. BB-CL-12)');
+    const revision = revisarPatente(rawValue);
+    if (revision.error) {
+      setPatentError(revision.error);
       return;
     }
     setPatentError('');
-    const normalized = normalizePlate(value);
-    if (!isValidPlate(normalized)) {
-      setPatentError('Patente no válida. Formato: ABCD12 o BB-CL-12');
+    setPatentSearching(true);
+    setPatentInput(revision.patente);
+    const { vehiculo, error } = await consultarPatente(revision.patente);
+    setPatentSearching(false);
+    if (error) {
+      setActiveVehicle(null);
+      setPatentError(error);
       return;
     }
-    setPatentSearching(true);
-    setPatentInput(normalized);
-    try {
-      const resolved = adaptVehicle(await searchVehicleByPatenteApi(normalized));
-      if (resolved && !resolved.requiereIngresoManual && resolved.marca) {
-        setActiveVehicle(resolved);
-        onVehicleChange?.(resolved);
-        setOnlyCompatible(true);
-        return true;
-      } else {
-        setActiveVehicle(null);
-        setPatentError(resolved?.mensaje || 'No encontramos ese vehículo. Verifica la patente e intenta de nuevo.');
-      }
-    } catch (err) {
-      setActiveVehicle(null);
-      setPatentError(err.message || 'No se pudo consultar la patente. Intenta nuevamente.');
-    } finally {
-      setPatentSearching(false);
-    }
-  };
-
-  /** Desde el filtro avanzado de la ficha de tienda: busca la patente y, si el vehículo existe, cierra el panel. */
-  const searchPlateFromFilters = async () => {
-    if (await handlePatentSearch(patentInput)) setMobileFiltersOpen(false);
+    setActiveVehicle(vehiculo);
+    onVehicleChange?.(vehiculo);
+    setOnlyCompatible(true);
   };
 
   // La lista de marcas de repuesto se acota a la categoría elegida, así que al cambiar de
@@ -1317,14 +1292,11 @@ export default function PartsCatalogView({
     <div className={`parts-catalog-view-wrapper${embedded ? ' is-store-embedded' : ''}`}>
       <div className="container catalog-main-container">
         {embedded ? (
-          <section className="catalog-showcase-carousel-wrapper store-catalog-toolbar-wrapper" aria-label="Buscar en esta tienda">
-            <div className="catalog-showcase-carousel-header">
-              <div>
-                <h2>Repuestos de {storeName || 'esta tienda'}</h2>
-                <p>Los mismos filtros del catálogo, solo con lo que publica esta tienda: patente, categoría, vehículo, marca, condición, origen y precio.</p>
-              </div>
+          <section className="catalog-showcase-carousel-wrapper store-catalog-toolbar-wrapper" aria-label={`Buscar en ${storeName || 'esta tienda'}`}>
+            {/* Sin titulo, y sin patente: la de la tienda esta arriba, junto a sus pestañas. */}
+            <div className="tv-buscar-texto">
+              {renderCatalogTextSearch(activeVehicle ? `¿Qué repuesto buscas para tu ${activeVehicle.marca} ${activeVehicle.modelo}?` : '¿Qué repuesto buscas en esta tienda?')}
             </div>
-            {renderCatalogSearchControls()}
           </section>
         ) : (
         <section className={`catalog-showcase-carousel-wrapper ${appliedFilterLabel ? 'has-category' : ''} ${isPickingCategory ? 'is-picking' : ''}`} aria-label="Explora por categorías">
@@ -1362,7 +1334,7 @@ export default function PartsCatalogView({
         )}
 
         <div ref={mobileActionsRef} className={`catalog-mobile-actions-row ${mobileActionsStuck ? 'is-stuck' : ''}`}>
-          {renderCatalogTextSearch('Buscar repuestos')}
+          {renderCatalogTextSearch(embedded && activeVehicle ? `Buscar para tu ${activeVehicle.modelo}` : 'Buscar repuestos')}
           <button type="button" className="catalog-mobile-filter-trigger" onClick={() => setMobileFiltersOpen(true)} aria-controls="catalog-filter-panel" aria-expanded={mobileFiltersOpen}><SlidersHorizontal size={18} /> Filtro{activeAdvancedCount > 0 && <span className="catalog-mobile-filter-count" aria-label={`${activeAdvancedCount} filtros aplicados`}>{activeAdvancedCount}</span>}</button>
           <label className="catalog-mobile-sort-trigger" title="Ordenar repuestos">
             <ArrowUpDown size={20} aria-hidden="true" />
@@ -1423,7 +1395,8 @@ export default function PartsCatalogView({
         )}
 
         {/* Como en la app: primero el vehículo, abajo los filtros extra y después los resultados. */}
-        {activeVehicle && onlyCompatible && (
+        {/* En una tienda el vehiculo ya se muestra arriba, junto a «Cambiar patente». */}
+        {!embedded && activeVehicle && onlyCompatible && (
           <section className="catalog-applied-card" aria-label={`Vehículo consultado: ${activeVehicle.marca} ${activeVehicle.modelo}`}>
             <div className="catalog-applied-card-header">
               <span className="catalog-applied-card-title"><Car size={16} aria-hidden="true" /> Vehículo consultado</span>
@@ -1547,7 +1520,7 @@ export default function PartsCatalogView({
             <div className="sidebar-filters-header">
               <div className="sidebar-title-group">
                 <SlidersHorizontal size={25} />
-                <span><strong>Filtros Avanzados</strong><small>Encuentra el repuesto exacto para tu vehículo</small></span>
+                <span><strong>{embedded ? 'Filtros' : 'Filtros Avanzados'}</strong><small>Encuentra el repuesto exacto para tu vehículo</small></span>
               </div>
 
               <div className="filter-panel-header-actions">
@@ -1557,30 +1530,6 @@ export default function PartsCatalogView({
                 </button>
               </div>
             </div>
-
-            {/* Ficha de tienda: buscar por la patente de otro vehículo desde el filtro avanzado, como el taller en el catálogo. */}
-            {lockedStoreId && (
-              <div className="filter-section-group store-filter-plate">
-                <strong><CarFront size={15} /> Buscar repuesto por patente</strong>
-                <small>Muestra solo los repuestos de esta tienda compatibles con ese vehículo.</small>
-                <div className="catalog-quick-patente-bar">
-                  <input
-                    type="text"
-                    placeholder="Patente (ABCD-12)"
-                    aria-label="Patente del vehículo"
-                    value={patentInput}
-                    maxLength={8}
-                    className="patente-quick-input"
-                    onChange={(e) => { setPatentInput(sanitizePlateInput(e.target.value)); if (patentError) setPatentError(''); }}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); searchPlateFromFilters(); } }}
-                  />
-                  <button type="button" className="btn-quick-patente-submit" onClick={searchPlateFromFilters} disabled={patentSearching}>
-                    {patentSearching ? <RefreshCw size={15} className="spin-icon" /> : 'Buscar'}
-                  </button>
-                </div>
-                {patentError && <span className="quick-patente-error">{patentError}</span>}
-              </div>
-            )}
 
             {/* Filter 0: Modalidad de compra. Un interruptor, no tres opciones: el estado
                 neutro es no filtrar, y no necesita una opcion propia que lo diga. */}

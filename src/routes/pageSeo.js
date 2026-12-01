@@ -3,7 +3,7 @@ import { SITE_URL } from './seoPages';
 
 // productSeo y storeSeo viven en pageSeoData.js (16-nov): tambien los usa la funcion de Vercel
 // api/ficha.js para escribirlos en el HTML antes de que cargue el JavaScript.
-export { productSeo, storeSeo } from './pageSeoData.js';
+export { productSeo, storeSeo, storeTitle } from './pageSeoData.js';
 
 /**
  * SEO de las paginas dinamicas (ficha de repuesto y de tienda), 10-nov.
@@ -48,7 +48,7 @@ export function usePageSeo(seo) {
     // Lo que escribio la funcion de Vercel (api/ficha.js) se reemplaza por lo de aqui, que se
     // limpia al desmontar: si no, el canonical del repuesto seguiria en las paginas siguientes.
     document.head.querySelectorAll('[data-ficha]').forEach((el) => el.remove());
-    const { description, path, image, jsonLd } = JSON.parse(clave);
+    const { description, path, image, imageAlt, jsonLd } = JSON.parse(clave);
     const url = `${SITE_URL}${path}`;
     const deshacer = [
       fijarEnHead('meta[name="description"]', meta('name', 'description'), 'content', description),
@@ -63,6 +63,9 @@ export function usePageSeo(seo) {
     ];
     if (image) {
       deshacer.push(fijarEnHead('meta[property="og:image"]', meta('property', 'og:image'), 'content', image));
+      if (imageAlt) {
+        deshacer.push(fijarEnHead('meta[property="og:image:alt"]', meta('property', 'og:image:alt'), 'content', imageAlt));
+      }
     }
     const script = document.createElement('script');
     script.type = 'application/ld+json';
