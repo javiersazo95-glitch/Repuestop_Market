@@ -49,7 +49,7 @@ export default function BookingProgressInfo() {
                     : (status.activo ? `${days === 1 ? 'Te queda 1 día' : `Te quedan ${days} días`} de citas activas.` : 'Servicio apagado: tus clientes aún no pueden agendar contigo.')}
                 </p>
                 <section>
-                  <h3 style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><Gift size={16} /> {plan ? 'Suma días sin mensualidad con búsquedas de repuestos' : 'Gratis con búsquedas de repuestos'}</h3>
+                  <h3 style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><Gift size={16} /> {plan ? 'Suma días sin mensualidad con encargos de repuestos' : 'Gratis con búsquedas de repuestos'}</h3>
                   <div className="ft-progress" role="progressbar" aria-valuemin={0} aria-valuemax={status.necesidadesPorGratis} aria-valuenow={done}><div style={{ width: `${Math.round(prizeProgress(status) * 100)}%` }} /></div>
                   <p className="ft-sub">{done}/{status.necesidadesPorGratis} · te faltan {status.necesidadesParaProximoGratis} · {status.periodosGanados} premios ganados</p>
                 </section>

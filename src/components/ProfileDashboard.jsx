@@ -1460,7 +1460,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       return [
         { id: 'fallas', tone: 'amber', icon: EngineIcon, title: 'Fallas automotrices', description: 'Revisa las fallas de los clientes y deja tu diagnóstico.', onClick: () => navigate(ROUTES.faults) },
         planTallerActivo
-          ? { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Plan del taller', description: 'Aparece en el buscador y recibe citas en línea. Suma días sin mensualidad con tus búsquedas e invitados.', onClick: () => setActiveTab('diagnostico') }
+          ? { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Plan del taller', description: 'Aparece en el buscador y recibe citas en línea. Suma días sin mensualidad con tus encargos e invitados.', onClick: () => setActiveTab('diagnostico') }
           : { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Servicio de agendamiento', description: 'Recibe citas en línea y ofrece agenda en tus comentarios. Gratis cada 10 búsquedas de repuestos.', onClick: () => setActiveTab('diagnostico') },
         { id: 'mi_taller', tone: 'sky', icon: Wrench, title: 'Mi taller', description: 'Tus servicios con precio, tu perfil y tus citas.', onClick: () => setActiveTab('mi_taller') },
         { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Pide cotizaciones de repuestos y sigue las respuestas de las tiendas.', onClick: () => setActiveTab('cotizaciones') },

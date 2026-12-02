@@ -40,10 +40,10 @@ function Premios({ referidos, servicio }) {
       <p className="ft-sub">Cada premio corre tu primer cobro {dias} días.</p>
       {porGratis > 0 && (
         <>
-          <div className="ft-progress" role="progressbar" aria-label="Búsquedas de repuestos" aria-valuemin={0} aria-valuemax={porGratis} aria-valuenow={hechas}>
+          <div className="ft-progress" role="progressbar" aria-label="Encargos de repuestos" aria-valuemin={0} aria-valuemax={porGratis} aria-valuenow={hechas}>
             <div style={{ width: `${Math.round(prizeProgress(servicio) * 100)}%` }} />
           </div>
-          <p className="ft-sub">Búsquedas de repuestos pagadas: {hechas}/{porGratis}. Te faltan {servicio.necesidadesParaProximoGratis}.</p>
+          <p className="ft-sub">Encargos de repuestos pagados: {hechas}/{porGratis}. Te faltan {servicio.necesidadesParaProximoGratis}.</p>
         </>
       )}
       {referidos && (

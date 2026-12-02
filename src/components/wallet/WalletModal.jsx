@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Lightbulb, ArrowRight } from 'lucide-react';
 import RepuestopCoin from './RepuestopCoin';
 import TokensWalletCard from './TokensWalletCard';
+import { useParametro } from '../../remoteConfig/hooks';
 import RechargeTokensModal from './RechargeTokensModal';
 import TokensHistoryModal from './TokensHistoryModal';
 import CoinDropAnimation from './CoinDropAnimation';
@@ -52,6 +53,8 @@ export default function WalletModal({
   onCelebracionLista,
   onClose,
 }) {
+  const planTaller = useParametro('taller.plan.activo', false);
+  const sinUso = isWorkshop && planTaller;
   const [isRechargeOpen, setIsRechargeOpen] = useState(false);
   // La lluvia solo corre si se llego aca volviendo de un pago, y nunca para quien pidio
   // menos movimiento: a ese se le muestra el saldo ya actualizado y nada mas.
@@ -69,7 +72,7 @@ export default function WalletModal({
         <div className="booking-modal-header">
           <div>
             <h3><RepuestopCoin size={24} face="front" /> Monedas RepuesTop</h3>
-            <p>Recarga Monedas y revisa tus compras y canjes.</p>
+            <p>{sinUso ? 'Revisa tus compras y canjes.' : 'Recarga Monedas y revisa tus compras y canjes.'}</p>
           </div>
           <button
             type="button"
@@ -92,9 +95,11 @@ export default function WalletModal({
           <span className="wallet-modal-note-ic"><Lightbulb size={18} /></span>
           <p>
             <strong>¿Para qué sirven tus Monedas?</strong><br />
-            Cada Moneda vale $50 CLP. {isWorkshop
-              ? 'Se usan para activar tu servicio de agendamiento y recibir citas en línea'
-              : 'Se usan para dar más visibilidad a tus repuestos con la insignia Top Ventas'}
+            Cada Moneda vale $50 CLP. {sinUso
+              ? 'Pronto tendrán un uso para tu taller; hoy tu agendamiento va incluido en el plan'
+              : isWorkshop
+                ? 'Se usan para activar tu servicio de agendamiento y recibir citas en línea'
+                : 'Se usan para dar más visibilidad a tus repuestos con la insignia Top Ventas'}
             {' '}y <b>nunca se descuentan sin tu confirmación</b>.
           </p>
         </div>

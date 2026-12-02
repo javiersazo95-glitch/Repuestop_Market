@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trophy, Gift, ChevronRight, History, Info, CalendarClock } from 'lucide-react';
 import RepuestopCoin from './RepuestopCoin';
 import CoinInfoModal from './CoinInfoModal';
+import { useParametro } from '../../remoteConfig/hooks';
 
 /**
  * Saldo del Monedero de Monedas RepuesTop.
@@ -41,6 +42,10 @@ export default function TokensWalletCard({
   onOpenHistoryModal
 }) {
   const [isInfoOpen, setIsInfoOpen] = useState(false);
+  // Con el plan de talleres encendido las monedas no tienen uso para un taller (mas adelante tendran uno): no se le
+  // ofrece recargar ni se le explica un uso que ya no existe.
+  const planTaller = useParametro('taller.plan.activo', false);
+  const sinUso = isWorkshop && planTaller;
 
   return (
     <div className="tokens-wallet-card">
@@ -68,7 +73,7 @@ export default function TokensWalletCard({
           <div className="tokens-wallet-amount">
             <strong>{tokensBalance.toLocaleString('es-CL')}</strong>
             <span>Monedas disponibles</span>
-            <button
+            {!sinUso && <button
               type="button"
               className="tokens-wallet-info-btn"
               onClick={() => setIsInfoOpen(true)}
@@ -76,14 +81,14 @@ export default function TokensWalletCard({
               title="Qué es la Moneda RepuesTop"
             >
               <Info size={13} />
-            </button>
+            </button>}
           </div>
         </div>
       </div>
 
       <p className="tokens-wallet-hint">
         {isWorkshop
-          ? 'Usa tus monedas para activar tu servicio de agendamiento.'
+          ? sinUso ? 'Tu agendamiento va incluido en el plan de tu taller.' : 'Usa tus monedas para activar tu servicio de agendamiento.'
           : 'Usa tus monedas para destacar tus repuestos con la insignia Top Ventas.'}
       </p>
 
@@ -92,7 +97,7 @@ export default function TokensWalletCard({
           apoyado en el, no flotando solo sobre una franja de azul vacia. */}
       <div className="tokens-wallet-bottom">
         <div className="tokens-wallet-benefits">
-          {(isWorkshop ? WORKSHOP_BENEFITS : BENEFITS).map(({ Icon, label, detail, color }) => (
+          {(sinUso ? [] : isWorkshop ? WORKSHOP_BENEFITS : BENEFITS).map(({ Icon, label, detail, color }) => (
             <div className="tokens-wallet-benefit" key={label}>
               <Icon size={19} color={color} />
               <span>
@@ -124,11 +129,11 @@ export default function TokensWalletCard({
               venia de cuando la moneda era dorada y sobre el azul era el unico
               elemento fuera de la paleta. En plata sigue siendo lo mas claro de la
               tarjeta, asi que no pierde fuerza como accion. */}
-          <button type="button" className="btn-recharge-tokens" onClick={onOpenRechargeModal}>
+          {!sinUso && <button type="button" className="btn-recharge-tokens" onClick={onOpenRechargeModal}>
             <RepuestopCoin size={30} face="front" />
             <span>Recargar monedas</span>
             <ChevronRight size={18} className="btn-recharge-chevron" />
-          </button>
+          </button>}
         </div>
       </div>
 
