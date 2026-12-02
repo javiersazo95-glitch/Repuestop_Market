@@ -18,6 +18,7 @@ import { AssistantMissingPopup, AssistantReminderIcon, AssistantVisibilityCard }
 import { useAssistantReminder } from '../utils/assistantReminder';
 import ActivacionTiendaAviso from './ActivacionTiendaAviso';
 import { tieneMiPlan } from '../utils/activacionTienda';
+import { getGuiaInicioTiendaApi } from '../services/api';
 import MiTiendaPersonalizar from './MiTiendaPersonalizar';
 import { getActivacionTiendaApi } from '../services/api';
 import '../styles/assistant.css';
@@ -727,6 +728,13 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // «Estás perdiendo clientes» una vez y después un ícono de advertencia junto a la campana, hasta que registre.
   const assistantReminder = useAssistantReminder(effectiveSellerId, Boolean(isSeller && !isSellerBlocked));
   const openAssistantScreen = useCallback(() => setActiveTab('tienda_asistente'), [setActiveTab]);
+  // Guia de inicio (I10): los pasos de «Completa tu tienda» salen del backend, que es la misma fuente que ve el backoffice.
+  const { data: guiaInicio } = useQuery({
+    queryKey: ['guia-inicio', effectiveSellerId],
+    queryFn: () => getGuiaInicioTiendaApi(effectiveSellerId),
+    enabled: Boolean(isSeller && effectiveSellerId),
+    staleTime: 60 * 1000,
+  });
   const { data: planTienda } = useQuery({
     queryKey: ['activacion-tienda', effectiveSellerId],
     queryFn: () => getActivacionTiendaApi(effectiveSellerId),
@@ -1327,6 +1335,25 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         },
       ];
     }
+    if (guiaInicio?.pasos?.length) {
+      const tieneLogo = Boolean(user?.userProfileUrl || storeInfo?.logoUrl);
+      const acciones = {
+        // Primero el logo (ventana de imagen); con el logo puesto, la portada se sube en «Personalizar mi tienda».
+        LOGO_PORTADA: () => (tieneLogo ? setActiveTab('tienda_personalizar') : handleOpenMediaModal('avatar')),
+        PRODUCTOS: () => openNewProductModalRef.current(),
+        ENVIO: () => setActiveTab('tienda_datos'),
+        RETIROS: () => setActiveTab('retiros'),
+        COTIZACION: () => setActiveTab('cotizaciones'),
+        // «Comparte tu tienda» está al final de «Personalizar mi tienda».
+        COMPARTIR: () => setActiveTab('tienda_personalizar'),
+      };
+      return guiaInicio.pasos.map((paso) => ({
+        id: paso.clave,
+        label: paso.titulo,
+        completed: paso.completo,
+        action: acciones[paso.clave] || (() => setActiveTab('tienda_datos')),
+      }));
+    }
     return [
       {
         id: 'logo',
@@ -1353,7 +1380,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         action: () => openNewProductModalRef.current()
       },
     ];
-  }, [isSeller, user, storeInfo, bankAccountQuery.data, inventorySummary, sellerProducts, orders]);
+  }, [isSeller, user, storeInfo, bankAccountQuery.data, inventorySummary, sellerProducts, orders, guiaInicio]);
 
   const completedOnboardingCount = useMemo(
     () => onboardingSteps.filter((step) => step.completed).length,

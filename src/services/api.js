@@ -1538,6 +1538,16 @@ export async function pedirGarantiaTiendaApi(sellerId, motivo) {
 }
 
 /** Pagina de Flow para reemplazar la tarjeta de la mensualidad. */
+/** Guia de inicio de la tienda (I10): los pasos para dejarla lista y cuales lleva completos. */
+export async function getGuiaInicioTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/guia-inicio`, { method: 'GET' });
+}
+
+/** La tienda copio su enlace, lo mando por WhatsApp o imprimio el cartel: marca ese paso de la guia. */
+export async function marcarTiendaCompartidaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/guia-inicio/compartida`, { method: 'POST' });
+}
+
 /** Enlace de un solo uso a la factura o boleta de un cobro del plan (solo la dueña de la tienda). */
 export async function getDocumentoCobroTiendaApi(sellerId, cobroId) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/cobros/${encodeURIComponent(cobroId)}/documento/url`, { method: 'GET' });
