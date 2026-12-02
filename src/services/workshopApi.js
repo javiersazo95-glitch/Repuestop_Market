@@ -93,6 +93,11 @@ export async function cambiarTarjetaTallerApi() {
   return fetchApi('/taller/suscripcion/tarjeta', { method: 'POST', body: '{}' });
 }
 
+/** Enlace de un solo uso a la factura o boleta de un cobro del propio taller. */
+export async function getDocumentoCobroTallerApi(cobroId) {
+  return fetchApi(`/taller/suscripcion/cobros/${encodeURIComponent(cobroId)}/documento/url`);
+}
+
 export async function bajaPlanTallerApi(motivo) {
   return fetchApi('/taller/suscripcion/baja', { method: 'POST', body: JSON.stringify({ motivo }) });
 }

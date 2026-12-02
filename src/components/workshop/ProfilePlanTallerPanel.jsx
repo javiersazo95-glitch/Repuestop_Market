@@ -2,8 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, CreditCard, Loader2 } from 'lucide-react';
 import {
-  bajaPlanTallerApi, cambiarTarjetaTallerApi, activarPlanTallerApi, getDiagnosticStatus, getPlanTallerApi, getReferralsSummary,
-  prizeProgress, referralsInCycle, referralsProgress,
+  bajaPlanTallerApi, cambiarTarjetaTallerApi, activarPlanTallerApi, getDiagnosticStatus, getDocumentoCobroTallerApi, getPlanTallerApi,
+  getReferralsSummary, prizeProgress, referralsInCycle, referralsProgress,
 } from '../../services/workshopApi';
 import { ROUTES } from '../../routes/paths';
 import { diasHasta, fechaLarga, montoCLP } from '../../utils/activacionTienda';
@@ -110,6 +110,12 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
     if (inicio.url) window.location.assign(inicio.url);
   });
 
+  /** El enlace es de un solo uso, así que se pide al hacer clic. */
+  const verDocumento = (cobroId) => intentar(async () => {
+    const { url } = await getDocumentoCobroTallerApi(cobroId);
+    window.open(url, '_blank', 'noopener');
+  });
+
   const darDeBaja = () => intentar(async () => {
     await bajaPlanTallerApi(motivo.trim());
     setBaja(false);
@@ -213,7 +219,13 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
                   {cobros.map((c) => (
                     <li key={c.id}>
                       <span>{c.concepto === 'INSCRIPCION' ? 'Inscripción' : 'Mensualidad'}{c.periodoDesde ? ` · ${fechaLarga(c.periodoDesde)}` : ''}</span>
-                      <span>{montoCLP(c.monto)} · {ESTADOS_COBRO[c.estado] || c.estado}</span>
+                      <span>
+                        {montoCLP(c.monto)} · {ESTADOS_COBRO[c.estado] || c.estado}
+                        {c.documentoFolio && (
+                          <> · {c.documentoTipo === 'BOLETA' ? 'Boleta' : 'Factura'} N.º {c.documentoFolio}{' '}
+                            <button type="button" className="ft-btn ft-btn-outline" onClick={() => verDocumento(c.id)} disabled={ocupado}>Ver</button></>
+                        )}
+                      </span>
                     </li>
                   ))}
                 </ul>
