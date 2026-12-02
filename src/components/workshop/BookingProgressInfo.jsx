@@ -5,6 +5,7 @@ import {
   daysLeft, getDiagnosticStatus, getReferralsSummary, prizeProgress, referralsInCycle, referralsProgress,
 } from '../../services/workshopApi';
 import { ROUTES, profilePath } from '../../routes/paths';
+import { useParametro } from '../../remoteConfig/hooks';
 import '../../styles/faults.css';
 
 /**
@@ -15,6 +16,7 @@ export default function BookingProgressInfo() {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState(null);
   const [referrals, setReferrals] = useState(null);
+  const plan = useParametro('taller.plan.activo', false);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -36,29 +38,31 @@ export default function BookingProgressInfo() {
         <div className="ft-modal-backdrop" role="dialog" aria-modal="true" aria-label="Servicio de agendamiento" onClick={() => setOpen(false)}>
           <div className="ft-modal" onClick={(event) => event.stopPropagation()}>
             <div className="ft-modal-head">
-              <h2><CalendarClock size={16} /> Servicio de agendamiento</h2>
+              <h2><CalendarClock size={16} /> {plan ? 'Plan del taller' : 'Servicio de agendamiento'}</h2>
               <button type="button" className="ft-icon-btn" aria-label="Cerrar" onClick={() => setOpen(false)}><X size={20} /></button>
             </div>
             {!status ? <p className="ft-sub">Cargando…</p> : (
               <>
                 <p className="ft-sub">
-                  {status.activo ? `${days === 1 ? 'Te queda 1 día' : `Te quedan ${days} días`} de citas activas.` : 'Servicio apagado: tus clientes aún no pueden agendar contigo.'}
+                  {plan
+                    ? (status.activo ? 'Tu plan está activo: tu taller aparece en el buscador y recibe citas.' : 'Plan sin activar: tus clientes aún no pueden agendar contigo.')
+                    : (status.activo ? `${days === 1 ? 'Te queda 1 día' : `Te quedan ${days} días`} de citas activas.` : 'Servicio apagado: tus clientes aún no pueden agendar contigo.')}
                 </p>
                 <section>
-                  <h3 style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><Gift size={16} /> Gratis con búsquedas de repuestos</h3>
+                  <h3 style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><Gift size={16} /> {plan ? 'Suma días sin mensualidad con búsquedas de repuestos' : 'Gratis con búsquedas de repuestos'}</h3>
                   <div className="ft-progress" role="progressbar" aria-valuemin={0} aria-valuemax={status.necesidadesPorGratis} aria-valuenow={done}><div style={{ width: `${Math.round(prizeProgress(status) * 100)}%` }} /></div>
                   <p className="ft-sub">{done}/{status.necesidadesPorGratis} · te faltan {status.necesidadesParaProximoGratis} · {status.periodosGanados} premios ganados</p>
                 </section>
                 {referrals && (
                   <section>
-                    <h3 style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><QrCode size={16} /> Gratis invitando compradores</h3>
+                    <h3 style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}><QrCode size={16} /> {plan ? 'Suma días sin mensualidad invitando compradores' : 'Gratis invitando compradores'}</h3>
                     <div className="ft-progress" role="progressbar" aria-valuemin={0} aria-valuemax={referrals.porPremio} aria-valuenow={referralsInCycle(referrals)}><div style={{ width: `${Math.round(referralsProgress(referrals) * 100)}%` }} /></div>
                     <p className="ft-sub">{referralsInCycle(referrals)}/{referrals.porPremio} · te faltan {referrals.paraProximo} · {referrals.periodosGanados} premios ganados</p>
                   </section>
                 )}
                 <div className="ft-actions">
                   <Link className="ft-btn ft-btn-outline" to={ROUTES.auctions}>Publicar una búsqueda</Link>
-                  <Link className="ft-btn ft-btn-primary" to={profilePath('diagnostico')}>{status.activo ? 'Agregar días' : 'Activar servicio'}</Link>
+                  <Link className="ft-btn ft-btn-primary" to={profilePath('diagnostico')}>{plan ? 'Ver mi plan' : status.activo ? 'Agregar días' : 'Activar servicio'}</Link>
                 </div>
               </>
             )}

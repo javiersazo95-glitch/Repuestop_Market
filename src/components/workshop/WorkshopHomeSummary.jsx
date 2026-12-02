@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { AlertCircle, CalendarDays, ChevronRight, MessageCircle, PackageCheck, PencilLine, SearchCheck, Store, Wrench } from 'lucide-react';
 import { fetchMiTaller } from '../../services/talleresStorage';
 import { daysLeft, getDiagnosticStatus } from '../../services/workshopApi';
+import { useParametro } from '../../remoteConfig/hooks';
 import EngineIcon from '../EngineIcon';
 import { useAuth } from '../../context/AuthContext';
 import { getAppointmentsSummaryApi, getBuyerOrdersApi, getNotificationsApi, resolveMediaUrl } from '../../services/api';
@@ -124,21 +125,28 @@ export default function WorkshopHomeSummary({ onOpenAppointments, onOpenFaults, 
 
   // Tarjeta de identidad (como la app): «Recibir citas en línea» de Mi taller manda; los días son lo que queda del servicio.
   const [booking, setBooking] = useState(null);
+  // Con el plan encendido el servicio vigente lo dice el backend y no hay días que contar.
+  const planTaller = useParametro('taller.plan.activo', false);
   useEffect(() => {
     let active = true;
     Promise.all([fetchMiTaller(), getDiagnosticStatus()])
-      .then(([taller, status]) => { if (active) setBooking({ enabled: taller?.hasOnlineBooking === true, days: daysLeft(status) }); })
+      .then(([taller, status]) => { if (active) setBooking({ enabled: taller?.hasOnlineBooking === true, days: daysLeft(status), activo: status?.activo === true }); })
       .catch(() => { if (active) setBooking({ enabled: false, days: 0, unknown: true }); });
     return () => { active = false; };
   }, []);
   const workshopName = user?.workshopName || user?.businessName || user?.userName || 'Taller automotriz';
   const logo = resolveMediaUrl(user?.userProfileUrl || user?.buyerProfileUrl || '');
   const bookingDaysText = booking?.days === 1 ? '1 día' : `${booking?.days ?? 0} días`;
-  const bookingIdle = booking && !booking.enabled && booking.days > 0;
+  const bookingVigente = booking && (planTaller ? booking.activo === true : booking.days > 0);
+  const bookingIdle = booking && !booking.enabled && bookingVigente;
   const bookingTitle = !booking ? 'Agendamiento…' : booking.enabled ? 'Agendamiento encendido' : bookingIdle ? 'No se puede agendar contigo' : 'Agendamiento apagado';
   const bookingDetail = !booking || booking.unknown ? '' : booking.enabled
-    ? (booking.days > 0 ? `${booking.days === 1 ? 'Te queda' : 'Te quedan'} ${bookingDaysText} de citas activas` : 'Sin días activos: renueva en Monedas')
-    : bookingIdle ? `Tienes ${bookingDaysText} activos, pero el agendamiento está apagado. Enciéndelo en Mi taller.` : 'Actívalo en Monedas para recibir citas';
+    ? (planTaller
+      ? (bookingVigente ? 'Citas en línea activas con tu plan' : 'Sin plan activo: actívalo para recibir citas')
+      : (booking.days > 0 ? `${booking.days === 1 ? 'Te queda' : 'Te quedan'} ${bookingDaysText} de citas activas` : 'Sin días activos: renueva en Monedas'))
+    : bookingIdle
+      ? (planTaller ? 'Tu plan está activo, pero el agendamiento está apagado. Enciéndelo en Mi taller.' : `Tienes ${bookingDaysText} activos, pero el agendamiento está apagado. Enciéndelo en Mi taller.`)
+      : (planTaller ? 'Activa tu plan para recibir citas' : 'Actívalo en Monedas para recibir citas');
 
   const appointments = data.appointments?.taller;
   const appointmentCount = appointments ? (appointments.porResponder ?? 0) + (appointments.aceptadas ?? 0) : null;
