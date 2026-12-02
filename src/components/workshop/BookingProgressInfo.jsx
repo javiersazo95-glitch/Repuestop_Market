@@ -35,7 +35,7 @@ export default function BookingProgressInfo() {
         <Info size={15} />
       </button>
       {open && (
-        <div className="ft-modal-backdrop" role="dialog" aria-modal="true" aria-label="Servicio de agendamiento" onClick={() => setOpen(false)}>
+        <div className="ft-modal-backdrop ft-page" role="dialog" aria-modal="true" aria-label="Servicio de agendamiento" onClick={() => setOpen(false)}>
           <div className="ft-modal" onClick={(event) => event.stopPropagation()}>
             <div className="ft-modal-head">
               <h2><CalendarClock size={16} /> {plan ? 'Plan del taller' : 'Servicio de agendamiento'}</h2>
@@ -61,7 +61,7 @@ export default function BookingProgressInfo() {
                   </section>
                 )}
                 <div className="ft-actions">
-                  <Link className="ft-btn ft-btn-outline" to={ROUTES.auctions}>Publicar una búsqueda</Link>
+                  <Link className="ft-btn ft-btn-outline" to={ROUTES.auctions}>{plan ? 'Publicar un encargo' : 'Publicar una búsqueda'}</Link>
                   <Link className="ft-btn ft-btn-primary" to={profilePath('diagnostico')}>{plan ? 'Ver mi plan' : status.activo ? 'Agregar días' : 'Activar servicio'}</Link>
                 </div>
               </>

@@ -1444,37 +1444,37 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   }, [isSeller, inventorySummary, sellerProducts, orders, storeInfo, ordersThisMonthTotal,
       shippingOrdersCount, quoteSummary.total, favoritesTotal, setActiveTab, navigate, user?.sellerId, user?.storeName]);
 
+  // Mismo orden en todos los perfiles: primero lo que se usa a diario. Descripciones de una línea.
   const overviewActions = useMemo(() => {
     if (isSeller) {
       return [
-        { id: 'pedidos', tone: 'blue', icon: ShoppingBag, title: 'Gestionar pedidos', description: 'Revisa, despacha y actualiza el estado de tus pedidos.', onClick: () => setActiveTab('pedidos') },
-        { id: 'nuevo', tone: 'emerald', icon: Plus, title: 'Agregar producto', description: 'Publica nuevos repuestos en tu catálogo.', onClick: () => openNewProductModalRef.current() },
-        { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Responder cotizaciones', description: 'Atiende solicitudes directas de clientes.', onClick: () => openFilteredTab('cotizaciones', 'pending') },
-        { id: 'tienda', tone: 'sky', icon: Store, title: 'Mi tienda y datos', description: 'Edita la información comercial de tu tienda.', onClick: () => setActiveTab('tienda_datos') },
-        { id: 'retiros', tone: 'emerald', icon: Wallet, title: 'Retirar dinero', description: 'Solicita el depósito bancario de tus ventas.', onClick: () => setActiveTab('retiros') },
-        // Sin "Mi taller": es del perfil de taller (la tienda no tiene esa pestaña; ver SELLER_REMOVED_TABS).
-        { id: 'video_tutorial', tone: 'blue', icon: PlayCircle, title: 'Aprende a usar RepuesTop', description: 'Mira el video tutorial para tiendas.', onClick: () => setVideoTutorialOpen(true) },
+        { id: 'pedidos', tone: 'blue', icon: ShoppingBag, title: 'Gestionar pedidos', description: 'Despacha y actualiza', onClick: () => setActiveTab('pedidos') },
+        { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Responder cotizaciones', description: 'Atiende a tus clientes', onClick: () => openFilteredTab('cotizaciones', 'pending') },
+        { id: 'nuevo', tone: 'emerald', icon: Plus, title: 'Agregar producto', description: 'Publica un repuesto', onClick: () => openNewProductModalRef.current() },
+        { id: 'retiros', tone: 'emerald', icon: Wallet, title: 'Retirar dinero', description: 'Pide tu depósito', onClick: () => setActiveTab('retiros') },
+        { id: 'tienda', tone: 'sky', icon: Store, title: 'Mi tienda y datos', description: 'Datos de tu negocio', onClick: () => setActiveTab('tienda_datos') },
+        { id: 'video_tutorial', tone: 'blue', icon: PlayCircle, title: 'Aprende a usar RepuesTop', description: 'Video para tiendas', onClick: () => setVideoTutorialOpen(true) },
       ];
     }
     if (isWorkshop) {
       return [
-        { id: 'fallas', tone: 'amber', icon: EngineIcon, title: 'Fallas automotrices', description: 'Revisa las fallas de los clientes y deja tu diagnóstico.', onClick: () => navigate(ROUTES.faults) },
+        { id: 'fallas', tone: 'amber', icon: EngineIcon, title: 'Fallas automotrices', description: 'Deja tu diagnóstico', onClick: () => navigate(ROUTES.faults) },
         planTallerActivo
-          ? { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Plan del taller', description: 'Aparece en el buscador y recibe citas en línea. Suma días sin mensualidad con tus encargos e invitados.', onClick: () => setActiveTab('diagnostico') }
-          : { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Servicio de agendamiento', description: 'Recibe citas en línea y ofrece agenda en tus comentarios. Gratis cada 10 búsquedas de repuestos.', onClick: () => setActiveTab('diagnostico') },
-        { id: 'mi_taller', tone: 'sky', icon: Wrench, title: 'Mi taller', description: 'Tus servicios con precio, tu perfil y tus citas.', onClick: () => setActiveTab('mi_taller') },
-        { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Pide cotizaciones de repuestos y sigue las respuestas de las tiendas.', onClick: () => setActiveTab('cotizaciones') },
-        { id: 'subastas', tone: 'blue', icon: PackageSearch, title: 'Encargar repuesto', description: 'Publica los repuestos que necesitas y recibe ofertas.', onClick: () => setActiveTab('subastas') },
-        { id: 'soporte', tone: 'blue', icon: Headphones, title: 'Centro de ayuda', description: 'Resuelve dudas o abre un reporte.', onClick: () => navigate(ROUTES.support) },
+          ? { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Plan del taller', description: 'Buscador y citas', onClick: () => setActiveTab('diagnostico') }
+          : { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Servicio de agendamiento', description: 'Citas en línea', onClick: () => setActiveTab('diagnostico') },
+        { id: 'mi_taller', tone: 'sky', icon: Wrench, title: 'Mi taller', description: 'Servicios y horario', onClick: () => setActiveTab('mi_taller') },
+        { id: 'subastas', tone: 'blue', icon: PackageSearch, title: 'Encargar repuesto', description: 'Recibe ofertas', onClick: () => setActiveTab('subastas') },
+        { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Respuestas de tiendas', onClick: () => setActiveTab('cotizaciones') },
+        { id: 'soporte', tone: 'blue', icon: Headphones, title: 'Centro de ayuda', description: 'Dudas y reportes', onClick: () => navigate(ROUTES.support) },
       ];
     }
     return [
-      { id: 'pedidos', tone: 'blue', icon: Package, title: 'Mis pedidos', description: 'Sigue el estado de tus compras y recepciones.', onClick: () => setActiveTab('pedidos') },
-      { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Revisa las respuestas de las tiendas y compara precios.', onClick: () => setActiveTab('cotizaciones') },
-      { id: 'favoritos', tone: 'amber', icon: Heart, title: 'Repuestos favoritos', description: 'Accede a los repuestos que guardaste.', onClick: () => setActiveTab('favoritos') },
-      { id: 'datos', tone: 'sky', icon: UserCog, title: 'Mis datos y perfil', description: 'Actualiza tu información y direcciones de envío.', onClick: () => setActiveTab('datos') },
-      { id: 'mi_taller', tone: 'emerald', icon: CalendarClock, title: 'Mis citas', description: 'Las visitas que agendaste en talleres.', onClick: () => setActiveTab('mi_taller') },
-      { id: 'soporte', tone: 'blue', icon: Headphones, title: 'Centro de ayuda', description: 'Resuelve dudas o abre un reporte de compra.', onClick: () => navigate(ROUTES.support) },
+      { id: 'pedidos', tone: 'blue', icon: Package, title: 'Mis pedidos', description: 'Estado de tus compras', onClick: () => setActiveTab('pedidos') },
+      { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Compara respuestas', onClick: () => setActiveTab('cotizaciones') },
+      { id: 'favoritos', tone: 'amber', icon: Heart, title: 'Repuestos favoritos', description: 'Los que guardaste', onClick: () => setActiveTab('favoritos') },
+      { id: 'mi_taller', tone: 'emerald', icon: CalendarClock, title: 'Mis citas', description: 'Tus visitas a talleres', onClick: () => setActiveTab('mi_taller') },
+      { id: 'datos', tone: 'sky', icon: UserCog, title: 'Mis datos y perfil', description: 'Datos y direcciones', onClick: () => setActiveTab('datos') },
+      { id: 'soporte', tone: 'blue', icon: Headphones, title: 'Centro de ayuda', description: 'Dudas y reportes', onClick: () => navigate(ROUTES.support) },
     ];
   }, [isSeller, isWorkshop, planTallerActivo, setActiveTab, openFilteredTab, navigate]);
 
@@ -1964,10 +1964,6 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   overviewStats={overviewStats}
                   overviewActions={overviewActions}
                   recentActivities={recentActivities}
-                  ordersThisMonthTotal={ordersThisMonthTotal}
-                  ordersCount={orders?.length ?? 0}
-                  quoteSummary={quoteSummary}
-                  shippingOrdersCount={shippingOrdersCount}
                   onboardingSteps={onboardingSteps}
                   completedOnboardingCount={completedOnboardingCount}
                   onViewAllActivity={() => setActiveTab('pedidos')}

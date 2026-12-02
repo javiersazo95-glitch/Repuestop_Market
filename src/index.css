@@ -1026,8 +1026,9 @@ input, select, textarea {
 .profile-dashboard .quick-actions-grid-v2 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
 .profile-dashboard .quick-action-card-v2 { min-height: 78px; padding: 13px; gap: 11px; border-radius: 10px; background: #fff; }
 .profile-dashboard .action-v2-icon { width: 36px; height: 36px; border-radius: 10px; }
-.profile-dashboard .action-v2-body strong { font-size: 11.5px; }
-.profile-dashboard .action-v2-desc { font-size: 10px; }
+.profile-dashboard .action-v2-body strong { font-size: 13px; }
+.profile-dashboard .action-v2-desc { font-size: 11.5px; }
+.profile-dashboard .profile-overview-full { grid-column: 1 / -1; }
 .profile-dashboard .activity-feed-table { border-radius: 10px; }
 .profile-dashboard .activity-feed-header,
 .profile-dashboard .activity-feed-row { grid-template-columns: minmax(165px, 1fr) minmax(170px, 1.25fr) minmax(92px, .72fr); padding: 10px 13px; font-size: 11px; }

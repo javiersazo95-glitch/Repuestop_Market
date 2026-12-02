@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Clock, CreditCard, EyeOff, Gift, Loader2, ShieldCheck, Store } from 'lucide-react';
-import { acceptSellerAdhesionApi, activarTiendaApi, cambiarTarjetaTiendaApi, getActivacionTiendaApi, getDocumentoCobroTiendaApi, getSellerAdhesionPreviewApi } from '../services/api';
+import { acceptSellerAdhesionApi, activarTiendaApi, cambiarTarjetaTiendaApi, getActivacionTiendaApi, getDocumentoCobroTiendaApi, getSellerAdhesionPreviewApi, getStoreDocumentUrlApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
@@ -90,6 +90,23 @@ export default function ActivarTiendaPage() {
       const blob = await getSellerAdhesionPreviewApi(sellerId);
       window.open(URL.createObjectURL(blob), '_blank', 'noopener');
     } catch (err) {
+      setError(err?.message || 'No pudimos abrir el contrato. Intenta nuevamente.');
+    }
+    setAbriendoContrato(false);
+  };
+
+  /** Abre el contrato que la tienda nueva ya firmó, a mano antes de autorizar el cobro. */
+  const verContratoFirmado = async () => {
+    // La pestaña se abre antes de pedir el enlace: después del await el navegador la bloquea.
+    const pestana = window.open('', '_blank');
+    setAbriendoContrato(true);
+    setError('');
+    try {
+      const data = await getStoreDocumentUrlApi(sellerId, 'CONTRATO_ADHESION');
+      if (!data?.url) throw new Error('No se recibió un enlace para el contrato.');
+      if (pestana) { pestana.opener = null; pestana.location.href = data.url; } else { window.location.assign(data.url); }
+    } catch (err) {
+      pestana?.close();
       setError(err?.message || 'No pudimos abrir el contrato. Intenta nuevamente.');
     }
     setAbriendoContrato(false);
@@ -336,6 +353,10 @@ export default function ActivarTiendaPage() {
           : 'La primera mensualidad se cobra 30 días después de activar.'}
         {' '}Además, cada venta paga la tarifa de servicio y el costo de Flow, como indica tu contrato.
       </p>
+
+      <button type="button" className="at-enlace" onClick={verContratoFirmado} disabled={abriendoContrato}>
+        {abriendoContrato ? 'Abriendo…' : 'Leer el contrato'}
+      </button>
 
       <label className="at-acepto">
         <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} disabled={ocupado} />
