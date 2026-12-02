@@ -1267,3 +1267,6 @@ button.ad-meta-item:hover { color: var(--ads-primary); }
   .ads-main-head { padding-top: 2px; }
   .ads-main-head-text h2 { font-size: 21px; }
 }
+
+/* Enlace a los beneficios dentro de la tarjeta «Para talleres» (I14). */
+.ads-provider-beneficios { display: inline-block; margin-top: 0.7rem; color: inherit; font-size: 0.9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

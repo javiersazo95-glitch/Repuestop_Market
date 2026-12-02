@@ -1,5 +1,6 @@
 import { fetchApi } from './api';
 import { LEGAL_VERSION_CODE } from '../data/legalTexts';
+import { origenParaRegistro } from '../utils/origenVisita';
 
 /**
  * Cuenta y perfil del Taller automotriz: registro propio (rol TALLER), catalogo de servicios, servicio
@@ -11,6 +12,7 @@ export async function registerWorkshopApi(data) {
   return fetchApi('/auth/register/workshop', {
     method: 'POST',
     body: JSON.stringify({
+      ...origenParaRegistro(),
       responsibleName: String(data.responsibleName || '').trim(),
       workshopName: String(data.workshopName || '').trim(),
       taxId: String(data.taxId || '').trim(),

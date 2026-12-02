@@ -1,0 +1,4 @@
+/* Enlaces discretos a las páginas de beneficios desde los formularios de registro de tienda y de taller (I14). */
+.reg-ver-beneficios { max-width: 1120px; margin: 0 auto; padding: 0.8rem 1.25rem 0; text-align: right; font-size: 0.9rem; }
+.reg-ver-beneficios a, .taller-reg-beneficios { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.taller-reg-beneficios { display: inline-block; margin-top: 0.8rem; font-size: 0.9rem; }

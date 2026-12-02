@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle, ArrowLeft, BadgeCheck, Bike, CalendarCheck, Car, Check, CheckCircle2, CircleDot, Disc3, Eye, EyeOff, FileCheck2,
   Gauge, Lock, Mail, MapPin, PackageSearch, PaintBucket, PenLine, Search, ShieldCheck, Truck, UserPlus, UserRound,
   Warehouse, Wrench, Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import '../styles/registro-beneficios.css';
 import AddressAutocompleteInput from '../components/AddressAutocompleteInput';
 import { checkEmailAvailabilityApi, getComunasApi, getPaisesApi, getRegionesApi } from '../services/api';
 import { tomarGoogleParaTaller } from '../utils/googleIdToken';
@@ -196,6 +197,7 @@ export default function WorkshopRegisterPage() {
           ))}
         </ol>
         <p className="taller-reg-free"><ShieldCheck size={15} /> Registrarte es gratis. Tus datos están protegidos.</p>
+        <Link className="taller-reg-beneficios" to="/beneficios/talleres">Ver todos los beneficios</Link>
       </div>
     </aside>
   );

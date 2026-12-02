@@ -121,8 +121,8 @@ export default function HelpSidebar({ currentSlug = null }) {
       {reportType === HELP_ROLES.GUEST && (
         <section className="help-side-card help-side-note">
           <p>¿Quieres vender repuestos en RepuesTop? Crea tu tienda y publica tu inventario.</p>
-          <Link className="help-side-link" to={ROUTES.sellerRegister}>
-            Quiero vender <ChevronRight size={14} />
+          <Link className="help-side-link" to={ROUTES.benefitsStores}>
+            Ver cómo vender <ChevronRight size={14} />
           </Link>
         </section>
       )}

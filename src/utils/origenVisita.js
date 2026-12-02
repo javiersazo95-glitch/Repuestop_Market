@@ -9,6 +9,8 @@
 import { API_BASE_URL } from '../services/apiBaseUrl';
 
 const CLAVE = 'repuestop.origen-visita';
+// Lo mismo, completo, para anotarlo en el registro de una tienda o un taller (I14).
+const CLAVE_DATOS = 'repuestop.origen-visita-datos';
 
 // Marcas que agregan las plataformas al enlace de sus anuncios.
 const CLICS = [['ttclid', 'tiktok'], ['fbclid', 'facebook'], ['gclid', 'google'], ['igshid', 'instagram']];
@@ -73,6 +75,9 @@ export function registrarOrigenVisita() {
     const anterior = window.sessionStorage.getItem(CLAVE);
     if (anterior && (visita.via !== 'enlace' || anterior === marca)) return;
     window.sessionStorage.setItem(CLAVE, marca);
+    window.sessionStorage.setItem(CLAVE_DATOS, JSON.stringify({
+      origen: visita.origen, medio: visita.medio || '', campana: visita.campana || '',
+    }));
 
     const consulta = new URLSearchParams({ visita_origen: visita.origen });
     if (visita.via) consulta.set('visita_via', visita.via);
@@ -82,5 +87,22 @@ export function registrarOrigenVisita() {
       .catch(() => {});
   } catch {
     // Medir nunca puede impedir que la pagina cargue (modo privado estricto, por ejemplo).
+  }
+}
+
+/**
+ * Origen de la visita para enviarlo al registrar una tienda o un taller: de que anuncio llego, para medir
+ * cuantos registros trae cada publicidad. Sin datos personales; vacio si no se pudo medir.
+ */
+export function origenParaRegistro() {
+  try {
+    const datos = JSON.parse(window.sessionStorage.getItem(CLAVE_DATOS) || 'null');
+    if (!datos || !datos.origen) return {};
+    const resultado = { visitaOrigen: datos.origen };
+    if (datos.medio) resultado.visitaMedio = datos.medio;
+    if (datos.campana) resultado.visitaCampana = datos.campana;
+    return resultado;
+  } catch {
+    return {};
   }
 }

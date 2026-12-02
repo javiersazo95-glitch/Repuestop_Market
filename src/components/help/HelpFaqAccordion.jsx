@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useRemoteData } from '../../remoteConfig/hooks';
-import { conTarifas } from '../../utils/textoTarifas';
+import { textoFaq } from '../../utils/textoTarifas';
+import { usePlanComercial } from '../../hooks/usePlanComercial';
 
 /**
  * Acordeón de preguntas frecuentes. Reusa las clases `.support-faq-list` que ya
@@ -9,6 +10,7 @@ import { conTarifas } from '../../utils/textoTarifas';
  */
 export default function HelpFaqAccordion({ faqs = [], defaultOpen = 0 }) {
   useRemoteData(); // repinta los textos cuando llegan las tasas vigentes
+  const plan = usePlanComercial();
   const [openIndex, setOpenIndex] = useState(defaultOpen);
 
   if (!faqs.length) return null;
@@ -25,7 +27,7 @@ export default function HelpFaqAccordion({ faqs = [], defaultOpen = 0 }) {
             <strong>{faq.q}</strong>
             <ChevronDown />
           </button>
-          {openIndex === index && <p>{conTarifas(faq.a)}</p>}
+          {openIndex === index && <p>{textoFaq(faq, plan)}</p>}
         </article>
       ))}
     </div>

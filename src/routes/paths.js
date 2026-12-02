@@ -49,6 +49,10 @@ export const ROUTES = {
   workshopRegister: '/taller/registro',
   workshop: '/talleres/:workshopId',
   sellerRegister: '/vender',
+  // Beneficios por perfil: las paginas que se enlazan desde la publicidad de cada publico.
+  benefits: '/beneficios',
+  benefitsStores: '/beneficios/tiendas',
+  benefitsWorkshops: '/beneficios/talleres',
   // Activacion de la tienda con pago: aqui vuelve Flow (`?resultado=`) y a aqui lleva el correo de aprobacion.
   activateStore: '/activar-tienda',
   // Confirmacion de la baja del plan (publica: la sesion ya se cerro).

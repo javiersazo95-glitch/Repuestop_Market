@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { detectarOrigen, registrarOrigenVisita } from './origenVisita';
+import { detectarOrigen, origenParaRegistro, registrarOrigenVisita } from './origenVisita';
 
 const host = 'repuestop.cl';
 
@@ -68,6 +68,35 @@ describe('registro de la visita', () => {
     registrarOrigenVisita();
     expect(pedir).toHaveBeenCalledTimes(2);
     expect(pedir.mock.calls[1][0]).toContain('visita_origen=tiktok&visita_via=enlace&visita_campana=patente-1');
+  });
+
+  it('guarda el origen completo para anotarlo cuando la tienda o el taller se registra', () => {
+    preparar('?utm_source=tiktok&utm_medium=pagado&utm_campaign=tiendas-dic');
+    registrarOrigenVisita();
+    expect(origenParaRegistro()).toEqual({
+      visitaOrigen: 'tiktok', visitaMedio: 'pagado', visitaCampana: 'tiendas-dic',
+    });
+  });
+
+  it('una visita directa tambien se anota, sin medio ni campaña', () => {
+    preparar();
+    registrarOrigenVisita();
+    expect(origenParaRegistro()).toEqual({ visitaOrigen: 'directo' });
+  });
+
+  it('el origen del anuncio sigue valiendo si despues navega por el sitio sin marca', () => {
+    const { location } = preparar('?utm_source=tiktok&utm_campaign=talleres');
+    registrarOrigenVisita();
+    location.search = '';
+    registrarOrigenVisita();
+    expect(origenParaRegistro()).toEqual({ visitaOrigen: 'tiktok', visitaCampana: 'talleres' });
+  });
+
+  it('sin origen medido el registro va sin esos campos, y un fallo del navegador no lo rompe', () => {
+    preparar();
+    expect(origenParaRegistro()).toEqual({});
+    vi.stubGlobal('window', { get sessionStorage() { throw new Error('bloqueado'); } });
+    expect(origenParaRegistro()).toEqual({});
   });
 
   it('si no se puede guardar, la pagina sigue sin error', () => {

@@ -1,9 +1,10 @@
 import React from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import FounderRegistration from '../components/FounderRegistration';
 import { ROUTES } from '../routes/paths';
 import { seoTitleFor } from '../routes/seoPages';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
+import '../styles/registro-beneficios.css';
 
 export default function SellerRegisterPage() {
   useDocumentTitle(seoTitleFor(ROUTES.sellerRegister));
@@ -19,6 +20,7 @@ export default function SellerRegisterPage() {
 
   return (
     <div className="repuestop-about-page">
+      <p className="reg-ver-beneficios"><Link to={ROUTES.benefitsStores}>Ver los beneficios de vender en RepuesTop</Link></p>
       <FounderRegistration onBack={handleBack} />
     </div>
   );

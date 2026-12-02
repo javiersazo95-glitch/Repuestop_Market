@@ -23,6 +23,9 @@ const HelpAllFaqsView = lazy(() => import('../pages/help/HelpAllFaqsView'));
 const TermsPage = lazy(() => import('../pages/TermsPage'));
 const PrivacyPage = lazy(() => import('../pages/PrivacyPage'));
 const AboutPage = lazy(() => import('../pages/AboutPage'));
+const BeneficiosPage = lazy(() => import('../pages/BeneficiosPage'));
+const BeneficiosTiendasPage = lazy(() => import('../pages/BeneficiosTiendasPage'));
+const BeneficiosTalleresPage = lazy(() => import('../pages/BeneficiosTalleresPage'));
 const PlateSearchPage = lazy(() => import('../pages/PlateSearchPage'));
 const TalleresPage = lazy(() => import('../pages/TalleresPage'));
 const AuctionsPage = lazy(() => import('../pages/AuctionsPage'));
@@ -80,6 +83,9 @@ export default function AppRoutes() {
               {/* QR del taller: página pública de bienvenida con su código de invitación. */}
               <Route path={ROUTES.referral} element={<ReferralLandingPage />} />
               <Route path={ROUTES.about} element={<AboutPage />} />
+              <Route path={ROUTES.benefits} element={<BeneficiosPage />} />
+              <Route path={ROUTES.benefitsStores} element={<BeneficiosTiendasPage />} />
+              <Route path={ROUTES.benefitsWorkshops} element={<BeneficiosTalleresPage />} />
               {/* El carrito es público: un invitado tiene que poder revisarlo antes de
                   iniciar sesión. El checkout sí exige sesión. */}
               <Route path={ROUTES.cart} element={<CartPage />} />

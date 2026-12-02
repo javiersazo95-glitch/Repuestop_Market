@@ -1,4 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { ROUTES } from '../../routes/paths';
 import {
   Wrench, Plus, Search, RotateCcw, Loader2, WifiOff, AlertTriangle,
   RefreshCw, SlidersHorizontal, X, Car, MapPin, Settings, ArrowUpDown, ArrowRight,
@@ -841,6 +843,7 @@ export default function TalleresDirectoryView() {
             <button type="button" className="ads-provider-cta" onClick={handleMyWorkshopClick}>
               <Plus size={16} /> {isLoggedIn ? 'Ir a Mi taller' : 'Registra tu taller'}
             </button>
+            {!isLoggedIn && <Link className="ads-provider-beneficios" to={ROUTES.benefitsWorkshops}>Ver los beneficios para talleres</Link>}
 
             <div className="ads-provider-trust">
               <span><ShieldCheck size={13} /> Talleres verificados</span>

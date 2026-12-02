@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Clock, CreditCard, EyeOff, Gift, Loader2, ShieldCheck, Store } from 'lucide-react';
-import { activarTiendaApi, cambiarTarjetaTiendaApi, getActivacionTiendaApi, getDocumentoCobroTiendaApi } from '../services/api';
+import { acceptSellerAdhesionApi, activarTiendaApi, cambiarTarjetaTiendaApi, getActivacionTiendaApi, getDocumentoCobroTiendaApi, getSellerAdhesionPreviewApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
@@ -43,6 +43,8 @@ export default function ActivarTiendaPage() {
   const [ocupado, setOcupado] = useState(false);
   const [avisoPlan, setAvisoPlan] = useState('');
   const [abriendoDocumento, setAbriendoDocumento] = useState(null);
+  const [aceptaContrato, setAceptaContrato] = useState(false);
+  const [abriendoContrato, setAbriendoContrato] = useState(false);
   useDocumentTitle(datos && (datos.modelo === 'LEGADO' || !datos.pendienteActivacion) ? 'Mi plan' : 'Activa tu tienda');
   // Dias que la tienda sigue visible si un cobro mensual falla (parametro del mantenedor).
   const plazoDias = useParametro('tienda.suscripcion.plazo.dias', 7);
@@ -78,6 +80,38 @@ export default function ActivarTiendaPage() {
       await cargar();
     }
     setOcupado(false);
+  };
+
+  /** I8: abre el contrato actualizado (el PDF real del servidor) para leerlo antes de aceptarlo. */
+  const verContrato = async () => {
+    setAbriendoContrato(true);
+    setError('');
+    try {
+      const blob = await getSellerAdhesionPreviewApi(sellerId);
+      window.open(URL.createObjectURL(blob), '_blank', 'noopener');
+    } catch (err) {
+      setError(err?.message || 'No pudimos abrir el contrato. Intenta nuevamente.');
+    }
+    setAbriendoContrato(false);
+  };
+
+  /**
+   * Tienda actual (I8): acepta el contrato que dice que despues de su año paga y, con eso firmado,
+   * inscribe la tarjeta. Firmar y cobrar van juntos para que la aceptacion llegue justo cuando cambia algo.
+   */
+  const inscribirActual = async () => {
+    if (!datos.contratoActualFirmado) {
+      setOcupado(true);
+      setError('');
+      try {
+        await acceptSellerAdhesionApi(sellerId);
+      } catch (err) {
+        setError(err?.message || 'No pudimos registrar tu aceptación del contrato. Intenta nuevamente.');
+        setOcupado(false);
+        return;
+      }
+    }
+    await activar(true);
   };
 
   const alCambiarPlan = async (que) => {
@@ -170,7 +204,22 @@ export default function ActivarTiendaPage() {
         {datos.inscripcionAbierta && (
           <>
             {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-            <button type="button" className="at-boton at-boton-principal" onClick={() => activar(true)} disabled={ocupado}>
+            {!datos.contratoActualFirmado && (
+              <>
+                <button type="button" className="at-enlace" onClick={verContrato} disabled={abriendoContrato}>
+                  {abriendoContrato ? 'Abriendo…' : 'Leer el contrato actualizado'}
+                </button>
+                <label className="at-acepto">
+                  <input type="checkbox" checked={aceptaContrato} onChange={(e) => setAceptaContrato(e.target.checked)} disabled={ocupado} />
+                  <span>
+                    Acepto el contrato actualizado, que incluye la mensualidad de {montoCLP(plan.mensualidadMonto)}
+                    {terminado ? ' desde hoy' : ` desde el ${fechaLarga(datos.finGratis)}`} y su cobro automático.
+                  </span>
+                </label>
+              </>
+            )}
+            <button type="button" className="at-boton at-boton-principal" onClick={inscribirActual}
+              disabled={ocupado || (!datos.contratoActualFirmado && !aceptaContrato)}>
               {ocupado ? <Loader2 size={18} className="spin" /> : <CreditCard size={18} />}
               {resultado === 'pendiente' ? 'Revisar mi inscripción' : 'Inscribir mi tarjeta'}
             </button>

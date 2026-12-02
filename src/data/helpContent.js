@@ -175,6 +175,8 @@ export const HELP_CATEGORIES = [
       {
         q: '¿Cuánto me cobra RepuesTop por vender?',
         a: 'No hay un cargo fijo mensual: se descuenta una tarifa de servicio pareja de {tarifa} + IVA por cada venta concretada (sin tramos ni tope), más el costo de procesamiento de la pasarela Flow ({flow} + IVA). En el detalle de cada pedido puedes abrir "Ver cálculo de comisión" y revisar el desglose exacto de esa venta y el monto que te queda.',
+        // I8: con el plan encendido hay implementacion y mensualidad ademas de la tarifa por venta.
+        aPlan: 'Tu plan tiene una implementación única de {implementacion} y una mensualidad de {mensualidad} (IVA incluido), que se cobra automáticamente a tu tarjeta; las primeras {cupo} tiendas no pagan mensualidad durante {meses} meses. Además, se descuenta una tarifa de servicio pareja de {tarifa} + IVA por cada venta concretada (sin tramos ni tope), más el costo de la pasarela Flow ({flow} + IVA). Si un cobro mensual falla, tienes {plazo} días para ponerte al día antes de que tu tienda deje de mostrarse. Ves cada cobro y su factura en «Mi plan».',
         roles: [HELP_ROLES.SELLER],
         topicId: 'seller-orders',
       },

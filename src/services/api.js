@@ -1,5 +1,6 @@
 import { LEGAL_VERSION_CODE } from '../data/legalTexts';
 import { compressImageFile } from '../utils/imageCompression';
+import { origenParaRegistro } from '../utils/origenVisita';
 // La URL base vive en un modulo aparte porque founderApi.ts tambien la necesita y antes
 // cada uno resolvia la suya, con fallbacks que apuntaban a ambientes distintos.
 import { API_BASE_URL, apiOrigin } from './apiBaseUrl';
@@ -299,6 +300,7 @@ export async function registerSellerApi(sellerData) {
   return fetchApi('/auth/register/seller', {
     method: 'POST',
     body: JSON.stringify({
+      ...origenParaRegistro(),
       email: sellerData.email.trim(),
       password: sellerData.password,
       userName: sellerData.userName || sellerData.nombreTienda,
@@ -1538,6 +1540,11 @@ export async function pedirGarantiaTiendaApi(sellerId, motivo) {
 }
 
 /** Pagina de Flow para reemplazar la tarjeta de la mensualidad. */
+/** Plan comercial vigente (I8): con el modelo apagado responde modeloActivo=false y los textos no cambian. */
+export async function getPlanComercialPublicoApi() {
+  return fetchApi('/config/plan-comercial', { method: 'GET' });
+}
+
 /** Guia de inicio de la tienda (I10): los pasos para dejarla lista y cuales lleva completos. */
 export async function getGuiaInicioTiendaApi(sellerId) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/guia-inicio`, { method: 'GET' });
