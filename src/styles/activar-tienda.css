@@ -97,29 +97,57 @@
   .at-act-aviso:not(:empty) { padding-left: 1.15rem; padding-right: 1.15rem; }
 }
 
-/* Mi plan (tienda activada): datos, cobros y acciones bajo la misma cabecera. */
+/* Mi plan (tienda activada): cabecera a todo el ancho, cobros a la izquierda y el plan a la derecha. */
 .at-rev-pasos.at-act-pasos > li.hecho .at-rev-marca { color: #fff; }
-.at-plan-datos { margin: 0; padding: 0.4rem 1.75rem 0; }
-.at-rev-cabecera + .at-act-aviso:empty + .at-plan-datos { padding-top: 1rem; }
+.at-plan { width: 100%; max-width: 1200px; align-self: flex-start; display: grid; gap: 1rem; color: #0f172a; }
+.at-plan-cabecera { border-radius: 18px; }
+.at-plan-aviso { margin: 0; }
+.at-plan-caja { border: 1px solid #dbe3ef; border-radius: 18px; background: #fff; }
+.at-rev-pasos.at-plan-pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; padding-top: 1.25rem; padding-bottom: 0; }
+.at-rev-pasos.at-plan-pasos > li::before { display: none; }
+.at-plan-columnas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: stretch; }
+.at-plan-cobros, .at-plan-resumen { display: flex; flex-direction: column; padding: 1.25rem 1.5rem; }
+.at-plan-cobros h2, .at-plan-resumen h2 { margin: 0 0 0.4rem; font-size: 1rem; }
+.at-plan-vacio { margin: 0; color: #64748b; font-size: 0.92rem; }
+.at-plan-cobros ul { margin: 0; padding: 0; list-style: none; }
+.at-plan-cobros li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr) 90px 90px minmax(0, 1.4fr); align-items: center; gap: 0.75rem; min-height: 48px; border-top: 1px solid #eef2f7; font-size: 0.92rem; }
+.at-plan-cobros li:first-child { border-top: 0; }
+.at-cobro-fecha, .at-cobro-documento { font-size: 0.85rem; color: #64748b; }
+.at-cobro-documento { text-align: right; }
+.at-cobro-documento .at-enlace { padding: 0; }
+.at-cobro-monto { text-align: right; font-variant-numeric: tabular-nums; }
+.at-plan-estado { justify-self: start; padding: 0.1rem 0.55rem; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.at-plan-estado.pagado { background: #dcfce7; color: #166534; }
+.at-plan-estado.impago { background: #fee2e2; color: #991b1b; }
+.at-plan-paginas { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; padding-top: 0.5rem; font-size: 0.85rem; color: #475569; }
+.at-plan-paginas button { display: inline-flex; padding: 0.3rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; cursor: pointer; }
+.at-plan-paginas button:disabled { opacity: 0.4; cursor: default; }
+.at-plan-pagar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 1rem 1.5rem; }
+.at-plan-pagar p { display: grid; margin: 0; font-size: 0.9rem; color: #475569; }
+.at-plan-pagar strong { font-size: 1.4rem; color: #071b45; font-variant-numeric: tabular-nums; }
+.at-plan-pagar .at-boton { min-width: 220px; }
+.at-plan-datos { margin: 0; }
 .at-plan-datos > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid #eef2f7; font-size: 0.95rem; }
 .at-plan-datos > div:first-child { border-top: 0; }
 .at-plan-datos dt { color: #475569; }
 .at-plan-datos dd { margin: 0; font-weight: 700; text-align: right; }
-.at-plan-cambiar { display: flex; align-items: center; gap: 0.4rem; margin: 0 1.75rem 0.9rem auto; padding-right: 0; font-weight: 700; color: #0052cc; text-decoration: none; width: max-content; }
-.at-plan-cobros { padding: 1.1rem 1.75rem; border-top: 1px solid #eef2f7; }
-.at-plan-cobros h2 { margin: 0 0 0.3rem; font-size: 1rem; }
-.at-plan-cobros ul { margin: 0; padding: 0; list-style: none; }
-.at-plan-cobros li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid #eef2f7; }
-.at-plan-cobros li:first-child { border-top: 0; }
-.at-plan-cobros li > div { display: grid; gap: 0.15rem; align-content: start; font-size: 0.92rem; }
-.at-plan-cobros li span { font-size: 0.85rem; color: #64748b; }
-.at-plan-cobros li .at-enlace { padding: 0; }
-.at-plan-cobros .at-plan-monto { justify-items: end; font-variant-numeric: tabular-nums; }
-.at-plan-cobros .at-plan-monto .at-plan-estado { padding: 0.1rem 0.55rem; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 0.78rem; font-weight: 700; }
-.at-plan-cobros .at-plan-monto .at-plan-estado.pagado { background: #dcfce7; color: #166534; }
-.at-plan-cobros .at-plan-monto .at-plan-estado.impago { background: #fee2e2; color: #991b1b; }
-.at-act-pie .at-boton-baja { margin-top: 0; }
-@media (max-width: 640px) {
-  .at-plan-datos, .at-plan-cobros { padding-left: 1.15rem; padding-right: 1.15rem; }
-  .at-plan-cambiar { margin-right: 1.15rem; }
+.at-plan-cambiar { display: flex; align-items: center; gap: 0.4rem; align-self: flex-end; padding-right: 0; font-weight: 700; color: #0052cc; text-decoration: none; }
+.at-plan-acciones { display: grid; gap: 0.75rem; margin-top: auto; padding-top: 1rem; border-top: 1px solid #eef2f7; }
+.at-plan-acciones .at-aviso { margin: 0; }
+.at-plan-perfil { justify-self: start; font-weight: 700; font-size: 0.92rem; color: #0052cc; text-decoration: none; }
+/* La baja queda a la vista pero sin competir con el pago: enlace gris; el rojo aparece al confirmar. */
+.at-plan-acciones .at-boton-baja { justify-self: start; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: #64748b; font-size: 0.85rem; font-weight: 400; text-decoration: underline; }
+.at-plan-acciones .at-boton-baja:hover:not(:disabled) { background: none; color: #b91c1c; }
+@media (max-width: 860px) {
+  .at-plan-columnas, .at-rev-pasos.at-plan-pasos { grid-template-columns: minmax(0, 1fr); }
+  .at-plan-cobros, .at-plan-resumen, .at-plan-pagar { padding: 1.1rem 1.15rem; }
+  .at-plan-cobros li { grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.75rem; padding: 0.7rem 0; }
+  .at-cobro-fecha { grid-column: 1; grid-row: 2; }
+  .at-cobro-monto { grid-column: 2; grid-row: 1; }
+  .at-plan-cobros li .at-plan-estado { grid-column: 2; grid-row: 2; justify-self: end; }
+  .at-cobro-documento { grid-column: 1 / -1; text-align: left; }
+  .at-cobro-documento:empty { display: none; }
+  .at-plan-pagar .at-boton { width: 100%; }
+  /* En celular el pago queda fijo al pie mientras se recorre la pagina. */
+  .at-plan-pagar { position: sticky; bottom: 0; box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08); }
 }

@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, CreditCard, Loader2 } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, CreditCard, Loader2 } from 'lucide-react';
 import { ROUTES } from '../routes/paths';
 import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../utils/activacionTienda';
 import MiPlanBaja from './MiPlanBaja';
+
+/** Cobros por pagina: con 4 la tarjeta «Tus cobros» queda a la altura de «Tu plan». */
+export const COBROS_POR_PAGINA = 4;
 
 /**
  * Plan de una tienda ya activada («Mi plan»): en qué estado está, cuándo es el próximo cobro, la
@@ -24,6 +27,13 @@ export default function MiPlanActivo({
   const enPrueba = !sinCobros && datos.estadoSuscripcion === 'PRUEBA' && Boolean(datos.primerCobro);
   const diasGratis = enPrueba ? diasHasta(datos.primerCobro) : 0;
   const historial = historialCobros(datos.cobros);
+  const [pagina, setPagina] = useState(0);
+  const paginas = Math.max(1, Math.ceil(historial.length / COBROS_POR_PAGINA));
+  const paginaActual = Math.min(pagina, paginas - 1);
+  const visibles = historial.slice(paginaActual * COBROS_POR_PAGINA, (paginaActual + 1) * COBROS_POR_PAGINA);
+  const porPagar = historial.filter((c) => c.estado === 'Sin pagar');
+  const hayPago = impaga && Boolean(datos.pagoPendienteUrl);
+  const tarjeta = datos.tarjetaTipo === 'AmericanExpress' ? 'Amex' : datos.tarjetaTipo;
 
   const titulo = impaga ? 'Tienes una mensualidad pendiente'
     : baja ? 'Mi plan'
@@ -37,17 +47,17 @@ export default function MiPlanActivo({
 
   return (
     <main className="at-pagina">
-      <section className="at-rev">
-        <header className="at-rev-cabecera">
+      <section className="at-plan">
+        <header className="at-rev-cabecera at-plan-cabecera">
           {tienda && <p className="at-rev-tienda">{tienda}</p>}
           <h1>{titulo}</h1>
           <p role="status">{estado}</p>
         </header>
 
-        <div className="at-act-aviso">{aviso && <p className="at-aviso" role="status">{aviso}</p>}</div>
+        {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
 
         {enPrueba && (
-          <ol className="at-rev-pasos at-act-pasos">
+          <ol className="at-rev-pasos at-act-pasos at-plan-caja at-plan-pasos">
             <li className="hecho">
               <span className="at-rev-marca"><Check size={14} aria-label="Listo" /></span>
               <h2>Tienda activada</h2>
@@ -64,54 +74,75 @@ export default function MiPlanActivo({
           </ol>
         )}
 
-        <dl className="at-plan-datos">
-          <div><dt>Plan</dt><dd>{plan.nombre}</dd></div>
-          {!sinCobros && !enPrueba && <div><dt>Mensualidad</dt><dd>{montoCLP(plan.mensualidadMonto)}</dd></div>}
-          {datos.tarjetaUltimos4 && <div><dt>Tarjeta</dt><dd>{datos.tarjetaTipo} terminada en {datos.tarjetaUltimos4}</dd></div>}
-        </dl>
-        {!sinCobros && (
-          <button type="button" className="at-enlace at-plan-cambiar" onClick={onCambiarTarjeta} disabled={ocupado}>
-            {ocupado ? <Loader2 size={16} className="spin" /> : <CreditCard size={16} aria-hidden="true" />}
-            Cambiar tarjeta
-          </button>
-        )}
-
-        {historial.length > 0 && (
-          <section className="at-plan-cobros">
+        <div className="at-plan-columnas">
+          <section className="at-plan-caja at-plan-cobros">
             <h2>Tus cobros</h2>
-            <ul>
-              {historial.map((c) => (
-                <li key={c.clave}>
-                  <div>
-                    <strong>{c.concepto}</strong>
-                    {c.fecha && <span>{c.fecha}</span>}
-                    {c.documento && (
-                      <span>
-                        {c.documento}{' '}
-                        <button type="button" className="at-enlace" onClick={() => onVerDocumento(c.id)} disabled={abriendoDocumento === c.id}>
-                          {abriendoDocumento === c.id ? 'Abriendo…' : 'Ver'}
-                        </button>
-                      </span>
-                    )}
-                  </div>
-                  <div className="at-plan-monto">
-                    <strong>{c.monto}</strong>
+            {historial.length === 0 && <p className="at-plan-vacio">Todavía no tienes cobros.</p>}
+            {historial.length > 0 && (
+              <ul>
+                {visibles.map((c) => (
+                  <li key={c.clave}>
+                    <strong className="at-cobro-concepto">{c.concepto}</strong>
+                    <span className="at-cobro-fecha">{c.fecha}</span>
+                    <strong className="at-cobro-monto">{c.monto}</strong>
                     <span className={`at-plan-estado ${c.estado === 'Pagado' ? 'pagado' : c.estado === 'Sin pagar' ? 'impago' : ''}`}>{c.estado}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                    <span className="at-cobro-documento">
+                      {c.documento && (
+                        <>
+                          {c.documento}{' '}
+                          <button type="button" className="at-enlace" onClick={() => onVerDocumento(c.id)} disabled={abriendoDocumento === c.id}>
+                            {abriendoDocumento === c.id ? 'Abriendo…' : 'Ver'}
+                          </button>
+                        </>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {paginas > 1 && (
+              <nav className="at-plan-paginas" aria-label="Páginas de cobros">
+                <button type="button" aria-label="Cobros más nuevos" disabled={paginaActual === 0} onClick={() => setPagina(paginaActual - 1)}>
+                  <ChevronLeft size={16} aria-hidden="true" />
+                </button>
+                <span>{paginaActual + 1} de {paginas}</span>
+                <button type="button" aria-label="Cobros anteriores" disabled={paginaActual === paginas - 1} onClick={() => setPagina(paginaActual + 1)}>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              </nav>
+            )}
           </section>
-        )}
 
-        <footer className="at-act-pie">
-          {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-          {impaga && datos.pagoPendienteUrl && (
+          <aside className="at-plan-caja at-plan-resumen">
+            <h2>Tu plan</h2>
+            <dl className="at-plan-datos">
+              <div><dt>Plan</dt><dd>{plan.nombre}</dd></div>
+              {!sinCobros && !enPrueba && <div><dt>Mensualidad</dt><dd>{montoCLP(plan.mensualidadMonto)}</dd></div>}
+              {datos.tarjetaUltimos4 && <div><dt>Tarjeta</dt><dd>{tarjeta} •••• {datos.tarjetaUltimos4}</dd></div>}
+            </dl>
+            {!sinCobros && (
+              <button type="button" className="at-enlace at-plan-cambiar" onClick={onCambiarTarjeta} disabled={ocupado}>
+                {ocupado ? <Loader2 size={16} className="spin" /> : <CreditCard size={16} aria-hidden="true" />}
+                Cambiar tarjeta
+              </button>
+            )}
+            <div className="at-plan-acciones">
+              {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
+              <Link className="at-plan-perfil" to={ROUTES.profile}>Ir a mi perfil</Link>
+              <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />
+            </div>
+          </aside>
+        </div>
+
+        {hayPago && (
+          <div className="at-plan-caja at-plan-pagar">
+            <p>
+              Total pendiente
+              {porPagar.length === 1 && <strong>{porPagar[0].monto}</strong>}
+            </p>
             <a className="at-boton at-boton-principal" href={datos.pagoPendienteUrl}>Pagar ahora</a>
-          )}
-          <Link className={`at-boton ${impaga ? 'at-boton-secundario' : 'at-boton-principal'}`} to={ROUTES.profile}>Ir a mi perfil</Link>
-          <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />
-        </footer>
+          </div>
+        )}
       </section>
     </main>
   );
