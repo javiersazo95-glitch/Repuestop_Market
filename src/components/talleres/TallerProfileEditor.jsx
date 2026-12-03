@@ -11,6 +11,7 @@ import { toMediaPath, updateAutomotiveServiceHoursApi, updateAutomotiveServiceLo
 import { getAgendaConfigs } from '../../services/agendaConfigsStorage';
 import { PRINCIPAL_AGENDA_ID } from '../../data/agendaConfig';
 import { hoursFromRecord, toWorkshopHoursPayload, workshopHoursMissing } from '../../data/workshopHours';
+import { useParametro } from '../../remoteConfig/hooks';
 import ConfirmDialog from '../ConfirmDialog';
 import EditDialog from './EditDialog';
 import PrincipalAgendaCard from './PrincipalAgendaCard';
@@ -90,6 +91,7 @@ export default function TallerProfileEditor({ record, businessName, hasAgenda, o
   const [taller, setTaller] = useState(null);
   const [infoData, setInfoData] = useState(null);
   const [bookingStatus, setBookingStatus] = useState(null);
+  const planActivo = useParametro('taller.plan.activo', false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(null); // 'cover' | 'logo' | 'gallery' | 'flags'
@@ -135,6 +137,12 @@ export default function TallerProfileEditor({ record, businessName, hasAgenda, o
   const info = infoData?.info || {};
   const whatsapp = whatsappDigits(taller);
   const isPublished = services.length > 0;
+  // Con servicios no basta: al buscador solo entra con el plan (o el servicio de agendamiento) al dia.
+  const enBuscador = isPublished && Boolean(bookingStatus?.activo);
+  const visibilidad = !isPublished ? 'Aún no visible: agrega un servicio'
+    : !bookingStatus ? ''
+      : enBuscador ? 'Visible en talleres y servicios'
+        : `Aún no visible: activa ${planActivo ? 'tu plan' : 'el agendamiento'}`;
 
   // Guarda un cambio directo (foto o interruptor) y deja el perfil como lo devolvio el backend.
   const run = async (kind, action) => {
@@ -314,9 +322,8 @@ export default function TallerProfileEditor({ record, businessName, hasAgenda, o
           </div>
           <div className="taller-editor__who-text">
             <strong>{name}</strong>
-            <span className={isPublished ? 'is-on' : ''}>
-              {isPublished ? 'Visible en talleres y servicios' : 'Aún no visible: agrega un servicio'}
-              {taller?.commune ? ` · ${taller.commune}` : ''}
+            <span className={enBuscador ? 'is-on' : ''}>
+              {[visibilidad, taller?.commune].filter(Boolean).join(' · ')}
             </span>
           </div>
         </div>
