@@ -102,13 +102,3 @@
 .taller-profile .ad-detail-main > * { margin-top: 0; margin-bottom: 0; }
 
 /* Plan del taller (I16): filas de condiciones, aceptación, tarjeta y cobros. */
-.taller-plan__filas { margin: 0; border-top: 1px solid var(--ft-border, #e2e8f0); border-bottom: 1px solid var(--ft-border, #e2e8f0); }
-.taller-plan__filas > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; font-size: 14px; }
-.taller-plan__filas > div + div { border-top: 1px solid var(--ft-border, #e2e8f0); }
-.taller-plan__filas dt { margin: 0; }
-.taller-plan__filas dd { margin: 0; font-weight: 700; text-align: right; }
-.taller-plan__acepto { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
-.taller-plan__acepto input { margin-top: 3px; }
-.taller-plan__tarjeta { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; border-top: 1px solid var(--ft-border, #e2e8f0); padding-top: 10px; }
-.taller-plan__cobros { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
-.taller-plan__cobros li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
