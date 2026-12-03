@@ -193,7 +193,6 @@ const ORDEN_CAMPOS: (keyof FormState)[] = [
 
 export default function FounderRegistration({ onBack }: { onBack: () => void }) {
   useRemoteData(); // repinta los textos cuando llegan las tasas vigentes
-  const plan = usePlanComercial(); // con el plan encendido el registro dice cuanto cuesta
   // Esta pantalla autentica con su propio cliente (`founderApi`); la sesion se le pasa al
   // contexto para que el resto del sitio -`/perfil`, el header- la vea sin recargar.
   // (El contexto es JS y nace de `createContext(null)`: TS lo infiere `never`.)
@@ -653,11 +652,6 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
             Completa tu registro y sigue las 4 fases para activar tu tienda con beneficios de fundador:
             tarifa de servicio RepuesTop 0% (gratis) durante tu primer mes de marcha blanca (primeras 100 tiendas aprobadas), distintivo oficial y mayor visibilidad. Después: {standardRateLabel()} + IVA por venta; el costo de Flow se mantiene.
           </p>
-          {plan && (
-            <p className="founder-reg-plan">
-              {conPlan('Plan de tu tienda: implementación de {implementacion} una sola vez y {mensualidad} al mes, con IVA incluido. Las primeras {cupo} tiendas no pagan la mensualidad durante {meses} meses. Pagas al activar, cuando tu tienda esté aprobada.', plan)}
-            </p>
-          )}
           <Timeline activePhase={activePhase} />
 
           {activePhase === 0 && !blocked && (
@@ -815,6 +809,7 @@ type RegFormProps = {
 };
 
 function RegistrationForm(p: RegFormProps) {
+  const plan = usePlanComercial(); // con el plan encendido el registro dice cuanto cuesta
   const { form, errors, update, touch, referralStatus, referralAlias, onReferralBlur } = p;
   // Mensaje verde cuando el campo quedó bien, como en el registro del comprador.
   const ok = (key: keyof FormState, message: string) =>
@@ -1051,6 +1046,13 @@ function RegistrationForm(p: RegFormProps) {
           onBrandsChange={p.onSpecialistBrandsChange}
         />
       </Field>
+
+      {/* El costo se lee junto a la aceptacion, antes de crear la cuenta. */}
+      {plan && (
+        <p className="founder-reg-plan">
+          {conPlan('Plan de tu tienda: implementación de {implementacion} una sola vez y {mensualidad} al mes, con IVA incluido. Las primeras {cupo} tiendas no pagan la mensualidad durante {meses} meses. Pagas al activar, cuando tu tienda esté aprobada.', plan)}
+        </p>
+      )}
 
       <div className="founder-reg-terms">
         <input id="acceptsTerms" type="checkbox" checked={form.acceptsTerms}
