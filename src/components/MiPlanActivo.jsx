@@ -34,16 +34,18 @@ export default function MiPlanActivo({
   const porPagar = historial.filter((c) => c.estado === 'Sin pagar');
   const hayPago = impaga && Boolean(datos.pagoPendienteUrl);
   const tarjeta = datos.tarjetaTipo === 'AmericanExpress' ? 'Amex' : datos.tarjetaTipo;
+  // La tienda actual ya vendía: al inscribir su tarjeta no «se activa».
+  const actual = datos.modelo === 'LEGADO';
 
   const titulo = impaga ? 'Tienes una mensualidad pendiente'
     : baja ? 'Mi plan'
       : pausada ? 'Tu mensualidad está en pausa'
-        : recien ? '¡Tu tienda está activa!' : 'Mi plan';
+        : recien ? (actual ? 'Tu tarjeta quedó inscrita' : '¡Tu tienda está activa!') : 'Mi plan';
   const estado = conPlazo ? `Tienes hasta el ${fechaLarga(datos.plazoHasta)} para pagar. Mientras tanto tu tienda se sigue viendo.`
     : impaga ? 'Tu tienda dejó de mostrarse en RepuesTop. Vuelve a verse apenas se pague; los pedidos que ya te pagaron siguen en curso.'
       : baja ? 'Pediste la baja de tu plan.'
         : pausada ? 'Mientras tu cuenta esté desactivada o suspendida no se te cobra la mensualidad. El cobro se reanuda solo cuando tu cuenta vuelve.'
-          : 'Ya se ve en RepuesTop y puede vender.';
+          : recien && actual && enPrueba ? '' : 'Ya se ve en RepuesTop y puede vender.';
 
   return (
     <main className="at-pagina">
@@ -51,7 +53,7 @@ export default function MiPlanActivo({
         <header className="at-rev-cabecera at-plan-cabecera">
           {tienda && <p className="at-rev-tienda">{tienda}</p>}
           <h1>{titulo}</h1>
-          <p role="status">{estado}</p>
+          {estado && <p role="status">{estado}</p>}
         </header>
 
         {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
@@ -60,7 +62,7 @@ export default function MiPlanActivo({
           <ol className="at-rev-pasos at-act-pasos at-plan-caja at-plan-pasos">
             <li className="hecho">
               <span className="at-rev-marca"><Check size={14} aria-label="Listo" /></span>
-              <h2>Tienda activada</h2>
+              <h2>{actual ? 'Tienda activa' : 'Tienda activada'}</h2>
             </li>
             <li className="actual" aria-current="step">
               <span className="at-rev-marca" />
