@@ -156,6 +156,8 @@
   font-size: 12.5px;
   color: var(--ads-muted);
 }
+.taller-card__body > .taller-rating { align-self: flex-start; margin-top: -4px; }
+.taller-card__body > .taller-rating b { font-weight: 800; }
 .taller-card__where svg { flex-shrink: 0; }
 .taller-card__where span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
