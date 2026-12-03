@@ -11,6 +11,8 @@ const PRECIO_MAX = 500000;
 const PRECIO_PASO = 5000;
 const PRECIO_INICIAL = 100000;
 
+const textoMeses = (n) => (Number(n) === 1 ? '1 mes' : `${n} meses`);
+
 /**
  * Lo que queda de una venta después de las tarifas, con las tasas vigentes. Es lo único interactivo de la
  * página: el vendedor mueve el precio y ve su número, que es la pregunta que se hace antes de registrarse.
@@ -55,7 +57,7 @@ function PanelTiendas() {
         {plan ? (
           <ul className="bn-costos">
             <li><strong>{montoCLP(plan.implementacion)}</strong> de implementación, una sola vez.</li>
-            <li><strong>{montoCLP(plan.mensualidad)}</strong> al mes. Las primeras {plan.cupoMesesGratis} tiendas no la pagan durante {plan.mesesGratis} meses.</li>
+            <li><strong>{montoCLP(plan.mensualidad)}</strong> al mes. Las primeras {plan.cupoMesesGratis} tiendas no la pagan durante {textoMeses(plan.mesesGratis)}.</li>
             <li>Más la tarifa de servicio de cada venta. Todos los montos del plan incluyen IVA.</li>
           </ul>
         ) : (
@@ -81,7 +83,7 @@ function PanelTalleres() {
         <h2 id="bn-costo">Una mensualidad, sin comisión por tus trabajos</h2>
         <ul className="bn-costos">
           <li>{inscripcion > 0 ? <><strong>{montoCLP(inscripcion)}</strong> de inscripción.</> : <>Inscribirte <strong>no tiene costo</strong>.</>}</li>
-          {meses > 0 && cupo > 0 && <li>Los primeros {cupo} talleres no pagan mensualidad durante {meses} meses.</li>}
+          {meses > 0 && cupo > 0 && <li>Los primeros {cupo} talleres no pagan mensualidad durante {textoMeses(meses)}.</li>}
           <li>El servicio lo cobras tú, directo al cliente.</li>
         </ul>
       </div>
