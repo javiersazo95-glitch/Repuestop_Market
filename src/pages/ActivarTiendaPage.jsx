@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Clock, CreditCard, EyeOff, Gift, Loader2, ShieldCheck, Store } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Clock, CreditCard, EyeOff, Gift, Loader2, Store } from 'lucide-react';
 import { acceptSellerAdhesionApi, activarTiendaApi, cambiarTarjetaTiendaApi, getActivacionTiendaApi, getDocumentoCobroTiendaApi, getSellerAdhesionPreviewApi, getStoreDocumentUrlApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
 import { montoCLP, fechaLarga, diasHasta, historialCobros, tiempoRestante, textoRestante } from '../utils/activacionTienda';
 import MiPlanBaja from '../components/MiPlanBaja';
+import RevisionTienda from '../components/RevisionTienda';
 import { useParametro } from '../remoteConfig/hooks';
 import '../styles/activar-tienda.css';
 
@@ -324,10 +325,8 @@ export default function ActivarTiendaPage() {
   }
   if (!datos.aprobada) {
     return (
-      <Tarjeta icono={ShieldCheck} titulo="Estamos revisando tu tienda">
-        <p>Podrás activarla cuando aprobemos tus documentos. Te avisaremos por correo.</p>
-        <Link className="at-boton at-boton-principal" to={ROUTES.profile}>Ir a mi perfil</Link>
-      </Tarjeta>
+      <RevisionTienda sellerId={sellerId} tienda={user?.storeName} correo={user?.email}
+        plan={datos.plan} dentroCupo={datos.dentroCupo} />
     );
   }
 

@@ -47,3 +47,31 @@
   .at-montos dd { text-align: left; }
   .at-banner .at-boton { width: 100%; }
 }
+
+/* Tienda en revision: cabecera de la marca y el recorrido de la postulacion como una sola linea. */
+.at-rev { width: 100%; max-width: 560px; align-self: flex-start; border: 1px solid #dbe3ef; border-radius: 18px; overflow: hidden; background: #fff; color: #0f172a; }
+.at-rev-cabecera { padding: 1.6rem 1.75rem; background: #071b45; color: #fff; }
+.at-rev-cabecera h1 { margin: 0 0 0.5rem; font-size: 1.45rem; line-height: 1.2; color: #fff; }
+.at-rev-cabecera p { margin: 0; line-height: 1.55; color: rgba(255, 255, 255, 0.82); }
+.at-rev-cabecera strong { color: #fff; overflow-wrap: anywhere; }
+.at-rev-cabecera .at-rev-tienda { margin-bottom: 0.9rem; font-weight: 700; font-size: 0.9rem; color: #ffd558; }
+.at-rev-pasos { margin: 0; padding: 1.5rem 1.75rem 0.4rem; list-style: none; }
+.at-rev-pasos > li { position: relative; padding: 0 0 1.35rem 2.5rem; }
+.at-rev-pasos > li::before { content: ''; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: #dbe3ef; }
+.at-rev-pasos > li.hecho::before { background: #0066ff; }
+.at-rev-pasos > li:last-child::before { display: none; }
+.at-rev-marca { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #cbd5e1; border-radius: 50%; background: #fff; }
+.at-rev-pasos > li.hecho .at-rev-marca { border-color: #0066ff; background: #0066ff; color: #fff; }
+.at-rev-pasos > li.actual .at-rev-marca { border: 7px solid #0066ff; box-shadow: 0 0 0 5px #e8f1ff; }
+.at-rev-pasos h2 { margin: 0; font-size: 1rem; line-height: 24px; }
+.at-rev-pasos > li:not(.hecho):not(.actual) h2 { color: #64748b; }
+.at-rev-pasos p { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.5; color: #475569; }
+.at-rev-pasos summary { margin-top: 0.3rem; font-size: 0.9rem; font-weight: 700; color: #0052cc; cursor: pointer; }
+.at-rev-pasos details ul { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: 0.88rem; line-height: 1.7; color: #475569; }
+.at-rev-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 1.75rem 1.5rem; border-top: 1px solid #eef2f7; }
+.at-rev-ayuda { font-size: 0.92rem; color: #475569; text-decoration: underline; }
+@media (max-width: 640px) {
+  .at-rev-cabecera, .at-rev-pasos, .at-rev-pie { padding-left: 1.15rem; padding-right: 1.15rem; }
+  .at-rev-cabecera h1 { font-size: 1.25rem; }
+  .at-rev-pie .at-boton { width: 100%; }
+}
