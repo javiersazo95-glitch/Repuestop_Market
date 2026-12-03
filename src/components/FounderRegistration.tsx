@@ -32,6 +32,8 @@ import {
 // acepto, y con dos fuentes la constancia apunta a un documento que no es el que se mostro.
 import { VENDEDOR_TERMS, PRIVACIDAD_POLICY, LEGAL_VERSION_CODE, DECLARACION_IVA_TEXTO } from '../data/legalTexts';
 import SocialLinksFields from './SocialLinksFields';
+import { conPlan } from '../utils/textoTarifas';
+import { usePlanComercial } from '../hooks/usePlanComercial';
 import {
   EMPTY_SOCIAL_LINKS,
   socialLinksFromVerification,
@@ -191,6 +193,7 @@ const ORDEN_CAMPOS: (keyof FormState)[] = [
 
 export default function FounderRegistration({ onBack }: { onBack: () => void }) {
   useRemoteData(); // repinta los textos cuando llegan las tasas vigentes
+  const plan = usePlanComercial(); // con el plan encendido el registro dice cuanto cuesta
   // Esta pantalla autentica con su propio cliente (`founderApi`); la sesion se le pasa al
   // contexto para que el resto del sitio -`/perfil`, el header- la vea sin recargar.
   // (El contexto es JS y nace de `createContext(null)`: TS lo infiere `never`.)
@@ -650,6 +653,11 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
             Completa tu registro y sigue las 4 fases para activar tu tienda con beneficios de fundador:
             tarifa de servicio RepuesTop 0% (gratis) durante tu primer mes de marcha blanca (primeras 100 tiendas aprobadas), distintivo oficial y mayor visibilidad. Después: {standardRateLabel()} + IVA por venta; el costo de Flow se mantiene.
           </p>
+          {plan && (
+            <p className="founder-reg-plan">
+              {conPlan('Plan de tu tienda: implementación de {implementacion} una sola vez y {mensualidad} al mes, con IVA incluido. Las primeras {cupo} tiendas no pagan la mensualidad durante {meses} meses. Pagas al activar, cuando tu tienda esté aprobada.', plan)}
+            </p>
+          )}
           <Timeline activePhase={activePhase} />
 
           {activePhase === 0 && !blocked && (

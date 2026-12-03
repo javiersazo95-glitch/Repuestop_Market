@@ -564,6 +564,7 @@
 .repuestop-about-page .founder-reg-aside h1 { color: #fff; font-size: 1.55rem; line-height: 1.18; letter-spacing: -.03em; margin: 16px 0 10px; }
 .repuestop-about-page .founder-reg-aside h1 em { font-style: normal; color: #ffd558; }
 .repuestop-about-page .founder-reg-lead { color: rgba(255,255,255,.72); font-size: .86rem; line-height: 1.55; margin: 0 0 24px; }
+.repuestop-about-page .founder-reg-plan { margin: -10px 0 24px; padding: 12px 14px; border: 1px solid rgba(255,213,88,.55); border-radius: 14px; color: #fff; font-size: .82rem; line-height: 1.5; }
 
 .repuestop-about-page .founder-timeline { list-style: none; margin: 0; padding: 0; position: relative; }
 .repuestop-about-page .founder-timeline-step { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding-bottom: 22px; position: relative; }
