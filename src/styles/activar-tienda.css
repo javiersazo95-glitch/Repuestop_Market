@@ -96,3 +96,30 @@
   .at-act-detalle, .at-act-pie { padding-left: 1.15rem; padding-right: 1.15rem; }
   .at-act-aviso:not(:empty) { padding-left: 1.15rem; padding-right: 1.15rem; }
 }
+
+/* Mi plan (tienda activada): datos, cobros y acciones bajo la misma cabecera. */
+.at-rev-pasos.at-act-pasos > li.hecho .at-rev-marca { color: #fff; }
+.at-plan-datos { margin: 0; padding: 0.4rem 1.75rem 0; }
+.at-rev-cabecera + .at-act-aviso:empty + .at-plan-datos { padding-top: 1rem; }
+.at-plan-datos > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid #eef2f7; font-size: 0.95rem; }
+.at-plan-datos > div:first-child { border-top: 0; }
+.at-plan-datos dt { color: #475569; }
+.at-plan-datos dd { margin: 0; font-weight: 700; text-align: right; }
+.at-plan-cambiar { display: flex; align-items: center; gap: 0.4rem; margin: 0 1.75rem 0.9rem auto; padding-right: 0; font-weight: 700; color: #0052cc; text-decoration: none; width: max-content; }
+.at-plan-cobros { padding: 1.1rem 1.75rem; border-top: 1px solid #eef2f7; }
+.at-plan-cobros h2 { margin: 0 0 0.3rem; font-size: 1rem; }
+.at-plan-cobros ul { margin: 0; padding: 0; list-style: none; }
+.at-plan-cobros li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid #eef2f7; }
+.at-plan-cobros li:first-child { border-top: 0; }
+.at-plan-cobros li > div { display: grid; gap: 0.15rem; align-content: start; font-size: 0.92rem; }
+.at-plan-cobros li span { font-size: 0.85rem; color: #64748b; }
+.at-plan-cobros li .at-enlace { padding: 0; }
+.at-plan-cobros .at-plan-monto { justify-items: end; font-variant-numeric: tabular-nums; }
+.at-plan-cobros .at-plan-monto .at-plan-estado { padding: 0.1rem 0.55rem; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 0.78rem; font-weight: 700; }
+.at-plan-cobros .at-plan-monto .at-plan-estado.pagado { background: #dcfce7; color: #166534; }
+.at-plan-cobros .at-plan-monto .at-plan-estado.impago { background: #fee2e2; color: #991b1b; }
+.at-act-pie .at-boton-baja { margin-top: 0; }
+@media (max-width: 640px) {
+  .at-plan-datos, .at-plan-cobros { padding-left: 1.15rem; padding-right: 1.15rem; }
+  .at-plan-cambiar { margin-right: 1.15rem; }
+}

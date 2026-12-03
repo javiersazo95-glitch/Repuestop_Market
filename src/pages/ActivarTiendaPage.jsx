@@ -5,8 +5,8 @@ import { acceptSellerAdhesionApi, activarTiendaApi, cambiarTarjetaTiendaApi, get
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
-import { montoCLP, fechaLarga, diasHasta, historialCobros, tiempoRestante, textoRestante } from '../utils/activacionTienda';
-import MiPlanBaja from '../components/MiPlanBaja';
+import { montoCLP, fechaLarga, tiempoRestante, textoRestante } from '../utils/activacionTienda';
+import MiPlanActivo from '../components/MiPlanActivo';
 import RevisionTienda from '../components/RevisionTienda';
 import ActivacionNueva from '../components/ActivacionNueva';
 import { useParametro } from '../remoteConfig/hooks';
@@ -253,75 +253,20 @@ export default function ActivarTiendaPage() {
     );
   }
   if (!datos.pendienteActivacion) {
-    const impaga = datos.estadoSuscripcion === 'IMPAGA';
-    const pausada = datos.estadoSuscripcion === 'PAUSADA';
-    // Con plazo debe una mensualidad pero la tienda se sigue viendo.
-    const conPlazo = impaga && Boolean(datos.plazoHasta);
-    const avisoTarjeta = avisoPlan || AVISOS_TARJETA[resultado];
-    const recien = resultado === 'activada';
-    const baja = datos.bajaEnCurso;
-    // Con la baja pedida o el cobro en pausa no hay proximo cobro que mostrar.
-    const sinCobros = baja || pausada;
-    const diasGratis = !sinCobros && datos.estadoSuscripcion === 'PRUEBA' ? diasHasta(datos.primerCobro) : 0;
-    const historial = historialCobros(datos.cobros);
     return (
-      <Tarjeta
-        icono={impaga || pausada || baja ? AlertCircle : CheckCircle2}
-        titulo={impaga ? 'Tienes una mensualidad pendiente' : baja ? 'Mi plan' : pausada ? 'Tu mensualidad está en pausa'
-          : recien ? '¡Tu tienda está activa!' : 'Mi plan'}
-      >
-        <p role="status">
-          {conPlazo ? `Tienes hasta el ${fechaLarga(datos.plazoHasta)} para pagar. Mientras tanto tu tienda se sigue viendo.`
-            : impaga ? 'Tu tienda dejó de mostrarse en RepuesTop. Vuelve a verse apenas se pague; los pedidos que ya te pagaron siguen en curso.'
-            : baja ? 'Pediste la baja de tu plan.'
-            : pausada ? 'Mientras tu cuenta esté desactivada o suspendida no se te cobra la mensualidad. El cobro se reanuda solo cuando tu cuenta vuelve.'
-              : 'Ya se ve en RepuesTop y puede vender.'}
-        </p>
-        {avisoTarjeta && <p className="at-aviso" role="status">{avisoTarjeta}</p>}
-        <dl className="at-montos">
-          <div><dt>Plan</dt><dd>{plan.nombre}</dd></div>
-          {!sinCobros && (datos.primerCobro && datos.estadoSuscripcion === 'PRUEBA'
-            ? <div><dt>Primera mensualidad</dt><dd>{montoCLP(plan.mensualidadMonto)} el {fechaLarga(datos.primerCobro)}</dd></div>
-            : <div><dt>Mensualidad</dt><dd>{montoCLP(plan.mensualidadMonto)}</dd></div>)}
-          {diasGratis > 0 && <div><dt>Días sin mensualidad</dt><dd>{diasGratis}</dd></div>}
-          {datos.tarjetaUltimos4 && <div><dt>Tarjeta</dt><dd>{datos.tarjetaTipo} terminada en {datos.tarjetaUltimos4}</dd></div>}
-        </dl>
-        {historial.length > 0 && (
-          <section className="at-bloque">
-            <h2>Tus cobros</h2>
-            <ul className="at-cobros">
-              {historial.map((c) => (
-                <li key={c.clave}>
-                  <span>{c.concepto}{c.fecha ? ` · ${c.fecha}` : ''}</span>
-                  <strong>
-                    {c.monto} · {c.estado}
-                    {c.documento && (
-                      <>
-                        {' · '}{c.documento}{' · '}
-                        <button type="button" className="at-enlace" onClick={() => verDocumento(c.id)} disabled={abriendoDocumento === c.id}>
-                          {abriendoDocumento === c.id ? 'Abriendo…' : 'Ver'}
-                        </button>
-                      </>
-                    )}
-                  </strong>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-        {impaga && datos.pagoPendienteUrl && (
-          <a className="at-boton at-boton-principal" href={datos.pagoPendienteUrl}>Pagar ahora</a>
-        )}
-        {!sinCobros && (
-          <button type="button" className="at-boton at-boton-secundario" onClick={cambiarTarjeta} disabled={ocupado}>
-            {ocupado ? <Loader2 size={18} className="spin" /> : <CreditCard size={18} />}
-            Cambiar tarjeta
-          </button>
-        )}
-        <Link className={`at-boton ${impaga ? 'at-boton-secundario' : 'at-boton-principal'}`} to={ROUTES.profile}>Ir a mi perfil</Link>
-        <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={alCambiarPlan} />
-      </Tarjeta>
+      <MiPlanActivo
+        tienda={user?.storeName}
+        datos={datos}
+        sellerId={sellerId}
+        recien={resultado === 'activada'}
+        aviso={avisoPlan || AVISOS_TARJETA[resultado]}
+        error={error}
+        ocupado={ocupado}
+        onCambiarTarjeta={cambiarTarjeta}
+        onVerDocumento={verDocumento}
+        abriendoDocumento={abriendoDocumento}
+        onCambio={alCambiarPlan}
+      />
     );
   }
   if (!datos.aprobada) {
