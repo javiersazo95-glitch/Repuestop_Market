@@ -32,7 +32,39 @@
 .at-enlace { justify-self: center; border: 0; background: none; padding: 0.4rem; color: #475569; font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer; }
 .at-baja { display: grid; gap: 0.75rem; }
 .at-baja h2 { display: flex; align-items: center; gap: 0.4rem; }
-.at-motivo { width: 100%; box-sizing: border-box; padding: 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; resize: vertical; }
+.at-popup-fondo { padding: 1rem; }
+/* Misma cabecera azul de «Mi plan», cuerpo blanco y los botones en una franja al pie. */
+.commission-modal-card.at-popup { max-width: 480px; max-height: 90vh; max-height: 90dvh; gap: 0; padding: 0; overflow-y: auto; border-radius: 20px; text-align: left; }
+.at-popup-cabecera { position: relative; padding: 1.4rem 3.5rem 1.3rem 1.6rem; background: #071b45; }
+.at-popup-cabecera h2 { margin: 0; font-size: 1.25rem; line-height: 1.25; color: #fff; }
+.at-popup-cabecera p { margin: 0.35rem 0 0; font-size: 0.9rem; color: rgba(255, 255, 255, 0.8); }
+.at-popup-cerrar { position: absolute; top: 1.1rem; right: 1rem; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: #fff; cursor: pointer; }
+.at-popup-cerrar:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); }
+.at-popup-cerrar:focus-visible { outline: 2px solid #ffd558; outline-offset: 2px; }
+.at-popup-cuerpo { display: grid; gap: 1rem; padding: 1.5rem 1.6rem; }
+.at-popup-campo { display: grid; gap: 0.4rem; }
+.at-popup-campo > span { font-size: 0.85rem; font-weight: 700; color: #243442; }
+.at-popup-campo select, .at-popup-campo textarea { width: 100%; box-sizing: border-box; min-height: 52px; padding: 0.75rem 0.9rem; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; font: inherit; font-size: 1rem; color: #172b45; }
+.at-popup-campo select { appearance: none; padding-right: 2.8rem; cursor: pointer; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230052cc' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.85rem center; }
+.at-popup-campo textarea { resize: vertical; }
+.at-popup-campo select:hover, .at-popup-campo textarea:hover { border-color: #94a3b8; }
+.at-popup-campo select:focus, .at-popup-campo textarea:focus { outline: none; border-color: #0066ff; box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.15); }
+.at-popup-efectos { display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.at-popup-efectos li { display: flex; gap: 0.8rem; font-size: 0.92rem; line-height: 1.45; color: #334155; }
+.at-popup-efectos span { display: grid; flex: 0 0 34px; place-items: center; height: 34px; border-radius: 10px; background: #eef4ff; color: #0052cc; }
+.at-popup-oferta { display: grid; justify-items: center; gap: 0.5rem; padding: 1.3rem 1.1rem; border-radius: 14px; background: #fff8e1; text-align: center; color: #8a5a00; }
+.at-popup-oferta strong { font-size: 1.2rem; color: #071b45; }
+.at-popup-oferta p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: #334155; }
+.at-popup ul.at-pendientes { display: grid; gap: 0.3rem; margin: 0; padding: 0.8rem 0.9rem 0.8rem 2rem; border-radius: 12px; background: #fff8e1; font-size: 0.9rem; color: #78350f; }
+.at-popup-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; padding: 1rem 1.6rem; border-top: 1px solid #e8edf5; background: #f8fafc; }
+.at-popup-pie button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; width: auto; min-height: 46px; margin: 0; padding: 0.7rem 1.2rem; }
+.at-popup-pie .btn-auth-secondary { background: #fff; border: 1px solid #cbd5e1; }
+@media (max-width: 520px) {
+  .at-popup-cabecera, .at-popup-cuerpo, .at-popup-pie { padding-left: 1.15rem; padding-right: 1.15rem; }
+  .at-popup-cabecera { padding-right: 3.4rem; }
+  .at-popup-pie { flex-direction: column-reverse; }
+  .at-popup-pie button { width: 100%; }
+}
 .at-pendientes { color: #78350f; }
 .at-bloque ul.at-cobros { padding-left: 0; list-style: none; }
 .at-cobros li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.92rem; }
