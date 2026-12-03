@@ -194,7 +194,7 @@ export const HELP_CATEGORIES = [
       },
       {
         q: '¿Cómo muestro mi taller en RepuesTop?',
-        a: 'Acredita tu servicio automotriz en "Mi taller" y completa tu perfil con tus servicios y precio desde, fotos, marcas y horario. Tu taller aparece en el buscador de talleres y los clientes pueden agendar contigo desde tu perfil. No tiene costo.',
+        a: 'Acredita tu servicio automotriz en "Mi taller" y completa tu perfil con tus servicios y precio desde, fotos, marcas y horario. Tu taller aparece en el buscador y recibe citas mientras tengas el plan vigente: hoy sin inscripción y con una mensualidad de $14.990 (IVA incluido). El primer mes es sin mensualidad para los primeros 100 talleres. RepuesTop no te cobra comisión.',
         roles: [HELP_ROLES.SELLER],
         topicId: 'seller-products',
       },
