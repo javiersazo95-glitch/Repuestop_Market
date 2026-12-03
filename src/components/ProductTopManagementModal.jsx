@@ -4,6 +4,7 @@ import { AlertCircle, CalendarClock, Loader2, Trophy, X } from 'lucide-react';
 import { getSellerProductTopSummaryApi, updateSellerProductTopApi } from '../services/api';
 import { fetchTokensBalance } from '../services/walletStorage';
 import { getProductTopStatus, topExpiryDateLabel } from '../utils/productTop';
+import { coinsToPesos } from '../services/workshopApi';
 import ProductTopBadge from './ProductTopBadge';
 import RepuestopCoin from './wallet/RepuestopCoin';
 import RechargeTokensModal from './wallet/RechargeTokensModal';
@@ -121,7 +122,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
             <div className="product-top-rules">
               <strong>{loading ? 'Consultando cupos Top…' : `${summary.activos} de ${summary.maximo} productos Top activos`}</strong>
               <p>• Los primeros {summary.cuposGratuitos} productos tienen gratis su primera activación.</p>
-              <p>• Toda renovación cuesta {summary.costoMonedas} monedas ($10.000 CLP), igual que activar del producto 3 al 10.</p>
+              <p>• Toda renovación cuesta {summary.costoMonedas} monedas ({coinsToPesos(summary.costoMonedas)} CLP), igual que activar del producto 3 al 10.</p>
               <p>• La insignia dura {summary.duracionDias} días y al vencer pierde la prioridad automáticamente.</p>
               <p>• Si renuevas antes, los {summary.duracionDias} días se suman a los que te quedan.</p>
               <div className="product-top-balance"><span><RepuestopCoin size={25} face="front" /> Saldo: <b>{Number(summary.saldoMonedas || 0).toLocaleString('es-CL')} monedas</b></span><button type="button" onClick={() => setRechargeOpen(true)}>Recargar</button></div>

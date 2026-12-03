@@ -27,7 +27,7 @@ import { useParametro } from '../../remoteConfig/hooks';
 
 const BENEFITS = [
   { Icon: Gift, label: 'Primeros 2 Top', detail: 'gratis', color: '#6ee7b7' },
-  { Icon: Trophy, label: 'Del 3.º al 10.º', detail: '200 monedas', color: '#fbbf24' }
+  { Icon: Trophy, label: 'Del 3.º al 10.º', color: '#fbbf24' }
 ];
 // Al taller las monedas le sirven para el servicio de agendamiento, no para Top Ventas.
 const WORKSHOP_BENEFITS = [
@@ -45,6 +45,7 @@ export default function TokensWalletCard({
   // Con el plan de talleres encendido las monedas no tienen uso para un taller (mas adelante tendran uno): no se le
   // ofrece recargar ni se le explica un uso que ya no existe.
   const planTaller = useParametro('taller.plan.activo', false);
+  const costoTop = Number(useParametro('inventario.top.costo', 200)) || 200;
   const sinUso = isWorkshop && planTaller;
 
   return (
@@ -97,7 +98,7 @@ export default function TokensWalletCard({
           apoyado en el, no flotando solo sobre una franja de azul vacia. */}
       <div className="tokens-wallet-bottom">
         <div className="tokens-wallet-benefits">
-          {(sinUso ? [] : isWorkshop ? WORKSHOP_BENEFITS : BENEFITS).map(({ Icon, label, detail, color }) => (
+          {(sinUso ? [] : isWorkshop ? WORKSHOP_BENEFITS : BENEFITS).map(({ Icon, label, detail = `${costoTop} monedas`, color }) => (
             <div className="tokens-wallet-benefit" key={label}>
               <Icon size={19} color={color} />
               <span>

@@ -48,7 +48,7 @@ import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../routes/paths';
 import { useAuth } from '../context/AuthContext';
 import '../styles/product-condition.css';
-import { flowRateLabel, standardRateLabel } from '../utils/pricing';
+import { flowRateLabel, founderOfferLabel, founderQuota, standardRateLabel } from '../utils/pricing';
 import { useRemoteData } from '../remoteConfig/hooks';
 
 type LegalDoc = 'terms' | 'privacy';
@@ -650,7 +650,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
           <h1>Únete como <em>tienda fundadora</em> de RepuesTop</h1>
           <p className="founder-reg-lead">
             Completa tu registro y sigue las 4 fases para activar tu tienda con beneficios de fundador:
-            tarifa de servicio RepuesTop 0% (gratis) durante tu primer mes de marcha blanca (primeras 100 tiendas aprobadas), distintivo oficial y mayor visibilidad. Después: {standardRateLabel()} + IVA por venta; el costo de Flow se mantiene.
+            tarifa de servicio RepuesTop 0% (gratis) durante tu marcha blanca de {founderOfferLabel()} (primeras {founderQuota()} tiendas aprobadas), distintivo oficial y mayor visibilidad. Después: {standardRateLabel()} + IVA por venta; el costo de Flow se mantiene.
           </p>
           <Timeline activePhase={activePhase} />
 
@@ -1688,7 +1688,7 @@ function ApprovedInfo({ approved, onHome }: { approved: boolean; onHome: () => v
         <p>
           Tu cuenta de tienda fundadora ya fue validada por nuestro equipo. Revisa tu <strong>perfil</strong> o entra
           al <strong>panel de carga masiva</strong> para cargar tu inventario y empezar a vender. Si tu tienda está entre
-          las primeras 100 aprobadas, tienes <strong>1 mes de servicio gratis</strong> desde la aprobación: 0% de tarifa
+          las primeras {founderQuota()} aprobadas, tienes <strong>{founderOfferLabel()} de servicio gratis</strong> desde la aprobación: 0% de tarifa
           RepuesTop, solo pagas Flow ({flowRateLabel()} + IVA). Después: {standardRateLabel()} + IVA por venta.
         </p>
         <button type="button" className="button founder-reg-submit" onClick={() => navigate(ROUTES.profile)}>
@@ -1709,10 +1709,10 @@ function ApprovedInfo({ approved, onHome }: { approved: boolean; onHome: () => v
       <h2>Último paso: aprobación e ingreso</h2>
       <p>
         Cuando el equipo apruebe tu tienda, recibirás un correo con el acceso al <strong>panel de vendedores</strong>,
-        donde podrás cargar tu inventario y empezar a vender. Las primeras 100 tiendas aprobadas tienen 1 mes de marcha blanca con tarifa de servicio RepuesTop 0% desde la aprobación; después, {standardRateLabel()} + IVA por venta.
+        donde podrás cargar tu inventario y empezar a vender. Las primeras {founderQuota()} tiendas aprobadas tienen {founderOfferLabel()} de marcha blanca con tarifa de servicio RepuesTop 0% desde la aprobación; después, {standardRateLabel()} + IVA por venta.
       </p>
       <ul className="founder-reg-checklist">
-        <li><Check size={16} /> Servicio RepuesTop gratis por 1 mes: solo pagas Flow ({flowRateLabel()} + IVA).</li>
+        <li><Check size={16} /> Servicio RepuesTop gratis por {founderOfferLabel()}: solo pagas Flow ({flowRateLabel()} + IVA).</li>
         <li><Check size={16} /> Distintivo oficial de Fundador en tus publicaciones.</li>
         <li><Check size={16} /> Mayor visibilidad en las búsquedas por patente.</li>
         <li><Check size={16} /> Acceso anticipado a la gestión de inventario.</li>

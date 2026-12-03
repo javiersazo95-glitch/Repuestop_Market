@@ -3,11 +3,11 @@ import { Crown, X, Clock, ShieldCheck, CheckCircle2, Sparkles, ArrowRight, Perce
 // Sus reglas `founder-modal-*` estan en esta hoja; se importa aqui para no
 // depender de que la vista que lo monta la haya cargado antes.
 import '../styles/founder.css';
-import { flowRateLabel, standardRateLabel } from '../utils/pricing';
+import { flowRateLabel, founderOfferLabel, founderQuota, standardRateLabel } from '../utils/pricing';
 import { useRemoteData } from '../remoteConfig/hooks';
 
 const BENEFITS = [
-  { icon: Percent, gradient: 'linear-gradient(135deg, #0066ff, #10c8e8)', title: 'Servicio gratis por 1 mes', get text() { return `Tarifa de servicio RepuesTop 0% durante tu primer mes de marcha blanca desde la aprobación: solo pagas Flow (${flowRateLabel()} + IVA). Después: ${standardRateLabel()} + IVA por venta.`; } },
+  { icon: Percent, gradient: 'linear-gradient(135deg, #0066ff, #10c8e8)', get title() { return `Servicio gratis por ${founderOfferLabel()}`; }, get text() { return `Tarifa de servicio RepuesTop 0% durante tu marcha blanca de ${founderOfferLabel()} desde la aprobación: solo pagas Flow (${flowRateLabel()} + IVA). Después: ${standardRateLabel()} + IVA por venta.`; } },
   { icon: Award, gradient: 'linear-gradient(135deg, #071b45, #0066ff)', title: 'Distintivo en publicaciones', text: 'Un sello oficial de "Fundador" que destaca tu tienda y genera mayor confianza con compradores.' },
   { icon: Radar, gradient: 'linear-gradient(135deg, #7257ff, #10c8e8)', title: 'Mayor visibilidad en RepuesTop', text: 'Tus repuestos aparecen destacados en las búsquedas por patente dentro de la plataforma web.' },
   { icon: Rocket, gradient: 'linear-gradient(135deg, #ffb800, #ff8a00)', title: 'Panel de gestión en tiempo real', text: 'Gestiona stock masivo, cotizaciones y pedidos desde tu panel de vendedor, sincronizado al instante con la vitrina pública.' }
@@ -58,7 +58,7 @@ export default function FounderModal({ isOpen, onClose, onApply }: { isOpen: boo
           <h2>Sé una Tienda <em>Fundadora</em> RepuesTop</h2>
           <p>Estamos eligiendo a los primeros proveedores de repuestos del país. Súmate ahora y asegura beneficios exclusivos que no volverán a repetirse.</p>
           <div className="founder-modal-stats">
-            <div><strong>0%</strong><span>Tarifa de servicio · 1 mes</span></div>
+            <div><strong>0%</strong><span>Tarifa de servicio · {founderOfferLabel()}</span></div>
             <div><strong>0$</strong><span>Costo de inscripción</span></div>
             <div><strong>24h</strong><span>Respuesta del equipo</span></div>
           </div>
@@ -78,7 +78,7 @@ export default function FounderModal({ isOpen, onClose, onApply }: { isOpen: boo
           </div>
 
           <div className="founder-modal-cta">
-            <div className="founder-modal-cta-urgency"><Clock size={15} /> Solo para las primeras 100 tiendas aprobadas · Después: {standardRateLabel()} + IVA por venta</div>
+            <div className="founder-modal-cta-urgency"><Clock size={15} /> Solo para las primeras {founderQuota()} tiendas aprobadas · Después: {standardRateLabel()} + IVA por venta</div>
             <button
               className="button"
               onClick={() => { onClose(); onApply(); }}

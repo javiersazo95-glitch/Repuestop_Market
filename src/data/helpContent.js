@@ -182,7 +182,7 @@ export const HELP_CATEGORIES = [
       },
       {
         q: '¿Qué es la marcha blanca de Tienda Fundadora?',
-        a: 'Es el beneficio de las primeras 100 tiendas aprobadas en RepuesTop: tarifa de servicio 0% (gratis) durante su primer mes desde la aprobación (las tiendas que postularon hasta el 10 de noviembre de 2026 conservan 2 meses). En ese período solo pagas la pasarela Flow ({flow} + IVA). Después rige la tarifa estándar de {tarifa} + IVA por venta; el costo de Flow se mantiene. Si tu cuenta lo tiene activo, verás la insignia con los días que te quedan en la cabecera de tu perfil y tus pedidos de ese período se liquidan sin tarifa RepuesTop.',
+        a: 'Es el beneficio de las primeras {fundadorCupo} tiendas aprobadas en RepuesTop: tarifa de servicio 0% (gratis) durante {fundadorMeses} desde la aprobación (las tiendas que postularon hasta el 10 de noviembre de 2026 conservan 2 meses). En ese período solo pagas la pasarela Flow ({flow} + IVA). Después rige la tarifa estándar de {tarifa} + IVA por venta; el costo de Flow se mantiene. Si tu cuenta lo tiene activo, verás la insignia con los días que te quedan en la cabecera de tu perfil y tus pedidos de ese período se liquidan sin tarifa RepuesTop.',
         roles: [HELP_ROLES.SELLER],
         topicId: 'seller-orders',
       },
@@ -194,7 +194,8 @@ export const HELP_CATEGORIES = [
       },
       {
         q: '¿Cómo muestro mi taller en RepuesTop?',
-        a: 'Acredita tu servicio automotriz en "Mi taller" y completa tu perfil con tus servicios y precio desde, fotos, marcas y horario. Tu taller aparece en el buscador y recibe citas mientras tengas el plan vigente: hoy sin inscripción y con una mensualidad de $14.990 (IVA incluido). El primer mes es sin mensualidad para los primeros 100 talleres. RepuesTop no te cobra comisión.',
+        a: 'Acredita tu servicio automotriz en "Mi taller" y completa tu perfil con tus servicios y precio desde, fotos, marcas y horario. Tu taller aparece en el buscador de talleres y los clientes pueden agendar contigo desde tu perfil. No tiene costo.',
+        aTaller: 'Acredita tu servicio automotriz en "Mi taller" y completa tu perfil con tus servicios y precio desde, fotos, marcas y horario. Tu taller aparece en el buscador y recibe citas mientras tengas el plan vigente: {planTaller} RepuesTop no te cobra comisión.',
         roles: [HELP_ROLES.SELLER],
         topicId: 'seller-products',
       },
