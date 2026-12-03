@@ -5,6 +5,7 @@ import { acceptSellerAdhesionApi, activarTiendaApi, cambiarTarjetaTiendaApi, get
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
+import { useAlVolver } from '../hooks/useAlVolver';
 import { montoCLP, fechaLarga, tiempoRestante, textoRestante } from '../utils/activacionTienda';
 import MiPlanActivo from '../components/MiPlanActivo';
 import RevisionTienda from '../components/RevisionTienda';
@@ -61,6 +62,8 @@ export default function ActivarTiendaPage() {
   }, [sellerId]);
 
   useEffect(() => { cargar(); }, [cargar]);
+  // Con un pago pendiente se paga en otra pestaña: al volver se pregunta de nuevo.
+  useAlVolver(Boolean(datos?.pagoPendienteUrl), cargar);
 
   const activar = async (aceptaDirecto = false) => {
     setOcupado(true);

@@ -8,6 +8,7 @@ import {
 import { ROUTES } from '../../routes/paths';
 import { diasHasta, fechaLarga, montoCLP } from '../../utils/activacionTienda';
 import ConfirmDialog from '../ConfirmDialog';
+import { useAlVolver } from '../../hooks/useAlVolver';
 import '../../styles/faults.css';
 import '../talleres/taller-profile.css';
 
@@ -80,6 +81,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
   }, []);
 
   useEffect(() => { cargar(); }, [cargar]);
+  useAlVolver(Boolean(datos?.pagoPendienteUrl), cargar);
   useEffect(() => {
     let activo = true;
     getDiagnosticStatus().then((d) => { if (activo) setServicio(d); }).catch(() => {});
@@ -203,6 +205,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
               {datos.pagoPendienteUrl && <a className="ft-btn ft-btn-primary" href={datos.pagoPendienteUrl} target="_blank" rel="noopener noreferrer">Pagar {montoCLP(datos.plan.mensualidadMonto)}</a>}
               <button type="button" className="ft-btn ft-btn-outline" onClick={cambiarTarjeta} disabled={ocupado}>Cambiar tarjeta</button>
             </div>
+            {datos.pagoPendienteUrl && <p className="ft-sub">Flow se abre en otra pestaña. Al volver, esta página se actualiza sola.</p>}
           </section>
         )}
 

@@ -125,6 +125,7 @@
 .at-plan-pagar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 1rem 1.5rem; }
 .at-plan-pagar p { display: grid; margin: 0; font-size: 0.9rem; color: #475569; }
 .at-plan-pagar strong { font-size: 1.4rem; color: #071b45; font-variant-numeric: tabular-nums; }
+.at-plan-pagar small { font-size: 0.8rem; }
 .at-plan-pagar .at-boton { min-width: 220px; }
 .at-plan-datos { margin: 0; }
 .at-plan-datos > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid #eef2f7; font-size: 0.95rem; }

@@ -139,8 +139,9 @@ export default function MiPlanActivo({
             <p>
               Total pendiente
               {porPagar.length === 1 && <strong>{porPagar[0].monto}</strong>}
+              <small>Flow se abre en otra pestaña. Al volver, esta página se actualiza sola.</small>
             </p>
-            <a className="at-boton at-boton-principal" href={datos.pagoPendienteUrl}>Pagar ahora</a>
+            <a className="at-boton at-boton-principal" href={datos.pagoPendienteUrl} target="_blank" rel="noopener noreferrer">Pagar ahora</a>
           </div>
         )}
       </section>
