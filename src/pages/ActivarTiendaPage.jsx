@@ -8,6 +8,7 @@ import { useDocumentTitle } from '../routes/useDocumentTitle';
 import { montoCLP, fechaLarga, diasHasta, historialCobros, tiempoRestante, textoRestante } from '../utils/activacionTienda';
 import MiPlanBaja from '../components/MiPlanBaja';
 import RevisionTienda from '../components/RevisionTienda';
+import ActivacionNueva from '../components/ActivacionNueva';
 import { useParametro } from '../remoteConfig/hooks';
 import '../styles/activar-tienda.css';
 
@@ -330,52 +331,21 @@ export default function ActivarTiendaPage() {
     );
   }
 
-  const aviso = AVISOS[resultado];
   return (
-    <Tarjeta icono={Store} titulo="Activa tu tienda">
-      <p>Aprobamos tus documentos. Al activarla, tu tienda se publica en RepuesTop y puede vender.</p>
-      {aviso && <p className="at-aviso" role="status">{aviso}</p>}
-
-      <section className="at-bloque">
-        <h2>Plan {plan.nombre}</h2>
-        <ul>{plan.beneficios.map((b) => <li key={b}>{b}</li>)}</ul>
-      </section>
-
-      <dl className="at-montos">
-        <div><dt>Hoy, implementación (pago único)</dt><dd>{montoCLP(plan.implementacionMonto)}</dd></div>
-        <div><dt>Desde el {fechaLarga(datos.primerCobro)}, cada mes</dt><dd>{montoCLP(plan.mensualidadMonto)}</dd></div>
-      </dl>
-      <p className="at-nota">
-        Montos con IVA incluido.{' '}
-        {datos.dentroCupo
-          ? `Estás entre las primeras tiendas: ${plan.mesesGratis} meses sin mensualidad. Si al terminar no estás conforme, puedes pedir ${plan.garantiaMeses} meses más, una sola vez.`
-          : 'La primera mensualidad se cobra 30 días después de activar.'}
-        {' '}Además, cada venta paga la tarifa de servicio y el costo de Flow, como indica tu contrato.
-      </p>
-
-      <button type="button" className="at-enlace" onClick={verContratoFirmado} disabled={abriendoContrato}>
-        {abriendoContrato ? 'Abriendo…' : 'Leer el contrato'}
-      </button>
-
-      <label className="at-acepto">
-        <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} disabled={ocupado} />
-        <span>
-          Acepto estos montos y autorizo a que se cobren automáticamente en la tarjeta que inscriba:
-          {' '}{montoCLP(plan.implementacionMonto)} ahora y {montoCLP(plan.mensualidadMonto)} cada mes desde el {fechaLarga(datos.primerCobro)}.
-          {plazoDias > 0
-              ? ` Si un cobro mensual falla tengo ${plazoDias} días para pagarlo; después mi tienda deja de mostrarse hasta ponerme al día.`
-              : ' Si un cobro mensual no se paga, mi tienda deja de mostrarse hasta ponerme al día.'}
-        </span>
-      </label>
-
-      {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-
-      <button type="button" className="at-boton at-boton-principal" onClick={activar} disabled={!acepta || ocupado}>
-        {ocupado ? <Loader2 size={18} className="spin" /> : <CreditCard size={18} />}
-        {resultado === 'pendiente' ? 'Revisar mi activación' : 'Inscribir tarjeta y activar'}
-      </button>
-      <p className="at-nota">Vas a inscribir tu tarjeta en la página segura de Flow. RepuesTop no ve ni guarda sus datos.</p>
-    </Tarjeta>
+    <ActivacionNueva
+      tienda={user?.storeName}
+      datos={datos}
+      plazoDias={plazoDias}
+      aviso={AVISOS[resultado]}
+      error={error}
+      acepta={acepta}
+      onAcepta={setAcepta}
+      ocupado={ocupado}
+      onActivar={activar}
+      rotuloBoton={resultado === 'pendiente' ? 'Revisar mi activación' : 'Inscribir tarjeta y activar'}
+      onContrato={verContratoFirmado}
+      abriendoContrato={abriendoContrato}
+    />
   );
 }
 

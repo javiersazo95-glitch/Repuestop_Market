@@ -75,3 +75,24 @@
   .at-rev-cabecera h1 { font-size: 1.25rem; }
   .at-rev-pie .at-boton { width: 100%; }
 }
+
+/* Activacion: el recorrido de cobros usa la misma linea que la vista en revision. */
+.at-act-aviso:not(:empty) { padding: 1.25rem 1.75rem 0; }
+.at-act-aviso p { margin: 0; line-height: 1.55; }
+.at-rev-pasos h2.at-act-fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; }
+.at-act-fila strong { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #071b45; }
+.at-rev-pasos.at-act-pasos > li:not(.actual) h2 { color: #0f172a; }
+.at-act-detalle { padding: 0 1.75rem 1.2rem; font-size: 0.88rem; line-height: 1.55; color: #475569; }
+.at-act-detalle p { margin: 0; }
+.at-act-detalle summary { margin-top: 0.7rem; font-size: 0.9rem; font-weight: 700; color: #0052cc; cursor: pointer; }
+.at-act-detalle ul { margin: 0.4rem 0 0; padding-left: 1.1rem; line-height: 1.7; }
+.at-act-pie { display: grid; gap: 0.75rem; padding: 1.25rem 1.75rem 1.4rem; border-top: 1px solid #eef2f7; background: #f7f9fc; }
+.at-act-pie .at-acepto { background: #fff; }
+.at-act-pie .at-enlace { justify-self: start; margin-top: -0.4rem; padding-left: 0; }
+.at-act-pie .at-aviso { margin: 0; }
+.at-act-seguro { display: flex; justify-content: center; align-items: flex-start; gap: 0.4rem; margin: 0; font-size: 0.82rem; line-height: 1.45; color: #64748b; }
+.at-act-seguro svg { flex: 0 0 auto; margin-top: 2px; }
+@media (max-width: 640px) {
+  .at-act-detalle, .at-act-pie { padding-left: 1.15rem; padding-right: 1.15rem; }
+  .at-act-aviso:not(:empty) { padding-left: 1.15rem; padding-right: 1.15rem; }
+}
