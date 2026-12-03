@@ -713,6 +713,9 @@ export function adaptTaller(dto) {
     services24h: Array.isArray(dto.servicios24Horas) ? dto.servicios24Horas.filter(Boolean) : [],
     homeService: dto.servicioADomicilio === true,
     hasOnlineBooking: dto.puedeAgendar === true && Boolean(agendaConfig),
+    // Solo en el perfil propio: lo que el taller dejó guardado en "Recibir citas en línea" (su interruptor).
+    // `hasOnlineBooking` además exige el servicio vigente; con el servicio vencido el interruptor se apagaba solo.
+    ...(typeof dto.permiteReservas === 'boolean' ? { bookingSwitchOn: dto.permiteReservas } : {}),
     categories: Array.isArray(dto.categorias) ? dto.categorias.filter(Boolean) : [],
     services,
     specialistBrands: Array.isArray(dto.marcasEspecialistas) ? dto.marcasEspecialistas.filter(Boolean) : [],

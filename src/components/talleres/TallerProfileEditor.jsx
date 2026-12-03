@@ -409,13 +409,13 @@ export default function TallerProfileEditor({ record, businessName, hasAgenda, o
               type="checkbox"
               className="taller-editor__check"
               aria-label="Recibir citas en línea"
-              checked={Boolean(taller?.hasOnlineBooking) && !only24Hours}
+              checked={(taller?.bookingSwitchOn ?? Boolean(taller?.hasOnlineBooking)) && !only24Hours}
               disabled={only24Hours || !hasAgenda || busy === 'flags'}
               onChange={(event) => saveFlag({ hasOnlineBooking: event.target.checked })}
             />
           }
         >
-          {taller?.hasOnlineBooking && !only24Hours && bookingStatus && <BookingProgress status={bookingStatus} />}
+          {(taller?.bookingSwitchOn ?? taller?.hasOnlineBooking) && !only24Hours && bookingStatus && <BookingProgress status={bookingStatus} />}
         </Row>
         <Row
           icon={Home}

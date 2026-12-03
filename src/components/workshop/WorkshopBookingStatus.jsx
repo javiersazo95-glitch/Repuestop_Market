@@ -15,7 +15,7 @@ export default function WorkshopBookingStatus({ onOpenWorkshop, onOpenService })
   useEffect(() => {
     let active = true;
     Promise.all([fetchMiTaller(), getDiagnosticStatus()])
-      .then(([taller, status]) => { if (active) setState({ enabled: taller?.hasOnlineBooking === true, days: daysLeft(status) }); })
+      .then(([taller, status]) => { if (active) setState({ enabled: (taller?.bookingSwitchOn ?? taller?.hasOnlineBooking) === true, days: daysLeft(status) }); })
       .catch(() => { /* taller aun sin aprobar: no hay agendamiento que informar */ });
     return () => { active = false; };
   }, []);

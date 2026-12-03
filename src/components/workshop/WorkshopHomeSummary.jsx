@@ -127,7 +127,7 @@ export default function WorkshopHomeSummary({ onOpenAppointments, onOpenFaults, 
   useEffect(() => {
     let active = true;
     Promise.all([fetchMiTaller(), getDiagnosticStatus()])
-      .then(([taller, status]) => { if (active) setBooking({ enabled: taller?.hasOnlineBooking === true, days: daysLeft(status) }); })
+      .then(([taller, status]) => { if (active) setBooking({ enabled: (taller?.bookingSwitchOn ?? taller?.hasOnlineBooking) === true, days: daysLeft(status) }); })
       .catch(() => { if (active) setBooking({ enabled: false, days: 0, unknown: true }); });
     return () => { active = false; };
   }, []);
