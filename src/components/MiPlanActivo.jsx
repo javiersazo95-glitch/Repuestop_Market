@@ -129,10 +129,13 @@ export default function MiPlanActivo({
             <div className="at-plan-acciones">
               {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
               <Link className="at-plan-perfil" to={ROUTES.profile}>Ir a mi perfil</Link>
-              <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />
+              {!baja && <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />}
             </div>
           </aside>
         </div>
+
+        {/* Con la baja en curso hay cosas por hacer: va a todo el ancho, no apretada junto al plan. */}
+        {baja && <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />}
 
         {hayPago && (
           <div className="at-plan-caja at-plan-pagar">

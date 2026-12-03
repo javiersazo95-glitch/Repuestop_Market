@@ -1,20 +1,9 @@
 /* Activacion de la tienda (modelo con suscripcion): pagina y aviso del perfil. */
 .at-pagina { min-height: 70vh; display: flex; justify-content: center; padding: 2rem 1rem; }
-.at-tarjeta { width: 100%; max-width: 640px; display: grid; gap: 1rem; align-content: start; padding: 1.75rem; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08); color: #0f172a; }
-.at-tarjeta p { margin: 0; line-height: 1.55; }
-.at-titulo { display: flex; align-items: center; gap: 12px; }
-.at-titulo h1 { margin: 0; font-size: 1.4rem; line-height: 1.25; }
-.at-icono { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 12px; background: #e8f1ff; color: #0066ff; }
-.at-bloque { padding: 0.9rem 1rem; border-radius: 12px; background: #f1f5f9; }
-.at-bloque h2 { margin: 0 0 0.35rem; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: #475569; }
-.at-bloque ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; }
-.at-montos { margin: 0; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
-.at-montos > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.8rem 1rem; }
-.at-montos > div + div { border-top: 1px solid #e2e8f0; }
-.at-montos dt { color: #475569; }
-.at-montos dd { margin: 0; font-weight: 800; text-align: right; }
-.at-nota { color: #475569; font-size: 0.9rem; }
-.at-contador { display: flex; align-items: center; gap: 0.4rem; padding: 0.6rem 0.9rem; border-radius: 10px; background: #e8f1ff; color: #0b3d91; font-size: 0.95rem; }
+/* Pantallas simples del plan (PlanVista): cuerpo entre la cabecera azul y la franja de acciones. */
+.at-vista-cuerpo { display: grid; gap: 1rem; padding: 1.4rem 1.75rem; }
+.at-vista-cuerpo p { margin: 0; line-height: 1.55; }
+.at-vista-girando { justify-self: center; color: #0066ff; }
 .at-acepto { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.9rem 1rem; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 0.92rem; line-height: 1.5; cursor: pointer; }
 .at-acepto input { width: 18px; height: 18px; margin-top: 2px; flex: 0 0 auto; accent-color: #0066ff; }
 .at-aviso { padding: 0.8rem 1rem; border-radius: 12px; background: #fef3c7; color: #78350f; }
@@ -30,8 +19,6 @@
 .at-boton-baja { margin-top: 0.5rem; background: #fff; border-color: #fca5a5; color: #b91c1c; }
 .at-boton-baja:hover:not(:disabled) { border-color: #dc2626; background: #fef2f2; }
 .at-enlace { justify-self: center; border: 0; background: none; padding: 0.4rem; color: #475569; font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer; }
-.at-baja { display: grid; gap: 0.75rem; }
-.at-baja h2 { display: flex; align-items: center; gap: 0.4rem; }
 .at-popup-fondo { padding: 1rem; }
 /* Misma cabecera azul de «Mi plan», cuerpo blanco y los botones en una franja al pie. */
 .commission-modal-card.at-popup { max-width: 480px; max-height: 90vh; max-height: 90dvh; gap: 0; padding: 0; overflow-y: auto; border-radius: 20px; text-align: left; }
@@ -66,17 +53,11 @@
   .at-popup-pie button { width: 100%; }
 }
 .at-pendientes { color: #78350f; }
-.at-bloque ul.at-cobros { padding-left: 0; list-style: none; }
-.at-cobros li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; font-size: 0.92rem; }
 .at-boton:disabled { opacity: 0.5; cursor: not-allowed; }
 .at-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; padding: 1rem 1.2rem; margin-bottom: 1rem; border: 1px solid #fcd34d; border-radius: 14px; background: #fffbeb; color: #78350f; }
 .at-banner > div { flex: 1; min-width: 220px; }
 .at-banner p { margin: 0.2rem 0 0; font-size: 0.92rem; }
 @media (max-width: 640px) {
-  .at-tarjeta { padding: 1.1rem; }
-  .at-titulo h1 { font-size: 1.2rem; }
-  .at-montos > div { flex-direction: column; gap: 0.2rem; }
-  .at-montos dd { text-align: left; }
   .at-banner .at-boton { width: 100%; }
 }
 
@@ -125,7 +106,7 @@
 .at-act-seguro { display: flex; justify-content: center; align-items: flex-start; gap: 0.4rem; margin: 0; font-size: 0.82rem; line-height: 1.45; color: #64748b; }
 .at-act-seguro svg { flex: 0 0 auto; margin-top: 2px; }
 @media (max-width: 640px) {
-  .at-act-detalle, .at-act-pie { padding-left: 1.15rem; padding-right: 1.15rem; }
+  .at-act-detalle, .at-act-pie, .at-vista-cuerpo { padding-left: 1.15rem; padding-right: 1.15rem; }
   .at-act-aviso:not(:empty) { padding-left: 1.15rem; padding-right: 1.15rem; }
 }
 
@@ -159,6 +140,9 @@
 .at-plan-pagar strong { font-size: 1.4rem; color: #071b45; font-variant-numeric: tabular-nums; }
 .at-plan-pagar small { font-size: 0.8rem; }
 .at-plan-pagar .at-boton { min-width: 220px; }
+.at-plan-contrato { display: grid; gap: 0.75rem; justify-items: start; }
+.at-plan-contrato p { margin: 0; font-size: 0.88rem; line-height: 1.55; color: #475569; }
+.at-plan-contrato .at-enlace { justify-self: start; padding-left: 0; }
 .at-plan-datos { margin: 0; }
 .at-plan-datos > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid #eef2f7; font-size: 0.95rem; }
 .at-plan-datos > div:first-child { border-top: 0; }
@@ -171,6 +155,17 @@
 /* La baja queda a la vista pero sin competir con el pago: enlace gris; el rojo aparece al confirmar. */
 .at-plan-acciones .at-boton-baja { justify-self: start; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: #64748b; font-size: 0.85rem; font-weight: 400; text-decoration: underline; }
 .at-plan-acciones .at-boton-baja:hover:not(:disabled) { background: none; color: #b91c1c; }
+/* Baja en curso: que pasa a la izquierda, lo pendiente al centro y como cancelarla a la derecha. */
+.at-baja { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; padding: 1.1rem 1.5rem; }
+.at-baja > div { flex: 1 1 320px; }
+.at-baja h2 { margin: 0 0 0.25rem; font-size: 1rem; color: #071b45; }
+.at-baja p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: #475569; }
+.at-baja .at-pendientes { margin: 0; padding: 0.7rem 1rem 0.7rem 2rem; border-radius: 12px; background: #fff8e1; font-size: 0.9rem; }
+.at-baja .at-aviso { flex-basis: 100%; }
+@media (max-width: 860px) {
+  .at-baja { padding: 1.1rem 1.15rem; }
+  .at-baja .at-boton { width: 100%; }
+}
 @media (max-width: 860px) {
   .at-plan-columnas, .at-rev-pasos.at-plan-pasos { grid-template-columns: minmax(0, 1fr); }
   .at-plan-cobros, .at-plan-resumen, .at-plan-pagar { padding: 1.1rem 1.15rem; }

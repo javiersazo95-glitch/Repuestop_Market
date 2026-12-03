@@ -92,12 +92,14 @@ export default function MiPlanBaja({ datos, sellerId, onCambio }) {
 
   if (datos.bajaEnCurso) {
     return (
-      <section className="at-bloque at-baja">
-        <h2>Tu baja está en curso</h2>
-        <p>Tu tienda ya no se muestra en RepuesTop. Los 30 días para eliminar la cuenta empiezan cuando termines lo pendiente. La mensualidad se cobra mientras tengas pedidos por entregar.</p>
+      <section className="at-plan-caja at-baja">
+        <div>
+          <h2>Tu baja está en curso</h2>
+          <p>Tu tienda ya no se muestra. Los 30 días para eliminar la cuenta empiezan cuando termines lo pendiente; mientras tengas pedidos por entregar, la mensualidad se cobra.</p>
+        </div>
         <Pendientes resumen={resumen} />
         {alerta}
-        <button type="button" className="at-boton at-boton-secundario" onClick={arrepentirse} disabled={ocupado}>Cancelar mi baja y seguir vendiendo</button>
+        <button type="button" className="at-boton at-boton-principal" onClick={arrepentirse} disabled={ocupado}>Cancelar mi baja y seguir vendiendo</button>
       </section>
     );
   }
