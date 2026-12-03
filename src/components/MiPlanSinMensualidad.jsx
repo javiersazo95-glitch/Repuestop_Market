@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, CreditCard, Loader2 } from 'lucide-react';
+import { Check, CreditCard, Gift, Loader2 } from 'lucide-react';
 import { ROUTES } from '../routes/paths';
 import { fechaLarga, montoCLP, textoRestante, tiempoRestante } from '../utils/activacionTienda';
 
@@ -34,6 +34,12 @@ export default function MiPlanSinMensualidad({
           {tienda && <p className="at-rev-tienda">{tienda}</p>}
           <h1>{titulo}</h1>
           <p role="status">{estado}</p>
+          {!terminado && (
+            <p className="at-gracias">
+              <Gift size={18} aria-hidden="true" />
+              En agradecimiento por ser una de las primeras tiendas en confiar en RepuesTop, te obsequiamos un año sin mensualidad.
+            </p>
+          )}
         </header>
 
         {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
