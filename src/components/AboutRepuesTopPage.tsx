@@ -10,7 +10,8 @@ import {
 import Reveal from './about/Reveal';
 import './about/about.css';
 import { founderOfferLabel, founderQuota, standardRateLabel } from '../utils/pricing';
-import { conPlan } from '../utils/textoTarifas';
+import { condicionesPlanTaller, conPlan } from '../utils/textoTarifas';
+import { useParametro } from '../remoteConfig/hooks';
 import { usePlanComercial } from '../hooks/usePlanComercial';
 
 /** Plan comercial vigente que anuncia la página; nulo con el modelo apagado (los textos no cambian). */
@@ -415,6 +416,8 @@ export default function AboutRepuesTopPage({
   const [activeModule, setActiveModule] = useState(0);
   useRemoteData(); // repinta los textos cuando llegan las tasas vigentes
   const plan = usePlanComercial(); // con el plan encendido los textos de cobros cambian
+  const planTallerActivo = useParametro('taller.plan.activo', false) === true;
+  const costoTaller = planTallerActivo ? ` Los talleres tienen su propio plan, sin comisión por sus trabajos: ${condicionesPlanTaller()}` : '';
   const FAQ_GROUPS = faqGroups(plan);
   const PRICING_CARDS = pricingCards(plan);
   const currentFaqGroup = FAQ_GROUPS[activeFaqGroup];
@@ -762,8 +765,8 @@ export default function AboutRepuesTopPage({
               <p className="rt-kicker">{plan ? 'Sin costos ocultos' : 'Sin suscripciones ni costos ocultos'}</p>
               <h2 id="rt-pricing-title">Usar RepuesTop es <span>100% gratis</span></h2>
               <p>{plan
-                ? `Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Las casas de repuestos pagan un plan con implementación única de ${pesosPlan(plan.implementacion)} y mensualidad de ${pesosPlan(plan.mensualidad)} (IVA incluido), más la tarifa de servicio de cada venta (${standardRateLabel()} + IVA). Las Monedas son opcionales.`
-                : <>Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Y para las casas de repuestos, publicar el catálogo tampoco. La plataforma se financia con la tarifa de servicio de cada venta ({standardRateLabel()} + IVA; las primeras {founderQuota()} tiendas Fundadoras tienen {founderOfferLabel()} gratis desde su aprobación) y con las Monedas, que son opcionales.</>}</p>
+                ? `Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Las casas de repuestos pagan un plan con implementación única de ${pesosPlan(plan.implementacion)} y mensualidad de ${pesosPlan(plan.mensualidad)} (IVA incluido), más la tarifa de servicio de cada venta (${standardRateLabel()} + IVA). Las Monedas son opcionales.${costoTaller}`
+                : <>Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Y para las casas de repuestos, publicar el catálogo tampoco. La plataforma se financia con la tarifa de servicio de cada venta ({standardRateLabel()} + IVA; las primeras {founderQuota()} tiendas Fundadoras tienen {founderOfferLabel()} gratis desde su aprobación) y con las Monedas, que son opcionales.{costoTaller}</>}</p>
             </Reveal>
 
             <div className="rt-pricing__grid">

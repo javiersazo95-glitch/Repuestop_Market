@@ -15,6 +15,7 @@ import '../../styles/activar-tienda.css';
 const AVISOS = {
   tarjeta_actualizada: 'Guardamos tu tarjeta nueva. Si tenías un cobro pendiente, lo intentaremos en ella.',
   tarjeta_no_inscrita: 'La tarjeta no quedó inscrita y no se hizo ningún cobro. Puedes intentarlo nuevamente.',
+  baja: 'Tu baja quedó registrada: no habrá más cobros y tu taller dejó de aparecer en el buscador.',
   pago_rechazado: 'Tu banco rechazó el pago y no se hizo ningún cobro. Intenta con la misma tarjeta o con otra.',
   pendiente: 'Todavía estamos confirmando tu plan. No vuelvas a pagar: revisa esta página en unos minutos.',
   error: 'No pudimos terminar la activación. Pulsa el botón para continuar; si ya habías pagado, no se cobrará de nuevo.',
@@ -24,7 +25,7 @@ const AVISOS = {
 const COBROS_POR_PAGINA = 4;
 
 /** Los dos caminos para sumar días sin mensualidad: se ven aquí porque corren la fecha del primer cobro. */
-function Premios({ referidos, servicio }) {
+function Premios({ referidos, servicio, enCobro }) {
   const porGratis = Number(servicio?.necesidadesPorGratis || 0);
   const hechas = porGratis - Number(servicio?.necesidadesParaProximoGratis || 0);
   const dias = Number(servicio?.vigenciaDias || 30);
@@ -32,8 +33,10 @@ function Premios({ referidos, servicio }) {
   return (
     <section className="at-plan-caja at-premios">
       <div>
-        <h2>Suma días sin mensualidad</h2>
-        <p>Cada premio corre tu primer cobro {dias} días.</p>
+        <h2>{enCobro ? 'Tus premios' : 'Suma días sin mensualidad'}</h2>
+        <p>{enCobro
+          ? 'Con tu plan ya en cobro, un premio no cambia tus pagos: solo corre el primer cobro de quien está en el período sin mensualidad.'
+          : `Cada premio corre tu primer cobro ${dias} días.`}</p>
       </div>
       {porGratis > 0 && (
         <div>
@@ -115,7 +118,8 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
   });
 
   const trasLaBaja = async () => {
-    setParams({}, { replace: true });
+    // El aviso confirma la baja: la pantalla pasa de inmediato a la de activación.
+    setParams({ resultado: 'baja' }, { replace: true });
     await cargar();
   };
 
@@ -334,7 +338,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
         </aside>
       </div>
 
-      {!impaga && !pausada && <Premios referidos={referidos} servicio={servicio} />}
+      {!impaga && !pausada && <Premios referidos={referidos} servicio={servicio} enCobro={datos.estadoSuscripcion === 'ACTIVA'} />}
 
       {impaga && datos.pagoPendienteUrl && (
         <div className="at-plan-caja at-plan-pagar">
