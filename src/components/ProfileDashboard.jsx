@@ -20,6 +20,7 @@ import ActivacionTiendaAviso from './ActivacionTiendaAviso';
 import { tieneMiPlan } from '../utils/activacionTienda';
 import { getGuiaInicioTiendaApi } from '../services/api';
 import MiTiendaPersonalizar from './MiTiendaPersonalizar';
+import MiTallerPersonalizar from './talleres/MiTallerPersonalizar';
 import { getActivacionTiendaApi } from '../services/api';
 import '../styles/assistant.css';
 import '../styles/assistant-visibility.css';
@@ -218,7 +219,7 @@ const SELLER_SIDEBAR_GROUPS = [
 // Subpantallas de la cuenta que también tienen el comprador y el taller.
 const ACCOUNT_SUBSCREENS = ['mis_direcciones', 'notificaciones', 'cambiar_clave'];
 
-const SELLER_REMOVED_TABS = ['compras', 'mis_cotizaciones', 'mis_preguntas', 'chats_vendedor', 'mi_taller', 'citas_taller'];
+const SELLER_REMOVED_TABS = ['compras', 'mis_cotizaciones', 'mis_preguntas', 'chats_vendedor', 'mi_taller', 'citas_taller', 'taller_personalizar'];
 
 // Cuenta suspendida (pruebas en dev, 2026-10-09): la tienda solo atiende lo ya vendido (sus
 // pedidos, sus chats con compradores y sus retiros) y el comprador solo sigue lo que ya pago (sus
@@ -237,6 +238,7 @@ const SELLER_BLOCKED_HIDDEN_TABS = [
   'tienda_envios',
   'tienda_marcas',
   'mi_taller',
+  'taller_personalizar',
   'citas_taller',
   // Una cuenta suspendida no deja feedback (pruebas en dev, 2026-10-09).
   'feedback',
@@ -251,6 +253,7 @@ const BUYER_BLOCKED_HIDDEN_TABS = [
   'favoritos',
   'datos',
   'mi_taller',
+  'taller_personalizar',
   'consultas',
   'feedback',
 ];
@@ -308,6 +311,7 @@ const WORKSHOP_SIDEBAR_GROUPS = [
     items: [
       { id: 'mural_fallas', label: 'Fallas automotrices', icon: EngineIcon, href: ROUTES.faults },
       { id: 'mi_taller', label: 'Mi taller', icon: Wrench },
+      { id: 'taller_personalizar', label: 'Personalizar mi taller', icon: Palette },
       // Como en la app: solo con el plan de talleres encendido.
       { id: 'diagnostico', label: 'Mi plan', icon: CreditCard, soloPlanTaller: true },
       { id: 'citas_taller', label: 'Citas del taller', icon: CalendarClock },
@@ -832,7 +836,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // Publicar avisos, acreditar el taller y su agenda son del perfil Taller: un enlace guardado a
   // `/perfil/fallas_taller` (o a las pestañas del taller) de otra cuenta vuelve al resumen.
   useEffect(() => {
-    const soloTaller = ['fallas_taller', 'servicios_taller', 'diagnostico', 'invitar_compradores'].includes(activeTab);
+    const soloTaller = ['fallas_taller', 'servicios_taller', 'diagnostico', 'invitar_compradores', 'taller_personalizar'].includes(activeTab);
     const soloComprador = activeTab === 'mis_fallas';
     // «Citas del taller» es de la cuenta Taller (y de una tienda con taller): el comprador solo tiene «Mis citas».
     const citasDeTaller = activeTab === 'citas_taller' && !isWorkshop;
@@ -2122,6 +2126,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                 />
               )}
               {activeTab === 'mi_taller' && <MiTallerSection />}
+              {activeTab === 'taller_personalizar' && isWorkshop && <MiTallerPersonalizar />}
               {activeTab === 'citas_taller' && (isWorkshop || isSeller) && <WorkshopAppointmentsSection />}
               {activeTab === 'invitar_compradores' && isWorkshop && <WorkshopReferralsPanel />}
               {(activeTab === 'mis_fallas' || activeTab === 'fallas_taller') && <FaultsList heading={false} />}

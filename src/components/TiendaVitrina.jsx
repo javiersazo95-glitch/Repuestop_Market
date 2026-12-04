@@ -17,7 +17,7 @@ const CATEGORIAS_A_LA_VISTA = 6;
  * El aviso de la tienda, como cinta que corre sobre la portada. El texto va repetido en dos mitades iguales para que
  * el giro no tenga corte; el lector de pantalla lo lee una sola vez.
  */
-export function TiendaCinta({ texto }) {
+export function TiendaCinta({ texto, etiqueta = 'Aviso de la tienda' }) {
   if (!texto) return null;
   // Un aviso corto se repite mas veces, para que cada mitad llene la pantalla.
   const copias = Math.max(2, Math.ceil(200 / texto.length));
@@ -30,7 +30,7 @@ export function TiendaCinta({ texto }) {
   );
 
   return (
-    <aside className="tn-cinta" aria-label="Aviso de la tienda">
+    <aside className="tn-cinta" aria-label={etiqueta}>
       <div className="tn-cinta-pista" style={{ animationDuration: `${Math.round((copias * (texto.length + 8)) / 7)}s` }}>
         {mitad(false)}
         {mitad(true)}

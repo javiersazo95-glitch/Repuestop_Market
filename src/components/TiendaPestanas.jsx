@@ -5,7 +5,7 @@ import '../styles/tienda-vistas.css';
 /** Marcas de vehiculo a la vista dentro de «Productos»; el resto queda en «Más marcas». */
 const MARCAS_A_LA_VISTA = 4;
 
-export default function TiendaPestanas({ vistas, onOpiniones, children }) {
+export default function TiendaPestanas({ vistas, children }) {
   const principales = vistas.marcas.slice(0, MARCAS_A_LA_VISTA);
   const resto = vistas.marcas.slice(MARCAS_A_LA_VISTA).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   const marcaActiva = vistas.enCatalogo ? vistas.marcaElegida : '';
@@ -35,8 +35,7 @@ export default function TiendaPestanas({ vistas, onOpiniones, children }) {
           {pestana('resumen', Home, 'Resumen', () => vistas.abrir(null))}
           {pestana('productos', Package, 'Productos', vistas.abrirTodos)}
           {pestana('galeria', Image, 'Galería', () => vistas.abrir('galeria'))}
-          {/* Las opiniones se leen en su ventana, sin salir de la seccion. */}
-          {pestana('opiniones', Star, 'Opiniones', onOpiniones)}
+          {pestana('opiniones', Star, 'Opiniones', () => vistas.abrir('opiniones'))}
           {pestana('informacion', Info, 'Información', () => vistas.abrir('informacion'))}
         </div>
         {children}

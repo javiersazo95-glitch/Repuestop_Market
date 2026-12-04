@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { SERVICE_CATEGORIES } from '../../data/talleresData';
 import { useTallerOwnership } from './useTallerOwnership';
-import ProductReviewsSection from '../reviews/ProductReviewsSection';
+import { OpinionesEnPagina } from '../reviews/ProductReviewsSection';
 import BookingModal from './BookingModal';
 import ContextualReportButton from '../ContextualReportButton';
 import { ROUTES } from '../../routes/paths';
@@ -21,7 +21,8 @@ import { canBookTaller } from '../../utils/tallerBooking';
 import MobileStickyBar from '../MobileStickyBar';
 import TallerProfileMobile from './TallerProfileMobile';
 import { useIsMobile } from '../../hooks/useIsMobile';
-import { TiendaCarrusel, TiendaComparte, TiendaGaleria } from '../TiendaVitrina';
+import { TiendaCarrusel, TiendaCinta, TiendaComparte, TiendaGaleria } from '../TiendaVitrina';
+import { colorDeTienda } from '../../utils/tiendaColores';
 import '../../styles/tienda-vistas.css';
 import './ad-detail.css';
 import './taller-profile.css';
@@ -213,10 +214,18 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
     </section>
   );
 
-  const porQue = (offerings.length > 0 || taller.info?.equipment?.length > 0) && (
+  const porQue = (taller.highlights.length > 0 || offerings.length > 0 || taller.info?.equipment?.length > 0) && (
     <section className="ad-detail-card ad-detail-desc">
       <h2><BadgeCheck size={17} /> Por qué elegir {taller.name}</h2>
       <div className="taller-about">
+        {/* Lo que el taller eligio destacar va primero. */}
+        {taller.highlights.length > 0 && (
+          <div className="taller-about__block is-wide">
+            <ul className="taller-about__equipment taller-about__destaca">
+              {taller.highlights.map((texto) => <li key={texto}><BadgeCheck size={17} /> {texto}</li>)}
+            </ul>
+          </div>
+        )}
         {offerings.length > 0 && (
           <div className="taller-about__block is-wide">
             <ul className="taller-about__offers">
@@ -262,7 +271,8 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
   );
 
   return (
-    <main className="ad-detail-page taller-profile">
+    <main className={`ad-detail-page taller-profile${taller.color ? ' tienda-con-color' : ''}`} style={{ '--tienda-color': colorDeTienda(taller.color) }}>
+      <TiendaCinta texto={taller.notice} etiqueta="Aviso del taller" />
       <div className="container">
         <nav className="ad-detail-breadcrumb" aria-label="Ruta de navegación">
           <Link to={ROUTES.home}>Inicio</Link>
@@ -398,7 +408,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
               : <p className="ad-detail-card">Este taller aún no publica fotos.</p>)}
 
             {seccion === 'opiniones' && (
-              <ProductReviewsSection kind="workshop" productId={taller.id} productName={taller.name} title="Opiniones del taller" emptyText="Las dejan los clientes después de su cita." />
+              <OpinionesEnPagina kind="workshop" id={taller.id} title="Opiniones del taller" emptyText="Las dejan los clientes después de su cita." />
             )}
 
             {seccion === 'informacion' && (

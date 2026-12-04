@@ -113,3 +113,9 @@
 
 .taller-profile .tn-identidad .taller-rating, .taller-profile .tn-identidad .taller-rating b, .taller-profile .tn-identidad .taller-rating em { color: #fff; }
 .taller-profile .tn-identidad .taller-rating svg { color: #fbbf24; }
+
+/* Color elegido por el taller y lo que destaca (como en las tiendas). */
+.taller-profile.tienda-con-color .tn-portada { border-bottom: 4px solid var(--tienda-color); }
+.taller-profile__destaca li { font-weight: 700; }
+.taller-profile__destaca svg { color: var(--tienda-color, #0F4EC2); }
+.taller-profile > .tn-cinta + .container { padding-top: 0.6rem; }

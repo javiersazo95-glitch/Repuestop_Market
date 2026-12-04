@@ -22,8 +22,8 @@ function pideCatalogo(searchParams) {
 }
 
 /**
- * La pagina de una tienda tiene cuatro secciones: Resumen, Productos (todos sus repuestos, una marca o una
- * categoria), Galeria e Informacion. La seccion vive en la direccion, para volver y compartir.
+ * La pagina de una tienda tiene cinco secciones: Resumen, Productos (todos sus repuestos, una marca o una
+ * categoria), Galeria, Opiniones e Informacion. La seccion vive en la direccion, para volver y compartir.
  */
 export function useVistaTienda(storeId) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -49,7 +49,7 @@ export function useVistaTienda(storeId) {
   const vista = searchParams.get('vista');
   // Una tienda con pocas publicaciones muestra el catalogo en «Resumen»: filtrar ahi no la saca de la seccion.
   const pideProductos = pideCatalogo(searchParams) && (conPestanas || Boolean(vista));
-  const seccion = vista === 'galeria' || vista === 'informacion' ? vista : pideProductos ? 'productos' : 'resumen';
+  const seccion = ['galeria', 'opiniones', 'informacion'].includes(vista) ? vista : pideProductos ? 'productos' : 'resumen';
   const enCatalogo = seccion === 'productos';
 
   /** Cambia de vista: borra los filtros anteriores y deja solo los de la nueva. */

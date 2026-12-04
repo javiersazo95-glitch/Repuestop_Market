@@ -13,7 +13,7 @@
 .tpm-cover img { width: 100%; height: 100%; object-fit: cover; }
 .tpm-logo { position: absolute; left: 14px; bottom: -42px; width: 84px; height: 84px; border: 3px solid #fff; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--ak-primary-light, #eaf2ff); color: var(--ak-primary, #0066ff); font-size: 26px; font-weight: 800; }
 .tpm-logo img { width: 100%; height: 100%; object-fit: cover; }
-.tpm-identity { display: grid; gap: 6px; margin-top: -26px; }
+.tpm-identity { display: grid; gap: 6px; margin-top: -4px; }
 .tpm-identity h1 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 22px; font-weight: 800; color: var(--ak-ink, #0f172a); overflow-wrap: anywhere; }
 .tpm-identity h1 svg { flex: none; color: var(--ak-primary, #0066ff); }
 .tpm-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; color: var(--ak-text-muted, #5a6b7a); }
@@ -65,3 +65,4 @@
 .tpm-brand small { font-size: 11px; font-weight: 700; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tpm-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--ak-text-muted, #5a6b7a); font-size: 12px; }
 .tpm-card.is-plain { border: 0; background: transparent; overflow: visible; }
+.tpm.tienda-con-color .tpm-btn { background: var(--tienda-color); }

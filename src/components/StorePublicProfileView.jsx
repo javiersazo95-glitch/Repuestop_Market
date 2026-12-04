@@ -12,7 +12,7 @@ import {
   Heart, Share2, PenLine, Store as StoreIcon,
   MessageCircle, Send, Mail, Link2, MoreHorizontal, Calendar
 } from 'lucide-react';
-import ReviewsModal from './reviews/ReviewsModal';
+import { OpinionesEnPagina } from './reviews/ProductReviewsSection';
 import { useAuth } from '../context/AuthContext';
 import ContextualReportButton from './ContextualReportButton';
 import { parseShippingMethods } from '../data/shippingMethods';
@@ -64,8 +64,6 @@ export default function StorePublicProfileView({
   );
 
   const [shareFeedback, setShareFeedback] = useState('');
-  // Opiniones de los compradores: se abren desde la calificacion de la tienda.
-  const [reviewsOpen, setReviewsOpen] = useState(false);
   const [isShareMenuOpen, setIsShareMenuOpen] = useState(false);
   // Movil (5-oct): la portada queda limpia (imagen y logo); guardar, compartir, reportar y
   // editar viven en una hoja que abre un solo icono sobre la portada.
@@ -304,7 +302,7 @@ export default function StorePublicProfileView({
 
   const reputacion = (
     <div className="store-hero-reputacion">
-      <button type="button" onClick={() => setReviewsOpen(true)} title="Ver opiniones de compradores">
+      <button type="button" onClick={() => vistas.abrir('opiniones')} title="Ver opiniones de compradores">
         {rating > 0 && (
           <span aria-label={`${rating.toFixed(1)} de 5 estrellas`}>
             {Array.from({ length: 5 }, (_, index) => (
@@ -542,7 +540,7 @@ export default function StorePublicProfileView({
         document.body,
       )}
 
-      <TiendaPestanas vistas={vistas} onOpiniones={() => setReviewsOpen(true)}>{busquedaPorPatente}</TiendaPestanas>
+      <TiendaPestanas vistas={vistas}>{busquedaPorPatente}</TiendaPestanas>
 
       {vistas.mostrarInicio && (
         <>
@@ -557,6 +555,13 @@ export default function StorePublicProfileView({
       )}
 
       {vistas.seccion === 'galeria' && <TiendaGaleria nombre={currentStore.nombre} imagenes={imagenes} />}
+
+      {vistas.seccion === 'opiniones' && (
+        <div className="container">
+          <OpinionesEnPagina kind="store" id={storeId} title="Opiniones de la tienda"
+            emptyText="Las escriben los compradores después de recibir su pedido." />
+        </div>
+      )}
 
       {vistas.seccion === 'informacion' && (
         <>
@@ -611,14 +616,6 @@ export default function StorePublicProfileView({
       {/* El aviso de «Enlace copiado» de arriba queda fuera de la vista al copiar desde aquí. */}
       {shareFeedback && <div className="container" role="status">{shareFeedback}</div>}
 
-      <ReviewsModal
-        open={reviewsOpen}
-        onClose={() => setReviewsOpen(false)}
-        kind="store"
-        id={currentStore?.id}
-        title="Opiniones de la tienda"
-        subtitle={currentStore?.nombre}
-      />
     </div>
   );
 }
