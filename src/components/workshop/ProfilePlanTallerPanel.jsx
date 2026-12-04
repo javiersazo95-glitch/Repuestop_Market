@@ -96,6 +96,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
       aceptaCondiciones: acepta,
       inscripcionMonto: datos.plan.inscripcionMonto,
       mensualidadMonto: datos.plan.mensualidadMonto,
+      aceptaCobroHoy: Boolean(datos.cobraHoy) && acepta,
     });
     if (inicio.url) { window.location.assign(inicio.url); return; }
     setParams({ resultado: String(inicio.resultado).toLowerCase() }, { replace: true });
@@ -136,7 +137,12 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
   const alerta = error && <p className="at-aviso at-aviso-error at-plan-aviso" role="alert">{error}</p>;
 
   if (!activo) {
-    const sinPago = Number(plan.inscripcionMonto) === 0;
+    // Quien ya tuvo el plan paga la mensualidad al activar: no vuelve a tener periodo gratis.
+    const vuelve = Boolean(datos.cobraHoy);
+    const hoy = Number(plan.inscripcionMonto) + (vuelve ? Number(plan.mensualidadMonto) : 0);
+    const sinPago = hoy === 0;
+    // Sin inscripcion que sumar, hoy y los meses siguientes paga lo mismo: un solo paso.
+    const unPaso = vuelve && Number(plan.inscripcionMonto) === 0;
     return (
       <section className="at-plan">
         <header className="at-rev-cabecera at-plan-cabecera">
@@ -146,22 +152,27 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
 
         {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
 
-        <ol className="at-rev-pasos at-act-pasos at-plan-caja at-plan-pasos">
+        <ol className="at-rev-pasos at-act-pasos at-plan-caja at-plan-pasos" style={vuelve ? { '--pasos': 2 } : undefined}>
           <li className="actual" aria-current="step">
             <span className="at-rev-marca" />
-            <h2 className="at-act-fila">Hoy <strong>{montoCLP(plan.inscripcionMonto)}</strong></h2>
-            <p>Inscripción, pago único.</p>
+            <h2 className="at-act-fila">{unPaso ? 'Hoy y cada mes' : 'Hoy'} <strong>{montoCLP(hoy)}</strong></h2>
+            <p>{!vuelve ? 'Inscripción, pago único.'
+              : !unPaso ? 'Inscripción y primera mensualidad.' : 'Ya tuviste el plan, así que no hay período gratis.'}</p>
           </li>
-          <li>
-            <span className="at-rev-marca" />
-            <h2>{datos.dentroCupo ? `${plan.mesesGratis === 1 ? '1 mes' : `${plan.mesesGratis} meses`} sin mensualidad` : '30 días sin mensualidad'}</h2>
-            <p>Hasta el {fechaLarga(datos.primerCobro)}.</p>
-          </li>
-          <li>
-            <span className="at-rev-marca" />
-            <h2 className="at-act-fila">Desde entonces <strong>{mensualidad}</strong></h2>
-            <p>Cada mes, con cobro automático.</p>
-          </li>
+          {!vuelve && (
+            <li>
+              <span className="at-rev-marca" />
+              <h2>{datos.dentroCupo ? `${plan.mesesGratis === 1 ? '1 mes' : `${plan.mesesGratis} meses`} sin mensualidad` : '30 días sin mensualidad'}</h2>
+              <p>Hasta el {fechaLarga(datos.primerCobro)}.</p>
+            </li>
+          )}
+          {!unPaso && (
+            <li>
+              <span className="at-rev-marca" />
+              <h2 className="at-act-fila">{vuelve ? 'Desde el próximo mes' : 'Desde entonces'} <strong>{mensualidad}</strong></h2>
+              <p>Cada mes, con cobro automático.</p>
+            </li>
+          )}
         </ol>
 
         <div className="at-plan-columnas">
@@ -176,12 +187,14 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
               <div className="at-plan-contrato">
                 <Link className="at-enlace" to={ROUTES.terms} target="_blank" rel="noopener">Leer las condiciones del plan</Link>
                 <p>
-                  Al inscribirla autorizas el cobro automático de {mensualidad} al mes, desde el {fechaLarga(datos.primerCobro)}.
+                  {vuelve
+                    ? `Al inscribirla autorizas el cobro de ${mensualidad} hoy y luego el cobro automático cada mes.`
+                    : `Al inscribirla autorizas el cobro automático de ${mensualidad} al mes, desde el ${fechaLarga(datos.primerCobro)}.`}{' '}
                   Se inscribe en la página segura de Flow; RepuesTop no ve ni guarda los datos de tu tarjeta.
                 </p>
                 <label className="at-acepto">
                   <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} disabled={ocupado} />
-                  <span>Acepto las condiciones del plan: {mensualidad} al mes con cobro automático. Puedo darme de baja cuando quiera.</span>
+                  <span>Acepto las condiciones del plan: {vuelve ? `${mensualidad} hoy y cada mes` : `${mensualidad} al mes`} con cobro automático. Puedo darme de baja cuando quiera.</span>
                 </label>
               </div>
             )}
@@ -192,7 +205,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
             <dl className="at-plan-datos">
               <div><dt>Inscripción</dt><dd>{montoCLP(plan.inscripcionMonto)}</dd></div>
               <div><dt>Mensualidad</dt><dd>{mensualidad}</dd></div>
-              <div><dt>Primer cobro</dt><dd>{fechaLarga(datos.primerCobro)}</dd></div>
+              <div><dt>Primer cobro</dt><dd>{vuelve ? 'Hoy' : fechaLarga(datos.primerCobro)}</dd></div>
             </dl>
           </aside>
         </div>
@@ -202,13 +215,13 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
             {alerta}
             <div className="at-plan-caja at-plan-pagar">
               <p>
-                {sinPago ? 'Hoy no pagas nada' : 'Hoy pagas la inscripción'}
-                <strong>{montoCLP(plan.inscripcionMonto)}</strong>
+                {sinPago ? 'Hoy no pagas nada' : !vuelve ? 'Hoy pagas la inscripción' : 'Hoy pagas'}
+                <strong>{montoCLP(hoy)}</strong>
                 <small>Montos con IVA incluido.</small>
               </p>
               <button type="button" className="at-boton at-boton-principal" onClick={activar} disabled={!acepta || ocupado}>
                 {ocupado ? <Loader2 size={18} className="spin" /> : <CreditCard size={18} />}
-                Inscribir tarjeta y activar
+                {vuelve ? 'Inscribir tarjeta y pagar' : 'Inscribir tarjeta y activar'}
               </button>
             </div>
           </>

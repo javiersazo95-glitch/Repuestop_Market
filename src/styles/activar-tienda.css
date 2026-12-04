@@ -116,7 +116,7 @@
 .at-plan-cabecera { border-radius: 18px; }
 .at-plan-aviso { margin: 0; }
 .at-plan-caja { border: 1px solid #dbe3ef; border-radius: 18px; background: #fff; }
-.at-rev-pasos.at-plan-pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 1.5rem; padding-top: 1.25rem; padding-bottom: 0; }
+.at-rev-pasos.at-plan-pasos { display: grid; grid-template-columns: repeat(var(--pasos, 3), minmax(0, 1fr)); gap: 0 1.5rem; padding-top: 1.25rem; padding-bottom: 0; }
 .at-rev-pasos.at-plan-pasos > li::before { display: none; }
 .at-plan-columnas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: stretch; }
 .at-plan-cobros, .at-plan-resumen { display: flex; flex-direction: column; padding: 1.25rem 1.5rem; }
