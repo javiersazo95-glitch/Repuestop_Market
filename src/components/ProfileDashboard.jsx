@@ -308,6 +308,8 @@ const WORKSHOP_SIDEBAR_GROUPS = [
     items: [
       { id: 'mural_fallas', label: 'Fallas automotrices', icon: EngineIcon, href: ROUTES.faults },
       { id: 'mi_taller', label: 'Mi taller', icon: Wrench },
+      // Como en la app: solo con el plan de talleres encendido.
+      { id: 'diagnostico', label: 'Mi plan', icon: CreditCard, soloPlanTaller: true },
       { id: 'citas_taller', label: 'Citas del taller', icon: CalendarClock },
       { id: 'invitar_compradores', label: 'Invitar compradores', icon: QrCode }
     ]
@@ -771,7 +773,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       // Items con su propio flag (p. ej. "Ayuda con la carga"): fuera si el mantenedor lo apaga.
       .map((group) => ({
         ...group,
-        items: group.items.filter((item) => !item.flag || readFlag(remoteConfigData, item.flag, item.flagFallback ?? true)),
+        items: group.items.filter((item) => (!item.soloPlanTaller || planTallerActivo)
+          && (!item.flag || readFlag(remoteConfigData, item.flag, item.flagFallback ?? true))),
       }))
       .filter((group) => group.items.length > 0);
     const hiddenTabs = isSellerBlocked
@@ -786,7 +789,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         items: group.items.filter((item) => !hiddenTabs.includes(item.id)),
       }))
       .filter((group) => group.items.length > 0);
-  }, [baseSidebarGroups, remoteConfigData, isSellerBlocked, isBuyerBlocked]);
+  }, [baseSidebarGroups, remoteConfigData, planTallerActivo, isSellerBlocked, isBuyerBlocked]);
 
   // Version movil: items de la barra inferior y titulo de la app bar. Solo derivan de
   // `sidebarGroups` y `activeTab`; no hay estado nuevo.
