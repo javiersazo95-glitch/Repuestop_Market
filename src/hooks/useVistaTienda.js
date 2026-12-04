@@ -22,8 +22,8 @@ function pideCatalogo(searchParams) {
 }
 
 /**
- * La pagina de una tienda tiene dos vistas: «Inicio» (quien es y que destaca) y el catalogo (todos
- * sus repuestos, una marca o una categoria). La vista vive en la direccion, para volver y compartir.
+ * La pagina de una tienda tiene cuatro secciones: Resumen, Productos (todos sus repuestos, una marca o una
+ * categoria), Galeria e Informacion. La seccion vive en la direccion, para volver y compartir.
  */
 export function useVistaTienda(storeId) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -46,7 +46,11 @@ export function useVistaTienda(storeId) {
   });
 
   const porCantidad = (lista) => [...(lista || [])].sort((a, b) => b.productos - a.productos);
-  const enCatalogo = pideCatalogo(searchParams);
+  const vista = searchParams.get('vista');
+  // Una tienda con pocas publicaciones muestra el catalogo en «Resumen»: filtrar ahi no la saca de la seccion.
+  const pideProductos = pideCatalogo(searchParams) && (conPestanas || Boolean(vista));
+  const seccion = vista === 'galeria' || vista === 'informacion' ? vista : pideProductos ? 'productos' : 'resumen';
+  const enCatalogo = seccion === 'productos';
 
   /** Cambia de vista: borra los filtros anteriores y deja solo los de la nueva. */
   const abrir = useCallback((vista, filtros = {}) => {
@@ -64,9 +68,10 @@ export function useVistaTienda(storeId) {
   return {
     listo: !publicado.isLoading,
     conPestanas,
+    seccion,
     enCatalogo,
-    mostrarInicio: !conPestanas || !enCatalogo,
-    mostrarCatalogo: !publicado.isLoading && (!conPestanas || enCatalogo),
+    mostrarInicio: seccion === 'resumen',
+    mostrarCatalogo: !publicado.isLoading && (enCatalogo || (seccion === 'resumen' && !conPestanas)),
     // Cambiar de pestaña vuelve a montar el catalogo con los filtros nuevos.
     montaje: searchParams.get('vista') || 'catalogo',
     marcaElegida: searchParams.get(CATALOG_ADVANCED_PARAMS.vehicleBrandId) || '',

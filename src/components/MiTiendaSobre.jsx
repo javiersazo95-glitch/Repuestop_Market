@@ -43,6 +43,7 @@ export default function MiTiendaSobre({ datos, campos, onCampo }) {
 
       <div className="pt-campo">
         Destaca hasta {datos.maximoAtributos} ({atributos.length} de {datos.maximoAtributos})
+        <small className="pt-dato">Los compradores lo ven en tu tienda: marca solo lo que cumples.</small>
         <div className="pt-colores" role="group" aria-label="Atributos de la tienda">
           {datos.atributosDisponibles.map((opcion) => (
             <button key={opcion.valor} type="button" className="pt-color" aria-pressed={atributos.includes(opcion.valor)}

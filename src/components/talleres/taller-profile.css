@@ -102,3 +102,14 @@
 .taller-profile .ad-detail-main > * { margin-top: 0; margin-bottom: 0; }
 
 /* Plan del taller (I16): filas de condiciones, aceptación, tarjeta y cobros. */
+
+/* Portada con carrusel y secciones (computador). */
+.taller-profile > .container > .tv-barra { margin-bottom: 0.9rem; }
+.taller-profile .tn-identidad .store-avatar-fallback { font-size: 28px !important; }
+.taller-profile .tn-identidad .taller-profile__chips { margin-top: 0; }
+.taller-profile__comparte .tn-tarjeta, .taller-profile__galeria .tn-tarjeta { margin-top: 0; }
+.taller-profile__donde { display: grid; gap: 0.35rem; margin: 0.8rem 0 0; padding: 0.7rem 0 0; border-top: 1px solid #e2e8f0; list-style: none; color: #475569; font-size: 0.86rem; }
+.taller-profile__donde li { display: flex; align-items: center; gap: 0.45rem; }
+
+.taller-profile .tn-identidad .taller-rating, .taller-profile .tn-identidad .taller-rating b, .taller-profile .tn-identidad .taller-rating em { color: #fff; }
+.taller-profile .tn-identidad .taller-rating svg { color: #fbbf24; }

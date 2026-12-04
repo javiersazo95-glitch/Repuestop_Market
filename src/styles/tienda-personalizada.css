@@ -1,10 +1,7 @@
 /* Pagina publica de una tienda con su color (--tienda-color) y su editor en el perfil. */
 /* Solo si la tienda eligio color: sin elegirlo, la pagina se ve como siempre. */
-.store-public-profile-wrapper.tienda-con-color .store-header-banner { border-bottom: 4px solid var(--tienda-color); }
+.store-public-profile-wrapper.tienda-con-color .tn-portada { border-bottom: 4px solid var(--tienda-color); }
 .store-public-profile-wrapper.tienda-con-color .metric-icon-box:not(.is-rating) { color: var(--tienda-color) !important; }
-.tienda-aviso { display: flex; gap: 0.7rem; align-items: flex-start; margin-top: 1rem; padding: 0.85rem 1rem; border: 1px solid var(--tienda-color, #0F4EC2); border-left-width: 6px; border-radius: 12px; background: #fff; color: #0f172a; }
-.tienda-aviso svg { flex: 0 0 auto; margin-top: 2px; color: var(--tienda-color, #0F4EC2); }
-.tienda-aviso p { margin: 0; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
 .tienda-destacados { margin-top: 1.5rem; }
 .tienda-destacados h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.8rem; font-size: 1.15rem; }
 .tienda-destacados h2 svg { color: var(--tienda-color, #0F4EC2); }
@@ -95,31 +92,13 @@
 .pt-fotos li > button:not(.pt-foto-libre) { position: absolute; top: 6px; right: 6px; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #b91c1c; cursor: pointer; }
 .pt-foto-libre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; width: 100%; height: 100%; border: 1px dashed #94a3b8; border-radius: 10px; background: #fff; color: #0F4EC2; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 
-/* «Sobre la tienda» en la pagina publica: una tarjeta baja. */
-.ts-tarjeta { display: flex; flex-wrap: wrap; gap: 1.2rem; box-sizing: border-box; margin-top: 1.5rem; padding: 1.1rem 1.2rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
-.ts-principal { flex: 1 1 300px; min-width: 0; }
-.ts-tarjeta h2 { margin: 0 0 0.4rem; font-size: 1.1rem; }
+/* «Acerca de la tienda» en la pagina publica. */
 .ts-texto { margin: 0; color: #334155; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
-.ts-texto.corto { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.ts-mas { margin-top: 0.2rem; padding: 0; border: 0; background: none; color: var(--tienda-color, #0F4EC2); font: inherit; font-weight: 700; cursor: pointer; }
-.ts-datos { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0.7rem 0 0; padding: 0; list-style: none; }
-.ts-datos li { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem; border: 1px solid #e2e8f0; border-radius: 999px; background: #f8fafc; font-size: 0.82rem; }
-.ts-datos svg { flex: 0 0 auto; color: var(--tienda-color, #0F4EC2); }
-.ts-miniaturas { display: grid; flex: 0 1 260px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; align-content: start; }
-.ts-miniaturas button { padding: 0; border: 0; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 10; background: #e2e8f0; cursor: pointer; }
-.ts-miniaturas img { width: 100%; height: 100%; object-fit: cover; }
-.ts-cuerpo { display: grid; gap: 0.8rem; min-height: 0; overflow-y: auto; }
-.ts-visor { display: grid; gap: 0.5rem; margin: 0; }
-.ts-visor img { width: 100%; max-height: 380px; object-fit: contain; border-radius: 10px; background: #0f172a; }
-.ts-visor figcaption { display: flex; align-items: center; justify-content: center; gap: 0.8rem; color: #475569; font-size: 0.85rem; }
+.ts-acerca .ts-texto.corto { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.ts-mas { margin-top: 0.3rem; padding: 0; border: 0; background: none; color: var(--tienda-color, #0F4EC2); font: inherit; font-weight: 700; cursor: pointer; }
+
 @media (max-width: 640px) {
   .pt-fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ts-miniaturas { flex-basis: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  /* Va antes de los productos: en el celular tiene que ser baja. */
-  .ts-tarjeta { gap: 0.7rem; padding: 0.85rem 1rem; }
-  .ts-principal { flex-basis: 100%; }
-  .ts-tarjeta .ts-datos { flex-wrap: nowrap; margin-top: 0.5rem; overflow-x: auto; scrollbar-width: none; }
-  .ts-tarjeta .ts-datos li { flex: 0 0 auto; white-space: nowrap; }
 }
 
 .pt-mensaje { padding: 0.7rem 0.9rem; border-radius: 10px; background: #dcfce7; color: #166534; }
