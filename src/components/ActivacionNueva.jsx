@@ -1,6 +1,7 @@
 import React from 'react';
 import { CreditCard, Loader2, Lock } from 'lucide-react';
 import { fechaLarga, montoCLP } from '../utils/activacionTienda';
+import ElegirPlanActivacion from './ElegirPlanActivacion';
 
 /**
  * Tienda aprobada que aún no se activa: qué paga hoy y desde cuándo, sobre el mismo recorrido de la
@@ -8,7 +9,7 @@ import { fechaLarga, montoCLP } from '../utils/activacionTienda';
  */
 export default function ActivacionNueva({
   tienda, datos, plazoDias, aviso, error, acepta, onAcepta, ocupado, onActivar, rotuloBoton,
-  onContrato, abriendoContrato,
+  onContrato, abriendoContrato, sellerId, onCambioPlan,
 }) {
   const { plan, primerCobro, dentroCupo } = datos;
 
@@ -20,6 +21,8 @@ export default function ActivacionNueva({
           <h1>Activa tu tienda</h1>
           <p>Aprobamos tus documentos. Al activarla se publica en RepuesTop y puede vender.</p>
         </header>
+
+        <ElegirPlanActivacion datos={datos} sellerId={sellerId} onCambio={onCambioPlan} deshabilitado={ocupado} />
 
         <div className="at-act-aviso">{aviso && <p className="at-aviso" role="status">{aviso}</p>}</div>
 

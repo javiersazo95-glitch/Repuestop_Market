@@ -4,6 +4,7 @@ import { Check, ChevronLeft, ChevronRight, CreditCard, Loader2 } from 'lucide-re
 import { ROUTES } from '../routes/paths';
 import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../utils/activacionTienda';
 import MiPlanBaja from './MiPlanBaja';
+import MiPlanCambio from './MiPlanCambio';
 
 /** Cobros por pagina: con 4 la tarjeta «Tus cobros» queda a la altura de «Tu plan». */
 export const COBROS_POR_PAGINA = 4;
@@ -122,6 +123,9 @@ export default function MiPlanActivo({
               {!sinCobros && !enPrueba && <div><dt>Mensualidad</dt><dd>{montoCLP(plan.mensualidadMonto)}</dd></div>}
               {datos.tarjetaUltimos4 && <div><dt>Tarjeta</dt><dd>{tarjeta} •••• {datos.tarjetaUltimos4}</dd></div>}
             </dl>
+            {!sinCobros && !actual && ['PRUEBA', 'ACTIVA'].includes(datos.estadoSuscripcion) && (
+              <MiPlanCambio datos={datos} sellerId={sellerId} onCambio={onCambio} />
+            )}
             {!sinCobros && (
               <button type="button" className="at-enlace at-plan-cambiar" onClick={onCambiarTarjeta} disabled={ocupado}>
                 {ocupado ? <Loader2 size={16} className="spin" /> : <CreditCard size={16} aria-hidden="true" />}
