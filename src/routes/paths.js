@@ -49,6 +49,14 @@ export const ROUTES = {
   workshopRegister: '/taller/registro',
   workshop: '/talleres/:workshopId',
   sellerRegister: '/vender',
+  // Beneficios por perfil: las paginas que se enlazan desde la publicidad de cada publico.
+  benefits: '/beneficios',
+  benefitsStores: '/beneficios/tiendas',
+  benefitsWorkshops: '/beneficios/talleres',
+  // Activacion de la tienda con pago: aqui vuelve Flow (`?resultado=`) y a aqui lleva el correo de aprobacion.
+  activateStore: '/activar-tienda',
+  // Confirmacion de la baja del plan (publica: la sesion ya se cerro).
+  planCancelled: '/baja-registrada',
   // Página a la que lleva el QR de un taller: bienvenida con su código y la vía para crear la cuenta (web o app).
   referral: '/r/:code',
   purchaseSuccess: '/compra-exitosa',
@@ -105,6 +113,8 @@ export const PROFILE_TABS = [
   'tienda_redes', 'tienda_documentos', 'tienda_envios', 'tienda_bancarios', 'tienda_marcas', 'cambiar_clave',
   // «Que Repuestín te recomiende» (`app/(seller)/tienda-asistente.tsx`): lo que la tienda trabaja para el asistente.
   'tienda_asistente',
+  // «Personalizar mi tienda»: portada, textos, color y destacados de la página pública.
+  'tienda_personalizar',
   // Subpantallas de «Mis datos y perfil» del comprador y del taller (como `app/addresses.tsx` y `notification-settings.tsx`).
   'mis_direcciones', 'notificaciones',
   // "Chats con vendedor" (sección Mis compras) y "Chats con compradores" (sección Ventas):

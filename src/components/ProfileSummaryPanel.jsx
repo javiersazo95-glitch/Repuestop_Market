@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, ChevronRight, CheckCircle2, Circle, Lightbulb } from 'lucide-react';
 import CapturerContactCard from './CapturerContactCard';
 import { ROUTES } from '../routes/paths';
-import { formatCLP, EmptyState } from './ProfileDashboard';
+import { EmptyState } from './ProfileDashboard';
 
 function formatDate(value) {
   if (!value) return null;
@@ -22,13 +22,10 @@ function formatRelativeTime(date) {
 }
 
 /**
- * Pestaña "Resumen" del panel de perfil: KPIs, acciones rápidas, actividad
- * reciente y los 3 widgets laterales (rendimiento/compras, checklist de la
- * cuenta, consejos). Extraida de ProfileDashboard: es puramente
+ * Pestaña "Resumen" del panel de perfil: acciones rápidas, cifras, actividad
+ * reciente y los apoyos (checklist de la cuenta y consejos). Extraida de ProfileDashboard: es puramente
  * presentacional, no tiene estado propio — todos los datos ya vienen
- * calculados del padre (que los sigue necesitando para otras pestañas, como
- * `quoteSummary` en Cotizaciones), asi que se reciben como props en vez de
- * recalcularse acá.
+ * calculados del padre, asi que se reciben como props en vez de recalcularse acá.
  */
 export default function ProfileSummaryPanel({
   isSeller,
@@ -36,10 +33,6 @@ export default function ProfileSummaryPanel({
   overviewStats,
   overviewActions,
   recentActivities,
-  ordersThisMonthTotal,
-  ordersCount,
-  quoteSummary,
-  shippingOrdersCount,
   onboardingSteps,
   completedOnboardingCount,
   onViewAllActivity,
@@ -48,33 +41,9 @@ export default function ProfileSummaryPanel({
 
   return (
     <div className="profile-overview-grid">
-      {/* Columna principal */}
-      <div className="profile-overview-main-col">
-        {/* 1. KPIs del rol */}
-        <div className="profile-stats-grid-v2">
-          {overviewStats.map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <button
-                key={stat.id}
-                type="button"
-                className={`profile-stat-card-v2 stat-v2-${stat.tone}`}
-                onClick={stat.onClick}
-              >
-                <div className="stat-v2-top">
-                  <span className="stat-v2-label">{stat.label}</span>
-                  <span className="stat-v2-icon"><Icon size={20} /></span>
-                </div>
-                <strong className="stat-v2-val">{stat.value}</strong>
-                <span className="stat-v2-action">
-                  {stat.actionLabel} <ArrowUpRight size={13} />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 2. Acciones rápidas */}
+      {/* Lo primero que se usa va a todo el ancho; abajo, la actividad y los apoyos lado a lado. */}
+      <div className="profile-overview-main-col profile-overview-full">
+        {/* 1. Acciones rápidas, a todo el ancho */}
         <section className="profile-panel-clean">
           <h2 className="profile-section-title">Acciones rápidas</h2>
           <div className="quick-actions-grid-v2">
@@ -99,6 +68,32 @@ export default function ProfileSummaryPanel({
           </div>
         </section>
 
+        {/* 2. Cifras del rol, en una fila */}
+        <div className="profile-stats-grid-v2">
+          {overviewStats.map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <button
+                key={stat.id}
+                type="button"
+                className={`profile-stat-card-v2 stat-v2-${stat.tone}`}
+                onClick={stat.onClick}
+              >
+                <div className="stat-v2-top">
+                  <span className="stat-v2-label">{stat.label}</span>
+                  <span className="stat-v2-icon"><Icon size={20} /></span>
+                </div>
+                <strong className="stat-v2-val">{stat.value}</strong>
+                <span className="stat-v2-action">
+                  {stat.actionLabel} <ArrowUpRight size={13} />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="profile-overview-main-col">
         {/* 3. Actividad reciente */}
         <section className="profile-panel-clean">
           <div className="profile-panel-header-row">
@@ -144,35 +139,6 @@ export default function ProfileSummaryPanel({
         {isSeller && (
           <CapturerContactCard capturer={user?.captadorCasaRepuestos} context="store" />
         )}
-
-        {/* El resumen de compras se mantiene para compradores. El
-            rendimiento de la tienda no se muestra hasta contar con
-            datos reales del backend. */}
-        {!isSeller && <div className="overview-widget-card">
-          <div className="widget-header-row">
-            <h3>{isSeller ? 'Rendimiento de la tienda' : 'Resumen de tus compras'}</h3>
-            <span className="widget-tag">Este mes</span>
-          </div>
-          <div className="widget-metric-box">
-            <span className="metric-label">{isSeller ? 'Ventas' : 'Total comprado'}</span>
-            <strong className="metric-value">${formatCLP(ordersThisMonthTotal)}</strong>
-            <span className="metric-sub">
-              {isSeller
-                ? `${ordersCount} pedidos recibidos en total`
-                : `${ordersCount} pedidos realizados en total`}
-            </span>
-          </div>
-          <div className="widget-metric-split">
-            <div>
-              <span className="metric-label">{isSeller ? 'Por responder' : 'En camino'}</span>
-              <strong>{isSeller ? quoteSummary.pending : shippingOrdersCount}</strong>
-            </div>
-            <div>
-              <span className="metric-label">{isSeller ? 'Sin leer' : 'Cotizaciones'}</span>
-              <strong>{isSeller ? quoteSummary.unread : quoteSummary.total}</strong>
-            </div>
-          </div>
-        </div>}
 
         {/* Widget 2: checklist de la cuenta */}
         <div className="overview-widget-card">

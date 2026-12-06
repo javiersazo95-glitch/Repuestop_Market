@@ -1,7 +1,7 @@
 import React from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { AlertCircle, ArrowLeft, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, RefreshCw } from 'lucide-react';
 import ProductDetailPage from '../components/ProductDetailPage';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
@@ -9,30 +9,17 @@ import { useAppNavigation } from '../routes/useAppNavigation';
 import { ROUTES, parseIdSlug } from '../routes/paths';
 import { useDocumentTitle, useNoIndexWhen } from '../routes/useDocumentTitle';
 import { productSeo, usePageSeo } from '../routes/pageSeo';
-import { getPublicProductApi, getPublicProductsApi } from '../services/api';
-import { adaptPage, adaptProduct } from '../services/adapters';
+import { getPublicProductApi } from '../services/api';
+import { adaptProduct } from '../services/adapters';
 import { qk } from '../services/queryKeys';
+import { esNoPublicado } from '../utils/publicacion';
 
 import ProductDetailSkeleton from '../components/skeletons/ProductDetailSkeleton';
 
-// Respaldo cuando el backend no expone la ficha unitaria: se busca el producto
-// dentro del listado público paginado.
-const FALLBACK_FETCH_SIZE = 100;
-
+// Sin respaldo por el listado: solo cubria los 100 repuestos mas nuevos y daba por retirado
+// cualquiera mas antiguo en cuanto la ficha fallaba por un instante.
 async function fetchProductById(productId, signal) {
-  try {
-    const dto = await getPublicProductApi(productId, { signal });
-    if (dto && (dto.id ?? dto.productoId)) return adaptProduct(dto);
-  } catch (err) {
-    if (err?.name === 'AbortError') throw err;
-    // sigue al respaldo
-  }
-
-  const page = await getPublicProductsApi({ page: 0, size: FALLBACK_FETCH_SIZE, sort: 'createdAt,desc', signal });
-  const found = adaptPage(page, adaptProduct).items
-    .find((item) => String(item.id) === String(productId));
-  if (!found) throw new Error('Este repuesto ya no está publicado.');
-  return found;
+  return adaptProduct(await getPublicProductApi(productId, { signal }));
 }
 
 export default function ProductPage() {
@@ -48,7 +35,7 @@ export default function ProductPage() {
   const preloaded = location.state?.product;
   const initialData = preloaded && String(preloaded.id) === String(productId) ? preloaded : undefined;
 
-  const { data: product, isLoading, error } = useQuery({
+  const { data: product, isLoading, error, refetch } = useQuery({
     queryKey: qk.product(productId),
     queryFn: ({ signal }) => fetchProductById(productId, signal),
     initialData,
@@ -57,18 +44,31 @@ export default function ProductPage() {
     staleTime: 10 * 1000,
   });
 
+  const noPublicado = esNoPublicado(error);
+  // Con un fallo pasajero y el repuesto ya en pantalla (venia del catalogo), se sigue mostrando.
+  const noCargo = Boolean(error) && !noPublicado && !product;
+
   useDocumentTitle(product?.titulo || 'Repuesto');
   // Despues del titulo: og:title toma el document.title que acaba de fijarse.
-  usePageSeo(error ? null : productSeo(product));
-  useNoIndexWhen(Boolean(error));
+  usePageSeo(noPublicado ? null : productSeo(product));
+  useNoIndexWhen(noPublicado);
 
-  if (error) {
+  if (noPublicado || noCargo) {
     return (
       <div className="route-status-panel">
         <AlertCircle size={38} aria-hidden="true" />
-        <h2>No encontramos este repuesto</h2>
-        <p>{error?.message || 'No se pudo cargar la información del repuesto.'}</p>
-        <button type="button" className="route-status-action" onClick={() => nav.goBack(ROUTES.catalog)}>
+        <h2>{noPublicado ? 'No encontramos este repuesto' : 'No pudimos cargar este repuesto'}</h2>
+        <p>{noPublicado ? 'Este repuesto ya no está publicado.' : error.message}</p>
+        {noCargo && (
+          <button type="button" className="route-status-action" onClick={() => refetch()}>
+            <RefreshCw size={16} /> Reintentar
+          </button>
+        )}
+        <button
+          type="button"
+          className={noCargo ? 'route-status-action secondary' : 'route-status-action'}
+          onClick={() => nav.goBack(ROUTES.catalog)}
+        >
           <ArrowLeft size={16} /> {nav.canGoBack ? 'Volver' : 'Volver al catálogo'}
         </button>
       </div>

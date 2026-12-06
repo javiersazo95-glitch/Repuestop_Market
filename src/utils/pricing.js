@@ -37,6 +37,19 @@ export function founderFreeMonths(founderSince, founderUntil) {
   return Math.max(1, Math.round((hasta - desde) / (1000 * 60 * 60 * 24 * 30.44)));
 }
 export const FOUNDER_STORE_QUOTA = 100;
+
+/** Plazo y cupo de Fundador que se ofrecen hoy (los entrega el bootstrap); las constantes son el respaldo. */
+export function founderOfferMonths() {
+  return Number(remoteConfig.parametro('fundador.meses', FOUNDER_FREE_MONTHS)) || FOUNDER_FREE_MONTHS;
+}
+
+export function founderOfferLabel() {
+  return founderMonthsLabel(founderOfferMonths());
+}
+
+export function founderQuota() {
+  return Number(remoteConfig.parametro('fundador.cupo', FOUNDER_STORE_QUOTA)) || FOUNDER_STORE_QUOTA;
+}
 export const STANDARD_RATE_LABEL = '7%';
 // Si es false, el porcentaje es neto y el IVA (19%) se cobra adicional al vendedor (% + IVA)
 export const COMMISSION_IVA_INCLUDED = false;

@@ -1,5 +1,6 @@
 import { LEGAL_VERSION_CODE } from '../data/legalTexts';
 import { compressImageFile } from '../utils/imageCompression';
+import { origenParaRegistro } from '../utils/origenVisita';
 // La URL base vive en un modulo aparte porque founderApi.ts tambien la necesita y antes
 // cada uno resolvia la suya, con fallbacks que apuntaban a ambientes distintos.
 import { API_BASE_URL, apiOrigin } from './apiBaseUrl';
@@ -299,6 +300,7 @@ export async function registerSellerApi(sellerData) {
   return fetchApi('/auth/register/seller', {
     method: 'POST',
     body: JSON.stringify({
+      ...origenParaRegistro(),
       email: sellerData.email.trim(),
       password: sellerData.password,
       userName: sellerData.userName || sellerData.nombreTienda,
@@ -535,6 +537,53 @@ export async function uploadProfileImageApi(file) {
     throw new ApiError(data?.message || data?.error || 'No se pudo subir la imagen.', response.status, data);
   }
   return data;
+}
+
+export async function getPersonalizacionTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion`, { method: 'GET' });
+}
+
+/** Un campo ausente no se toca; vacio lo borra. */
+export async function guardarPersonalizacionTiendaApi(sellerId, cambios) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion`, {
+    method: 'PUT',
+    body: JSON.stringify(cambios),
+  });
+}
+
+export async function subirPortadaTiendaApi(sellerId, file) {
+  const formData = new FormData();
+  formData.append('file', await compressImageFile(file));
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion/portada`, {
+    method: 'POST',
+    body: formData,
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
+export async function subirFotoTiendaApi(sellerId, file) {
+  const formData = new FormData();
+  formData.append('file', await compressImageFile(file));
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion/fotos`, {
+    method: 'POST',
+    body: formData,
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
+export async function quitarFotoTiendaApi(sellerId, url) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion/fotos/quitar`, {
+    method: 'POST',
+    body: JSON.stringify({ url }),
+  });
+}
+
+export async function getSobreTiendaApi(storeId) {
+  return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/sobre`, { method: 'GET' });
+}
+
+export async function getDestacadosTiendaApi(storeId) {
+  return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/destacados`, { method: 'GET' });
 }
 
 export async function getStoreCoverTemplatesApi() {
@@ -1477,6 +1526,53 @@ export async function revocarAccesoAsistidoApi(sellerId, accesoId) {
 }
 
 /** Pagina del enlace del correo (publica: el token firmado es la autorizacion). */
+export async function getActivacionTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion`, { method: 'GET' });
+}
+
+/** Meses gratis extra que se ofrecen a quien quiere darse de baja en su ultimo mes gratis. */
+export async function pedirGarantiaTiendaApi(sellerId, motivo) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/garantia`, {
+    method: 'POST',
+    body: JSON.stringify({ motivo }),
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
+/** Pagina de Flow para reemplazar la tarjeta de la mensualidad. */
+/** Plan comercial vigente (I8): con el modelo apagado responde modeloActivo=false y los textos no cambian. */
+export async function getPlanComercialPublicoApi() {
+  return fetchApi('/config/plan-comercial', { method: 'GET' });
+}
+
+/** Guia de inicio de la tienda (I10): los pasos para dejarla lista y cuales lleva completos. */
+export async function getGuiaInicioTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/guia-inicio`, { method: 'GET' });
+}
+
+/** La tienda copio su enlace, lo mando por WhatsApp o imprimio el cartel: marca ese paso de la guia. */
+export async function marcarTiendaCompartidaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/guia-inicio/compartida`, { method: 'POST' });
+}
+
+/** Enlace de un solo uso a la factura o boleta de un cobro del plan (solo la dueña de la tienda). */
+export async function getDocumentoCobroTiendaApi(sellerId, cobroId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/cobros/${encodeURIComponent(cobroId)}/documento/url`, { method: 'GET' });
+}
+
+export async function cambiarTarjetaTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/tarjeta`, { method: 'POST' });
+}
+
+export async function activarTiendaApi(sellerId, body) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/activacion`, {
+    method: 'POST',
+    body: JSON.stringify(body),
+    // Puede incluir un cobro y la creacion de la suscripcion en Flow: mas que los 15 s por defecto.
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
 export async function getConsentimientoAccesoApi(token) {
   return fetchApi(`/acceso-asistido/consentimiento/${encodeURIComponent(token)}`, { method: 'GET' });
 }
@@ -1502,13 +1598,14 @@ export async function getStoreProfileApi(storeId) {
   return fetchApi(`/tiendas/${storeId}`, { method: 'GET' });
 }
 
-export async function getStoreProductsApi(storeId, { page = 0, size = 12, texto, categoriaId, marca, signal } = {}) {
+export async function getStoreProductsApi(storeId, { page = 0, size = 12, texto, categoriaId, marca, sort, signal } = {}) {
   const params = new URLSearchParams({ page: String(page), size: String(size) });
   if (texto) params.set('texto', texto);
   if (categoriaId) params.set('categoriaId', String(categoriaId));
   // `marca` es la marca de VEHICULO, no la del repuesto: el backend la resuelve como filtro
   // de compatibilidad, asi que el resultado incluye ademas los repuestos universales.
   if (marca) params.set('marca', marca);
+  if (sort) params.set('sort', sort);
   // El `signal` llegaba y se descartaba: al cambiar de tienda rapido quedaban peticiones
   // vivas que ya no le sirven a nadie.
   return fetchApi(`/tiendas/${storeId}/productos?${params.toString()}`, { method: 'GET', signal });
@@ -2318,6 +2415,11 @@ export async function resumeSellerProductApi(proveedorId, productoId) {
   return fetchApi(`/proveedores/${proveedorId}/inventario/${productoId}/retomar`, {
     method: 'POST',
   });
+}
+
+/** Un producto del inventario propio (tambien si esta pausado). */
+export async function getSellerProductApi(proveedorId, productoId, { signal } = {}) {
+  return fetchApi(`/proveedores/${proveedorId}/inventario/${productoId}`, { method: 'GET', signal });
 }
 
 /**

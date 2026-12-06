@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Coins } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getAccountClosureSummaryApi, requestAccountClosureApi, reactivateAccountApi } from '../services/api';
+import { getAccountClosureSummaryApi, requestAccountClosureApi, reactivateAccountApi, getActivacionTiendaApi } from '../services/api';
+import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '../routes/paths';
 import { getAccountClosureCoinsWarning } from '../utils/accountClosure';
 
 /**
@@ -9,10 +11,13 @@ import { getAccountClosureCoinsWarning } from '../utils/accountClosure';
  * operaciones pendientes / decision desactivar-o-eliminar / hecho). Extraido de
  * ProfileDashboard: no comparte estado con ninguna pestana, solo necesita saber si
  * la cuenta es de vendedor o comprador para armar el `closureProfile` que espera
- * el backend.
+ * el backend. Una tienda con plan no cierra desde aqui: se le envia a «Mi plan», que es el unico camino
+ * de baja (el backend aplica las mismas reglas aunque se llame directo).
  */
 export default function AccountClosureModal({ isOpen, onClose, isSeller }) {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
+  const navigate = useNavigate();
+  const [conPlan, setConPlan] = useState(false);
   const [step, setStep] = useState('retain');
   const [reason, setReason] = useState('');
   const [summary, setSummary] = useState(null);
@@ -30,6 +35,13 @@ export default function AccountClosureModal({ isOpen, onClose, isSeller }) {
       setError(null);
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !isSeller || !user?.sellerId) return;
+    getActivacionTiendaApi(user.sellerId)
+      .then((d) => setConPlan(d?.modelo === 'SUSCRIPCION' && !d.pendienteActivacion))
+      .catch(() => setConPlan(false));
+  }, [isOpen, isSeller, user?.sellerId]);
 
   if (!isOpen) return null;
 
@@ -108,7 +120,11 @@ export default function AccountClosureModal({ isOpen, onClose, isSeller }) {
         {error && (
           <div className="auth-alert alert-error"><span>{error}</span></div>
         )}
-        {step === 'retain' && <>
+        {step === 'retain' && conPlan && <>
+          <p>Tu tienda tiene un plan. Para cerrar la cuenta, date de baja desde «Mi plan».</p>
+          <div className="delete-account-actions"><button type="button" className="btn-auth-secondary" onClick={onClose}>Conservar mi cuenta</button><button type="button" className="btn-delete-account-confirm" onClick={() => { onClose(); navigate(ROUTES.activateStore); }}>Ir a Mi plan</button></div>
+        </>}
+        {step === 'retain' && !conPlan && <>
           <p>Conserva tu historial de pedidos, comprobantes y favoritos. Estamos mejorando cobertura y despachos, y siempre puedes desactivar sin perder tu información.</p>
           <div className="delete-account-actions"><button type="button" className="btn-auth-secondary" onClick={onClose}>Conservar mi cuenta</button><button type="button" className="btn-delete-account-confirm" onClick={() => setStep('reason')}>Continuar con el cierre</button></div>
         </>}

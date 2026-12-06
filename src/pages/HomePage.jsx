@@ -34,7 +34,7 @@ export default function HomePage() {
         <OfficialPatentHero
           activeVehicle={activeVehicle}
           onSelectVehicle={setActiveVehicle}
-          onOpenSellerModal={nav.goSellerRegister}
+          onOpenSellerModal={nav.goStoreBenefits}
           onOpenCatalog={(filter, extra) => nav.goCatalog(filter, extra)}
           onOpenHelp={nav.goHelp}
           selectedCategory={null}

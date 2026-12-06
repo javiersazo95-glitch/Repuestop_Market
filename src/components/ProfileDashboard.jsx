@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Palette,
   ArrowLeft, LayoutGrid, Package, Heart, UserCog, Store, ShoppingBag,
   MessageSquare, LogOut, Star, TrendingUp, Truck, Check, Save, X,
   Clock, ShieldCheck, PackageCheck, Loader2, Inbox, Search,
@@ -15,6 +16,11 @@ import ProfileMoreMenu from './ProfileMoreMenu';
 import AssistantVisibilityScreen from './assistant/visibility/AssistantVisibilityScreen';
 import { AssistantMissingPopup, AssistantReminderIcon, AssistantVisibilityCard } from './assistant/visibility/AssistantReminder';
 import { useAssistantReminder } from '../utils/assistantReminder';
+import ActivacionTiendaAviso from './ActivacionTiendaAviso';
+import { tieneMiPlan } from '../utils/activacionTienda';
+import { getGuiaInicioTiendaApi } from '../services/api';
+import MiTiendaPersonalizar from './MiTiendaPersonalizar';
+import { getActivacionTiendaApi } from '../services/api';
 import '../styles/assistant.css';
 import '../styles/assistant-visibility.css';
 import { MOBILE_APP_TABS } from '../data/mobileAppTabs';
@@ -84,7 +90,7 @@ import ProfileFavoritesPanel from './ProfileFavoritesPanel';
 import FaultsList from './faults/FaultsList';
 import AutomotiveServiceAccreditation from './AutomotiveServiceAccreditation';
 import ProfileWorkshopServicesPanel from './workshop/ProfileWorkshopServicesPanel';
-import ProfileDiagnosticPanel from './workshop/ProfileDiagnosticPanel';
+import ProfileServicioTallerPanel from './workshop/ProfileServicioTallerPanel';
 import WorkshopBookingStatus from './workshop/WorkshopBookingStatus';
 import WorkshopActiveAppointments from './workshop/WorkshopActiveAppointments';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
@@ -94,7 +100,7 @@ import { orderDisplayCode } from '../data/orderIdentity';
 import { deliveryTermsLabel, isConversationPaused, quoteChargeBase, quoteShippingCost } from '../utils/quoteFlow';
 import { founderDaysLeft, founderShortLabel } from '../utils/founderBenefit';
 import FounderBenefitInfo from './FounderBenefitInfo';
-import { useRemoteData } from '../remoteConfig/hooks';
+import { useParametro, useRemoteData } from '../remoteConfig/hooks';
 import { readFlag } from '../remoteConfig/remoteConfig';
 
 function formatQuoteCLP(value) {
@@ -171,7 +177,10 @@ const SELLER_SIDEBAR_GROUPS = [
     flag: 'market.perfil.vendedor.mi-tienda',
     items: [
       { id: 'tienda_datos', label: 'Mi tienda y datos', icon: Store },
+      { id: 'tienda_personalizar', label: 'Personalizar mi tienda', icon: Palette },
       { id: 'retiros', label: 'Retirar dinero', icon: Wallet },
+      // Solo para tiendas con el modelo de suscripcion.
+      { id: 'mi_plan', label: 'Mi plan', icon: CreditCard, href: ROUTES.activateStore, soloConPlan: true },
       // Acceso asistido: sale a produccion con el flag `global.acceso-asistido` (apagado si no hay bootstrap).
       { id: 'ayuda_carga', label: 'Ayuda con la carga', icon: LifeBuoy, flag: 'global.acceso-asistido', flagFallback: false }
     ]
@@ -224,6 +233,7 @@ const SELLER_BLOCKED_HIDDEN_TABS = [
   'preguntas_productos',
   'tienda_datos',
   'tienda_redes',
+  'tienda_personalizar',
   'tienda_envios',
   'tienda_marcas',
   'mi_taller',
@@ -298,6 +308,8 @@ const WORKSHOP_SIDEBAR_GROUPS = [
     items: [
       { id: 'mural_fallas', label: 'Fallas automotrices', icon: EngineIcon, href: ROUTES.faults },
       { id: 'mi_taller', label: 'Mi taller', icon: Wrench },
+      // Como en la app: solo con el plan de talleres encendido.
+      { id: 'diagnostico', label: 'Mi plan', icon: CreditCard, soloPlanTaller: true },
       { id: 'citas_taller', label: 'Citas del taller', icon: CalendarClock },
       { id: 'invitar_compradores', label: 'Invitar compradores', icon: QrCode }
     ]
@@ -718,6 +730,20 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // «Estás perdiendo clientes» una vez y después un ícono de advertencia junto a la campana, hasta que registre.
   const assistantReminder = useAssistantReminder(effectiveSellerId, Boolean(isSeller && !isSellerBlocked));
   const openAssistantScreen = useCallback(() => setActiveTab('tienda_asistente'), [setActiveTab]);
+  // Guia de inicio (I10): los pasos de «Completa tu tienda» salen del backend, que es la misma fuente que ve el backoffice.
+  const { data: guiaInicio } = useQuery({
+    queryKey: ['guia-inicio', effectiveSellerId],
+    queryFn: () => getGuiaInicioTiendaApi(effectiveSellerId),
+    enabled: Boolean(isSeller && effectiveSellerId),
+    staleTime: 60 * 1000,
+  });
+  const { data: planTienda } = useQuery({
+    queryKey: ['activacion-tienda', effectiveSellerId],
+    queryFn: () => getActivacionTiendaApi(effectiveSellerId),
+    enabled: Boolean(isSeller && effectiveSellerId),
+    staleTime: 60 * 1000,
+  });
+  const tienePlan = tieneMiPlan(planTienda);
   // Un usuario esta bloqueado por un lado u otro, nunca ambos a la vez en la
   // practica (son dos suspensiones independientes en el backend).
   const blockReason = isSellerBlocked ? sellerBlockReason : buyerBlockReason;
@@ -738,6 +764,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // Grupos que el dueno oculto desde el Mantenedor comun. Se leen los flags del bootstrap (no un
   // `useFlag` por grupo) porque la lista de grupos depende del rol.
   const remoteConfigData = useRemoteData();
+  // Con el plan de talleres encendido, la visibilidad y las citas van en el plan y ya no se pagan con Monedas.
+  const planTallerActivo = useParametro('taller.plan.activo', false);
   const accesoAsistidoHabilitado = readFlag(remoteConfigData, 'global.acceso-asistido', false);
   const sidebarGroups = useMemo(() => {
     const enabledGroups = baseSidebarGroups
@@ -745,7 +773,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       // Items con su propio flag (p. ej. "Ayuda con la carga"): fuera si el mantenedor lo apaga.
       .map((group) => ({
         ...group,
-        items: group.items.filter((item) => !item.flag || readFlag(remoteConfigData, item.flag, item.flagFallback ?? true)),
+        items: group.items.filter((item) => (!item.soloPlanTaller || planTallerActivo)
+          && (!item.flag || readFlag(remoteConfigData, item.flag, item.flagFallback ?? true))),
       }))
       .filter((group) => group.items.length > 0);
     const hiddenTabs = isSellerBlocked
@@ -760,7 +789,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         items: group.items.filter((item) => !hiddenTabs.includes(item.id)),
       }))
       .filter((group) => group.items.length > 0);
-  }, [baseSidebarGroups, remoteConfigData, isSellerBlocked, isBuyerBlocked]);
+  }, [baseSidebarGroups, remoteConfigData, planTallerActivo, isSellerBlocked, isBuyerBlocked]);
 
   // Version movil: items de la barra inferior y titulo de la app bar. Solo derivan de
   // `sidebarGroups` y `activeTab`; no hay estado nuevo.
@@ -1311,6 +1340,25 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         },
       ];
     }
+    if (guiaInicio?.pasos?.length) {
+      const tieneLogo = Boolean(user?.userProfileUrl || storeInfo?.logoUrl);
+      const acciones = {
+        // Primero el logo (ventana de imagen); con el logo puesto, la portada se sube en «Personalizar mi tienda».
+        LOGO_PORTADA: () => (tieneLogo ? setActiveTab('tienda_personalizar') : handleOpenMediaModal('avatar')),
+        PRODUCTOS: () => openNewProductModalRef.current(),
+        ENVIO: () => setActiveTab('tienda_datos'),
+        RETIROS: () => setActiveTab('retiros'),
+        COTIZACION: () => setActiveTab('cotizaciones'),
+        // «Comparte tu tienda» está al final de «Personalizar mi tienda».
+        COMPARTIR: () => setActiveTab('tienda_personalizar'),
+      };
+      return guiaInicio.pasos.map((paso) => ({
+        id: paso.clave,
+        label: paso.titulo,
+        completed: paso.completo,
+        action: acciones[paso.clave] || (() => setActiveTab('tienda_datos')),
+      }));
+    }
     return [
       {
         id: 'logo',
@@ -1337,7 +1385,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         action: () => openNewProductModalRef.current()
       },
     ];
-  }, [isSeller, user, storeInfo, bankAccountQuery.data, inventorySummary, sellerProducts, orders]);
+  }, [isSeller, user, storeInfo, bankAccountQuery.data, inventorySummary, sellerProducts, orders, guiaInicio]);
 
   const completedOnboardingCount = useMemo(
     () => onboardingSteps.filter((step) => step.completed).length,
@@ -1399,37 +1447,39 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   }, [isSeller, inventorySummary, sellerProducts, orders, storeInfo, ordersThisMonthTotal,
       shippingOrdersCount, quoteSummary.total, favoritesTotal, setActiveTab, navigate, user?.sellerId, user?.storeName]);
 
+  // Mismo orden en todos los perfiles: primero lo que se usa a diario. Descripciones de una línea.
   const overviewActions = useMemo(() => {
     if (isSeller) {
       return [
-        { id: 'pedidos', tone: 'blue', icon: ShoppingBag, title: 'Gestionar pedidos', description: 'Revisa, despacha y actualiza el estado de tus pedidos.', onClick: () => setActiveTab('pedidos') },
-        { id: 'nuevo', tone: 'emerald', icon: Plus, title: 'Agregar producto', description: 'Publica nuevos repuestos en tu catálogo.', onClick: () => openNewProductModalRef.current() },
-        { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Responder cotizaciones', description: 'Atiende solicitudes directas de clientes.', onClick: () => openFilteredTab('cotizaciones', 'pending') },
-        { id: 'tienda', tone: 'sky', icon: Store, title: 'Mi tienda y datos', description: 'Edita la información comercial de tu tienda.', onClick: () => setActiveTab('tienda_datos') },
-        { id: 'retiros', tone: 'emerald', icon: Wallet, title: 'Retirar dinero', description: 'Solicita el depósito bancario de tus ventas.', onClick: () => setActiveTab('retiros') },
-        // Sin "Mi taller": es del perfil de taller (la tienda no tiene esa pestaña; ver SELLER_REMOVED_TABS).
-        { id: 'video_tutorial', tone: 'blue', icon: PlayCircle, title: 'Aprende a usar RepuesTop', description: 'Mira el video tutorial para tiendas.', onClick: () => setVideoTutorialOpen(true) },
+        { id: 'pedidos', tone: 'blue', icon: ShoppingBag, title: 'Gestionar pedidos', description: 'Despacha y actualiza', onClick: () => setActiveTab('pedidos') },
+        { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Responder cotizaciones', description: 'Atiende a tus clientes', onClick: () => openFilteredTab('cotizaciones', 'pending') },
+        { id: 'nuevo', tone: 'emerald', icon: Plus, title: 'Agregar producto', description: 'Publica un repuesto', onClick: () => openNewProductModalRef.current() },
+        { id: 'retiros', tone: 'emerald', icon: Wallet, title: 'Retirar dinero', description: 'Pide tu depósito', onClick: () => setActiveTab('retiros') },
+        { id: 'tienda', tone: 'sky', icon: Store, title: 'Mi tienda y datos', description: 'Datos de tu negocio', onClick: () => setActiveTab('tienda_datos') },
+        { id: 'video_tutorial', tone: 'blue', icon: PlayCircle, title: 'Aprende a usar RepuesTop', description: 'Video para tiendas', onClick: () => setVideoTutorialOpen(true) },
       ];
     }
     if (isWorkshop) {
       return [
-        { id: 'fallas', tone: 'amber', icon: EngineIcon, title: 'Fallas automotrices', description: 'Revisa las fallas de los clientes y deja tu diagnóstico.', onClick: () => navigate(ROUTES.faults) },
-        { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Servicio de agendamiento', description: 'Recibe citas en línea y ofrece agenda en tus comentarios. Gratis cada 10 búsquedas de repuestos.', onClick: () => setActiveTab('diagnostico') },
-        { id: 'mi_taller', tone: 'sky', icon: Wrench, title: 'Mi taller', description: 'Tus servicios con precio, tu perfil y tus citas.', onClick: () => setActiveTab('mi_taller') },
-        { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Pide cotizaciones de repuestos y sigue las respuestas de las tiendas.', onClick: () => setActiveTab('cotizaciones') },
-        { id: 'subastas', tone: 'blue', icon: PackageSearch, title: 'Encargar repuesto', description: 'Publica los repuestos que necesitas y recibe ofertas.', onClick: () => setActiveTab('subastas') },
-        { id: 'soporte', tone: 'blue', icon: Headphones, title: 'Centro de ayuda', description: 'Resuelve dudas o abre un reporte.', onClick: () => navigate(ROUTES.support) },
+        { id: 'fallas', tone: 'amber', icon: EngineIcon, title: 'Fallas automotrices', description: 'Deja tu diagnóstico', onClick: () => navigate(ROUTES.faults) },
+        planTallerActivo
+          ? { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Plan del taller', description: 'Buscador y citas', onClick: () => setActiveTab('diagnostico') }
+          : { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Servicio de agendamiento', description: 'Citas en línea', onClick: () => setActiveTab('diagnostico') },
+        { id: 'mi_taller', tone: 'sky', icon: Wrench, title: 'Mi taller', description: 'Servicios y horario', onClick: () => setActiveTab('mi_taller') },
+        { id: 'subastas', tone: 'blue', icon: PackageSearch, title: 'Encargar repuesto', description: 'Recibe ofertas', onClick: () => setActiveTab('subastas') },
+        { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Respuestas de tiendas', onClick: () => setActiveTab('cotizaciones') },
+        { id: 'soporte', tone: 'blue', icon: Headphones, title: 'Centro de ayuda', description: 'Dudas y reportes', onClick: () => navigate(ROUTES.support) },
       ];
     }
     return [
-      { id: 'pedidos', tone: 'blue', icon: Package, title: 'Mis pedidos', description: 'Sigue el estado de tus compras y recepciones.', onClick: () => setActiveTab('pedidos') },
-      { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Revisa las respuestas de las tiendas y compara precios.', onClick: () => setActiveTab('cotizaciones') },
-      { id: 'favoritos', tone: 'amber', icon: Heart, title: 'Repuestos favoritos', description: 'Accede a los repuestos que guardaste.', onClick: () => setActiveTab('favoritos') },
-      { id: 'datos', tone: 'sky', icon: UserCog, title: 'Mis datos y perfil', description: 'Actualiza tu información y direcciones de envío.', onClick: () => setActiveTab('datos') },
-      { id: 'mi_taller', tone: 'emerald', icon: CalendarClock, title: 'Mis citas', description: 'Las visitas que agendaste en talleres.', onClick: () => setActiveTab('mi_taller') },
-      { id: 'soporte', tone: 'blue', icon: Headphones, title: 'Centro de ayuda', description: 'Resuelve dudas o abre un reporte de compra.', onClick: () => navigate(ROUTES.support) },
+      { id: 'pedidos', tone: 'blue', icon: Package, title: 'Mis pedidos', description: 'Estado de tus compras', onClick: () => setActiveTab('pedidos') },
+      { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Compara respuestas', onClick: () => setActiveTab('cotizaciones') },
+      { id: 'favoritos', tone: 'amber', icon: Heart, title: 'Repuestos favoritos', description: 'Los que guardaste', onClick: () => setActiveTab('favoritos') },
+      { id: 'mi_taller', tone: 'emerald', icon: CalendarClock, title: 'Mis citas', description: 'Tus visitas a talleres', onClick: () => setActiveTab('mi_taller') },
+      { id: 'datos', tone: 'sky', icon: UserCog, title: 'Mis datos y perfil', description: 'Datos y direcciones', onClick: () => setActiveTab('datos') },
+      { id: 'soporte', tone: 'blue', icon: Headphones, title: 'Centro de ayuda', description: 'Dudas y reportes', onClick: () => navigate(ROUTES.support) },
     ];
-  }, [isSeller, isWorkshop, setActiveTab, openFilteredTab, navigate]);
+  }, [isSeller, isWorkshop, planTallerActivo, setActiveTab, openFilteredTab, navigate]);
 
   const recentActivities = useMemo(() => {
     const list = [];
@@ -1793,7 +1843,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
               <div key={group.title || 'general'} className="sidebar-nav-group">
                 {group.title && <span className="sidebar-group-title">{group.title}</span>}
                 <div className="sidebar-group-items">
-                  {group.items.map((tab) => {
+                  {group.items.filter((tab) => !tab.soloConPlan || tienePlan).map((tab) => {
                     const Icon = tab.icon;
                     const isActive = !tab.href && activeTab === tab.id;
                     return (
@@ -1875,6 +1925,10 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   onOpenService={() => setActiveTab('diagnostico')}
                 />
               )}
+              {/* Modelo con suscripcion: sin activar, la tienda no se ve. Va antes que todo lo demas. */}
+              {activeTab === 'resumen' && isSeller && !isSellerBlocked && !isBuyerBlocked && (
+                <ActivacionTiendaAviso sellerId={effectiveSellerId} />
+              )}
               {/* Acceso asistido: si soporte pide entrar (o ya está dentro), lo primero que ve el vendedor, con el contador. */}
               {activeTab === 'resumen' && isSeller && accesoAsistidoHabilitado && !isSellerBlocked && !isBuyerBlocked && (
                 <AccesoAsistidoResumen sellerId={effectiveSellerId} onVerDetalle={() => setActiveTab('ayuda_carga')} />
@@ -1913,10 +1967,6 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   overviewStats={overviewStats}
                   overviewActions={overviewActions}
                   recentActivities={recentActivities}
-                  ordersThisMonthTotal={ordersThisMonthTotal}
-                  ordersCount={orders?.length ?? 0}
-                  quoteSummary={quoteSummary}
-                  shippingOrdersCount={shippingOrdersCount}
                   onboardingSteps={onboardingSteps}
                   completedOnboardingCount={completedOnboardingCount}
                   onViewAllActivity={() => setActiveTab('pedidos')}
@@ -2048,6 +2098,19 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                 />
               )}
 
+              {activeTab === 'tienda_personalizar' && isSeller && !isSellerBlocked && (
+                <MiTiendaPersonalizar
+                  sellerId={effectiveSellerId}
+                  storeName={storeInfo?.storeName || user?.storeName}
+                  portadaPerfil={user?.coverUrl}
+                  onCambiarPlantilla={handleOpenCoverTemplates}
+                  onPortadaSubida={(url) => {
+                    queryClient.invalidateQueries({ queryKey: qk.sellerStore(effectiveSellerId) });
+                    return refreshProfile({ coverUrl: resolveMediaUrl(url) });
+                  }}
+                />
+              )}
+
               {activeTab === 'tienda_asistente' && isSeller && !isSellerBlocked && (
                 <AssistantVisibilityScreen
                   sellerId={effectiveSellerId}
@@ -2063,7 +2126,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
               {activeTab === 'invitar_compradores' && isWorkshop && <WorkshopReferralsPanel />}
               {(activeTab === 'mis_fallas' || activeTab === 'fallas_taller') && <FaultsList heading={false} />}
               {activeTab === 'servicios_taller' && isWorkshop && <div className="profile-panel"><ProfileWorkshopServicesPanel onBack={() => setActiveTab('mi_taller')} /></div>}
-              {activeTab === 'diagnostico' && isWorkshop && <ProfileDiagnosticPanel onOpenAds={() => setActiveTab('mi_taller')} />}
+              {activeTab === 'diagnostico' && isWorkshop && <ProfileServicioTallerPanel onOpenAds={() => setActiveTab('mi_taller')} />}
 
               {activeTab === 'retiros' && isSeller && (
                 <SellerWithdrawalsPanel sellerId={user?.sellerId} sellerEmail={user?.email} />

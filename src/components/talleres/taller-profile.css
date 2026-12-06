@@ -100,3 +100,5 @@
 
 .taller-profile .ad-detail-main { display: flex; flex-direction: column; gap: 16px; }
 .taller-profile .ad-detail-main > * { margin-top: 0; margin-bottom: 0; }
+
+/* Plan del taller (I16): filas de condiciones, aceptación, tarjeta y cobros. */

@@ -1,0 +1,26 @@
+/* «Comparte tu tienda»: enlace, botones, codigo QR y el cartel que se imprime. */
+.ct-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.ct-acciones { display: grid; flex: 1 1 280px; gap: 0.6rem; min-width: 0; }
+.ct-acciones input { width: 100%; box-sizing: border-box; padding: 0.6rem 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: #334155; font: inherit; font-size: 0.88rem; }
+.ct-acciones a.pt-boton { text-decoration: none; }
+.ct-qr { display: grid; justify-items: center; gap: 0.3rem; margin: 0; color: #475569; font-size: 0.76rem; }
+
+.ct-cartel { display: none; }
+
+/* Telefono: copiar a lo ancho, los otros dos en una fila y el codigo centrado. */
+@media (max-width: 600px) {
+  .ct-acciones .pt-acciones { display: grid; grid-template-columns: 1fr 1fr; }
+  .ct-acciones .pt-boton { padding-inline: 0.5rem; font-size: 0.86rem; }
+  .ct-acciones .pt-boton.principal { grid-column: 1 / -1; }
+  .ct-qr { margin: 0 auto; }
+}
+
+@media print {
+  body.imprimiendo-cartel > *:not(.ct-cartel) { display: none !important; }
+  body.imprimiendo-cartel .ct-cartel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 90vh; color: #0f172a; text-align: center; }
+  .ct-cartel p { margin: 0; }
+  .ct-cartel h1 { margin: 0; font-size: 38px; }
+  .ct-cartel-marca { color: #0F4EC2; font-size: 26px; font-weight: 800; }
+  .ct-cartel-llamada { font-size: 24px; font-weight: 700; }
+  .ct-cartel-enlace { color: #334155; font-size: 18px; overflow-wrap: anywhere; }
+}

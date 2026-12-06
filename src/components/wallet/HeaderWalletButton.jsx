@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTokensBalance } from '../../hooks/useTokensBalance';
 import RepuestopCoin from './RepuestopCoin';
 import WalletModal from './WalletModal';
+import { useParametro } from '../../remoteConfig/hooks';
 
 /**
  * Indicador global del Monedero: la moneda con su contador de saldo, arriba a la
@@ -27,6 +28,8 @@ export default function HeaderWalletButton({ variant = 'header' }) {
   const [isOpen, setIsOpen] = useState(false);
   const balance = useTokensBalance(isLoggedIn);
   const [celebrar, setCelebrar] = useState(false);
+  // Con el plan de talleres encendido las Monedas no tienen uso para un taller: no se le muestran (más adelante tendrán uno).
+  const planTaller = useParametro('taller.plan.activo', false);
 
   // Al volver de la pasarela, la pagina puente del backend aterriza en
   // `/perfil/resumen?recarga=exitosa`. Ahi se abre el monedero con la lluvia de monedas:
@@ -54,7 +57,7 @@ export default function HeaderWalletButton({ variant = 'header' }) {
   // Las Monedas sirven solo a la tienda (marcar un producto como Top Ventas) y al taller (derecho a
   // agendamiento). El comprador no las usa, así que no ve el indicador.
   const isWorkshop = String(user?.role || role || '').toUpperCase() === 'WORKSHOP';
-  if (!isLoggedIn || (!isSeller && !isWorkshop)) return null;
+  if (!isLoggedIn || (!isSeller && !isWorkshop) || (isWorkshop && planTaller)) return null;
 
   return (
     <>

@@ -82,6 +82,7 @@ const MENUS = {
       t('Métodos de envío', Truck, COLORS.orders, { tab: 'tienda_envios' }),
       t('Datos bancarios', CreditCard, COLORS.quotes, { tab: 'tienda_bancarios' }),
       t('Marcas especialistas', CarFront, COLORS.workshops, { tab: 'tienda_marcas' }),
+      t('Personalizar mi tienda', Store, COLORS.person, { tab: 'tienda_personalizar' }),
       t('Cambiar contraseña', Lock, COLORS.lock, { tab: 'cambiar_clave' }),
     ]],
     ['Información y ayuda', HELP_SECTION],
@@ -100,6 +101,7 @@ const MENUS = {
       t('Chats con vendedor', MessagesSquare, COLORS.questions, { tab: 'chats_vendedor' }),
       // Mi taller lleva el icono de taller (llave), distinto del de «Casas de repuestos» (tienda).
       t('Mi taller', Wrench, COLORS.stores, { tab: 'mi_taller' }),
+      t('Mi plan', CreditCard, COLORS.quotes, { tab: 'diagnostico' }),
       t('Citas del taller', Calendar, COLORS.calendar, { tab: 'citas_taller' }),
       t('Invitar compradores', QrCode, COLORS.search, { tab: 'invitar_compradores' }),
       t('Favoritos', Heart, COLORS.heart, { tab: 'favoritos' }),

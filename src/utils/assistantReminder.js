@@ -8,11 +8,12 @@ import { isRegisteredForAssistant } from './assistantVisibility';
  * - Sin registrar y sin haber visto el aviso: popup "Estás perdiendo clientes".
  * - Al cerrarlo, queda un ícono de advertencia junto a la campana hasta que registre (se recuerda por tienda).
  * - Al registrar se quita el ícono y se borra lo recordado.
+ * - A la tienda que aún no se activa (modelo con suscripción) no se le avisa: primero debe activarse.
  * Estado compartido entre la barra, la tarjeta del inicio y la pantalla: un solo store sin contexto.
  */
 const DISMISSED_KEY = 'repuestopAsistenteRecordatorio:';
 
-let state = { sellerId: null, registered: null, dismissed: false };
+let state = { sellerId: null, registered: null, dismissed: false, waiting: false };
 const listeners = new Set();
 
 function setState(patch) {
@@ -32,7 +33,8 @@ export function syncAssistantReminder(sellerId, visibility) {
   const id = String(sellerId);
   if (state.sellerId !== null && state.sellerId !== id) return;
   const registered = isRegisteredForAssistant(visibility);
-  setState({ sellerId: id, registered, ...(registered ? { dismissed: false } : {}) });
+  const waiting = Boolean(visibility.pendienteActivacion);
+  setState({ sellerId: id, registered, waiting, ...(registered ? { dismissed: false } : {}) });
   if (registered) {
     try { localStorage.removeItem(`${DISMISSED_KEY}${id}`); } catch { /* sin almacenamiento */ }
   }
@@ -58,17 +60,17 @@ export function dismissAssistantReminder() {
 
 /**
  * Estado del recordatorio para la tienda en sesión. `enabled` = cuenta vendedora activa y sin bloqueo.
- * `showPopup`: no registró y aún no cerró el aviso. `showHeaderIcon`: no registró y ya lo cerró.
+ * `showPopup`: no registró y aún no cerró el aviso. Ninguno se muestra si la tienda espera activación. `showHeaderIcon`: no registró y ya lo cerró.
  */
 export function useAssistantReminder(sellerId, enabled) {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const id = sellerId == null || sellerId === '' ? null : String(sellerId);
   useEffect(() => {
     if (!enabled || !id) return;
-    if (state.sellerId !== id) setState({ sellerId: id, registered: null, dismissed: false });
+    if (state.sellerId !== id) setState({ sellerId: id, registered: null, dismissed: false, waiting: false });
     void refreshAssistantReminder(id);
   }, [enabled, id]);
   const dismiss = useCallback(() => dismissAssistantReminder(), []);
-  const active = enabled && Boolean(id) && snapshot.sellerId === id && snapshot.registered === false;
+  const active = enabled && Boolean(id) && snapshot.sellerId === id && snapshot.registered === false && !snapshot.waiting;
   return { showPopup: active && !snapshot.dismissed, showHeaderIcon: active && snapshot.dismissed, dismiss };
 }

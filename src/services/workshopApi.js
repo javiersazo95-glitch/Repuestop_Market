@@ -1,5 +1,6 @@
 import { fetchApi } from './api';
 import { LEGAL_VERSION_CODE } from '../data/legalTexts';
+import { origenParaRegistro } from '../utils/origenVisita';
 
 /**
  * Cuenta y perfil del Taller automotriz: registro propio (rol TALLER), catalogo de servicios, servicio
@@ -11,6 +12,7 @@ export async function registerWorkshopApi(data) {
   return fetchApi('/auth/register/workshop', {
     method: 'POST',
     body: JSON.stringify({
+      ...origenParaRegistro(),
       responsibleName: String(data.responsibleName || '').trim(),
       workshopName: String(data.workshopName || '').trim(),
       taxId: String(data.taxId || '').trim(),
@@ -71,6 +73,33 @@ export async function saveTallerInfo(payload) {
 
 export async function getDiagnosticStatus() {
   return fetchApi('/taller/diagnostico');
+}
+
+/** Plan de pago del taller (I16): condiciones, estado, tarjeta y cobros. */
+export async function getPlanTallerApi() {
+  return fetchApi('/taller/suscripcion');
+}
+
+export async function activarPlanTallerApi(body) {
+  return fetchApi('/taller/suscripcion/activacion', {
+    method: 'POST',
+    body: JSON.stringify(body),
+    // Puede incluir un cobro y la creacion de la suscripcion en Flow: mas que los 15 s por defecto.
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
+export async function cambiarTarjetaTallerApi() {
+  return fetchApi('/taller/suscripcion/tarjeta', { method: 'POST', body: '{}' });
+}
+
+/** Enlace de un solo uso a la factura o boleta de un cobro del propio taller. */
+export async function getDocumentoCobroTallerApi(cobroId) {
+  return fetchApi(`/taller/suscripcion/cobros/${encodeURIComponent(cobroId)}/documento/url`);
+}
+
+export async function bajaPlanTallerApi(motivo) {
+  return fetchApi('/taller/suscripcion/baja', { method: 'POST', body: JSON.stringify({ motivo }) });
 }
 
 export async function activateDiagnostic() {

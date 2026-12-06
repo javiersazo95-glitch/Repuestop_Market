@@ -421,7 +421,7 @@ export default function Header({
                 </button>
               )}
             </div>
-            <button type="submit" className="btn-search-blue">
+            <button type="submit" className="btn-search-blue" aria-label="Buscar repuestos">
               <Search size={20} />
               <span>Buscar repuestos</span>
             </button>

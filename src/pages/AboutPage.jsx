@@ -13,7 +13,7 @@ export default function AboutPage() {
     <AboutRepuesTopPage
       onBack={nav.goHome}
       onContact={nav.goSupport}
-      onOpenSeller={nav.goSellerRegister}
+      onOpenSeller={nav.goStoreBenefits}
       onOpenCatalog={nav.goCatalog}
       onOpenStores={nav.goStores}
       onOpenTalleres={nav.goTalleres}

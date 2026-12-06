@@ -64,6 +64,9 @@ export function useAppNavigation() {
     goTaller,
     goSupport: () => navigate(ROUTES.support),
     goSellerRegister: () => navigate(ROUTES.sellerRegister),
+    // Beneficios por perfil (I14): a donde van quienes aun no se han convencido de registrarse.
+    goStoreBenefits: () => navigate(ROUTES.benefitsStores),
+    goWorkshopBenefits: () => navigate(ROUTES.benefitsWorkshops),
     // El centro de ayuda es una vista propia: misma URL para invitados y para
     // usuarios con sesión, porque se enlaza desde muchos puntos de la web.
     goHelp: () => navigate(ROUTES.support),

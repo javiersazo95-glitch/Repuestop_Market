@@ -23,6 +23,7 @@ import { normalizePlate, sanitizePlateInput, isValidPlate, getRecentPlates, addR
 import CategoryIconTile from './CategoryIconTile';
 import { PlateBenefitHint, RecommendedBadge } from './PlateRecommended';
 import { usePartAssistant } from '../context/PartAssistantContext';
+import { useAuth } from '../context/AuthContext';
 import { RepuestinAvatar } from './assistant/AssistantBits';
 
 // La búsqueda por código OEM o nombre de repuesto vive ahora en la barra del
@@ -57,6 +58,7 @@ export default function OfficialPatentHero({
   const [isSearching, setIsSearching] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const partAssistant = usePartAssistant();
+  const { isLoggedIn } = useAuth();
   const [activeCarouselPage, setActiveCarouselPage] = useState(0);
   const [recentPlates, setRecentPlates] = useState(() => getRecentPlates());
   // Categorias y combustibles del mantenedor (lista `COMBUSTIBLE`), con el respaldo de siempre.
@@ -246,7 +248,9 @@ export default function OfficialPatentHero({
     setIsSearching(true);
 
     try {
-      if (hasPlate) {
+      // Guardar la patente exige cuenta: sin sesión el backend responde 401 y el visitante no podía
+      // buscar (prod, 28-nov). Sin sesión se busca por marca, modelo y año, sin enviar la patente.
+      if (hasPlate && isLoggedIn) {
         // Caso 1: Con patente -> Guarda en la BD (vehiculo_consultado) para futuras búsquedas
         const payload = {
           patente: normalizePlate(manualPlate),
@@ -266,7 +270,7 @@ export default function OfficialPatentHero({
           setErrorMsg('No se pudo identificar el vehículo con esos datos. Intenta nuevamente.');
         }
       } else {
-        // Caso 2: Sin patente -> Identifica en sesión para ver repuestos sin ensuciar la BD
+        // Caso 2: Sin patente o sin cuenta -> Identifica en sesión para ver repuestos sin ensuciar la BD
         const matchedVersionObj = vehicleVersions.find(
           (v) => (v.nombre || v.name || '').toLowerCase() === (manualVersion || '').toLowerCase()
         );
@@ -626,7 +630,9 @@ export default function OfficialPatentHero({
                               <span className="field-tooltip-trigger" tabIndex={0} aria-label="Información sobre patente opcional">
                                 <CircleHelp size={13} />
                                 <span className="field-tooltip-box">
-                                  Si ingresas tu patente, quedará registrada para que puedas consultar repuestos directamente por patente en el futuro.
+                                  {isLoggedIn
+                                    ? 'Si ingresas tu patente, quedará registrada para que puedas consultar repuestos directamente por patente en el futuro.'
+                                    : 'Inicia sesión si quieres que tu patente quede registrada. Sin cuenta buscamos por marca, modelo y año.'}
                                 </span>
                               </span>
                             </div>

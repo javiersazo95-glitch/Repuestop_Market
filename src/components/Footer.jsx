@@ -55,12 +55,11 @@ function useCategoryLinks() {
   return [...curated, ...extra].map(([label, Icon, id]) => [label, Icon, catalogPath({ category: id })]);
 }
 
-// `/vender` es directamente el formulario de registro, así que no hay una segunda
-// URL "de beneficios" a la que apuntar. El tercer enlace usa el tema `info`, que
-// es válido para un invitado y ya trae el asunto "Quiero vender en RepuesTop".
+// Cada enlace lleva a la página de beneficios de su perfil (I14), desde donde se registra. El tercero
+// usa el tema `info`, que es válido para un invitado y ya trae el asunto "Quiero vender en RepuesTop".
 const SELLER_LINKS = [
-  ['Vende tus repuestos', Store, ROUTES.sellerRegister],
-  ['Registra tu taller', Wrench, ROUTES.talleres],
+  ['Vende tus repuestos', Store, ROUTES.benefitsStores],
+  ['Registra tu taller', Wrench, ROUTES.benefitsWorkshops],
   ['¿Quieres vender? Escríbenos', MessageSquare, helpContactPath('info')],
 ];
 

@@ -223,6 +223,8 @@ export default function TallerCard({
               <h3>{taller.name}</h3>
             </button>
 
+            <TallerRating rating={taller.rating} count={taller.reviewsCount} />
+
             <p className="taller-card__where">
               <MapPin size={13} aria-hidden="true" />
               <span>{[taller.commune, taller.region && taller.region !== taller.commune ? taller.region : null].filter(Boolean).join(', ') || 'Chile'}</span>
