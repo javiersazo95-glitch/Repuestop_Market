@@ -10,7 +10,7 @@ import {
 import Reveal from './about/Reveal';
 import './about/about.css';
 import { founderOfferLabel, founderQuota, standardRateLabel } from '../utils/pricing';
-import { condicionesPlanTaller, conPlan } from '../utils/textoTarifas';
+import { conPlan } from '../utils/textoTarifas';
 import { useParametro } from '../remoteConfig/hooks';
 import { usePlanComercial } from '../hooks/usePlanComercial';
 
@@ -417,7 +417,11 @@ export default function AboutRepuesTopPage({
   useRemoteData(); // repinta los textos cuando llegan las tasas vigentes
   const plan = usePlanComercial(); // con el plan encendido los textos de cobros cambian
   const planTallerActivo = useParametro('taller.plan.activo', false) === true;
-  const costoTaller = planTallerActivo ? ` Los talleres tienen su propio plan, sin comisión por sus trabajos: ${condicionesPlanTaller()}` : '';
+  const mensualidadTaller = Number(useParametro('taller.plan.mensualidad', 0)) || 0;
+  const inscripcionTaller = Number(useParametro('taller.plan.inscripcion', 0)) || 0;
+  const costoTaller = planTallerActivo && mensualidadTaller > 0
+    ? <span className="rt-pricing__linea">Talleres: {pesosPlan(mensualidadTaller)} al mes (IVA incluido){inscripcionTaller > 0 && `, ${pesosPlan(inscripcionTaller)} de inscripción`} y sin comisión por sus trabajos.</span>
+    : null;
   const FAQ_GROUPS = faqGroups(plan);
   const PRICING_CARDS = pricingCards(plan);
   const currentFaqGroup = FAQ_GROUPS[activeFaqGroup];
@@ -762,11 +766,11 @@ export default function AboutRepuesTopPage({
         <section className="rt-section rt-pricing" id="precios" aria-labelledby="rt-pricing-title">
           <div className="rt-shell">
             <Reveal as="header" className="rt-section-head">
-              <p className="rt-kicker">{plan ? 'Sin costos ocultos' : 'Sin suscripciones ni costos ocultos'}</p>
-              <h2 id="rt-pricing-title">Usar RepuesTop es <span>100% gratis</span></h2>
+              <p className="rt-kicker">Precios claros</p>
+              <h2 id="rt-pricing-title">Buscar y comprar es <span>gratis</span></h2>
               <p>{plan
-                ? `Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Las casas de repuestos pagan un plan con implementación única de ${pesosPlan(plan.implementacion)} y mensualidad de ${pesosPlan(plan.mensualidad)} (IVA incluido), más la tarifa de servicio de cada venta (${standardRateLabel()} + IVA). Las Monedas son opcionales.${costoTaller}`
-                : <>Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Y para las casas de repuestos, publicar el catálogo tampoco. La plataforma se financia con la tarifa de servicio de cada venta ({standardRateLabel()} + IVA; las primeras {founderQuota()} tiendas Fundadoras tienen {founderOfferLabel()} gratis desde su aprobación) y con las Monedas, que son opcionales.{costoTaller}</>}</p>
+                ? <>Para el público no cuesta nada: buscar, comparar, cotizar y comprar.<span className="rt-pricing__linea">Casas de repuestos: {pesosPlan(plan.mensualidad)} al mes (IVA incluido), {pesosPlan(plan.implementacion)} de implementación y {standardRateLabel()} + IVA por venta.</span></>
+                : <>Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Y para las casas de repuestos, publicar el catálogo tampoco. La plataforma se financia con la tarifa de servicio de cada venta ({standardRateLabel()} + IVA; las primeras {founderQuota()} tiendas Fundadoras tienen {founderOfferLabel()} gratis desde su aprobación) y con las Monedas, que son opcionales.</>}{costoTaller}</p>
             </Reveal>
 
             <div className="rt-pricing__grid">
@@ -788,7 +792,7 @@ export default function AboutRepuesTopPage({
             <Reveal className="rt-pricing__note">
               <ShieldCheck aria-hidden="true" />
               <p>
-                <strong>Nunca te vamos a cobrar por usar la plataforma.</strong> Las Monedas RepuesTop
+                Las Monedas RepuesTop
                 sirven para destacar un repuesto o publicar en el Mural, y se compran solo cuando
                 decides usarlas.
               </p>
