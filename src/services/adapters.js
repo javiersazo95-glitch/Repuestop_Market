@@ -700,6 +700,10 @@ export function adaptTaller(dto) {
     cover: resolveMediaUrl(dto.portadaUrl) || DEFAULT_TALLER_COVER,
     description: info?.description || '',
     info,
+    // «Personalizar mi taller»: aviso en movimiento, color y lo que destaca.
+    notice: dto.vitrina?.aviso || '',
+    color: dto.vitrina?.color || '',
+    highlights: Array.isArray(dto.vitrina?.destaca) ? dto.vitrina.destaca.filter(Boolean) : [],
     photos: (Array.isArray(dto.fotos) ? dto.fotos : []).map(resolveMediaUrl).filter(Boolean),
     region: dto.region || '',
     commune: dto.comuna || '',

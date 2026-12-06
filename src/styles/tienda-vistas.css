@@ -1,12 +1,15 @@
 /* Pagina de una tienda: pestañas, filas de «Inicio» y su catalogo con filtros simples. */
-.tv-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; margin-top: 1.25rem; border-bottom: 1px solid #e2e8f0; scroll-margin-top: 120px; }
-.tv-pestanas { position: relative; display: flex; flex: 1 1 440px; align-items: stretch; gap: 1.4rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-.tv-pestana, .tv-mas { flex: 0 0 auto; padding: 0.7rem 0.1rem; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: #334155; font: inherit; font-size: 0.94rem; white-space: nowrap; cursor: pointer; }
-.tv-pestana[aria-current='page'], .tv-mas.activa { border-bottom-color: var(--tienda-color, #0F4EC2); color: var(--tienda-color, #0F4EC2); font-weight: 700; }
-/* Patente: una pastilla a la derecha de las pestañas. */
+.tv-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 0.9rem; padding: 0.4rem 0.5rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; scroll-margin-top: 120px; }
+.tv-pestanas { position: relative; display: flex; flex: 1 1 520px; gap: 0.3rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.tv-pestana { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0.45rem 0.95rem; border: 0; border-radius: 10px; background: none; color: #334155; font: inherit; font-size: 0.93rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.tv-pestana:hover { background: #f1f5f9; }
+.tv-pestana[aria-current='page'] { background: var(--tienda-color, #0F4EC2); color: #fff; }
+.tv-marcas { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+.tv-marca, .tv-mas { min-height: 36px; padding: 0.3rem 0.9rem; border: 1px solid #cbd5e1; border-radius: 999px; background: #fff; color: #334155; font: inherit; font-size: 0.88rem; cursor: pointer; }
+.tv-marca[aria-pressed='true'], .tv-mas.activa { border-color: var(--tienda-color, #0F4EC2); color: var(--tienda-color, #0F4EC2); font-weight: 700; }
 .tv-patente-caja { display: grid; gap: 0.2rem; margin: 0; }
 .tv-patente-caja p { margin: 0 0 0.3rem; color: #b91c1c; font-size: 0.8rem; }
-.tv-patente { display: flex; align-items: center; gap: 0.45rem; min-height: 40px; margin-bottom: 0.4rem; padding: 3px 4px 3px 0.8rem; border: 1px solid var(--tienda-color, #0F4EC2); border-radius: 999px; background: #fff; }
+.tv-patente { display: flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 3px 4px 3px 0.8rem; border: 1px solid var(--tienda-color, #0F4EC2); border-radius: 999px; background: #fff; }
 .tv-patente > svg { flex: 0 0 auto; color: var(--tienda-color, #0F4EC2); }
 .tv-patente.con-error { border-color: #b91c1c; }
 .tv-patente input { flex: 1; width: 150px; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 0.9rem; text-transform: uppercase; }
@@ -16,7 +19,6 @@
 .tv-patente-buscar:disabled { opacity: 0.6; cursor: wait; }
 .tv-patente-vehiculo { padding: 0; border: 0; background: none; color: #0f172a; font: inherit; font-size: 0.88rem; text-align: left; cursor: pointer; }
 .tv-patente-quitar { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: #f1f5f9; color: #334155; cursor: pointer; }
-.tv-barra.sin-pestanas { justify-content: flex-end; border-bottom: 0; }
 .store-catalog-toolbar-wrapper .tv-buscar-texto { margin-top: 0.9rem; }
 .store-catalog-toolbar-wrapper .tv-buscar-texto .catalog-text-search { width: 100%; max-width: none; }
 
@@ -56,4 +58,9 @@
   .parts-catalog-view-wrapper.is-store-embedded .catalog-sidebar-filters .filter-option-btn,
   .parts-catalog-view-wrapper.is-store-embedded .catalog-sidebar-filters .checkbox-filter-label { min-height: 0; margin: 0; padding: 0.3rem 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   .parts-catalog-view-wrapper.is-store-embedded .catalog-sidebar-filters .filter-category-tree { border: 0; background: transparent; box-shadow: none; }
+}
+/* En el celular las cinco pestañas caben sin deslizar: icono arriba y texto chico. */
+@media (max-width: 640px) {
+  .tv-barra .tv-pestanas { gap: 0; }
+  .tv-barra .tv-pestana { flex: 1 0 auto; flex-direction: column; justify-content: center; gap: 0.15rem; min-height: 48px; padding: 0.3rem 0.35rem; font-size: 0.72rem; }
 }

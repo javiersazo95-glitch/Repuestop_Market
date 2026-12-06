@@ -69,6 +69,16 @@ export async function saveTallerInfo(payload) {
   return fetchApi('/taller/informacion', { method: 'PUT', body: JSON.stringify(payload) });
 }
 
+// --- «Personalizar mi taller» (`/taller/personalizacion`): aviso, color y lo que destaca ---
+
+export async function getTallerPersonalizacion() {
+  return fetchApi('/taller/personalizacion');
+}
+
+export async function saveTallerPersonalizacion(cambios) {
+  return fetchApi('/taller/personalizacion', { method: 'PUT', body: JSON.stringify(cambios) });
+}
+
 // --- Servicio Diagnostico (`/taller/diagnostico`) ---
 
 export async function getDiagnosticStatus() {

@@ -144,7 +144,7 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
 
       <section className="pt-bloque">
         <h3>Aviso</h3>
-        <p>Un mensaje corto arriba de tu tienda, por ejemplo vacaciones o una promoción. Déjalo vacío para quitarlo.</p>
+        <p>Pasa como una cinta en movimiento sobre tu portada, por ejemplo una promoción o vacaciones. Déjalo vacío para quitarlo.</p>
         <textarea rows={2} maxLength={MAX_AVISO} value={aviso} onChange={(e) => setAviso(e.target.value)}
           aria-label="Aviso de tu tienda" placeholder="Este viernes atendemos hasta las 14:00" />
         <span className="pt-contador">{aviso.length}/{MAX_AVISO}</span>

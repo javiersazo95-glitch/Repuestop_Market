@@ -5,6 +5,8 @@ import {
 } from 'lucide-react';
 import { SERVICE_CATEGORIES } from '../../data/talleresData';
 import ProductReviewsSection from '../reviews/ProductReviewsSection';
+import { TiendaCinta } from '../TiendaVitrina';
+import { colorDeTienda } from '../../utils/tiendaColores';
 import VehicleBrandLogo from '../VehicleBrandLogo';
 import '../../styles/taller-profile-mobile.css';
 
@@ -109,7 +111,8 @@ export default function TallerProfileMobile({
   const hasPresentation = Boolean(taller.info?.description || taller.description || equipment.length > 0 || facts.length > 0);
 
   return (
-    <main className="tpm">
+    <main className={`tpm${taller.color ? ' tienda-con-color' : ''}`} style={{ '--tienda-color': colorDeTienda(taller.color) }}>
+      <TiendaCinta texto={taller.notice} etiqueta="Aviso del taller" />
       <div className="tpm-top">
         <button type="button" onClick={onBack} aria-label="Volver"><ArrowLeft size={22} /></button>
         <strong>Perfil del taller</strong>
@@ -142,6 +145,16 @@ export default function TallerProfileMobile({
         <p className="tpm-note">Este taller aún no recibe citas en línea desde la app.</p>
       ) : null}
       {blockNotice && <p className="tpm-note" role="status">{blockNotice}</p>}
+
+      {taller.highlights?.length > 0 && (
+        <Group title="Por qué elegirnos">
+          <div className="tpm-body">
+            <div className="tpm-equipment">
+              <ul>{taller.highlights.map((texto) => <li key={texto}><BadgeCheck size={14} /> {texto}</li>)}</ul>
+            </div>
+          </div>
+        </Group>
+      )}
 
       {hasPresentation && (
         <Group

@@ -135,6 +135,8 @@ export const PROFILE_TABS = [
   'citas_taller',
   // «Invitar compradores»: QR y código del taller; cada 25 compradores registrados gana agendamiento gratis.
   'invitar_compradores',
+  // «Personalizar mi taller»: aviso, color, lo que destaca y compartir.
+  'taller_personalizar',
   // Celular: el catálogo y el mural de búsquedas dentro de la cuenta, para que la barra inferior no desaparezca.
   'repuestos', 'buscan',
 ];

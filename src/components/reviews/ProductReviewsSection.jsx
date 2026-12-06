@@ -1,5 +1,5 @@
 import React, { forwardRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { ChevronRight, MessageSquareText, Star } from 'lucide-react';
 import ReviewCard from './ReviewCard';
 import ReviewSummary from './ReviewSummary';
@@ -9,12 +9,62 @@ import { EMPTY_REVIEWS, getReviewsApi, reviewCountLabel } from '../../services/r
 import '../../styles/reviews.css';
 
 const PREVIEW_COUNT = 3;
+/** En una pestaña propia: cuantas se muestran de entrada y cuantas suma cada «Ver más». */
+const POR_TANDA = 5;
 
 /**
  * Opiniones del producto en la ficha, bajo las preguntas: resumen y las primeras opiniones
  * (primero las que traen comentario o fotos); "Ver todas" abre el popup completo. La nota del
  * producto de arriba baja hasta aca.
  */
+/** La seccion dentro de una pestaña: sin ventana, con un tope a la vista y «Ver más» en la misma pagina. */
+export function OpinionesEnPagina({ kind, id, title, emptyText }) {
+  const { data, isLoading, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
+    queryKey: ['opiniones-en-pagina', kind, id],
+    queryFn: ({ pageParam, signal }) => getReviewsApi(kind, id, { page: pageParam, size: POR_TANDA, signal }),
+    initialPageParam: 0,
+    getNextPageParam: (ultima) => (ultima.hasMore ? ultima.page + 1 : undefined),
+    enabled: Boolean(id),
+    staleTime: 60000,
+  });
+  const resumen = data?.pages[0] || EMPTY_REVIEWS;
+  const opiniones = (data?.pages || []).flatMap((pagina) => pagina.items);
+
+  return (
+    <section className="rv-section" aria-label={title}>
+      <div className="rv-section-head">
+        <h2><Star size={18} /> {title}</h2>
+        {resumen.total > 0 && <span>{reviewCountLabel(resumen.total)}</span>}
+      </div>
+      {isLoading ? (
+        <p className="rv-muted">Cargando opiniones...</p>
+      ) : isError && opiniones.length === 0 ? (
+        <>
+          <p className="rv-muted">No se pudieron cargar las opiniones.</p>
+          <button type="button" className="rv-outline-btn" onClick={() => refetch()}>Reintentar</button>
+        </>
+      ) : resumen.total === 0 ? (
+        <div className="rv-empty">
+          <MessageSquareText size={22} />
+          <span><strong>Aún no hay opiniones</strong><small>{emptyText}</small></span>
+        </div>
+      ) : (
+        <>
+          <ReviewSummary data={resumen} />
+          <div className="rv-list">
+            {opiniones.map((review) => <ReviewCard key={review.id} review={review} kind={kind} />)}
+          </div>
+          {hasNextPage && (
+            <button type="button" className="rv-outline-btn" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
+              {isFetchingNextPage ? 'Cargando...' : 'Ver más opiniones'}
+            </button>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 const ProductReviewsSection = forwardRef(function ProductReviewsSection({
   productId,
   productName,
