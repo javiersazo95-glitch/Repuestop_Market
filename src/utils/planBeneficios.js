@@ -24,7 +24,7 @@ export function beneficiosDelPlan(beneficios, { sinTope = false } = {}) {
   pronto(numero(b['repuestin.prioridad']) > 0, 'Prioridad en Repuestín');
   pronto(Boolean(b['visitas.nivel']), b['visitas.nivel'] === 'CONTEO' ? 'Visitas a tu tienda'
     : b['visitas.nivel'] === 'BUSQUEDAS' ? 'Visitas y qué buscan' : 'Lo que piden y no tienes');
-  pronto(numero(b['top.incluidos_mes']) > 0, cuantos(numero(b['top.incluidos_mes']), 'producto Top al mes', 'productos Top al mes'));
+  listo(numero(b['top.incluidos_mes']) > 0, cuantos(numero(b['top.incluidos_mes']), 'producto Top al mes', 'productos Top al mes'));
   pronto(si(b['portada.destacada']), 'Destacado en la portada');
   pronto(si(b['pagina.banner']), 'Banner de ofertas');
   pronto(numero(b['marketing.publicaciones_mes']) > 0,

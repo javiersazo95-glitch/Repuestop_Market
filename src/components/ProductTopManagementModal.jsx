@@ -17,6 +17,8 @@ const DEFAULT_SUMMARY = {
   costoMonedas: 200,
   duracionDias: 30,
   saldoMonedas: 0,
+  incluidosMes: 0,
+  incluidosDisponibles: 0,
 };
 
 export default function ProductTopManagementModal({ product, sellerId, onClose, onUpdated }) {
@@ -30,7 +32,8 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
   const active = status.state === 'active';
   const expired = status.state === 'expired';
   const wasTopBefore = status.state !== 'none' || Boolean(product?.topExpiresAt ?? product?.topHasta);
-  const isFree = !wasTopBefore && Number(summary.gratuitosDisponibles) > 0;
+  const fromPlan = Number(summary.incluidosDisponibles) > 0;
+  const isFree = fromPlan || (!wasTopBefore && Number(summary.gratuitosDisponibles) > 0);
   const cost = isFree ? 0 : Number(summary.costoMonedas || 200);
   const missingCoins = Math.max(0, cost - Number(summary.saldoMonedas || 0));
   const atLimit = !active && Number(summary.activos || 0) >= Number(summary.maximo || 10);
@@ -77,8 +80,8 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
     : missingCoins > 0
       ? `Te faltan ${missingCoins.toLocaleString('es-CL')} monedas`
       : active
-        ? `Agregar ${summary.duracionDias} días · ${cost.toLocaleString('es-CL')} monedas`
-        : `${expired ? 'Renovar' : 'Activar posicionamiento Top'} · ${isFree ? 'gratis' : `${cost.toLocaleString('es-CL')} monedas`}`;
+        ? `Agregar ${summary.duracionDias} días · ${fromPlan ? 'incluido en tu plan' : `${cost.toLocaleString('es-CL')} monedas`}`
+        : `${expired ? 'Renovar' : 'Activar posicionamiento Top'} · ${fromPlan ? 'incluido en tu plan' : isFree ? 'gratis' : `${cost.toLocaleString('es-CL')} monedas`}`;
 
   return createPortal(
     <>
@@ -121,6 +124,9 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
 
             <div className="product-top-rules">
               <strong>{loading ? 'Consultando cupos Top…' : `${summary.activos} de ${summary.maximo} productos Top activos`}</strong>
+              {Number(summary.incluidosMes) > 0 && (
+                <p>• Tu plan: {summary.incluidosDisponibles} de {summary.incluidosMes} Top por usar este mes. No se acumulan.</p>
+              )}
               <p>• Los primeros {summary.cuposGratuitos} productos tienen gratis su primera activación.</p>
               <p>• Toda renovación cuesta {summary.costoMonedas} monedas ({coinsToPesos(summary.costoMonedas)} CLP), igual que activar del producto 3 al 10.</p>
               <p>• La insignia dura {summary.duracionDias} días y al vencer pierde la prioridad automáticamente.</p>
