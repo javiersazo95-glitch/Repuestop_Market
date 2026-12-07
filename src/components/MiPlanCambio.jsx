@@ -3,6 +3,7 @@ import { Check, Clock, Loader2 } from 'lucide-react';
 import { cambiarPlanTiendaApi } from '../services/api';
 import { fechaLarga, montoCLP } from '../utils/activacionTienda';
 import { beneficiosDelPlan } from '../utils/planBeneficios';
+import { explicarCambio } from '../utils/cambioPlan';
 import PlanPopup from './PlanPopup';
 
 /**
@@ -44,15 +45,7 @@ export default function MiPlanCambio({ datos, planes, sellerId, onCambio }) {
   const sube = elegido ? posicion(elegido.codigo) > posicion(actual) : false;
   const cargo = sube ? cargoDe(elegido.codigo) : 0;
   const base = planes.find((p) => p.codigo === 'BASICO')?.mensualidad;
-  const explicacion = () => {
-    const precio = `${montoCLP(elegido.mensualidad)}/mes`;
-    if (!sube) return `Mantienes el plan ${datos.plan.nombre} hasta tu próximo cobro; después ${elegido.nombre}, a ${precio}.`;
-    if (!cargo) return `Pasas al plan ${elegido.nombre} desde hoy. ${precio} desde tu próximo cobro.`;
-    const hoy = `Hoy pagas ${montoCLP(cargo)} de diferencia y pasas al plan ${elegido.nombre}.`;
-    if (datos.estadoSuscripcion !== 'PRUEBA' || base == null) return `${hoy} Desde tu próximo cobro, ${precio}.`;
-    return `${hoy} Mientras no pagues mensualidad se cobra cada mes la diferencia con el plan Básico `
-      + `(${montoCLP(elegido.mensualidad - base)}). Desde el ${fechaLarga(datos.primerCobro)}, ${precio}.`;
-  };
+  const explicacion = elegido && explicarCambio({ datos, destino: elegido, base, sube, cargo });
   const alerta = error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>;
 
   return (
@@ -114,7 +107,14 @@ export default function MiPlanCambio({ datos, planes, sellerId, onCambio }) {
             </div>
           )}
           {elegido && (
-            <p className="at-plan-explica">{explicacion()}</p>
+            <>
+              <p className="at-plan-explica">{explicacion.intro}</p>
+              <dl className="at-plan-datos">
+                {explicacion.filas.map(([cuando, cuanto]) => (
+                  <div key={cuando}><dt>{cuando}</dt><dd>{cuanto}</dd></div>
+                ))}
+              </dl>
+            </>
           )}
           {alerta}
         </PlanPopup>
