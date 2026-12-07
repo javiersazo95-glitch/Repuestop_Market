@@ -25,6 +25,7 @@ export default function VisitasTienda({ sellerId }) {
       <p><b>{Number(datos.visitas).toLocaleString('es-CL')}</b> visitas a tu tienda en {datos.dias} días</p>
       <Lista titulo="Lo que buscan" filas={datos.buscado} />
       <Lista titulo="Buscan y no tienes" filas={datos.noEncontrado} />
+      <Lista titulo="Piden por encargo y no tienes" filas={datos.encargos} />
     </section>
   );
 }
