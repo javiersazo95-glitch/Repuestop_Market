@@ -27,10 +27,10 @@ export function beneficiosDelPlan(beneficios, { sinTope = false } = {}) {
   listo(numero(b['top.incluidos_mes']) > 0, cuantos(numero(b['top.incluidos_mes']), 'producto Top al mes', 'productos Top al mes'));
   listo(si(b['portada.destacada']), 'Destacado en la portada');
   listo(si(b['pagina.banner']), 'Banner de ofertas');
-  pronto(numero(b['marketing.publicaciones_mes']) > 0,
+  listo(numero(b['marketing.publicaciones_mes']) > 0,
     cuantos(numero(b['marketing.publicaciones_mes']), 'publicación en redes al mes', 'publicaciones en redes al mes'));
-  pronto(numero(b['marketing.reels_mes']) > 0, cuantos(numero(b['marketing.reels_mes']), 'reel al mes', 'reels al mes'));
-  pronto(si(b['publicidad.pagada']), 'Publicidad pagada');
+  listo(numero(b['marketing.reels_mes']) > 0, cuantos(numero(b['marketing.reels_mes']), 'reel al mes', 'reels al mes'));
+  listo(si(b['publicidad.pagada']), 'Publicidad pagada');
   listo(si(b['atencion.prioritaria']), 'Atención prioritaria');
   pronto(si(b['inventario.conectado']), 'Inventario conectado');
   return lista;
