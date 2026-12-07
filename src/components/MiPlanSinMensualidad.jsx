@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, CreditCard, Gift, Loader2 } from 'lucide-react';
+import { CreditCard, Gift, Loader2 } from 'lucide-react';
 import { ROUTES } from '../routes/paths';
 import { fechaLarga, montoCLP, textoRestante, tiempoRestante } from '../utils/activacionTienda';
+import PlanFranja from './PlanFranja';
 
 /**
  * Plan de una tienda actual (D23): un año sin mensualidad y, al terminar, inscribe su tarjeta sin pagar
@@ -23,9 +24,7 @@ export default function MiPlanSinMensualidad({
   const estado = oculta ? 'Vuelve a verse apenas inscribas tu tarjeta. Los pedidos ya pagados siguen en curso.'
     : enPlazo ? `Tienes hasta el ${fechaLarga(datos.plazoSinTarjetaHasta)} para inscribirla. Tu tienda se sigue viendo.`
       : `Termina el ${fechaLarga(datos.finGratis)}. No pagas implementación.`;
-  const paso = oculta ? 'Inscribe tu tarjeta'
-    : restante ? `${enPlazo ? 'Para inscribirla quedan' : 'Te quedan'} ${restante}`
-      : enPlazo ? 'Inscribe tu tarjeta' : 'Período sin mensualidad';
+  const valor = oculta ? 'Terminó' : restante || (enPlazo ? 'Inscribe tu tarjeta' : 'En curso');
 
   return (
     <main className="at-pagina">
@@ -44,21 +43,15 @@ export default function MiPlanSinMensualidad({
 
         {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
 
-        <ol className="at-rev-pasos at-act-pasos at-plan-caja at-plan-pasos">
-          <li className="hecho">
-            <span className="at-rev-marca"><Check size={14} aria-label="Listo" /></span>
-            <h2>{terminado ? 'Año sin mensualidad' : 'Tienda activa'}</h2>
-          </li>
-          <li className="actual" aria-current="step">
-            <span className="at-rev-marca" />
-            <h2 role="timer">{paso}</h2>
-          </li>
-          <li>
-            <span className="at-rev-marca" />
-            <h2 className="at-act-fila">Primera mensualidad <strong>{mensualidad}</strong></h2>
-            <p>{terminado ? 'Al inscribir tu tarjeta' : `El ${fechaLarga(datos.finGratis)}`}, con cobro automático.</p>
-          </li>
-        </ol>
+        <PlanFranja
+          estado={oculta ? 'Oculta' : enPlazo ? 'Visible' : 'Activa'}
+          tono={oculta ? 'mal' : enPlazo ? 'aviso' : 'bien'}
+          etiqueta={enPlazo ? 'Para inscribir tu tarjeta' : 'Sin mensualidad'}
+          valor={valor}
+          esContador
+          monto={mensualidad}
+          detalle={`${terminado ? 'Al inscribir tu tarjeta' : `El ${fechaLarga(datos.finGratis)}`}, con cobro automático.`}
+        />
 
         <div className="at-plan-columnas">
           <section className="at-plan-caja at-plan-cobros">

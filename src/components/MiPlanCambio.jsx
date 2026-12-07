@@ -62,7 +62,7 @@ export default function MiPlanCambio({ datos, sellerId, onCambio }) {
         </p>
       )}
       {!abierto && otros.length > 0 && (
-        <button type="button" className="at-enlace" onClick={() => setAbierto(true)}>Cambiar de plan</button>
+        <button type="button" className="at-enlace at-plan-cambiar" onClick={() => setAbierto(true)}>Cambiar de plan</button>
       )}
       {abierto && !elegido && (
         <ul className="at-plan-opciones">

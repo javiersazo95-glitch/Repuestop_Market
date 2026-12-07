@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronLeft, ChevronRight, CreditCard, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CreditCard, Loader2 } from 'lucide-react';
 import { ROUTES } from '../routes/paths';
 import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../utils/activacionTienda';
 import MiPlanBaja from './MiPlanBaja';
 import MiPlanCambio from './MiPlanCambio';
+import PlanFranja from './PlanFranja';
 
 /** Cobros por pagina: con 4 la tarjeta «Tus cobros» queda a la altura de «Tu plan». */
 export const COBROS_POR_PAGINA = 4;
@@ -60,21 +61,12 @@ export default function MiPlanActivo({
         {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
 
         {enPrueba && (
-          <ol className="at-rev-pasos at-act-pasos at-plan-caja at-plan-pasos">
-            <li className="hecho">
-              <span className="at-rev-marca"><Check size={14} aria-label="Listo" /></span>
-              <h2>{actual ? 'Tienda activa' : 'Tienda activada'}</h2>
-            </li>
-            <li className="actual" aria-current="step">
-              <span className="at-rev-marca" />
-              <h2>{diasGratis > 0 ? `Te quedan ${diasGratis} días sin mensualidad` : 'Período sin mensualidad'}</h2>
-            </li>
-            <li>
-              <span className="at-rev-marca" />
-              <h2 className="at-act-fila">Primera mensualidad <strong>{montoCLP(plan.mensualidadMonto)}</strong></h2>
-              <p>El {fechaLarga(datos.primerCobro)}, con cobro automático a tu tarjeta.</p>
-            </li>
-          </ol>
+          <PlanFranja
+            estado={actual ? 'Activa' : 'Activada'}
+            valor={diasGratis === 1 ? '1 día' : diasGratis > 0 ? `${diasGratis} días` : 'En curso'}
+            monto={montoCLP(plan.mensualidadMonto)}
+            detalle={`El ${fechaLarga(datos.primerCobro)}, con cobro automático a tu tarjeta.`}
+          />
         )}
 
         <div className="at-plan-columnas">

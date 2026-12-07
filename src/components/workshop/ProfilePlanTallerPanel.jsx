@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Check, ChevronLeft, ChevronRight, CreditCard, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CreditCard, Loader2 } from 'lucide-react';
 import {
   cambiarTarjetaTallerApi, activarPlanTallerApi, getDiagnosticStatus, getDocumentoCobroTallerApi, getPlanTallerApi,
   getReferralsSummary, prizeProgress, referralsInCycle, referralsProgress,
@@ -10,6 +10,7 @@ import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../../utils/ac
 import { useAlVolver } from '../../hooks/useAlVolver';
 import PlanTallerBaja from './PlanTallerBaja';
 import '../../styles/activar-tienda.css';
+import PlanFranja from '../PlanFranja';
 
 /** Lo que Flow o el backend informan al volver (`?resultado=`). */
 const AVISOS = {
@@ -265,21 +266,12 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
       {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
 
       {enPrueba && (
-        <ol className="at-rev-pasos at-act-pasos at-plan-caja at-plan-pasos">
-          <li className="hecho">
-            <span className="at-rev-marca"><Check size={14} aria-label="Listo" /></span>
-            <h2>Plan activado</h2>
-          </li>
-          <li className="actual" aria-current="step">
-            <span className="at-rev-marca" />
-            <h2>{dias === 1 ? 'Te queda 1 día sin mensualidad' : dias > 0 ? `Te quedan ${dias} días sin mensualidad` : 'Período sin mensualidad'}</h2>
-          </li>
-          <li>
-            <span className="at-rev-marca" />
-            <h2 className="at-act-fila">Primera mensualidad <strong>{mensualidad}</strong></h2>
-            <p>El {fechaLarga(datos.primerCobro)}, con cobro automático a tu tarjeta.</p>
-          </li>
-        </ol>
+        <PlanFranja
+          estado="Activado"
+          valor={dias === 1 ? '1 día' : dias > 0 ? `${dias} días` : 'En curso'}
+          monto={mensualidad}
+          detalle={`El ${fechaLarga(datos.primerCobro)}, con cobro automático a tu tarjeta.`}
+        />
       )}
 
       <div className="at-plan-columnas">
