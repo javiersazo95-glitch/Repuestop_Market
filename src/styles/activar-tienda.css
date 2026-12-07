@@ -105,6 +105,25 @@
 .at-act-pie .at-aviso { margin: 0; }
 .at-act-seguro { display: flex; justify-content: center; align-items: flex-start; gap: 0.4rem; margin: 0; font-size: 0.82rem; line-height: 1.45; color: #64748b; }
 .at-act-seguro svg { flex: 0 0 auto; margin-top: 2px; }
+/* A lo ancho: los planes lado a lado y, debajo, los cobros junto a la aceptacion. */
+.at-rev.at-activar { max-width: 1100px; }
+.at-act-planes { display: grid; gap: 0.75rem; padding: 1.4rem 1.75rem 0; }
+.at-act-planes .at-aviso { margin: 0; }
+.at-activar button.at-planes-elegir:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Misma rejilla de las tarjetas: los cobros ocupan dos planes y la aceptacion el tercero. */
+.at-act-columnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; padding: 0.9rem 1.75rem 1.4rem; }
+.at-act-columnas > * { border: 1px solid #dbe3ef; border-radius: 14px; }
+.at-act-columnas > div { grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; }
+.at-act-columnas .at-rev-pasos { padding: 1.25rem 1.25rem 0; }
+.at-act-columnas .at-act-detalle { padding: 0 1.25rem 1.25rem; }
+.at-act-columnas .at-act-pie { align-content: space-between; padding: 1.25rem 1rem; }
+@media (max-width: 860px) {
+  .at-act-columnas { grid-template-columns: minmax(0, 1fr); }
+  .at-act-columnas > div { grid-column: auto; }
+}
+@media (max-width: 640px) {
+  .at-act-planes, .at-act-columnas { padding-left: 1.15rem; padding-right: 1.15rem; }
+}
 @media (max-width: 640px) {
   .at-act-detalle, .at-act-pie, .at-vista-cuerpo { padding-left: 1.15rem; padding-right: 1.15rem; }
   .at-act-aviso:not(:empty) { padding-left: 1.15rem; padding-right: 1.15rem; }
@@ -165,14 +184,14 @@
 .at-planes-tarjeta h3 { margin: 0; font-size: 1.1rem; color: #071b45; }
 .at-planes-precio { margin: 0; color: #475569; font-size: 0.9rem; }
 .at-planes-precio strong { font-size: 1.35rem; color: #071b45; }
-.at-popup .at-planes-tarjeta ul { flex: 1; display: grid; align-content: start; gap: 0.45rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: #1e293b; }
+.at-popup .at-planes-tarjeta ul, .at-activar .at-planes-tarjeta ul { flex: 1; display: grid; align-content: start; gap: 0.45rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: #1e293b; }
 .at-planes-tarjeta li { display: flex; gap: 0.4rem; align-items: flex-start; }
 .at-planes-tarjeta li svg { flex: 0 0 auto; margin-top: 2px; color: #0066ff; }
 .at-planes-tarjeta li.pronto, .at-planes-tarjeta li.pronto svg { color: #94a3b8; }
-.at-planes-marca, .at-popup button.at-planes-elegir { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; margin: 0; border-radius: 10px; font: inherit; font-weight: 700; }
+.at-planes-marca, .at-popup button.at-planes-elegir, .at-activar button.at-planes-elegir { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; margin: 0; border-radius: 10px; font: inherit; font-weight: 700; }
 .at-planes-marca { background: #e0ecff; color: #0052cc; }
 .at-planes-marca.apagada { background: #f1f5f9; color: #64748b; }
-.at-popup button.at-planes-elegir { border: 0; background: #0066ff; color: #fff; cursor: pointer; }
+.at-popup button.at-planes-elegir, .at-activar button.at-planes-elegir { gap: 0.4rem; border: 0; background: #0066ff; color: #fff; cursor: pointer; }
 .at-plan-explica { margin: 0; line-height: 1.5; }
 @media (max-width: 860px) {
   .at-plan-franja { grid-template-columns: minmax(0, 1fr); padding: 0 1.1rem; }

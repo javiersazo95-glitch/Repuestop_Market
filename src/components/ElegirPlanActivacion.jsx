@@ -1,29 +1,30 @@
 import React, { useEffect, useState } from 'react';
+import { Check, Clock, Loader2 } from 'lucide-react';
 import { elegirPlanTiendaApi, getPlanesPublicosApi } from '../services/api';
 import { montoCLP } from '../utils/activacionTienda';
+import { beneficiosDelPlan } from '../utils/planBeneficios';
 
 /**
- * Antes de pagar, la tienda aún puede cambiar el plan que contrata. Solo aparece si hay más de un plan a la
- * venta; con uno solo no hay nada que elegir.
+ * Antes de pagar, la tienda ve todos los planes y aún puede cambiar el que contrata: el elegido marcado, los
+ * que se venden con su botón y los demás como «Pronto».
  */
 export default function ElegirPlanActivacion({ datos, sellerId, onCambio, deshabilitado }) {
   const [planes, setPlanes] = useState([]);
-  const [ocupado, setOcupado] = useState(false);
+  const [ocupado, setOcupado] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
     let vivo = true;
     getPlanesPublicosApi()
-      .then((r) => { if (vivo) setPlanes((Array.isArray(r) ? r : []).filter((p) => p.perfil === 'TIENDA' && p.disponible)); })
+      .then((r) => { if (vivo) setPlanes((Array.isArray(r) ? r : []).filter((p) => p.perfil === 'TIENDA')); })
       .catch(() => {});
     return () => { vivo = false; };
   }, []);
 
-  if (planes.length < 2) return null;
+  if (!planes.length) return null;
 
   const elegir = async (codigo) => {
-    if (codigo === datos.plan.codigo) return;
-    setOcupado(true);
+    setOcupado(codigo);
     setError('');
     try {
       await elegirPlanTiendaApi(sellerId, codigo);
@@ -31,20 +32,39 @@ export default function ElegirPlanActivacion({ datos, sellerId, onCambio, deshab
     } catch (e) {
       setError(e?.message || 'No pudimos cambiar el plan. Intenta nuevamente.');
     } finally {
-      setOcupado(false);
+      setOcupado('');
     }
   };
 
   return (
-    <fieldset className="at-plan-elegir" disabled={ocupado || deshabilitado}>
-      <legend>Plan</legend>
-      {planes.map((p) => (
-        <label key={p.codigo}>
-          <input type="radio" name="plan" checked={p.codigo === datos.plan.codigo} onChange={() => elegir(p.codigo)} />
-          {p.nombre} <strong>{montoCLP(p.mensualidad)}</strong>/mes
-        </label>
-      ))}
+    <div className="at-act-planes">
+      <div className="at-planes">
+        {planes.map((p) => {
+          const elegido = p.codigo === datos.plan.codigo;
+          return (
+            <section key={p.codigo} className={`at-planes-tarjeta${elegido ? ' actual' : ''}`} aria-label={`Plan ${p.nombre}`}>
+              <h3>{p.nombre}</h3>
+              <p className="at-planes-precio"><strong>{montoCLP(p.mensualidad)}</strong> al mes</p>
+              <ul>
+                {beneficiosDelPlan(p.beneficios).map(({ texto, pronto }) => (
+                  <li key={texto} className={pronto ? 'pronto' : undefined}>
+                    {pronto ? <Clock size={14} aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
+                    <span>{texto}{pronto && ' · Pronto'}</span>
+                  </li>
+                ))}
+              </ul>
+              {elegido ? <span className="at-planes-marca">Plan elegido</span>
+                : !p.disponible ? <span className="at-planes-marca apagada">Pronto</span>
+                  : (
+                    <button type="button" className="at-planes-elegir" disabled={Boolean(ocupado) || deshabilitado} onClick={() => elegir(p.codigo)}>
+                      {ocupado === p.codigo && <Loader2 size={16} className="spin" />} Elegir {p.nombre}
+                    </button>
+                  )}
+            </section>
+          );
+        })}
+      </div>
       {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-    </fieldset>
+    </div>
   );
 }
