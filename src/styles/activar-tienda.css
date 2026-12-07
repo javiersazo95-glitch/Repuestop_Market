@@ -219,6 +219,7 @@
 .at-plan-contrato .at-enlace { justify-self: start; padding-left: 0; }
 .at-plan-caja.at-plan-contrato { padding: 1.25rem 1.4rem; }
 .at-plan-pie > .at-plan-perfil:only-child { margin: 0 auto; }
+.at-plan-tarjeta { margin: 0.6rem 0 0; color: #475569; font-size: 0.85rem; }
 .at-plan-datos { margin: 0; }
 .at-plan-datos > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid #eef2f7; font-size: 0.95rem; }
 .at-plan-datos > div:first-child { border-top: 0; }

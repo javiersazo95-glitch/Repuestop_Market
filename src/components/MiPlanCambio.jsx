@@ -114,6 +114,11 @@ export default function MiPlanCambio({ datos, planes, sellerId, onCambio }) {
                   <div key={cuando}><dt>{cuando}</dt><dd>{cuanto}</dd></div>
                 ))}
               </dl>
+              {cargo > 0 && datos.tarjetaUltimos4 && (
+                <p className="at-plan-tarjeta">
+                  Se cobra a tu {datos.tarjetaTipo === 'AmericanExpress' ? 'Amex' : datos.tarjetaTipo || 'tarjeta'} •••• {datos.tarjetaUltimos4}.
+                </p>
+              )}
             </>
           )}
           {alerta}
