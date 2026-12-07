@@ -1,4 +1,5 @@
 import React, { useCallback, useState, useEffect, useRef } from 'react';
+import { useContarVisita } from '../services/visitasTienda';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useDocumentTitle, useNoIndexWhen } from '../routes/useDocumentTitle';
@@ -83,6 +84,7 @@ export default function StorePublicProfileView({
     enabled: Boolean(initialStoreId),
   });
   const storeNotPublished = esNoPublicado(storeError);
+  useContarVisita(fetchedStore ? initialStoreId : null);
 
   // Normaliza lo que llega por `state` desde el directorio para pintar la cabecera
   // mientras viaja la ficha completa. NO inventa valores: un dato que el backend no

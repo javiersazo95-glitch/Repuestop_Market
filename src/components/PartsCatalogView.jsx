@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useDeferredValue, lazy, Suspense } from 'react';
+import { useContarBusqueda } from '../services/visitasTienda';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import {
@@ -230,6 +231,7 @@ export default function PartsCatalogView({
   const [patentError, setPatentError] = useState('');
   const [patentSearching, setPatentSearching] = useState(false);
   const [searchQuery, setSearchQuery] = useState(initialSearchQuery);
+  useContarBusqueda(lockedStoreId, searchQuery);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   // "Ver todos los repuestos": pide el listado paginado completo aunque no haya filtros.
   // Solo por accion explicita (boton o ?todos=1): la entrada a /repuestos sigue siendo la
