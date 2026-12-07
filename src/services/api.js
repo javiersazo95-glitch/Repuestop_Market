@@ -1633,6 +1633,11 @@ export async function getSharedQuoteApi(token) {
   return fetchApi(`/cotizaciones/compartidas/${encodeURIComponent(token)}`, { method: 'GET' });
 }
 
+/** Tiendas cuyo plan las pone en la portada; vienen barajadas. */
+export async function getPortadaStoresApi({ signal } = {}) {
+  return fetchApi('/tiendas/portada', { method: 'GET', signal, anonymous: true });
+}
+
 export async function getStoreProfileApi(storeId) {
   return fetchApi(`/tiendas/${storeId}`, { method: 'GET' });
 }

@@ -2,21 +2,33 @@ import React from 'react';
 import { ArrowRight, BadgeCheck, Star } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { qk } from '../../services/queryKeys';
-import { getPublicStoresApi } from '../../services/api';
+import { getPortadaStoresApi, getPublicStoresApi } from '../../services/api';
 import { adaptPage, adaptStore } from '../../services/adapters';
 import { storePath } from '../../routes/paths';
 import { isModifiedClick } from '../../utils/linkClick';
 
 const nf = new Intl.NumberFormat('es-CL');
 
-/** Inicio · "Compra en tiendas destacadas": las casas de repuestos mejor evaluadas. */
+/**
+ * Inicio · "Compra en tiendas destacadas": primero las que lo tienen en su plan (rotan y van rotuladas) y los lugares
+ * que sobren, las casas de repuestos mejor evaluadas.
+ */
 export default function HomeFeaturedStores({ onOpenStores, onSelectStore }) {
   const { data: stores = [] } = useQuery({
     queryKey: qk.stores({ size: 5 }),
     queryFn: ({ signal }) => getPublicStoresApi({ page: 0, size: 5, signal }),
     select: (data) => adaptPage(data, adaptStore).items,
   });
-  const shown = [...stores].sort((a, b) => (b.rating - a.rating) || (b.reviewCount - a.reviewCount)).slice(0, 4);
+  const { data: pagadas = [] } = useQuery({
+    queryKey: ['tiendas-portada'],
+    queryFn: ({ signal }) => getPortadaStoresApi({ signal }),
+    select: (data) => (Array.isArray(data) ? data : []).map((s) => ({ ...adaptStore(s), destacada: true })),
+    retry: false,
+  });
+  const resto = stores
+    .filter((s) => !pagadas.some((p) => String(p.id) === String(s.id)))
+    .sort((a, b) => (b.rating - a.rating) || (b.reviewCount - a.reviewCount));
+  const shown = [...pagadas, ...resto].slice(0, 4);
 
   return (
     <section className="hb-stores container" aria-labelledby="home-stores-title">
@@ -40,6 +52,7 @@ export default function HomeFeaturedStores({ onOpenStores, onSelectStore }) {
                 {photo ? <img src={photo} alt="" loading="lazy" /> : <b>{store.initials}</b>}
               </span>
               <span className="hb-store-info">
+                {store.destacada && <span className="hb-store-tag">Destacada</span>}
                 <strong>{store.nombre}{store.verificada && <BadgeCheck size={16} aria-label="Tienda verificada" />}</strong>
                 {store.reviewCount > 0
                   ? <span className="hb-store-rating"><Star size={13} fill="currentColor" aria-hidden="true" /> {store.rating.toFixed(1)} <em>({nf.format(store.reviewCount)})</em></span>
