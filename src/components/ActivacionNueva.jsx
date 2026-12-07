@@ -42,18 +42,19 @@ export default function ActivacionNueva({
               </li>
               <li>
                 <span className="at-rev-marca" />
-                {diferencia > 0 ? (
+                {diferencia > 0 && dentroCupo ? (
                   <>
-                    <h2 className="at-act-fila">{dentroCupo ? `${plan.mesesGratis} meses con descuento` : '30 días con descuento'} <strong>{montoCLP(diferencia)}</strong></h2>
-                    <p>{dentroCupo ? 'Cada mes, ' : ''}{montoCLP(plan.mensualidadMonto - diferencia)} menos que el precio del plan.</p>
+                    <h2 className="at-act-fila">{plan.mesesGratis} meses con descuento <strong>{montoCLP(diferencia)}</strong></h2>
+                    <p>Cada mes, {montoCLP(plan.mensualidadMonto - diferencia)} menos que el precio del plan.</p>
                   </>
                 ) : (
-                  <h2>{dentroCupo ? `${plan.mesesGratis} meses sin mensualidad` : '30 días sin mensualidad'}</h2>
+                  <h2>{dentroCupo ? `${plan.mesesGratis} meses sin mensualidad` : diferencia > 0 ? 'Primeros 30 días' : '30 días sin mensualidad'}</h2>
                 )}
+                {!dentroCupo && diferencia > 0 && <p>Cubiertos con lo que pagas hoy.</p>}
                 {dentroCupo && (
                   <p>
-                    Eres de las primeras tiendas. Si al terminar no estás conforme, puedes pedir {plan.garantiaMeses} meses
-                    más, una sola vez.
+                    Eres de las primeras tiendas.
+                    {plan.garantiaMeses > 0 && ` Si al terminar no estás conforme, puedes pedir ${plan.garantiaMeses} meses más, una sola vez.`}
                   </p>
                 )}
               </li>
