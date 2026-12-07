@@ -9,6 +9,7 @@ import MiTiendaDestacados from './MiTiendaDestacados';
 import MiTiendaSobre from './MiTiendaSobre';
 import MiTiendaFotos from './MiTiendaFotos';
 import MiTiendaCompartir from './MiTiendaCompartir';
+import DesdePlanMedio from './DesdePlanMedio';
 import { storePath } from '../routes/paths';
 import '../styles/tienda-personalizada.css';
 
@@ -127,10 +128,14 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
 
       <section className="pt-bloque">
         <h3>Aviso</h3>
-        <p>Pasa como una cinta en movimiento sobre tu portada, por ejemplo una promoción o vacaciones. Déjalo vacío para quitarlo.</p>
-        <textarea rows={2} maxLength={MAX_AVISO} value={aviso} onChange={(e) => setAviso(e.target.value)}
-          aria-label="Aviso de tu tienda" placeholder="Este viernes atendemos hasta las 14:00" />
-        <span className="pt-contador">{aviso.length}/{MAX_AVISO}</span>
+        {datos.avisoPermitido === false ? <DesdePlanMedio /> : (
+          <>
+            <p>Pasa como una cinta en movimiento sobre tu portada, por ejemplo una promoción o vacaciones. Déjalo vacío para quitarlo.</p>
+            <textarea rows={2} maxLength={MAX_AVISO} value={aviso} onChange={(e) => setAviso(e.target.value)}
+              aria-label="Aviso de tu tienda" placeholder="Este viernes atendemos hasta las 14:00" />
+            <span className="pt-contador">{aviso.length}/{MAX_AVISO}</span>
+          </>
+        )}
       </section>
 
       <MiTiendaSobre datos={datos} campos={sobre}

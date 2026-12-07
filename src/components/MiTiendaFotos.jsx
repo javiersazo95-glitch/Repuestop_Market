@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ImageUp, Loader2, Trash2 } from 'lucide-react';
 import ConfirmDialog from './ConfirmDialog';
+import DesdePlanMedio from './DesdePlanMedio';
 import { quitarFotoTiendaApi, resolveMediaUrl, subirFotoTiendaApi } from '../services/api';
 
 /** Fotos del local o equipo: cada una se publica al subirla (y RepuesTop la puede retirar). */
@@ -32,6 +33,10 @@ export default function MiTiendaFotos({ sellerId, fotos, maximo, onFotos }) {
     await ejecutar(() => quitarFotoTiendaApi(sellerId, url), 'No pudimos quitar la foto.');
     setPorQuitar(null);
   };
+
+  if (maximo === 0) {
+    return <div className="pt-campo">Fotos de tu local o equipo<DesdePlanMedio /></div>;
+  }
 
   return (
     <div className="pt-campo">

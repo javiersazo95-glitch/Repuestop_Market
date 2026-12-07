@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Package, Plus, Trash2 } from 'lucide-react';
 import MiTiendaSelectorDestacado from './MiTiendaSelectorDestacado';
+import DesdePlanMedio from './DesdePlanMedio';
 import { getSellerProductApi } from '../services/api';
 import { adaptProduct } from '../services/adapters';
 import { formatCLP } from '../utils/partAssistant';
@@ -39,6 +40,10 @@ export default function MiTiendaDestacados({ sellerId, elegidos, maximo, onChang
     onChange([...elegidos, dto.id]);
     if (elegidos.length + 1 >= maximo) setAbierto(false);
   };
+
+  if (maximo === 0) {
+    return <section className="pt-bloque"><h3>Repuestos destacados</h3><DesdePlanMedio /></section>;
+  }
 
   return (
     <section className="pt-bloque">
