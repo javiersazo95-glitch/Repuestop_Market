@@ -7,6 +7,7 @@ import {
 } from '../services/api';
 import MiTiendaDestacados from './MiTiendaDestacados';
 import MiTiendaSobre from './MiTiendaSobre';
+import MiTiendaBanner from './MiTiendaBanner';
 import MiTiendaFotos from './MiTiendaFotos';
 import MiTiendaCompartir from './MiTiendaCompartir';
 import DesdePlanMedio from './DesdePlanMedio';
@@ -123,6 +124,13 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
           </section>
 
           <MiTiendaDestacados sellerId={sellerId} elegidos={destacados} maximo={datos.maximoDestacados} onChange={setDestacados} />
+
+          {datos.bannerPermitido && (
+            <section className="pt-bloque">
+              <MiTiendaBanner sellerId={sellerId} url={datos.bannerUrl} hasta={datos.bannerHasta}
+                onCambio={(respuesta) => { setDatos(respuesta); refrescarPublica(); }} />
+            </section>
+          )}
 
           <section className="pt-bloque">
             <MiTiendaFotos sellerId={sellerId} fotos={datos.fotos} maximo={datos.maximoFotos}

@@ -26,7 +26,7 @@ export function beneficiosDelPlan(beneficios, { sinTope = false } = {}) {
     : b['visitas.nivel'] === 'BUSQUEDAS' ? 'Visitas y qué buscan' : 'Lo que piden y no tienes');
   listo(numero(b['top.incluidos_mes']) > 0, cuantos(numero(b['top.incluidos_mes']), 'producto Top al mes', 'productos Top al mes'));
   listo(si(b['portada.destacada']), 'Destacado en la portada');
-  pronto(si(b['pagina.banner']), 'Banner de ofertas');
+  listo(si(b['pagina.banner']), 'Banner de ofertas');
   pronto(numero(b['marketing.publicaciones_mes']) > 0,
     cuantos(numero(b['marketing.publicaciones_mes']), 'publicación en redes al mes', 'publicaciones en redes al mes'));
   pronto(numero(b['marketing.reels_mes']) > 0, cuantos(numero(b['marketing.reels_mes']), 'reel al mes', 'reels al mes'));

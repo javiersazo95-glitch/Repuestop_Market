@@ -574,6 +574,12 @@ export default function StorePublicProfileView({
         </>
       )}
 
+      {vistas.mostrarInicio && sobreTienda?.bannerUrl && (
+        <div className="container">
+          <img className="tn-banner" src={resolveMediaUrl(sobreTienda.bannerUrl)} alt={`Ofertas de ${currentStore.nombre}`} />
+        </div>
+      )}
+
       {/* Inventario de la tienda: el MISMO catálogo de /repuestos (filtros en el servidor, paginado
           real) con la tienda fija. Antes era un panel propio con 4 filtros que filtraba en el
           navegador sobre los primeros 100 productos. */}

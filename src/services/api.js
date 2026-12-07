@@ -595,6 +595,20 @@ export async function quitarFotoTiendaApi(sellerId, url) {
   });
 }
 
+export async function subirBannerTiendaApi(sellerId, file) {
+  const formData = new FormData();
+  formData.append('file', await compressImageFile(file));
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion/banner`, {
+    method: 'POST',
+    body: formData,
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
+export async function quitarBannerTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion/banner/quitar`, { method: 'POST' });
+}
+
 export async function getSobreTiendaApi(storeId) {
   return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/sobre`, { method: 'GET' });
 }
