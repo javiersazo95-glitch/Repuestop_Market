@@ -38,7 +38,7 @@ export default function MiPlanActivo({
     return () => { vivo = false; };
   }, []);
   const catalogo = planes.find((p) => p.codigo === plan.codigo);
-  const incluye = beneficiosDelPlan(catalogo?.beneficios);
+  const incluye = beneficiosDelPlan(catalogo?.beneficios, { sinTope: datos.modelo === 'LEGADO' });
   const porPagar = historial.filter((c) => c.estado === 'Sin pagar');
   const hayPago = impaga && Boolean(datos.pagoPendienteUrl);
   const tarjeta = datos.tarjetaTipo === 'AmericanExpress' ? 'Amex' : datos.tarjetaTipo;

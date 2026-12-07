@@ -6,15 +6,17 @@ const numero = (valor) => Number(valor) || 0;
 const si = (valor) => valor === 'SI';
 const cuantos = (n, uno, varios) => (n === 1 ? `1 ${uno}` : `${n} ${varios}`);
 
-export function beneficiosDelPlan(beneficios) {
+export function beneficiosDelPlan(beneficios, { sinTope = false } = {}) {
   if (!beneficios) return [];
   const b = beneficios;
   const lista = [];
   const listo = (cumple, texto) => { if (cumple) lista.push({ texto, pronto: false }); };
   const pronto = (cumple, texto) => { if (cumple) lista.push({ texto, pronto: true }); };
 
-  listo(b['productos.max'] === 'SIN_LIMITE', 'Productos sin límite');
-  listo(numero(b['productos.max']) > 0, `Hasta ${numero(b['productos.max']).toLocaleString('es-CL')} productos`);
+  // Las tiendas que ya existían conservan lo que tienen: el tope de productos del plan no se les aplica.
+  listo(sinTope, 'Tus productos, sin tope nuevo');
+  listo(!sinTope && b['productos.max'] === 'SIN_LIMITE', 'Productos sin límite');
+  listo(!sinTope && numero(b['productos.max']) > 0, `Hasta ${numero(b['productos.max']).toLocaleString('es-CL')} productos`);
   listo(si(b['pagina.color_aviso']), 'Aviso en tu página');
   listo(numero(b['pagina.fotos_local']) > 0, cuantos(numero(b['pagina.fotos_local']), 'foto de tu local', 'fotos de tu local'));
   listo(numero(b['pagina.destacados']) > 0, cuantos(numero(b['pagina.destacados']), 'producto destacado', 'productos destacados'));
