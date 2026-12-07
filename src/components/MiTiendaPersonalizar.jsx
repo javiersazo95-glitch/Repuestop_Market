@@ -105,54 +105,64 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
   }
 
   return (
-    <div className="pt-editor">
-      <section className="pt-bloque">
-        <h3>Imágenes</h3>
-        <p>JPG, PNG o WEBP, hasta 5 MB, sin teléfonos, correos ni direcciones web. Se publican al subirlas; RepuesTop las revisa y puede retirarlas.</p>
-        <div className="pt-campo">Portada (horizontal)</div>
-        {datos.portadaUrl && <img className="pt-portada" src={resolveMediaUrl(datos.portadaUrl)} alt="Portada actual de tu tienda" />}
-        <div className="pt-acciones">
-          <input ref={archivoRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={subir} />
-          <button type="button" className="pt-boton principal" onClick={() => archivoRef.current?.click()} disabled={Boolean(ocupado)}>
-            {ocupado === 'portada' ? <Loader2 size={18} className="spin" /> : <ImageUp size={18} />} Subir mi portada
-          </button>
-          {onCambiarPlantilla && <button type="button" className="pt-boton" onClick={onCambiarPlantilla}>Elegir una plantilla</button>}
+    <div className="pt-editor pt-tienda">
+      <div className="pt-columnas">
+        {/* A la izquierda lo que se ve (imágenes y repuestos); a la derecha los textos. */}
+        <div className="pt-columna">
+          <section className="pt-bloque">
+            <h3>Portada</h3>
+            <p>JPG, PNG o WEBP, hasta 5 MB, sin teléfonos, correos ni direcciones web. Las imágenes se publican al subirlas; RepuesTop las revisa y puede retirarlas.</p>
+            {datos.portadaUrl && <img className="pt-portada" src={resolveMediaUrl(datos.portadaUrl)} alt="Portada actual de tu tienda" />}
+            <div className="pt-acciones">
+              <input ref={archivoRef} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={subir} />
+              <button type="button" className="pt-boton principal" onClick={() => archivoRef.current?.click()} disabled={Boolean(ocupado)}>
+                {ocupado === 'portada' ? <Loader2 size={18} className="spin" /> : <ImageUp size={18} />} Subir mi portada
+              </button>
+              {onCambiarPlantilla && <button type="button" className="pt-boton" onClick={onCambiarPlantilla}>Elegir una plantilla</button>}
+            </div>
+          </section>
+
+          <MiTiendaDestacados sellerId={sellerId} elegidos={destacados} maximo={datos.maximoDestacados} onChange={setDestacados} />
+
+          <section className="pt-bloque">
+            <MiTiendaFotos sellerId={sellerId} fotos={datos.fotos} maximo={datos.maximoFotos}
+              onFotos={(respuesta) => {
+                // Solo las fotos: lo que se este escribiendo no se pisa.
+                setDatos(respuesta);
+                refrescarPublica();
+              }} />
+          </section>
         </div>
-        <MiTiendaFotos sellerId={sellerId} fotos={datos.fotos} maximo={datos.maximoFotos}
-          onFotos={(respuesta) => {
-            // Solo las fotos: lo que se este escribiendo no se pisa.
-            setDatos(respuesta);
-            refrescarPublica();
-          }} />
-      </section>
 
-      <section className="pt-bloque">
-        <h3>Aviso</h3>
-        {datos.avisoPermitido === false ? <DesdePlanMedio /> : (
-          <>
-            <p>Pasa como una cinta en movimiento sobre tu portada, por ejemplo una promoción o vacaciones. Déjalo vacío para quitarlo.</p>
-            <textarea rows={2} maxLength={MAX_AVISO} value={aviso} onChange={(e) => setAviso(e.target.value)}
-              aria-label="Aviso de tu tienda" placeholder="Este viernes atendemos hasta las 14:00" />
-            <span className="pt-contador">{aviso.length}/{MAX_AVISO}</span>
-          </>
-        )}
-      </section>
+        <div className="pt-columna">
+          <section className="pt-bloque">
+            <h3>Aviso</h3>
+            {datos.avisoPermitido === false ? <DesdePlanMedio /> : (
+              <>
+                <p>Pasa como una cinta en movimiento sobre tu portada, por ejemplo una promoción o vacaciones. Déjalo vacío para quitarlo.</p>
+                <textarea rows={2} maxLength={MAX_AVISO} value={aviso} onChange={(e) => setAviso(e.target.value)}
+                  aria-label="Aviso de tu tienda" placeholder="Este viernes atendemos hasta las 14:00" />
+                <span className="pt-contador">{aviso.length}/{MAX_AVISO}</span>
+              </>
+            )}
+          </section>
 
-      <MiTiendaSobre datos={datos} campos={sobre}
-        onCampo={(campo, valor) => setSobre((actual) => ({ ...actual, [campo]: valor }))} />
+          <MiTiendaSobre datos={datos} campos={sobre}
+            onCampo={(campo, valor) => setSobre((actual) => ({ ...actual, [campo]: valor }))} />
 
-      <MiTiendaDestacados sellerId={sellerId} elegidos={destacados} maximo={datos.maximoDestacados} onChange={setDestacados} />
-
-      {mensaje && <p className={`pt-mensaje ${mensaje.error ? 'error' : ''}`} role={mensaje.error ? 'alert' : 'status'}>{mensaje.texto}</p>}
-      <div className="pt-acciones">
-        <button type="button" className="pt-boton principal" onClick={guardar} disabled={Boolean(ocupado)}>
-          {ocupado === 'guardar' && <Loader2 size={18} className="spin" />} Guardar cambios
-        </button>
-        <Link className="pt-boton" to={storePath({ id: sellerId, nombre: storeName })}>Ver mi tienda</Link>
+          <MiTiendaCompartir sellerId={sellerId} storeName={storeName} />
+        </div>
       </div>
 
-      {/* Al final: primero se arma la tienda y despues se comparte. */}
-      <MiTiendaCompartir sellerId={sellerId} storeName={storeName} />
+      <div className="pt-barra">
+        {mensaje && <p className={`pt-mensaje ${mensaje.error ? 'error' : ''}`} role={mensaje.error ? 'alert' : 'status'}>{mensaje.texto}</p>}
+        <div className="pt-acciones">
+          <Link className="pt-boton" to={storePath({ id: sellerId, nombre: storeName })}>Ver mi tienda</Link>
+          <button type="button" className="pt-boton principal" onClick={guardar} disabled={Boolean(ocupado)}>
+            {ocupado === 'guardar' && <Loader2 size={18} className="spin" />} Guardar cambios
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

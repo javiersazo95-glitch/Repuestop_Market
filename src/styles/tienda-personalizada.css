@@ -102,3 +102,20 @@
 
 .pt-mensaje { padding: 0.7rem 0.9rem; border-radius: 10px; background: #dcfce7; color: #166534; }
 .pt-mensaje.error { background: #fee2e2; color: #991b1b; }
+
+/* Editor de la tienda: todo el ancho en dos columnas (en una si no caben) y «Guardar» siempre a la vista. */
+.pt-editor.pt-tienda { max-width: 1200px; }
+.pt-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: start; gap: 1rem; }
+.pt-columna { display: grid; gap: 1rem; min-width: 0; }
+.pt-tienda .pt-espacios { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 0.5rem; }
+.pt-tienda .pt-espacio { padding: 0.45rem; }
+.pt-tienda .pt-foto { height: 72px; }
+.pt-tienda .pt-espacio.libre { min-height: 116px; height: 100%; font-size: 0.8rem; text-align: center; }
+.pt-tienda .pt-controles { gap: 0.2rem; }
+.pt-tienda .pt-controles button { width: 28px; height: 28px; }
+.pt-tienda .pt-fotos { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); }
+.pt-barra { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.8rem; padding: 0.7rem 1rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+.pt-barra .pt-mensaje { margin: 0 auto 0 0; }
+@media (max-width: 640px) {
+  .pt-barra { position: static; }
+}
