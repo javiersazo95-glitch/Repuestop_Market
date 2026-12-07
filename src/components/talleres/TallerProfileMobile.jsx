@@ -6,7 +6,6 @@ import {
 import { SERVICE_CATEGORIES } from '../../data/talleresData';
 import ProductReviewsSection from '../reviews/ProductReviewsSection';
 import { TiendaCinta } from '../TiendaVitrina';
-import { colorDeTienda } from '../../utils/tiendaColores';
 import VehicleBrandLogo from '../VehicleBrandLogo';
 import '../../styles/taller-profile-mobile.css';
 
@@ -111,7 +110,7 @@ export default function TallerProfileMobile({
   const hasPresentation = Boolean(taller.info?.description || taller.description || equipment.length > 0 || facts.length > 0);
 
   return (
-    <main className={`tpm${taller.color ? ' tienda-con-color' : ''}`} style={{ '--tienda-color': colorDeTienda(taller.color) }}>
+    <main className="tpm">
       <TiendaCinta texto={taller.notice} etiqueta="Aviso del taller" />
       <div className="tpm-top">
         <button type="button" onClick={onBack} aria-label="Volver"><ArrowLeft size={22} /></button>

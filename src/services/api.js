@@ -1591,10 +1591,10 @@ export async function getPlanesPublicosApi() {
 }
 
 /** Subir o bajar de plan una tienda activa. Toca Flow: puede tardar mas que los 15 s por defecto. */
-export async function cambiarPlanTiendaApi(sellerId, planCodigo) {
+export async function cambiarPlanTiendaApi(sellerId, planCodigo, cargoHoy) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/cambio-plan`, {
     method: 'POST',
-    body: JSON.stringify({ planCodigo }),
+    body: JSON.stringify({ planCodigo, cargoHoy }),
     signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
   });
 }

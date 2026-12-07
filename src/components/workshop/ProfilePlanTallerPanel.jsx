@@ -10,7 +10,7 @@ import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../../utils/ac
 import { useAlVolver } from '../../hooks/useAlVolver';
 import PlanTallerBaja from './PlanTallerBaja';
 import '../../styles/activar-tienda.css';
-import PlanFranja from '../PlanFranja';
+import PlanFranja, { PlanEstado } from '../PlanFranja';
 
 /** Lo que Flow o el backend informan al volver (`?resultado=`). */
 const AVISOS = {
@@ -267,10 +267,11 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
 
       {enPrueba && (
         <PlanFranja
-          estado="Activado"
-          valor={dias === 1 ? '1 día' : dias > 0 ? `${dias} días` : 'En curso'}
-          monto={mensualidad}
-          detalle={`El ${fechaLarga(datos.primerCobro)}, con cobro automático a tu tarjeta.`}
+          datos={[
+            { etiqueta: 'Estado', valor: <PlanEstado>Activado</PlanEstado> },
+            { etiqueta: 'Sin mensualidad', valor: dias === 1 ? '1 día' : dias > 0 ? `${dias} días` : 'En curso' },
+            { etiqueta: 'Primera mensualidad', valor: mensualidad, detalle: `El ${fechaLarga(datos.primerCobro)}, con cobro automático a tu tarjeta.` },
+          ]}
         />
       )}
 

@@ -73,7 +73,7 @@ export function historialCobros(cobros = []) {
       id: c.id,
       // Solo hay documento cuando RepuesTop ya lo emitio: aparece tipo y folio, y el archivo se pide aparte.
       documento: c.documentoFolio ? `${c.documentoTipo === 'BOLETA' ? 'Boleta' : 'Factura'} N.º ${c.documentoFolio}` : '',
-      concepto: { IMPLEMENTACION: 'Implementación', INSCRIPCION: 'Inscripción' }[c.concepto] || 'Mensualidad',
+      concepto: { IMPLEMENTACION: 'Implementación', INSCRIPCION: 'Inscripción', DIFERENCIA: 'Diferencia de plan' }[c.concepto] || 'Mensualidad',
       fecha: c.periodoDesde ? fechaLarga(c.periodoDesde) : c.pagadoAt ? fechaLarga(String(c.pagadoAt).slice(0, 10)) : '',
       monto: montoCLP(c.monto),
       estado: ESTADOS_COBRO[c.estado] || c.estado,

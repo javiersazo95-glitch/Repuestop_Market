@@ -28,7 +28,6 @@ import TiendaFilas from './TiendaFilas';
 import TiendaPatente from './TiendaPatente';
 import { TiendaAyuda, TiendaCarrusel, TiendaCategorias, TiendaCinta, TiendaComparte, TiendaGaleria, TiendaInfo, TiendaPorQue } from './TiendaVitrina';
 import { useVistaTienda } from '../hooks/useVistaTienda';
-import { colorDeTienda } from '../utils/tiendaColores';
 import '../styles/tienda-personalizada.css';
 import { useCatalogUrlState } from '../routes/useCatalogUrlState';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -112,7 +111,6 @@ export default function StorePublicProfileView({
       facebookUrl: inputStore.facebookUrl || null,
       tiktokUrl: inputStore.tiktokUrl || null,
       descripcion: inputStore.descripcion || '',
-      colorTienda: inputStore.colorTienda || null,
       avisoTienda: inputStore.avisoTienda || '',
       direccion: inputStore.direccion || '',
       telefono: inputStore.telefono || '',
@@ -331,7 +329,7 @@ export default function StorePublicProfileView({
   );
 
   return (
-    <div className={`store-public-profile-wrapper${currentStore.colorTienda ? ' tienda-con-color' : ''}`} style={{ '--tienda-color': colorDeTienda(currentStore.colorTienda) }}>
+    <div className="store-public-profile-wrapper">
       <TiendaCinta texto={currentStore.avisoTienda} />
 
       {/* Portada: a la izquierda quien es la tienda y a la derecha sus fotos. En el celular, fotos arriba. */}

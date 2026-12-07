@@ -9,14 +9,13 @@ import MiTiendaDestacados from './MiTiendaDestacados';
 import MiTiendaSobre from './MiTiendaSobre';
 import MiTiendaFotos from './MiTiendaFotos';
 import MiTiendaCompartir from './MiTiendaCompartir';
-import { COLORES_TIENDA, COLOR_REPUESTOP } from '../utils/tiendaColores';
 import { storePath } from '../routes/paths';
 import '../styles/tienda-personalizada.css';
 
 const MAX_AVISO = 160;
 
 /**
- * "Personalizar mi tienda": imágenes (portada y fotos), color, aviso, «Sobre la tienda» y destacados. Lo guardado se
+ * "Personalizar mi tienda": imágenes (portada y fotos), aviso, «Sobre la tienda» y destacados. Lo guardado se
  * publica de inmediato; RepuesTop revisa las portadas y los textos no admiten datos de contacto.
  */
 export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfil, onCambiarPlantilla, onPortadaSubida }) {
@@ -26,7 +25,6 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
   // Los campos de «Sobre la tienda», que se guardan junto con el resto.
   const [sobre, setSobre] = useState({ descripcion: '', anioInicio: '', horario: '', atributos: [] });
   const [aviso, setAviso] = useState('');
-  const [color, setColor] = useState('');
   const [destacados, setDestacados] = useState([]);
   const [ocupado, setOcupado] = useState('');
   const [mensaje, setMensaje] = useState(null);
@@ -40,7 +38,6 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
       atributos: respuesta.atributos || [],
     });
     setAviso(respuesta.aviso || '');
-    setColor(respuesta.color || '');
     setDestacados(respuesta.destacados || []);
   };
 
@@ -73,7 +70,7 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
     try {
       // El horario viaja solo si se cambió: así no se pisa el del registro.
       const horario = sobre.horario && sobre.horario !== datos.horario ? sobre.horario : undefined;
-      aplicar(await guardarPersonalizacionTiendaApi(sellerId, { ...sobre, horario, aviso, color, destacados }));
+      aplicar(await guardarPersonalizacionTiendaApi(sellerId, { ...sobre, horario, aviso, destacados }));
       refrescarPublica();
       setMensaje({ texto: 'Guardado. Puede tardar unos minutos en verse en tu tienda.' });
     } catch (err) {
@@ -126,20 +123,6 @@ export default function MiTiendaPersonalizar({ sellerId, storeName, portadaPerfi
             setDatos(respuesta);
             refrescarPublica();
           }} />
-      </section>
-
-      <section className="pt-bloque">
-        <h3>Color</h3>
-        <div className="pt-colores" role="group" aria-label="Color de tu tienda">
-          <button type="button" className="pt-color" aria-pressed={!color} onClick={() => setColor('')}>
-            <span style={{ background: COLOR_REPUESTOP }} /> RepuesTop
-          </button>
-          {datos.coloresDisponibles.map((codigo) => (
-            <button key={codigo} type="button" className="pt-color" aria-pressed={color === codigo} onClick={() => setColor(codigo)}>
-              <span style={{ background: COLORES_TIENDA[codigo]?.valor }} /> {COLORES_TIENDA[codigo]?.nombre || codigo}
-            </button>
-          ))}
-        </div>
       </section>
 
       <section className="pt-bloque">

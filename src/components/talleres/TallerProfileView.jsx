@@ -22,7 +22,6 @@ import MobileStickyBar from '../MobileStickyBar';
 import TallerProfileMobile from './TallerProfileMobile';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { TiendaCarrusel, TiendaCinta, TiendaComparte, TiendaGaleria } from '../TiendaVitrina';
-import { colorDeTienda } from '../../utils/tiendaColores';
 import '../../styles/tienda-vistas.css';
 import './ad-detail.css';
 import './taller-profile.css';
@@ -271,7 +270,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
   );
 
   return (
-    <main className={`ad-detail-page taller-profile${taller.color ? ' tienda-con-color' : ''}`} style={{ '--tienda-color': colorDeTienda(taller.color) }}>
+    <main className="ad-detail-page taller-profile">
       <TiendaCinta texto={taller.notice} etiqueta="Aviso del taller" />
       <div className="container">
         <nav className="ad-detail-breadcrumb" aria-label="Ruta de navegación">

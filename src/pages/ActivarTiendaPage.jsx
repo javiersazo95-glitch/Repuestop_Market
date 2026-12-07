@@ -74,6 +74,7 @@ export default function ActivarTiendaPage() {
         aceptaCondiciones: acepta || aceptaDirecto === true,
         implementacionMonto: datos.plan.implementacionMonto,
         mensualidadMonto: datos.plan.mensualidadMonto,
+        diferenciaMonto: datos.plan.diferenciaMonto ?? undefined,
       });
       if (inicio.url) {
         window.location.assign(inicio.url);
@@ -262,7 +263,7 @@ export default function ActivarTiendaPage() {
       onContrato={verContratoFirmado}
       abriendoContrato={abriendoContrato}
       sellerId={sellerId}
-      onCambioPlan={cargar}
+      onCambioPlan={() => { setAcepta(false); return cargar(); }}
     />
   );
 }

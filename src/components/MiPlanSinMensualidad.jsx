@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { CreditCard, Gift, Loader2 } from 'lucide-react';
 import { ROUTES } from '../routes/paths';
 import { fechaLarga, montoCLP, textoRestante, tiempoRestante } from '../utils/activacionTienda';
-import PlanFranja from './PlanFranja';
+import PlanFranja, { PlanEstado } from './PlanFranja';
 
 /**
  * Plan de una tienda actual (D23): un año sin mensualidad y, al terminar, inscribe su tarjeta sin pagar
@@ -44,13 +44,18 @@ export default function MiPlanSinMensualidad({
         {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
 
         <PlanFranja
-          estado={oculta ? 'Oculta' : enPlazo ? 'Visible' : 'Activa'}
-          tono={oculta ? 'mal' : enPlazo ? 'aviso' : 'bien'}
-          etiqueta={enPlazo ? 'Para inscribir tu tarjeta' : 'Sin mensualidad'}
-          valor={valor}
-          esContador
-          monto={mensualidad}
-          detalle={`${terminado ? 'Al inscribir tu tarjeta' : `El ${fechaLarga(datos.finGratis)}`}, con cobro automático.`}
+          datos={[
+            {
+              etiqueta: 'Estado',
+              valor: <PlanEstado tono={oculta ? 'mal' : enPlazo ? 'aviso' : 'bien'}>{oculta ? 'Oculta' : enPlazo ? 'Visible' : 'Activa'}</PlanEstado>,
+            },
+            { etiqueta: enPlazo ? 'Para inscribir tu tarjeta' : 'Sin mensualidad', valor, esContador: true },
+            {
+              etiqueta: 'Primera mensualidad',
+              valor: mensualidad,
+              detalle: `${terminado ? 'Al inscribir tu tarjeta' : `El ${fechaLarga(datos.finGratis)}`}, con cobro automático.`,
+            },
+          ]}
         />
 
         <div className="at-plan-columnas">

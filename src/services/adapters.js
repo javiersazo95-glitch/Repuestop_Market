@@ -401,7 +401,6 @@ export function adaptStore(dto, index = 0) {
     especialidad: dto.giro || '',
     descripcion: dto.description || dto.descripcion || dto.giro || '',
     // Personalizacion de la pagina publica.
-    colorTienda: dto.colorTienda || null,
     avisoTienda: dto.avisoTienda || '',
     metodosEnvio,
     // Mínimo de compra para despachar (22-nov); null = sin mínimo.

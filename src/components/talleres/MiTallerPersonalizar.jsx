@@ -5,19 +5,17 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getTallerPersonalizacion, saveTallerPersonalizacion } from '../../services/workshopApi';
 import { fetchMiTaller } from '../../services/talleresStorage';
 import MiTiendaCompartir from '../MiTiendaCompartir';
-import { COLORES_TIENDA, COLOR_REPUESTOP } from '../../utils/tiendaColores';
 import { profilePath, tallerPath } from '../../routes/paths';
 import '../../styles/tienda-personalizada.css';
 
 /**
- * "Personalizar mi taller": aviso, color, lo que destaca y compartir. La portada, el logo, las fotos, los servicios y
+ * "Personalizar mi taller": aviso, lo que destaca y compartir. La portada, el logo, las fotos, los servicios y
  * el horario se editan en «Mi taller».
  */
 export default function MiTallerPersonalizar() {
   const queryClient = useQueryClient();
   const [datos, setDatos] = useState(null);
   const [aviso, setAviso] = useState('');
-  const [color, setColor] = useState('');
   const [atributos, setAtributos] = useState([]);
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState(null);
@@ -27,7 +25,6 @@ export default function MiTallerPersonalizar() {
   const aplicar = (respuesta) => {
     setDatos(respuesta);
     setAviso(respuesta.aviso || '');
-    setColor(respuesta.color || '');
     setAtributos(respuesta.atributos || []);
   };
 
@@ -40,7 +37,7 @@ export default function MiTallerPersonalizar() {
     setGuardando(true);
     setMensaje(null);
     try {
-      aplicar(await saveTallerPersonalizacion({ aviso, color, atributos }));
+      aplicar(await saveTallerPersonalizacion({ aviso, atributos }));
       queryClient.invalidateQueries({ queryKey: ['taller'] });
       setMensaje({ texto: 'Guardado. Ya se ve en tu perfil.' });
     } catch (err) {
@@ -67,20 +64,6 @@ export default function MiTallerPersonalizar() {
         <textarea rows={2} maxLength={datos.maximoAviso} value={aviso} onChange={(e) => setAviso(e.target.value)}
           aria-label="Aviso de tu taller" placeholder="Este sábado atendemos hasta las 14:00" />
         <span className="pt-contador">{aviso.length}/{datos.maximoAviso}</span>
-      </section>
-
-      <section className="pt-bloque">
-        <h3>Color</h3>
-        <div className="pt-colores" role="group" aria-label="Color de tu taller">
-          <button type="button" className="pt-color" aria-pressed={!color} onClick={() => setColor('')}>
-            <span style={{ background: COLOR_REPUESTOP }} /> RepuesTop
-          </button>
-          {datos.coloresDisponibles.map((codigo) => (
-            <button key={codigo} type="button" className="pt-color" aria-pressed={color === codigo} onClick={() => setColor(codigo)}>
-              <span style={{ background: COLORES_TIENDA[codigo]?.valor }} /> {COLORES_TIENDA[codigo]?.nombre || codigo}
-            </button>
-          ))}
-        </div>
       </section>
 
       <section className="pt-bloque">

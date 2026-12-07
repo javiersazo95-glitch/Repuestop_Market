@@ -69,7 +69,7 @@ export async function saveTallerInfo(payload) {
   return fetchApi('/taller/informacion', { method: 'PUT', body: JSON.stringify(payload) });
 }
 
-// --- «Personalizar mi taller» (`/taller/personalizacion`): aviso, color y lo que destaca ---
+// --- «Personalizar mi taller» (`/taller/personalizacion`): aviso y lo que destaca ---
 
 export async function getTallerPersonalizacion() {
   return fetchApi('/taller/personalizacion');

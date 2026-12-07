@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, CreditCard, Loader2 } from 'lucide-react';
+import { Check, Clock, CreditCard, Loader2 } from 'lucide-react';
 import { ROUTES } from '../routes/paths';
 import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../utils/activacionTienda';
 import MiPlanBaja from './MiPlanBaja';
 import MiPlanCambio from './MiPlanCambio';
-import PlanFranja from './PlanFranja';
-
-/** Cobros por pagina: con 4 la tarjeta «Tus cobros» queda a la altura de «Tu plan». */
-export const COBROS_POR_PAGINA = 4;
+import MiPlanHistorial from './MiPlanHistorial';
+import PlanFranja, { PlanEstado } from './PlanFranja';
+import { getPlanesPublicosApi } from '../services/api';
+import { beneficiosDelPlan } from '../utils/planBeneficios';
 
 /**
- * Plan de una tienda ya activada («Mi plan»): en qué estado está, cuándo es el próximo cobro, la
- * tarjeta, los cobros hechos y la baja. Misma línea visual que la revisión y la activación.
+ * Plan de una tienda ya activada («Mi plan»): primero qué plan tiene, cuánto vale y qué incluye; después
+ * el próximo cobro, la tarjeta, el historial de pagos y la baja.
  */
 export default function MiPlanActivo({
   tienda, datos, sellerId, recien, aviso, error, ocupado, onCambiarTarjeta, onVerDocumento,
@@ -29,10 +29,16 @@ export default function MiPlanActivo({
   const enPrueba = !sinCobros && datos.estadoSuscripcion === 'PRUEBA' && Boolean(datos.primerCobro);
   const diasGratis = enPrueba ? diasHasta(datos.primerCobro) : 0;
   const historial = historialCobros(datos.cobros);
-  const [pagina, setPagina] = useState(0);
-  const paginas = Math.max(1, Math.ceil(historial.length / COBROS_POR_PAGINA));
-  const paginaActual = Math.min(pagina, paginas - 1);
-  const visibles = historial.slice(paginaActual * COBROS_POR_PAGINA, (paginaActual + 1) * COBROS_POR_PAGINA);
+  const [planes, setPlanes] = useState([]);
+  useEffect(() => {
+    let vivo = true;
+    getPlanesPublicosApi()
+      .then((r) => { if (vivo) setPlanes((Array.isArray(r) ? r : []).filter((p) => p.perfil === 'TIENDA')); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, []);
+  const catalogo = planes.find((p) => p.codigo === plan.codigo);
+  const incluye = beneficiosDelPlan(catalogo?.beneficios);
   const porPagar = historial.filter((c) => c.estado === 'Sin pagar');
   const hayPago = impaga && Boolean(datos.pagoPendienteUrl);
   const tarjeta = datos.tarjetaTipo === 'AmericanExpress' ? 'Amex' : datos.tarjetaTipo;
@@ -54,82 +60,64 @@ export default function MiPlanActivo({
       <section className="at-plan">
         <header className="at-rev-cabecera at-plan-cabecera">
           {tienda && <p className="at-rev-tienda">{tienda}</p>}
-          <h1>{titulo}</h1>
+          <div className="at-plan-titulo">
+            <h1>{titulo === 'Mi plan' ? `Plan ${plan.nombre}` : titulo}</h1>
+            {!impaga && !pausada && !baja && <PlanEstado>Activo</PlanEstado>}
+          </div>
+          <p className="at-plan-precio">
+            {titulo !== 'Mi plan' && `Plan ${plan.nombre} · `}{montoCLP(catalogo?.mensualidad ?? plan.mensualidadMonto)} al mes
+          </p>
           {estado && <p role="status">{estado}</p>}
+          {!sinCobros && !actual && ['PRUEBA', 'ACTIVA'].includes(datos.estadoSuscripcion) && (
+            <MiPlanCambio datos={datos} planes={planes} sellerId={sellerId} onCambio={onCambio} />
+          )}
+          {incluye.length > 0 && (
+            <ul className="at-plan-incluye" aria-label="Lo que incluye tu plan">
+              {incluye.map(({ texto, pronto }) => (
+                <li key={texto} className={pronto ? 'pronto' : undefined}>
+                  {pronto ? <Clock size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
+                  {texto}{pronto && ' · Pronto'}
+                </li>
+              ))}
+            </ul>
+          )}
         </header>
 
         {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
 
-        {enPrueba && (
-          <PlanFranja
-            estado={actual ? 'Activa' : 'Activada'}
-            valor={diasGratis === 1 ? '1 día' : diasGratis > 0 ? `${diasGratis} días` : 'En curso'}
-            monto={montoCLP(plan.mensualidadMonto)}
-            detalle={`El ${fechaLarga(datos.primerCobro)}, con cobro automático a tu tarjeta.`}
-          />
-        )}
-
-        <div className="at-plan-columnas">
-          <section className="at-plan-caja at-plan-cobros">
-            <h2>Tus cobros</h2>
-            {historial.length === 0 && <p className="at-plan-vacio">Todavía no tienes cobros.</p>}
-            {historial.length > 0 && (
-              <ul>
-                {visibles.map((c) => (
-                  <li key={c.clave}>
-                    <strong className="at-cobro-concepto">{c.concepto}</strong>
-                    <span className="at-cobro-fecha">{c.fecha}</span>
-                    <strong className="at-cobro-monto">{c.monto}</strong>
-                    <span className={`at-plan-estado ${c.estado === 'Pagado' ? 'pagado' : c.estado === 'Sin pagar' ? 'impago' : ''}`}>{c.estado}</span>
-                    <span className="at-cobro-documento">
-                      {c.documento && (
-                        <>
-                          {c.documento}{' '}
-                          <button type="button" className="at-enlace" onClick={() => onVerDocumento(c.id)} disabled={abriendoDocumento === c.id}>
-                            {abriendoDocumento === c.id ? 'Abriendo…' : 'Ver'}
-                          </button>
-                        </>
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {paginas > 1 && (
-              <nav className="at-plan-paginas" aria-label="Páginas de cobros">
-                <button type="button" aria-label="Cobros más nuevos" disabled={paginaActual === 0} onClick={() => setPagina(paginaActual - 1)}>
-                  <ChevronLeft size={16} aria-hidden="true" />
+        <PlanFranja
+          datos={[
+            enPrueba && { etiqueta: 'Sin mensualidad', valor: diasGratis === 1 ? '1 día' : diasGratis > 0 ? `${diasGratis} días` : 'En curso' },
+            !sinCobros && (enPrueba && datos.diferencia
+              ? {
+                etiqueta: 'Próximo cobro',
+                valor: montoCLP(datos.diferencia.monto),
+                detalle: `El ${fechaLarga(datos.diferencia.proximoCobro)}, diferencia de tu plan.`,
+              }
+              : {
+                etiqueta: enPrueba ? 'Próximo cobro' : 'Mensualidad',
+                valor: montoCLP(plan.mensualidadMonto),
+                detalle: enPrueba ? `El ${fechaLarga(datos.primerCobro)}, automático.` : 'Cobro automático.',
+              }),
+            (datos.tarjetaUltimos4 || !sinCobros) && {
+              etiqueta: 'Tarjeta',
+              valor: datos.tarjetaUltimos4 ? `${tarjeta} •••• ${datos.tarjetaUltimos4}` : 'Sin tarjeta',
+              detalle: !sinCobros && (
+                <button type="button" className="at-enlace at-plan-cambiar" onClick={onCambiarTarjeta} disabled={ocupado}>
+                  {ocupado ? <Loader2 size={16} className="spin" /> : <CreditCard size={16} aria-hidden="true" />}
+                  Cambiar tarjeta
                 </button>
-                <span>{paginaActual + 1} de {paginas}</span>
-                <button type="button" aria-label="Cobros anteriores" disabled={paginaActual === paginas - 1} onClick={() => setPagina(paginaActual + 1)}>
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
-              </nav>
-            )}
-          </section>
+              ),
+            },
+          ]}
+        />
 
-          <aside className="at-plan-caja at-plan-resumen">
-            <h2>Tu plan</h2>
-            <dl className="at-plan-datos">
-              <div><dt>Plan</dt><dd>{plan.nombre}</dd></div>
-              {!sinCobros && !enPrueba && <div><dt>Mensualidad</dt><dd>{montoCLP(plan.mensualidadMonto)}</dd></div>}
-              {datos.tarjetaUltimos4 && <div><dt>Tarjeta</dt><dd>{tarjeta} •••• {datos.tarjetaUltimos4}</dd></div>}
-            </dl>
-            {!sinCobros && !actual && ['PRUEBA', 'ACTIVA'].includes(datos.estadoSuscripcion) && (
-              <MiPlanCambio datos={datos} sellerId={sellerId} onCambio={onCambio} />
-            )}
-            {!sinCobros && (
-              <button type="button" className="at-enlace at-plan-cambiar" onClick={onCambiarTarjeta} disabled={ocupado}>
-                {ocupado ? <Loader2 size={16} className="spin" /> : <CreditCard size={16} aria-hidden="true" />}
-                Cambiar tarjeta
-              </button>
-            )}
-            <div className="at-plan-acciones">
-              {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-              <Link className="at-plan-perfil" to={ROUTES.profile}>Ir a mi perfil</Link>
-              {!baja && <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />}
-            </div>
-          </aside>
+        {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
+
+        <div className="at-plan-pie">
+          <MiPlanHistorial historial={historial} onVerDocumento={onVerDocumento} abriendoDocumento={abriendoDocumento} error={error} />
+          <Link className="at-plan-perfil" to={ROUTES.profile}>Ir a mi perfil</Link>
+          {!baja && <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />}
         </div>
 
         {/* Con la baja en curso hay cosas por hacer: va a todo el ancho, no apretada junto al plan. */}

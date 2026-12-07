@@ -129,7 +129,7 @@
 .at-cobro-documento { text-align: right; }
 .at-cobro-documento .at-enlace { padding: 0; }
 .at-cobro-monto { text-align: right; font-variant-numeric: tabular-nums; }
-.at-plan-franja { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; }
+.at-plan-franja { display: grid; grid-template-columns: repeat(var(--datos, 3), minmax(0, 1fr)); margin: 0; padding: 0; }
 .at-plan-franja > div { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.1rem 1.5rem; }
 .at-plan-franja > div + div { border-left: 1px solid #dbe3ef; }
 .at-plan-franja dt { color: #475569; font-size: 0.85rem; }
@@ -139,6 +139,41 @@
 .at-franja-estado.bien { background: #dcfce7; color: #166534; }
 .at-franja-estado.aviso { background: #fef3c7; color: #92400e; }
 .at-franja-estado.mal { background: #fee2e2; color: #991b1b; }
+.at-plan-franja dd.at-franja-detalle .at-plan-cambiar { align-self: flex-start; padding-left: 0; }
+.at-plan-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.at-plan-titulo .at-franja-estado { font-weight: 800; }
+.at-plan-cabecera p.at-plan-precio { margin: 0.25rem 0 0.5rem; font-size: 1.15rem; font-weight: 700; color: #fff; }
+.at-plan-boton { margin-top: 0.9rem; padding: 0.65rem 1.2rem; border: 0; border-radius: 10px; background: #0066ff; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.at-plan-cabecera p.at-plan-descuento { margin: 0.6rem 0 0; color: #ffd558; }
+.at-plan-pendiente { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; margin-top: 0.9rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: #fff3cd; color: #78350f; font-size: 0.95rem; }
+.at-plan-pendiente button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.9rem; border: 1px solid #d97706; border-radius: 9px; background: #fff; color: #78350f; font: inherit; font-weight: 700; cursor: pointer; }
+.at-plan-incluye { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.45rem 1rem; margin: 1rem 0 0; padding: 0.9rem 0 0; border-top: 1px solid rgba(255, 255, 255, 0.18); list-style: none; color: #fff; font-size: 0.92rem; }
+.at-plan-incluye li { display: flex; align-items: center; gap: 0.45rem; }
+.at-plan-incluye li.pronto { color: #a8b6d3; }
+.at-plan-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.at-plan-historial-boton { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1.1rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0052cc; font: inherit; font-weight: 700; cursor: pointer; }
+.commission-modal-card.at-popup.at-popup-ancho { max-width: 560px; }
+.commission-modal-card.at-popup.at-popup-ancho:has(.at-planes) { max-width: 860px; }
+.at-plan-historial { margin: 0; padding: 0; list-style: none; }
+.at-plan-historial li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1rem; padding: 0.75rem 0; border-top: 1px solid #eef2f7; font-size: 0.92rem; }
+.at-plan-historial li:first-child { border-top: 0; padding-top: 0; }
+.at-plan-historial .at-cobro-monto, .at-plan-historial .at-plan-estado { justify-self: end; }
+.at-plan-historial .at-cobro-documento { grid-column: 1 / -1; text-align: left; }
+.at-planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
+.at-planes-tarjeta { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.1rem 1rem; border: 1px solid #dbe3ef; border-radius: 14px; }
+.at-planes-tarjeta.actual { border: 2px solid #0066ff; background: #f5f9ff; }
+.at-planes-tarjeta h3 { margin: 0; font-size: 1.1rem; color: #071b45; }
+.at-planes-precio { margin: 0; color: #475569; font-size: 0.9rem; }
+.at-planes-precio strong { font-size: 1.35rem; color: #071b45; }
+.at-popup .at-planes-tarjeta ul { flex: 1; display: grid; align-content: start; gap: 0.45rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: #1e293b; }
+.at-planes-tarjeta li { display: flex; gap: 0.4rem; align-items: flex-start; }
+.at-planes-tarjeta li svg { flex: 0 0 auto; margin-top: 2px; color: #0066ff; }
+.at-planes-tarjeta li.pronto, .at-planes-tarjeta li.pronto svg { color: #94a3b8; }
+.at-planes-marca, .at-popup button.at-planes-elegir { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; margin: 0; border-radius: 10px; font: inherit; font-weight: 700; }
+.at-planes-marca { background: #e0ecff; color: #0052cc; }
+.at-planes-marca.apagada { background: #f1f5f9; color: #64748b; }
+.at-popup button.at-planes-elegir { border: 0; background: #0066ff; color: #fff; cursor: pointer; }
+.at-plan-explica { margin: 0; line-height: 1.5; }
 @media (max-width: 860px) {
   .at-plan-franja { grid-template-columns: minmax(0, 1fr); padding: 0 1.1rem; }
   .at-plan-franja > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; align-items: center; padding: 0.8rem 0; }
@@ -208,12 +243,8 @@
 a.at-enlace { text-decoration: underline; }
 
 /* Cambio de plan en «Mi plan» */
-.at-plan-cambio { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end; text-align: right; }
-.at-plan-nota { margin: 0; font-size: 0.875rem; color: #475569; }
-.at-plan-opciones { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; width: 100%; }
-.at-plan-opciones li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; }
-.at-plan-confirmar { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-end; }
-.at-plan-confirmar p { margin: 0; font-size: 0.875rem; }
-.at-plan-elegir { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; border: 0; margin: 0 0 1rem; padding: 0; }
+.at-plan-cambio { display: flex; flex-direction: column; align-items: flex-start; }
+.at-plan-cambio .at-plan-pendiente { align-self: stretch; }
+.at-popup ul.at-plan-opciones button.at-plan-elegir { width: auto; height: auto; min-width: 96px; min-height: 40px; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; border: 0; margin: 0 0 1rem; padding: 0; }
 .at-plan-elegir legend { font-weight: 700; padding: 0; margin-bottom: 0.4rem; }
 .at-plan-elegir label { display: flex; align-items: center; gap: 0.4rem; }

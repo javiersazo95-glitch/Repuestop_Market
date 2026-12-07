@@ -12,6 +12,8 @@ export default function ActivacionNueva({
   onContrato, abriendoContrato, sellerId, onCambioPlan,
 }) {
   const { plan, primerCobro, dentroCupo } = datos;
+  // Sobre el plan Básico, la diferencia se paga desde hoy: los meses gratis cubren solo el valor del Básico.
+  const diferencia = Number(plan.diferenciaMonto || 0);
 
   return (
     <main className="at-pagina">
@@ -29,12 +31,17 @@ export default function ActivacionNueva({
         <ol className="at-rev-pasos at-act-pasos">
           <li className="actual">
             <span className="at-rev-marca" />
-            <h2 className="at-act-fila">Hoy <strong>{montoCLP(plan.implementacionMonto)}</strong></h2>
-            <p>Implementación, pago único.</p>
+            <h2 className="at-act-fila">Hoy <strong>{montoCLP(Number(plan.implementacionMonto) + diferencia)}</strong></h2>
+            <p>
+              {diferencia > 0
+                ? `Implementación (${montoCLP(plan.implementacionMonto)}, pago único) y diferencia del plan ${plan.nombre} (${montoCLP(diferencia)}).`
+                : 'Implementación, pago único.'}
+            </p>
           </li>
           <li>
             <span className="at-rev-marca" />
             <h2>{dentroCupo ? `${plan.mesesGratis} meses sin mensualidad` : '30 días sin mensualidad'}</h2>
+            {diferencia > 0 && dentroCupo && <p>Solo pagas la diferencia del plan: {montoCLP(diferencia)} cada mes.</p>}
             {dentroCupo && (
               <p>
                 Eres de las primeras tiendas. Si al terminar no estás conforme, puedes pedir {plan.garantiaMeses} meses
@@ -62,7 +69,9 @@ export default function ActivacionNueva({
             <input type="checkbox" checked={acepta} onChange={(e) => onAcepta(e.target.checked)} disabled={ocupado} />
             <span>
               Acepto estos montos y autorizo a que se cobren automáticamente en la tarjeta que inscriba:
-              {' '}{montoCLP(plan.implementacionMonto)} ahora y {montoCLP(plan.mensualidadMonto)} cada mes desde el {fechaLarga(primerCobro)}.
+              {' '}{montoCLP(Number(plan.implementacionMonto) + diferencia)} ahora
+              {diferencia > 0 && dentroCupo && `, ${montoCLP(diferencia)} cada mes hasta el ${fechaLarga(primerCobro)}`}
+              {' '}y {montoCLP(plan.mensualidadMonto)} cada mes desde el {fechaLarga(primerCobro)}.
               {plazoDias > 0
                 ? ` Si un cobro mensual falla tengo ${plazoDias} días para pagarlo; después mi tienda deja de mostrarse hasta ponerme al día.`
                 : ' Si un cobro mensual no se paga, mi tienda deja de mostrarse hasta ponerme al día.'}
