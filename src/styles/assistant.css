@@ -247,6 +247,7 @@
 .ra-store-profile { margin-top: 2px; }
 .ra-store-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 .ra-badge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 999px; font-size: 10px; line-height: 13px; font-weight: 700; }
+.ra-badge.is-featured { background: #0F4EC2; color: #fff; }
 .ra-badge.is-gold { background: #FFF8DC; color: #8A6112; }
 .ra-badge.is-blue { background: var(--ra-primary-light); color: var(--ra-primary-dark); }
 .ra-check { flex: 0 0 auto; color: #c7d0da; }

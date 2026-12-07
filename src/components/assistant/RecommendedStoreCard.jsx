@@ -17,7 +17,7 @@ const FACTS_PREVIEW = 4;
  * Tarjeta de una casa recomendada por Repuestín (`components/assistant/RecommendedStoreCard.tsx`): quién es, por qué
  * se la recomienda y lo que registró. La misma tarjeta es la vista previa "Así te ve el comprador" del vendedor.
  */
-export default function RecommendedStoreCard({ name, logoUrl, comuna, rank, affinity, reasons = [], ficha, selected, onToggle, onOpenProfile }) {
+export default function RecommendedStoreCard({ name, logoUrl, comuna, rank, affinity, featured, reasons = [], ficha, selected, onToggle, onOpenProfile }) {
   const [expanded, setExpanded] = useState(false);
   const tone = AFFINITY[affinity] || AFFINITY.POSIBLE;
   const logo = logoUrl ? resolveMediaUrl(logoUrl) : null;
@@ -32,7 +32,7 @@ export default function RecommendedStoreCard({ name, logoUrl, comuna, rank, affi
     since ? `Desde ${since}` : null,
   ].filter(Boolean).join(' · ');
   const medal = rank && rank <= 3 ? MEDAL[rank] : 'var(--ak-primary, #0066ff)';
-  const label = `${rank ? `Puesto ${rank}: ` : ''}${name}${comuna ? `, ${comuna}` : ''}. ${tone.label}. ${reasons.slice(0, 2).join('. ')}`;
+  const label = `${rank ? `Puesto ${rank}: ` : ''}${name}${comuna ? `, ${comuna}` : ''}.${featured ? ' Destacada.' : ''} ${tone.label}. ${reasons.slice(0, 2).join('. ')}`;
 
   const Wrapper = selectable ? 'div' : 'article';
   const wrapperProps = selectable
@@ -64,10 +64,11 @@ export default function RecommendedStoreCard({ name, logoUrl, comuna, rank, affi
               Ver perfil <ChevronRight size={13} />
             </button>
           )}
-          {ficha && (ficha.tiendaNueva || ficha.fundadora) ? (
+          {featured || ficha?.tiendaNueva || ficha?.fundadora ? (
             <div className="ra-store-badges">
-              {ficha.fundadora && <span className="ra-badge is-gold"><Star size={10} /> Tienda fundadora</span>}
-              {ficha.tiendaNueva && <span className="ra-badge is-blue"><Sparkles size={10} /> Nueva en RepuesTop</span>}
+              {featured && <span className="ra-badge is-featured">Destacada</span>}
+              {ficha?.fundadora && <span className="ra-badge is-gold"><Star size={10} /> Tienda fundadora</span>}
+              {ficha?.tiendaNueva && <span className="ra-badge is-blue"><Sparkles size={10} /> Nueva en RepuesTop</span>}
             </div>
           ) : null}
         </div>
