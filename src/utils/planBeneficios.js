@@ -31,7 +31,7 @@ export function beneficiosDelPlan(beneficios, { sinTope = false } = {}) {
     cuantos(numero(b['marketing.publicaciones_mes']), 'publicación en redes al mes', 'publicaciones en redes al mes'));
   pronto(numero(b['marketing.reels_mes']) > 0, cuantos(numero(b['marketing.reels_mes']), 'reel al mes', 'reels al mes'));
   pronto(si(b['publicidad.pagada']), 'Publicidad pagada');
-  pronto(si(b['atencion.prioritaria']), 'Atención prioritaria');
+  listo(si(b['atencion.prioritaria']), 'Atención prioritaria');
   pronto(si(b['inventario.conectado']), 'Inventario conectado');
   return lista;
 }
