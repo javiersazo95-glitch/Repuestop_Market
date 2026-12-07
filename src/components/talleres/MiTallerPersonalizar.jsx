@@ -61,8 +61,9 @@ export default function MiTallerPersonalizar() {
       <section className="pt-bloque">
         <h3>Aviso</h3>
         <p>Pasa como una cinta en movimiento sobre tu perfil, por ejemplo una promoción o vacaciones. Déjalo vacío para quitarlo.</p>
-        <textarea rows={2} maxLength={datos.maximoAviso} value={aviso} onChange={(e) => setAviso(e.target.value)}
-          aria-label="Aviso de tu taller" placeholder="Este sábado atendemos hasta las 14:00" />
+        <textarea rows={2} maxLength={datos.maximoAviso} disabled={datos.avisoPermitido === false} value={aviso} onChange={(e) => setAviso(e.target.value)}
+          aria-label="Aviso de tu taller"
+          placeholder={datos.avisoPermitido === false ? 'Disponible desde el plan Medio' : 'Este sábado atendemos hasta las 14:00'} />
         <span className="pt-contador">{aviso.length}/{datos.maximoAviso}</span>
       </section>
 

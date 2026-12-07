@@ -85,6 +85,14 @@ export async function getDiagnosticStatus() {
   return fetchApi('/taller/diagnostico');
 }
 
+export async function cambiarPlanTallerApi(body) {
+  return fetchApi('/taller/suscripcion/cambio-plan', {
+    method: 'POST',
+    body: JSON.stringify(body),
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
 /** Plan de pago del taller (I16): condiciones, estado, tarjeta y cobros. */
 export async function getPlanTallerApi() {
   return fetchApi('/taller/suscripcion');
