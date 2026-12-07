@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CreditCard, Loader2, Lock } from 'lucide-react';
 import { fechaLarga, montoCLP } from '../utils/activacionTienda';
 import ElegirPlanActivacion from './ElegirPlanActivacion';
@@ -12,6 +12,8 @@ export default function ActivacionNueva({
   onContrato, abriendoContrato, sellerId, onCambioPlan,
 }) {
   const { plan, primerCobro, dentroCupo } = datos;
+  // Mientras se guarda otro plan, los montos a la vista son del anterior: se atenúan y no se puede pagar.
+  const [cambiando, setCambiando] = useState(false);
   // Sobre el plan Básico, la diferencia se paga desde hoy: los meses gratis cubren solo el valor del Básico.
   const diferencia = Number(plan.diferenciaMonto || 0);
 
@@ -24,11 +26,11 @@ export default function ActivacionNueva({
           <p>Aprobamos tus documentos. Al activarla se publica en RepuesTop y puede vender.</p>
         </header>
 
-        <ElegirPlanActivacion datos={datos} sellerId={sellerId} onCambio={onCambioPlan} deshabilitado={ocupado} />
+        <ElegirPlanActivacion datos={datos} sellerId={sellerId} onCambio={onCambioPlan} onCambiando={setCambiando} deshabilitado={ocupado} />
 
         <div className="at-act-aviso">{aviso && <p className="at-aviso" role="status">{aviso}</p>}</div>
 
-        <div className="at-act-columnas">
+        <div className={`at-act-columnas${cambiando ? ' cambiando' : ''}`} aria-busy={cambiando}>
           <div>
             <ol className="at-rev-pasos at-act-pasos">
               <li className="actual">
@@ -84,7 +86,7 @@ export default function ActivacionNueva({
               {abriendoContrato ? 'Abriendo…' : 'Leer el contrato'}
             </button>
             {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-            <button type="button" className="at-boton at-boton-principal" onClick={onActivar} disabled={!acepta || ocupado}>
+            <button type="button" className="at-boton at-boton-principal" onClick={onActivar} disabled={!acepta || ocupado || cambiando}>
               {ocupado ? <Loader2 size={18} className="spin" /> : <CreditCard size={18} />}
               {rotuloBoton}
             </button>

@@ -8,7 +8,7 @@ import { beneficiosDelPlan } from '../utils/planBeneficios';
  * Antes de pagar, la tienda ve todos los planes y aún puede cambiar el que contrata: el elegido marcado, los
  * que se venden con su botón y los demás como «Pronto».
  */
-export default function ElegirPlanActivacion({ datos, sellerId, onCambio, deshabilitado }) {
+export default function ElegirPlanActivacion({ datos, sellerId, onCambio, onCambiando, deshabilitado }) {
   const [planes, setPlanes] = useState([]);
   const [ocupado, setOcupado] = useState('');
   const [error, setError] = useState('');
@@ -24,7 +24,9 @@ export default function ElegirPlanActivacion({ datos, sellerId, onCambio, deshab
   if (!planes.length) return null;
 
   const elegir = async (codigo) => {
+    // La tarjeta se marca ya; si el servidor no acepta, vuelve sola al plan que había.
     setOcupado(codigo);
+    onCambiando?.(true);
     setError('');
     try {
       await elegirPlanTiendaApi(sellerId, codigo);
@@ -33,6 +35,7 @@ export default function ElegirPlanActivacion({ datos, sellerId, onCambio, deshab
       setError(e?.message || 'No pudimos cambiar el plan. Intenta nuevamente.');
     } finally {
       setOcupado('');
+      onCambiando?.(false);
     }
   };
 
@@ -40,7 +43,7 @@ export default function ElegirPlanActivacion({ datos, sellerId, onCambio, deshab
     <div className="at-act-planes">
       <div className="at-planes">
         {planes.map((p) => {
-          const elegido = p.codigo === datos.plan.codigo;
+          const elegido = p.codigo === (ocupado || datos.plan.codigo);
           return (
             <section key={p.codigo} className={`at-planes-tarjeta${elegido ? ' actual' : ''}`} aria-label={`Plan ${p.nombre}`}>
               <h3>{p.nombre}</h3>
@@ -53,11 +56,13 @@ export default function ElegirPlanActivacion({ datos, sellerId, onCambio, deshab
                   </li>
                 ))}
               </ul>
-              {elegido ? <span className="at-planes-marca">Plan elegido</span>
+              {elegido ? (
+                <span className="at-planes-marca">{ocupado && <Loader2 size={16} className="spin" />} Plan elegido</span>
+              )
                 : !p.disponible ? <span className="at-planes-marca apagada">Pronto</span>
                   : (
                     <button type="button" className="at-planes-elegir" disabled={Boolean(ocupado) || deshabilitado} onClick={() => elegir(p.codigo)}>
-                      {ocupado === p.codigo && <Loader2 size={16} className="spin" />} Elegir {p.nombre}
+                      Elegir {p.nombre}
                     </button>
                   )}
             </section>

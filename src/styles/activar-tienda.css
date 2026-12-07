@@ -113,6 +113,7 @@
 /* Misma rejilla de las tarjetas: los cobros ocupan dos planes y la aceptacion el tercero. */
 .at-act-columnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; padding: 0.9rem 1.75rem 1.4rem; }
 .at-act-columnas > * { border: 1px solid #dbe3ef; border-radius: 14px; }
+.at-act-columnas.cambiando { opacity: 0.45; pointer-events: none; }
 .at-act-columnas > div { grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; }
 .at-act-columnas .at-rev-pasos { padding: 1.25rem 1.25rem 0; }
 .at-act-columnas .at-act-detalle { padding: 0 1.25rem 1.25rem; }
@@ -189,7 +190,7 @@
 .at-planes-tarjeta li svg { flex: 0 0 auto; margin-top: 2px; color: #0066ff; }
 .at-planes-tarjeta li.pronto, .at-planes-tarjeta li.pronto svg { color: #94a3b8; }
 .at-planes-marca, .at-popup button.at-planes-elegir, .at-activar button.at-planes-elegir { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; margin: 0; border-radius: 10px; font: inherit; font-weight: 700; }
-.at-planes-marca { background: #e0ecff; color: #0052cc; }
+.at-planes-marca { gap: 0.4rem; background: #e0ecff; color: #0052cc; }
 .at-planes-marca.apagada { background: #f1f5f9; color: #64748b; }
 .at-popup button.at-planes-elegir, .at-activar button.at-planes-elegir { gap: 0.4rem; border: 0; background: #0066ff; color: #fff; cursor: pointer; }
 .at-plan-explica { margin: 0; line-height: 1.5; }

@@ -87,7 +87,7 @@ export default function MiPlanActivo({
 
         <PlanFranja
           datos={[
-            enPrueba && { etiqueta: 'Sin mensualidad', valor: diasGratis === 1 ? '1 día' : diasGratis > 0 ? `${diasGratis} días` : 'En curso' },
+            enPrueba && { etiqueta: datos.diferencia ? 'Con descuento' : 'Sin mensualidad', valor: diasGratis === 1 ? '1 día' : diasGratis > 0 ? `${diasGratis} días` : 'En curso' },
             !sinCobros && (enPrueba && datos.diferencia
               ? {
                 etiqueta: 'Próximo cobro',
