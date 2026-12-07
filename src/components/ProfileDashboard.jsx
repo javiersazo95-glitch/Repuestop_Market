@@ -1691,7 +1691,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   Marcha blanca (2026-10-18): servicio 0% desde la aprobación (2 meses si postulo hasta el 10-nov, 1 mes desde el 11-nov);
                   `founderUntil` (puede venir null) alimenta el contador de días. Con 7 días
                   o menos el chip sube un poco el tono (`is-ending`). */}
-              {isSeller && storeInfo?.founder && (() => {
+              {isSeller && storeInfo?.founder && !storeInfo.conSuscripcion && (() => {
                 const founderUntil = storeInfo.founderUntil ?? user?.founderUntil ?? null;
                 const founderSince = storeInfo.founderSince ?? user?.founderSince ?? null;
                 const { daysLeft, endsAt } = founderDaysLeft(founderUntil);
@@ -1948,7 +1948,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   city={storeInfo?.ciudad || storeInfo?.comuna || user?.city}
                   isOpen={storeInfo?.isOpen ?? storeInfo?.abierto ?? null}
                   logo={resolveMediaUrl(user?.userProfileUrl || storeInfo?.logoUrl || '')}
-                  founder={storeInfo?.founder ? { since: storeInfo.founderSince ?? user?.founderSince ?? null, until: storeInfo.founderUntil ?? user?.founderUntil ?? null } : null}
+                  founder={storeInfo?.founder && !storeInfo.conSuscripcion ? { since: storeInfo.founderSince ?? user?.founderSince ?? null, until: storeInfo.founderUntil ?? user?.founderUntil ?? null } : null}
                   orders={orders || []}
                   loading={ordersQuery.isLoading}
                   openChats={(conversations || []).filter((conversation) => (

@@ -213,7 +213,7 @@ export default function StoreProfileMobile({
       <div className="spm-hero">
         <div className="spm-cover">
           <img src={cover} alt="Portada de la tienda" />
-          {storeInfo?.founder && (
+          {storeInfo?.founder && !storeInfo.conSuscripcion && (
             <span className="spm-founder">
               Fundador · {founderShortLabel(storeInfo.founderUntil ?? user?.founderUntil ?? null)}
               <FounderBenefitInfo founderSince={storeInfo.founderSince ?? user?.founderSince ?? null} founderUntil={storeInfo.founderUntil ?? user?.founderUntil ?? null} />
