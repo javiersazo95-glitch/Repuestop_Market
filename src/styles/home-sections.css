@@ -124,7 +124,7 @@
 }
 .hb-store-card:hover { transform: translateY(-2px); border-color: #8ab4ff; box-shadow: 0 14px 26px rgba(27, 81, 165, .14); }
 .hb-store-info .hb-btn { align-self: flex-start; margin-top: 6px; }
-.hb-store-avatar { display: grid; flex: none; place-items: center; width: 56px; height: 56px; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 50%; color: #fff; font-size: 17px; }
+.hb-store-avatar { display: grid; flex: none; place-items: center; width: 56px; height: 56px; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 50%; background: #1268f3; color: #fff; font-size: 17px; }
 .hb-store-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .hb-store-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .hb-store-info strong { display: flex; align-items: center; gap: 5px; min-width: 0; color: #0f172a; font-size: 15px; font-weight: 800; }

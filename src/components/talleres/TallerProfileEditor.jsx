@@ -94,7 +94,8 @@ export default function TallerProfileEditor({ record, businessName, hasAgenda, o
   const [infoData, setInfoData] = useState(null);
   const [bookingStatus, setBookingStatus] = useState(null);
   const planActivo = useParametro('taller.plan.activo', false);
-  const maxFotos = useTopesTaller().topes?.fotos ?? FOTOS_SIN_PLAN;
+  const { topes } = useTopesTaller();
+  const maxFotos = topes?.fotos ?? FOTOS_SIN_PLAN;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(null); // 'cover' | 'logo' | 'gallery' | 'flags'
@@ -378,7 +379,7 @@ export default function TallerProfileEditor({ record, businessName, hasAgenda, o
           onClick={() => onOpenServices?.(false)}
           trailing={
             <>
-              <button type="button" className="agenda-cfg-icon" aria-label="Agregar un servicio" onClick={() => onOpenServices?.(true)}><Plus size={15} /></button>
+              <button type="button" className="agenda-cfg-icon" aria-label="Agregar un servicio" title={topes && services.length >= topes.servicios ? 'Llegaste al tope de servicios de tu plan' : undefined} disabled={Boolean(topes) && services.length >= topes.servicios} onClick={() => onOpenServices?.(true)}><Plus size={15} /></button>
               <ChevronRight size={16} color="#64748b" />
             </>
           }
