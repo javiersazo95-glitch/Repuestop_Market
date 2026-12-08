@@ -271,10 +271,12 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
         estado={estado}
         insignia={!impaga && !pausada && <PlanEstado>Activo</PlanEstado>}
       >
-        {sinServicios && !impaga && !pausada && (
-          <Link className="at-boton at-boton-principal" to={`${ROUTES.profile}/servicios_taller?nuevo=1`}>Agregar servicios</Link>
-        )}
-        <PlanTallerCambio datos={datos} onCambiado={cargar} />
+        <div className="at-plan-acciones">
+          {sinServicios && !impaga && !pausada && (
+            <Link className="at-boton at-boton-principal" to={`${ROUTES.profile}/servicios_taller?nuevo=1`}>Agregar servicios</Link>
+          )}
+          <PlanTallerCambio datos={datos} onCambiado={cargar} />
+        </div>
       </PlanTallerCabecera>
 
       {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
