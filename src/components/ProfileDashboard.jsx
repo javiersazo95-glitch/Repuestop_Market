@@ -1546,7 +1546,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             </div>
           </div>
         </div>
-        <div style={{ maxWidth: 880, margin: '0 auto', padding: '24px 16px' }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '24px 16px' }}>
           <AutomotiveServiceAccreditation
             user={user}
             onSaved={() => workshopAccreditation.refetch()}

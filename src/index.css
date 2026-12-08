@@ -21661,9 +21661,11 @@ input.has-success {
 .taller-reg-section-head { display: flex; gap: 12px; align-items: flex-start; }
 .taller-reg-section-head h3 { margin: 0; display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 800; color: var(--text-primary); }
 .taller-reg-section-head small { display: block; margin-top: 2px; color: var(--text-muted); font-size: 12.5px; }
-.taller-reg-section-number { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: var(--bg-navy-card); transition: background var(--transition-smooth); }
+.taller-reg-section-number { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: var(--color-brand-blue); transition: background var(--transition-smooth); }
 .taller-reg-section-number.is-done { background: var(--color-emerald-green); }
 .taller-reg-section .form-group { margin-bottom: 0; }
+.acc-form { display: grid; gap: 16px; margin-top: 18px; }
+.acc-form > * { min-width: 0; }
 
 .taller-reg-giros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .taller-reg-giros button { position: relative; display: flex; align-items: center; gap: 9px; min-height: 52px; padding: 9px 30px 9px 11px; text-align: left; border-radius: 11px; border: 1px solid #d8e1ec; background: #fff; color: var(--text-secondary); font-size: 12.5px; font-weight: 650; line-height: 1.3; cursor: pointer; transition: border-color var(--transition-smooth), box-shadow var(--transition-smooth), background var(--transition-smooth); }
