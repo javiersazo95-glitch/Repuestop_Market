@@ -21682,14 +21682,14 @@ input.has-success {
 .taller-reg-next li.is-done { border-color: #a7f3d0; background: #ecfdf5; color: var(--color-emerald-green); }
 .taller-reg-next strong { display: block; color: var(--text-primary); font-size: 14px; }
 .taller-reg-next small { color: var(--text-muted); font-size: 12.5px; }
-/* Cierre del registro: ocupa el ancho de la web, con los tres pasos en columnas. */
+/* Cierre del registro: ocupa el ancho de la web, con los pasos en una sola fila. */
 .taller-reg-layout.is-wide { grid-template-columns: 1fr; }
 .is-wide .taller-reg-card-header { flex-direction: column; align-items: center; text-align: center; padding: 32px 32px 22px; }
 .is-wide .taller-reg-card-icon { width: 64px; height: 64px; border-radius: 18px; }
 .is-wide .taller-reg-card-header h2 { font-size: 32px; margin: 6px 0 8px; }
 .is-wide .taller-reg-card-header p { font-size: 16px; }
 .taller-reg-layout.is-wide .taller-reg-card .auth-modal-body { padding: 24px 40px 32px; }
-.is-wide .taller-reg-next { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-bottom: 24px; }
+.is-wide .taller-reg-next { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 24px; }
 .is-wide .taller-reg-next li { flex-direction: column; align-items: center; text-align: center; padding: 24px 24px; border-radius: 16px; }
 .is-wide .taller-reg-next strong { font-size: 18px; margin-bottom: 6px; }
 .is-wide .taller-reg-next small { font-size: 14px; line-height: 1.5; }
@@ -21701,6 +21701,8 @@ input.has-success {
   .taller-reg-showcase-inner { padding: 120px 22px 22px; }
   .taller-reg-showcase h1 { font-size: 26px; }
   .taller-reg-steps { display: none; }
+  .is-wide .taller-reg-next { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .is-wide .taller-reg-next li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
   .taller-register-page { padding: 16px 12px 40px; }
