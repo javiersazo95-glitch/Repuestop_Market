@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Check, Loader2 } from 'lucide-react';
+import { Check, Loader2, X } from 'lucide-react';
 import { cambiarPlanTallerApi } from '../../services/workshopApi';
-import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
+import { diasHasta, fechaLarga, montoCLP } from '../../utils/activacionTienda';
 import { beneficiosDelPlanTaller } from '../../utils/planBeneficios';
 import PlanPopup from '../PlanPopup';
 import { usePlanesTaller } from './planesRegistro';
@@ -12,6 +12,68 @@ const detalle = (p) => `${p.servicios} servicios · ${p.fotos} fotos${p.aviso ? 
 function descuentoPrimerMes(p, total) {
   if (!(total < Number(p.mensualidad))) return null;
   return total > 0 ? `Primer mes ${montoCLP(total)} en vez de ${montoCLP(p.mensualidad)}` : 'Primer mes gratis';
+}
+
+// Beneficios que son una cantidad: al bajar no desaparecen, quedan en menos.
+const CANTIDADES = [
+  ['servicios.max', 'servicio', 'servicios'],
+  ['fotos.max', 'foto', 'fotos'],
+  ['marketing.publicaciones_mes', 'publicación en redes al mes', 'publicaciones en redes al mes'],
+  ['marketing.reels_mes', 'reel al mes', 'reels al mes'],
+];
+
+/** Qué queda en menos y qué se deja de tener al pasar de un plan a otro. */
+function diferencias(antes, despues) {
+  const menos = [];
+  const pierde = [];
+  CANTIDADES.forEach(([clave, uno, varios]) => {
+    const a = Number(antes[clave]) || 0;
+    const d = Number(despues[clave]) || 0;
+    if (d >= a) return;
+    if (d > 0) menos.push(`${d} ${d === 1 ? uno : varios} en vez de ${a}`);
+    else pierde.push(`${a} ${a === 1 ? uno : varios}`);
+  });
+  const sinCantidades = (b) => beneficiosDelPlanTaller(
+    Object.fromEntries(Object.entries(b).filter(([clave]) => !CANTIDADES.some(([c]) => c === clave))));
+  const quedan = sinCantidades(despues);
+  return { menos, pierde: [...sinCantidades(antes).filter((texto) => !quedan.includes(texto)), ...pierde] };
+}
+
+/** Confirmación de una bajada: hasta cuándo sigue el plan actual y qué cambia ese día. */
+function Bajada({ actual, nuevo, desde }) {
+  const publicos = usePlanesTaller();
+  const beneficios = (p) => publicos.find((x) => x.codigo === p.codigo)?.beneficios;
+  const antes = beneficios(actual);
+  const despues = beneficios(nuevo);
+  const cambios = antes && despues ? diferencias(antes, despues) : null;
+  const dias = desde ? diasHasta(desde) : 0;
+  return (
+    <div className="at-plan-explica">
+      <p>
+        {desde
+          ? `Sigues en ${actual.nombre} ${dias === 1 ? '1 día' : `${dias} días`} más, hasta el ${fechaLarga(desde)}. Desde ese día pagas ${montoCLP(nuevo.mensualidad)} al mes.`
+          : `Sigues en ${actual.nombre} hasta tu próximo cobro. Desde ese día pagas ${montoCLP(nuevo.mensualidad)} al mes.`}
+      </p>
+      {!cambios && <p>Lo que pase de {detalle(nuevo)} dejará de mostrarse.</p>}
+      {cambios?.pierde.length > 0 && (
+        <>
+          <h4>Dejas de tener</h4>
+          <ul className="at-plan-pierde">
+            {cambios.pierde.map((texto) => <li key={texto}><X size={14} aria-hidden="true" /><span>{texto}</span></li>)}
+          </ul>
+        </>
+      )}
+      {cambios?.menos.length > 0 && (
+        <>
+          <h4>Te quedas con menos</h4>
+          <ul className="at-plan-pierde">
+            {cambios.menos.map((texto) => <li key={texto}><X size={14} aria-hidden="true" /><span>{texto}</span></li>)}
+          </ul>
+          <p>Lo que sobre no se borra: deja de mostrarse.</p>
+        </>
+      )}
+    </div>
+  );
 }
 
 /** Lo que incluye un plan; mientras no llegan los beneficios, sus topes. */
@@ -116,9 +178,15 @@ export function PlanTallerCambio({ datos, onCambiado }) {
     setOcupado(false);
   };
 
-  const explicacion = elegido && (elegido.sube
-    ? `Hoy se cobran ${montoCLP(elegido.cobroHoy)} y desde el próximo cobro ${montoCLP(elegido.mensualidad)} al mes.`
-    : `Pagas ${montoCLP(elegido.mensualidad)} desde tu próximo cobro. Lo que pase de ${detalle(elegido)} dejará de mostrarse.`);
+  // El mismo cálculo del backend: fin del periodo sin mensualidad o del último mes pagado.
+  const proximoCobro = () => {
+    if (datos.estadoSuscripcion === 'PRUEBA') return datos.primerCobro;
+    const hasta = (datos.cobros || []).filter((c) => c.estado === 'PAGADO' && c.periodoHasta).map((c) => c.periodoHasta).sort().pop();
+    if (!hasta) return null;
+    const dia = new Date(`${hasta}T12:00:00`);
+    dia.setDate(dia.getDate() + 1);
+    return dia.toISOString().slice(0, 10);
+  };
   const alerta = error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>;
 
   return (
@@ -151,7 +219,9 @@ export function PlanTallerCambio({ datos, onCambiado }) {
           {elegido
             ? (
               <>
-                <p className="at-plan-explica">{explicacion}</p>
+                {elegido.sube
+                  ? <p className="at-plan-explica">Hoy se cobran {montoCLP(elegido.cobroHoy)} y desde el próximo cobro {montoCLP(elegido.mensualidad)} al mes.</p>
+                  : <Bajada actual={actual} nuevo={elegido} desde={proximoCobro()} />}
                 {elegido.sube && descuento(elegido) && <p className="at-planes-descuento">{descuento(elegido)}.</p>}
               </>
             )
