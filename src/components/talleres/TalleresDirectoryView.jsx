@@ -277,7 +277,7 @@ export default function TalleresDirectoryView() {
     (onlyBooking ? 1 : 0);
 
   const handleMyWorkshopClick = () => {
-    if (!isLoggedIn) openAuthModal();
+    if (!isLoggedIn) openAuthModal({ initialStep: 'select_role', isRegistrationFlow: true, selectedRole: 'WORKSHOP' });
     else nav.goProfile('mi_taller');
   };
 
