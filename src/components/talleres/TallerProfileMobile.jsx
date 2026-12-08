@@ -1,3 +1,4 @@
+import { registrarVisitaTaller } from '../../services/visitasTaller';
 import React, { useMemo, useState } from 'react';
 import {
   AlarmClock, ArrowLeft, BadgeCheck, Calendar, CalendarCheck, ChevronDown, ChevronUp, Clock, Cpu, Heart, Home, MapPin, MessageCircle,
@@ -49,7 +50,13 @@ function ServicesDropdown({ taller }) {
   const summary = taller.services.length === 0
     ? 'Aún no publica su lista de servicios'
     : `${taller.services.length} ${taller.services.length === 1 ? 'servicio' : 'servicios'}${prices.length > 0 ? ` · desde $${Math.min(...prices).toLocaleString('es-CL')}` : ''}`;
-  const toggle = (name) => setOpenIds((current) => (current.includes(name) ? current.filter((item) => item !== name) : [...current, name]));
+  const toggle = (name) => {
+    if (!openIds.includes(name)) {
+      const servicio = taller.services.find((item) => item.name === name);
+      if (servicio?.id) registrarVisitaTaller(taller.id, servicio.id);
+    }
+    setOpenIds((current) => (current.includes(name) ? current.filter((item) => item !== name) : [...current, name]));
+  };
 
   return (
     <section className="tpm-group">

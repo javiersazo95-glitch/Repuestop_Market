@@ -1,3 +1,4 @@
+import VisitasTaller from './VisitasTaller';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, CreditCard, Loader2 } from 'lucide-react';
@@ -350,6 +351,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
       </div>
 
       <PlanTallerCambio datos={datos} onCambiado={cargar} />
+      <VisitasTaller />
 
       {!impaga && !pausada && <Premios referidos={referidos} servicio={servicio} enCobro={datos.estadoSuscripcion === 'ACTIVA'} />}
 

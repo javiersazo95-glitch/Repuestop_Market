@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import { registrarVisitaTaller } from '../../services/visitasTaller';
+import React, { useEffect, useMemo, useState } from 'react';
 import TallerRating from './TallerRating';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -55,6 +56,7 @@ const HOW_IT_WORKS = [
 ];
 
 export default function TallerProfileView({ taller, onBack, backLabel = 'Volver a talleres' }) {
+  useEffect(() => { registrarVisitaTaller(taller.id); }, [taller.id]);
   const isMobile = useIsMobile();
   const [searchParams, setSearchParams] = useSearchParams();
   const vista = searchParams.get('vista');
