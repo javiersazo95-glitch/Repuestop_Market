@@ -1,3 +1,4 @@
+import RecordatorioCita from './RecordatorioCita';
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Ban, Building2, Calendar, Car, ClipboardList, FileText, Lock, Star, CarFront, User, X } from 'lucide-react';
@@ -125,6 +126,8 @@ export default function AppointmentDetailDialog({ appointment, viewer, onClose, 
               )}
             </Section>
           )}
+
+          {!closed && <RecordatorioCita citaId={appointment.id} />}
 
           {!closed && (
             <Section icon={Star} title="Evaluación del cliente">
