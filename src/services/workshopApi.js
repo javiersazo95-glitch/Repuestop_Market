@@ -1,4 +1,5 @@
 import { fetchApi } from './api';
+import { compressImageFile } from '../utils/imageCompression';
 import { LEGAL_VERSION_CODE } from '../data/legalTexts';
 import { origenParaRegistro } from '../utils/origenVisita';
 
@@ -77,6 +78,20 @@ export async function getTallerPersonalizacion() {
 
 export async function saveTallerPersonalizacion(cambios) {
   return fetchApi('/taller/personalizacion', { method: 'PUT', body: JSON.stringify(cambios) });
+}
+
+export async function destacarServiciosTallerApi(servicioIds) {
+  return fetchApi('/taller/personalizacion/destacados', { method: 'PUT', body: JSON.stringify({ servicioIds }) });
+}
+
+export async function subirBannerTallerApi(file) {
+  const formData = new FormData();
+  formData.append('file', await compressImageFile(file));
+  return fetchApi('/taller/personalizacion/banner', { method: 'POST', body: formData });
+}
+
+export async function quitarBannerTallerApi() {
+  return fetchApi('/taller/personalizacion/banner/quitar', { method: 'POST' });
 }
 
 // --- Servicio Diagnostico (`/taller/diagnostico`) ---

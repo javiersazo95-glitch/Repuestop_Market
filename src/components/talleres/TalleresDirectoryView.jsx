@@ -26,6 +26,7 @@ import { useUserLocation } from '../../hooks/useUserLocation';
 import { distanceKmTo, sortByDistance } from '../../utils/geoDistance';
 import { useSavedMarketplaceItems } from '../../hooks/useSavedMarketplaceItems';
 import TallerCard from './TallerCard';
+import HomeFeaturedWorkshops from '../home/HomeFeaturedWorkshops';
 import TalleresSearchBar from './TalleresSearchBar';
 import TalleresFiltersSidebar, { ALL_BRANDS, ALL_COMMUNES, ALL_TAGS } from './TalleresFiltersSidebar';
 import TalleresFilterModal from './TalleresFilterModal';
@@ -872,6 +873,7 @@ export default function TalleresDirectoryView() {
             </label>
           </div>
 
+          <HomeFeaturedWorkshops />
           <div className="ads-results-bar">
             <span className="ads-results-count">
               {isLoading && talleres.length === 0 ? (

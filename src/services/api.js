@@ -2856,3 +2856,8 @@ export async function uploadSellerCertificadoCumplimientoApi(proveedorId, file) 
     body: formData,
   });
 }
+
+/** Talleres con plan Avanzado para el inicio y el buscador. */
+export async function getTalleresPortadaApi({ signal } = {}) {
+  return fetchApi('/talleres/portada', { method: 'GET', signal });
+}

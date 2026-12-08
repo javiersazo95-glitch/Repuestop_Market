@@ -8,6 +8,8 @@ import ProductReviewsSection from '../reviews/ProductReviewsSection';
 import { TiendaCinta } from '../TiendaVitrina';
 import VehicleBrandLogo from '../VehicleBrandLogo';
 import '../../styles/taller-profile-mobile.css';
+import '../../styles/tienda-personalizada.css';
+import '../../styles/home-sections.css';
 
 const formatPrice = (service) => (service.priceFrom != null ? `$${Number(service.priceFrom).toLocaleString('es-CL')}` : 'A cotizar');
 const shortPrice = (service) => (service.priceFrom != null ? `Desde ${formatPrice(service)}` : 'A cotizar');
@@ -42,7 +44,7 @@ function Row({ icon: Icon, title, summary, onClick, trailing }) {
 function ServicesDropdown({ taller }) {
   const [open, setOpen] = useState(false);
   const [openIds, setOpenIds] = useState([]);
-  const services = useMemo(() => [...taller.services].sort((a, b) => String(a.category).localeCompare(String(b.category), 'es') || a.name.localeCompare(b.name, 'es')), [taller.services]);
+  const services = useMemo(() => [...taller.services].sort((a, b) => (b.featured - a.featured) || String(a.category).localeCompare(String(b.category), 'es') || a.name.localeCompare(b.name, 'es')), [taller.services]);
   const prices = taller.services.map((service) => service.priceFrom).filter((price) => price != null);
   const summary = taller.services.length === 0
     ? 'Aún no publica su lista de servicios'
@@ -65,7 +67,7 @@ function ServicesDropdown({ taller }) {
           return (
             <div key={service.name} className="tpm-service">
               <button type="button" className="tpm-service-head" aria-expanded={isOpen} onClick={() => toggle(service.name)}>
-                <span className="tpm-service-copy"><strong>{service.name}</strong>{category && <small>{category.label}</small>}</span>
+                <span className="tpm-service-copy"><strong>{service.name}{service.featured && <span className="hb-store-tag taller-destacado">Destacado</span>}</strong>{category && <small>{category.label}</small>}</span>
                 <span className="tpm-service-price">{shortPrice(service)}</span>
                 {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </button>
@@ -112,6 +114,7 @@ export default function TallerProfileMobile({
   return (
     <main className="tpm">
       <TiendaCinta texto={taller.notice} etiqueta="Aviso del taller" />
+      {taller.banner && <img className="pt-banner" src={taller.banner} alt={`Promociones de ${taller.name}`} />}
       <div className="tpm-top">
         <button type="button" onClick={onBack} aria-label="Volver"><ArrowLeft size={22} /></button>
         <strong>Perfil del taller</strong>

@@ -677,6 +677,7 @@ export function adaptTaller(dto) {
         durationMinutes: toNumber(item?.duracionMinutos) ?? null,
         brands: Array.isArray(item?.marcasEspecialistas) ? item.marcasEspecialistas.filter(Boolean) : [],
         includes: Array.isArray(item?.incluye) ? item.incluye.filter(Boolean) : [],
+        featured: item?.destacado === true,
       };
     })
     .filter((item) => item.name);
@@ -702,6 +703,7 @@ export function adaptTaller(dto) {
     // «Personalizar mi taller»: aviso en movimiento, color y lo que destaca.
     notice: dto.vitrina?.aviso || '',
     color: dto.vitrina?.color || '',
+    banner: resolveMediaUrl(dto.vitrina?.banner) || '',
     highlights: Array.isArray(dto.vitrina?.destaca) ? dto.vitrina.destaca.filter(Boolean) : [],
     photos: (Array.isArray(dto.fotos) ? dto.fotos : []).map(resolveMediaUrl).filter(Boolean),
     region: dto.region || '',

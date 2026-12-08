@@ -236,4 +236,5 @@
   }
 }
 
+.taller-destacado { display: inline-block; margin-left: 6px; vertical-align: middle; }
 .hb-store-tag { align-self: flex-start; padding: 1px 7px; border-radius: 999px; background: #0F4EC2; color: #fff; font-size: 10px; font-weight: 700; }

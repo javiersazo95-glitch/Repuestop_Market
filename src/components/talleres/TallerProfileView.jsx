@@ -25,6 +25,8 @@ import { TiendaCarrusel, TiendaCinta, TiendaComparte, TiendaGaleria } from '../T
 import '../../styles/tienda-vistas.css';
 import './ad-detail.css';
 import './taller-profile.css';
+import '../../styles/tienda-personalizada.css';
+import '../../styles/home-sections.css';
 
 const formatMonthYear = (value) => {
   if (!value) return null;
@@ -272,6 +274,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
   return (
     <main className="ad-detail-page taller-profile">
       <TiendaCinta texto={taller.notice} etiqueta="Aviso del taller" />
+      {taller.banner && <div className="container"><img className="pt-banner" src={taller.banner} alt={`Promociones de ${taller.name}`} /></div>}
       <div className="container">
         <nav className="ad-detail-breadcrumb" aria-label="Ruta de navegación">
           <Link to={ROUTES.home}>Inicio</Link>
@@ -376,7 +379,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
                             <tr key={service.name}>
                               <td>
                                 <div className="taller-services__name">
-                                  <strong>{service.name}</strong>
+                                  <strong>{service.name}{service.featured && <span className="hb-store-tag taller-destacado">Destacado</span>}</strong>
                                   {category && <small>{category.label}</small>}
                                 </div>
                               </td>
