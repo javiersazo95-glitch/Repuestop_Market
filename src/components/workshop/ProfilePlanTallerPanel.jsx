@@ -239,6 +239,11 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
   const enPrueba = sus === 'PRUEBA' && Boolean(datos.primerCobro);
   const recien = resultado === 'activada';
   const dias = diasHasta(datos.primerCobro);
+  // Medio y Avanzado no parten gratis: pagan la diferencia con el plan menor, o sea van con descuento.
+  const pagadoEnPrueba = enPrueba
+    ? (datos.cobros || []).filter((c) => c.estado === 'PAGADO').reduce((suma, c) => suma + Number(c.monto || 0), 0)
+    : 0;
+  const quedan = dias === 1 ? '1 día' : dias > 0 ? `${dias} días` : 'En curso';
   const historial = historialCobros(datos.cobros || []);
   const paginas = Math.max(1, Math.ceil(historial.length / COBROS_POR_PAGINA));
   const paginaActual = Math.min(pagina, paginas - 1);
@@ -277,7 +282,9 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
       {enPrueba && (
         <PlanFranja
           datos={[
-            { etiqueta: 'Sin mensualidad', valor: dias === 1 ? '1 día' : dias > 0 ? `${dias} días` : 'En curso' },
+            pagadoEnPrueba > 0 && planActual
+              ? { etiqueta: 'Primer mes con descuento', valor: quedan, detalle: `Pagaste ${montoCLP(pagadoEnPrueba)} en vez de ${montoCLP(planActual.mensualidad)}.` }
+              : { etiqueta: 'Sin mensualidad', valor: quedan },
             { etiqueta: 'Primera mensualidad', valor: mensualidad, detalle: `El ${fechaLarga(datos.primerCobro)}, con cobro automático a tu tarjeta.` },
           ]}
         />
