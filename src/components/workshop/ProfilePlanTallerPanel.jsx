@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, CreditCard, Loader2, Lock } from 'lucide-react';
 import {
   cambiarTarjetaTallerApi, activarPlanTallerApi, elegirPlanTallerApi, getDiagnosticStatus, getDocumentoCobroTallerApi, getPlanTallerApi,
-  getReferralsSummary, prizeProgress, referralsInCycle, referralsProgress,
+  getReferralsSummary, getWorkshopServices, prizeProgress, referralsInCycle, referralsProgress,
 } from '../../services/workshopApi';
 import { ROUTES } from '../../routes/paths';
 import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../../utils/activacionTienda';
@@ -72,6 +72,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
   const [datos, setDatos] = useState(inicial || null);
   const [servicio, setServicio] = useState(null);
   const [referidos, setReferidos] = useState(null);
+  const [sinServicios, setSinServicios] = useState(false);
   const [error, setError] = useState('');
   const [acepta, setAcepta] = useState(false);
   const [ocupado, setOcupado] = useState(false);
@@ -88,6 +89,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
     let activo = true;
     getDiagnosticStatus().then((d) => { if (activo) setServicio(d); }).catch(() => {});
     getReferralsSummary().then((d) => { if (activo) setReferidos(d); }).catch(() => {});
+    getWorkshopServices().then((d) => { if (activo) setSinServicios(Array.isArray(d) && d.length === 0); }).catch(() => {});
     return () => { activo = false; };
   }, []);
 
@@ -250,7 +252,8 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
       ? `Tienes hasta el ${fechaLarga(datos.plazoHasta)} para pagar. Mientras tanto tu taller sigue visible.`
       : 'Tu taller dejó de aparecer en el buscador. Vuelve apenas se pague.')
     : pausada ? 'Tu cuenta está desactivada, así que no se cobra ni apareces en el buscador. Al reactivarla, el plan sigue solo.'
-      : 'Tu taller aparece en el buscador y recibe citas.';
+      : sinServicios ? 'Agrega al menos un servicio para aparecer en el buscador.'
+        : 'Tu taller aparece en el buscador y recibe citas.';
   const tarjeta = datos.tarjetaTipo === 'AmericanExpress' ? 'Amex' : datos.tarjetaTipo || 'Tarjeta';
 
   return (
@@ -263,6 +266,9 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
         estado={estado}
         insignia={!impaga && !pausada && <PlanEstado>Activo</PlanEstado>}
       >
+        {sinServicios && !impaga && !pausada && (
+          <Link className="at-boton at-boton-principal" to={`${ROUTES.profile}/servicios_taller?nuevo=1`}>Agregar servicios</Link>
+        )}
         <PlanTallerCambio datos={datos} onCambiado={cargar} />
       </PlanTallerCabecera>
 

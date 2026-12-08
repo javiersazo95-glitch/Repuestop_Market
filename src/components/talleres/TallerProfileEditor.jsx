@@ -12,6 +12,7 @@ import { getAgendaConfigs } from '../../services/agendaConfigsStorage';
 import { PRINCIPAL_AGENDA_ID } from '../../data/agendaConfig';
 import { hoursFromRecord, toWorkshopHoursPayload, workshopHoursMissing } from '../../data/workshopHours';
 import { useParametro } from '../../remoteConfig/hooks';
+import { useTopesTaller } from '../../hooks/useTopesTaller';
 import ConfirmDialog from '../ConfirmDialog';
 import EditDialog from './EditDialog';
 import PrincipalAgendaCard from './PrincipalAgendaCard';
@@ -20,7 +21,8 @@ import { tallerCoverPosition } from '../../services/adapters';
 import WorkshopHoursSection from './WorkshopHoursSection';
 import './taller-editor.css';
 
-const MAX_PHOTOS = 6;
+// Si el tope del plan no llega, se asume el de un taller sin plan.
+const FOTOS_SIN_PLAN = 6;
 // Mismos topes que `TallerInfoDTOs.Request` del backend.
 const MAX_DESCRIPTION = 400;
 const MAX_YEARS = 80;
@@ -92,6 +94,7 @@ export default function TallerProfileEditor({ record, businessName, hasAgenda, o
   const [infoData, setInfoData] = useState(null);
   const [bookingStatus, setBookingStatus] = useState(null);
   const planActivo = useParametro('taller.plan.activo', false);
+  const maxFotos = useTopesTaller().topes?.fotos ?? FOTOS_SIN_PLAN;
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(null); // 'cover' | 'logo' | 'gallery' | 'flags'
@@ -191,11 +194,11 @@ export default function TallerProfileEditor({ record, businessName, hasAgenda, o
   };
 
   const addGallery = (event) => {
-    const files = pickedFiles(event).slice(0, MAX_PHOTOS - photos.length);
+    const files = pickedFiles(event).slice(0, Math.max(0, maxFotos - photos.length));
     if (files.length === 0) return;
     run('gallery', async () => {
       const urls = await uploadTallerPhotos(files);
-      setTaller(await updateMiTallerPerfil({ photos: [...photos, ...urls].slice(0, MAX_PHOTOS) }));
+      setTaller(await updateMiTallerPerfil({ photos: [...photos, ...urls] }));
     });
   };
 
@@ -342,9 +345,11 @@ export default function TallerProfileEditor({ record, businessName, hasAgenda, o
         <Row
           icon={ImagePlus}
           title="Galería"
-          summary={`${gallery.length} de ${MAX_PHOTOS} fotos del taller y trabajos terminados`}
+          summary={gallery.length > maxFotos
+            ? `${gallery.length} fotos guardadas: tu plan muestra ${maxFotos}`
+            : `${gallery.length} de ${maxFotos} fotos del taller y trabajos terminados`}
           trailing={
-            <button type="button" className="agenda-cfg-icon" aria-label="Agregar fotos a la galería" disabled={Boolean(busy) || photos.length >= MAX_PHOTOS} onClick={() => galleryInputRef.current?.click()}>
+            <button type="button" className="agenda-cfg-icon" aria-label="Agregar fotos a la galería" disabled={Boolean(busy) || photos.length >= maxFotos} onClick={() => galleryInputRef.current?.click()}>
               {busy === 'gallery' ? <Loader2 size={15} className="spin-icon" /> : <Plus size={15} />}
             </button>
           }

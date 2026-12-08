@@ -752,7 +752,7 @@ export function adaptTalleres(list) {
 export function toTallerProfilePayload(profile) {
   const text = (value) => String(value ?? '').trim();
   const payload = {};
-  if ('photos' in profile) payload.fotos = (Array.isArray(profile.photos) ? profile.photos : []).map(toMediaPath).filter(Boolean).slice(0, 6);
+  if ('photos' in profile) payload.fotos = (Array.isArray(profile.photos) ? profile.photos : []).map(toMediaPath).filter(Boolean).slice(0, 12); // 12: el plan mayor; el tope de cada plan lo valida el backend.
   if ('whatsapp' in profile) payload.whatsapp = text(profile.whatsapp).replace(/\D/g, '');
   if ('hours' in profile) payload.horarioTexto = text(profile.hours);
   if ('homeService' in profile) payload.servicioDomicilio = profile.homeService === true;
