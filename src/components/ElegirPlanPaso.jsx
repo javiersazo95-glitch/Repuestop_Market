@@ -18,7 +18,7 @@ function precioLanzamiento({ lanzamiento, mensualidad }) {
  * Paso del registro, después de los documentos: dejar elegido el plan. No cobra ni pide tarjeta; se activa
  * cuando la cuenta queda aprobada. Si no hay planes que elegir, sigue de largo.
  */
-export default function ElegirPlanPaso({ perfil, sellerId, onListo }) {
+export default function ElegirPlanPaso({ perfil, sellerId, actualCodigo, onListo }) {
   const [planes, setPlanes] = useState(null);
   const [actual, setActual] = useState(null);
   const [ocupado, setOcupado] = useState('');
@@ -35,12 +35,12 @@ export default function ElegirPlanPaso({ perfil, sellerId, onListo }) {
         const lista = (Array.isArray(publicos) ? publicos : []).filter((p) => p.perfil === perfil && p.disponible)
           .sort((a, b) => a.mensualidad - b.mensualidad);
         if (!lista.length || (tienda && !activacion?.pendienteActivacion)) { listo.current(); return; }
-        setActual(activacion?.plan?.codigo || null);
+        setActual(activacion?.plan?.codigo || actualCodigo || null);
         setPlanes(lista);
       })
       .catch(() => { if (vivo) listo.current(); });
     return () => { vivo = false; };
-  }, [perfil, sellerId]);
+  }, [perfil, sellerId, actualCodigo]);
 
   const elegir = async (codigo) => {
     setOcupado(codigo);

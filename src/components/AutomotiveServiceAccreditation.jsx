@@ -17,6 +17,7 @@ import { validateUpload, FILE_LIMITS } from '../utils/fileValidation';
 import { LIMITES, limpiarCampo, problemasCampos } from '../data/accreditationFields';
 import ElegirPlanPaso from './ElegirPlanPaso';
 import PlanPopup from './PlanPopup';
+import PlanElegidoTaller from './workshop/PlanElegidoTaller';
 import { useParametro } from '../remoteConfig/hooks';
 
 const EMPTY_FORM = {
@@ -452,6 +453,7 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
           {record.captadorAlias && (
             <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#64748b' }}>Referido por @{record.captadorAlias}</p>
           )}
+          {conPlan && !pasoPlan && (estado === 'PENDIENTE' || estado === 'POR_CORREGIR') && <PlanElegidoTaller />}
         </div>
       )}
 
