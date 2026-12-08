@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle, ArrowLeft, BadgeCheck, Bike, CalendarCheck, Car, Check, CheckCircle2, CircleDot, Disc3, Eye, EyeOff, FileCheck2,
-  Gauge, Lock, Mail, MapPin, PackageSearch, PaintBucket, PenLine, Search, ShieldCheck, Truck, UserPlus, UserRound,
+  Gauge, Lock, Mail, MapPin, Megaphone, PackageSearch, PaintBucket, PenLine, Search, ShieldCheck, Truck, UserPlus, UserRound,
   Warehouse, Wrench, Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -13,6 +13,8 @@ import { tomarGoogleParaTaller } from '../utils/googleIdToken';
 import { formatRut, isValidRut } from '../services/adapters';
 import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
+import { PlanesRegistroTaller, usePlanesTaller } from '../components/workshop/planesRegistro';
+import { montoCLP } from '../utils/activacionTienda';
 
 /**
  * `/taller/registro`: crea la cuenta de un taller automotriz (rol propio). Pide los datos del responsable y del taller;
@@ -46,6 +48,18 @@ const WORKSHOP_STEPS = [
   { icon: UserPlus, title: 'Crea tu cuenta', text: 'Hoy, en menos de 3 minutos.' },
   { icon: FileCheck2, title: 'Acredita tu taller', text: 'Sube tus documentos desde tu perfil.' },
   { icon: BadgeCheck, title: 'Recibe clientes', text: 'Quedas visible y verificado.' },
+];
+/** Con los planes a la venta, el panel dice lo que incluyen y que recibir clientes pide un plan. */
+const beneficiosConPlanes = (publicaciones) => [
+  { icon: Search, title: 'Te encuentran en tu comuna', text: 'Buscador con mapa, tus servicios y calificaciones.' },
+  { icon: CalendarCheck, title: 'Reservas en línea', text: 'El cliente pide hora y tú confirmas.' },
+  { icon: Wrench, title: 'Fallas de compradores', text: 'Respondes y ganas clientes nuevos.' },
+  { icon: Megaphone, title: 'Difusión en nuestras redes', text: `Desde ${publicaciones} ${publicaciones === 1 ? 'publicación' : 'publicaciones'} al mes.` },
+];
+const PASOS_CON_PLANES = [
+  WORKSHOP_STEPS[0],
+  WORKSHOP_STEPS[1],
+  { icon: BadgeCheck, title: 'Elige tu plan y recibe clientes', text: 'Quedas visible y verificado.' },
 ];
 const OTHER_GIRO = 'other';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -96,6 +110,8 @@ export default function WorkshopRegisterPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
+  const planes = usePlanesTaller();
+  const hayPlanes = planes.length > 0;
 
   useEffect(() => {
     let active = true;
@@ -118,6 +134,26 @@ export default function WorkshopRegisterPage() {
       .catch(() => { if (active) setError('No pudimos cargar las comunas. Revisa tu conexión.'); });
     return () => { active = false; };
   }, [regionId]);
+
+  // Al pasar al código o al cierre, la pantalla vuelve arriba: venía bajada hasta el botón del formulario.
+  useEffect(() => { if (pendingEmail || done) window.scrollTo(0, 0); }, [pendingEmail, done]);
+
+  // La tarjeta es más alta que muchas pantallas: baja con la página hasta mostrar su final y ahí queda fija.
+  const observador = useRef(null);
+  const panelRef = useCallback((panel) => {
+    observador.current?.();
+    observador.current = null;
+    if (!panel) return;
+    const fijar = () => {
+      panel.style.top = '';
+      // En pantallas angostas la tarjeta no es fija (ver CSS): no se toca.
+      if (getComputedStyle(panel).position === 'sticky') panel.style.top = `${Math.min(92, window.innerHeight - panel.offsetHeight - 12)}px`;
+    };
+    const tamano = new ResizeObserver(fijar);
+    tamano.observe(panel);
+    window.addEventListener('resize', fijar);
+    observador.current = () => { tamano.disconnect(); window.removeEventListener('resize', fijar); };
+  }, []);
 
   const checkEmail = async (value) => {
     const clean = value.trim().toLowerCase();
@@ -181,31 +217,34 @@ export default function WorkshopRegisterPage() {
 
   /** Panel lateral con identidad de taller: foto, beneficios y los pasos para quedar visible. */
   const showcase = (
-    <aside className="taller-reg-showcase" aria-label="Beneficios de registrar tu taller">
+    <aside ref={panelRef} className="taller-reg-showcase" aria-label="Beneficios de registrar tu taller">
       <div className="taller-reg-showcase-inner">
         <span className="taller-reg-kicker"><Wrench size={14} /> Para talleres mecánicos</span>
         <h1>Haz crecer tu taller con RepuesTop</h1>
-        <p>Más clientes de tu zona, tu agenda en orden y los repuestos que necesitas, en un solo lugar.</p>
+        <p>{hayPlanes
+          ? `Planes desde ${montoCLP(planes[0].mensualidad)} al mes, IVA incluido. Sin inscripción ni comisión por tus trabajos.`
+          : 'Más clientes de tu zona, tu agenda en orden y los repuestos que necesitas, en un solo lugar.'}</p>
         <ul className="taller-reg-benefits">
-          {WORKSHOP_BENEFITS.map(({ icon: Icon, title, text }) => (
+          {(hayPlanes ? beneficiosConPlanes(Number(planes[0].beneficios?.['marketing.publicaciones_mes'] || 1)) : WORKSHOP_BENEFITS).map(({ icon: Icon, title, text }) => (
             <li key={title}><span className="taller-reg-benefit-icon"><Icon size={18} /></span><div><strong>{title}</strong><small>{text}</small></div></li>
           ))}
         </ul>
+        <PlanesRegistroTaller planes={planes} />
         <ol className="taller-reg-steps">
-          {WORKSHOP_STEPS.map(({ icon: Icon, title, text }, index) => (
+          {(hayPlanes ? PASOS_CON_PLANES : WORKSHOP_STEPS).map(({ icon: Icon, title, text }, index) => (
             <li key={title}><span className="taller-reg-step-number">{index + 1}</span><div><strong><Icon size={14} /> {title}</strong><small>{text}</small></div></li>
           ))}
         </ol>
-        <p className="taller-reg-free"><ShieldCheck size={15} /> Registrarte es gratis. Tus datos están protegidos.</p>
+        <p className="taller-reg-free"><ShieldCheck size={15} /> {hayPlanes ? 'Crear tu cuenta es gratis. El plan lo eliges al activar tu taller.' : 'Registrarte es gratis. Tus datos están protegidos.'}</p>
         <Link className="taller-reg-beneficios" to="/beneficios/talleres">Ver todos los beneficios</Link>
       </div>
     </aside>
   );
 
-  const shell = (title, subtitle, body, { compact = false } = {}) => (
+  const shell = (title, subtitle, body, { compact = false, wide = false } = {}) => (
     <div className="taller-register-page">
-      <div className={`taller-reg-layout${compact ? ' is-compact' : ''}`}>
-        {compact ? null : showcase}
+      <div className={`taller-reg-layout${compact ? ' is-compact' : ''}${wide ? ' is-wide' : ''}`}>
+        {compact || wide ? null : showcase}
         <section className="taller-reg-card">
           <header className="taller-reg-card-header">
             <span className="taller-reg-card-icon"><Warehouse size={22} /></span>
@@ -227,13 +266,13 @@ export default function WorkshopRegisterPage() {
     return shell('¡Tu taller ya tiene cuenta!', 'Un último paso para aparecer en el buscador y comentar fallas: acredita tu negocio desde tu perfil.', (
       <div className="auth-modal-body">
         <ol className="taller-reg-next">
-          <li className="is-done"><CheckCircle2 size={18} /><div><strong>Cuenta creada</strong><small>Ya puedes entrar con tu correo.</small></div></li>
-          <li><FileCheck2 size={18} /><div><strong>Sube tus documentos</strong><small>Identidad, inicio de actividades y patente municipal.</small></div></li>
-          <li><BadgeCheck size={18} /><div><strong>Quedas visible</strong><small>Te avisamos apenas revisemos tu acreditación.</small></div></li>
+          <li className="is-done"><CheckCircle2 size={28} /><div><strong>Cuenta creada</strong><small>Ya puedes entrar con tu correo.</small></div></li>
+          <li><FileCheck2 size={28} /><div><strong>Sube tus documentos</strong><small>Identidad, inicio de actividades y patente municipal.</small></div></li>
+          <li><BadgeCheck size={28} /><div><strong>Quedas visible</strong><small>Te avisamos apenas revisemos tu acreditación.</small></div></li>
         </ol>
         <button type="button" className="btn-auth-primary" onClick={() => navigate(`${ROUTES.profile}/resumen`, { replace: true })}><CheckCircle2 size={18} /> <span>Ir a mi perfil y acreditar</span></button>
       </div>
-    ), { compact: true });
+    ), { wide: true });
   }
 
   if (pendingEmail) {
