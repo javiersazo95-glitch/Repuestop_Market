@@ -200,6 +200,7 @@
 .at-planes-marca.apagada { background: #f1f5f9; color: #64748b; }
 .at-popup button.at-planes-elegir, .at-activar button.at-planes-elegir { gap: 0.4rem; border: 0; background: #0066ff; color: #fff; cursor: pointer; }
 .at-plan-explica { margin: 0; line-height: 1.5; }
+.at-planes-descuento { margin: 6px 0 0; color: #15803d; font-size: 0.85rem; font-weight: 700; }
 @media (max-width: 860px) {
   .at-plan-franja { grid-template-columns: minmax(0, 1fr); padding: 0 1.1rem; }
   .at-plan-franja > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; align-items: center; padding: 0.8rem 0; }

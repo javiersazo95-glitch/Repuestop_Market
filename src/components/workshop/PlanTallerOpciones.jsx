@@ -8,6 +8,12 @@ import { usePlanesTaller } from './planesRegistro';
 
 const detalle = (p) => `${p.servicios} servicios · ${p.fotos} fotos${p.aviso ? ' · aviso propio' : ''}`;
 
+/** El primer mes rebajado, contando lo ya pagado; nulo si el plan se paga completo. */
+function descuentoPrimerMes(p, total) {
+  if (!(total < Number(p.mensualidad))) return null;
+  return total > 0 ? `Primer mes ${montoCLP(total)} en vez de ${montoCLP(p.mensualidad)}` : 'Primer mes gratis';
+}
+
 /** Lo que incluye un plan; mientras no llegan los beneficios, sus topes. */
 function incluidos(publicos, plan) {
   if (!plan) return [];
@@ -37,7 +43,7 @@ export function PlanTallerCabecera({ titulo, nombre, plan, precio, estado, insig
 }
 
 /** Las tarjetas del popup: el plan actual marcado y los demás con su botón. */
-function Tarjetas({ planes, actual, marca, programado, onElegir }) {
+function Tarjetas({ planes, actual, marca, programado, descuento, onElegir }) {
   const publicos = usePlanesTaller();
   return (
     <div className="at-planes">
@@ -45,6 +51,7 @@ function Tarjetas({ planes, actual, marca, programado, onElegir }) {
         <section key={p.codigo} className={`at-planes-tarjeta${p.codigo === actual ? ' actual' : ''}`} aria-label={`Plan ${p.nombre}`}>
           <h3>{p.nombre}</h3>
           <p className="at-planes-precio"><strong>{montoCLP(p.mensualidad)}</strong> al mes</p>
+          {descuento?.(p) && <p className="at-planes-descuento">{descuento(p)}</p>}
           <ul>
             {incluidos(publicos, p).map((texto) => (
               <li key={texto}><Check size={14} aria-hidden="true" /><span>{texto}</span></li>
@@ -69,6 +76,7 @@ export function PlanTallerElegir({ planes, elegido, onElegir, deshabilitado }) {
       {abierto && (
         <PlanPopup titulo="Elige tu plan" ancho onCerrar={() => setAbierto(false)}>
           <Tarjetas planes={planes} actual={elegido} marca="Plan elegido"
+            descuento={(p) => descuentoPrimerMes(p, Number(p.cobroHoy))}
             onElegir={(p) => { onElegir(p.codigo); setAbierto(false); }} />
         </PlanPopup>
       )}
@@ -88,6 +96,12 @@ export function PlanTallerCambio({ datos, onCambiado }) {
   if (!actual || planes.length < 2 || !['PRUEBA', 'ACTIVA'].includes(datos.estadoSuscripcion)) return null;
 
   const cerrar = () => { setAbierto(false); setElegido(null); setError(''); };
+
+  // En el primer mes, subir cobra solo la diferencia: el plan mayor queda con descuento.
+  const pagado = (datos.cobros || []).filter((c) => c.estado === 'PAGADO').reduce((suma, c) => suma + Number(c.monto || 0), 0);
+  const descuento = (p) => (datos.estadoSuscripcion === 'PRUEBA' && (p.sube || p.codigo === actual.codigo)
+    ? descuentoPrimerMes(p, pagado + (p.sube ? Number(p.cobroHoy) : 0))
+    : null);
 
   const cambiar = async (p) => {
     setOcupado(true);
@@ -135,8 +149,13 @@ export function PlanTallerCambio({ datos, onCambiado }) {
           )}
         >
           {elegido
-            ? <p className="at-plan-explica">{explicacion}</p>
-            : <Tarjetas planes={planes} actual={actual.codigo} marca="Tu plan" programado={pendiente?.codigo} onElegir={setElegido} />}
+            ? (
+              <>
+                <p className="at-plan-explica">{explicacion}</p>
+                {elegido.sube && descuento(elegido) && <p className="at-planes-descuento">{descuento(elegido)}.</p>}
+              </>
+            )
+            : <Tarjetas planes={planes} actual={actual.codigo} marca="Tu plan" programado={pendiente?.codigo} descuento={descuento} onElegir={setElegido} />}
           {alerta}
         </PlanPopup>
       )}
