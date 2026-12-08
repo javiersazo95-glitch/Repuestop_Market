@@ -15,6 +15,9 @@ import { normalizarNombreGeografico } from '../services/geoLookup';
 import { formatRut, isValidRut } from '../services/adapters';
 import { validateUpload, FILE_LIMITS } from '../utils/fileValidation';
 import { LIMITES, limpiarCampo, problemasCampos } from '../data/accreditationFields';
+import ElegirPlanPaso from './ElegirPlanPaso';
+import PlanPopup from './PlanPopup';
+import { useParametro } from '../remoteConfig/hooks';
 
 const EMPTY_FORM = {
   nombreNegocio: '', rutNegocio: '', giro: '', responsable: '',
@@ -168,6 +171,8 @@ function DocumentField({ label, file, received, onPick }) {
 }
 
 export default function AutomotiveServiceAccreditation({ user, embedded = false, onSaved }) {
+  const conPlan = useParametro('taller.plan.activo', false);
+  const [pasoPlan, setPasoPlan] = useState(null);
   const [record, setRecord] = useState(null);
   const [form, setForm] = useState({
     ...EMPTY_FORM,
@@ -322,6 +327,11 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
     }
   };
 
+  const cerrarPasoPlan = () => {
+    onSaved?.(pasoPlan?.saved ?? null);
+    setPasoPlan(null);
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -370,7 +380,8 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
       setRecord(saved || null);
       setFiles(EMPTY_FILES);
       setSuccess('Expediente enviado. Te avisaremos cuando sea revisado.');
-      onSaved?.(saved || null);
+      if (conPlan) setPasoPlan({ saved: saved || null });
+      else onSaved?.(saved || null);
     } catch (err) {
       setError(err.message || 'No se pudo enviar la acreditación.');
     } finally {
@@ -413,6 +424,11 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
 
   return (
     <Wrapper {...wrapperProps}>
+      {pasoPlan && (
+        <PlanPopup titulo="Último paso: elige tu plan" ancho onCerrar={cerrarPasoPlan}>
+          <ElegirPlanPaso perfil="TALLER" onListo={cerrarPasoPlan} />
+        </PlanPopup>
+      )}
       {!embedded && (
         <div className="profile-panel-header-row">
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

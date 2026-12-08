@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, CreditCard, Loader2, Lock } from 'lucide-react';
 import {
-  cambiarTarjetaTallerApi, activarPlanTallerApi, getDiagnosticStatus, getDocumentoCobroTallerApi, getPlanTallerApi,
+  cambiarTarjetaTallerApi, activarPlanTallerApi, elegirPlanTallerApi, getDiagnosticStatus, getDocumentoCobroTallerApi, getPlanTallerApi,
   getReferralsSummary, prizeProgress, referralsInCycle, referralsProgress,
 } from '../../services/workshopApi';
 import { ROUTES } from '../../routes/paths';
@@ -161,9 +161,15 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
     return (
       <section className="at-plan">
         <PlanTallerCabecera titulo={opcion ? `Plan ${opcion.nombre}` : 'Activa el plan de tu taller'} plan={opcion} precio={mensualidad}
-          estado="Actívalo para aparecer en el buscador, mostrar tu dirección y mapa, y recibir citas en línea.">
+          estado="Actívalo para aparecer en el buscador, mostrar tu dirección y mapa, y recibir citas en línea."
+          insignia={<PlanEstado tono="aviso">Sin activar</PlanEstado>}>
           <PlanTallerElegir planes={planes} elegido={opcion?.codigo} deshabilitado={ocupado}
-            onElegir={(codigo) => { setElegido(codigo); setAcepta(false); }} />
+            onElegir={(codigo) => {
+              setElegido(codigo);
+              setAcepta(false);
+              // Queda guardado para la proxima visita; al activar se envia igual.
+              elegirPlanTallerApi(codigo).catch(() => {});
+            }} />
         </PlanTallerCabecera>
 
         {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}

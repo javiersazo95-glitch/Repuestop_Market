@@ -109,6 +109,11 @@ export async function cambiarPlanTallerApi(body) {
 }
 
 /** Plan de pago del taller (I16): condiciones, estado, tarjeta y cobros. */
+/** Deja elegido el plan que se activara despues; no cobra nada. */
+export async function elegirPlanTallerApi(planCodigo) {
+  return fetchApi('/taller/suscripcion/plan', { method: 'PUT', body: JSON.stringify({ planCodigo }) });
+}
+
 export async function getPlanTallerApi() {
   return fetchApi('/taller/suscripcion');
 }

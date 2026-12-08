@@ -13,11 +13,12 @@ import { useMinimoDespachoField } from '../hooks/useMinimoDespachoField';
 import SpecialistBrandsManager, { type VehicleBrandOption } from './SpecialistBrandsManager';
 import { createDefaultSchedule, formatOpeningHours } from '../data/openingHours';
 import { defaultShippingSelections, buildShippingMethodsString } from '../data/shippingMethods';
-import {
+import { CreditCard,
   ArrowLeft, ArrowRight, Crown, Check, Eye, EyeOff, UploadCloud, FileText,
   UserRound, Store, ClipboardCheck, ShieldCheck, MailCheck, Sparkles, PartyPopper, X,
   RotateCcw, Search, KeyRound, AlertTriangle, Mail, RefreshCw, Boxes, House,
 } from 'lucide-react';
+import ElegirPlanPaso from './ElegirPlanPaso';
 import {
   registerSeller, validateReferral, verifyRegistrationCode, resendRegistrationCode,
   fetchPaises, fetchRegiones, fetchComunas,
@@ -63,8 +64,9 @@ const GIRO_OPTIONS = [
 const PHASES = [
   { icon: <UserRound />, title: 'Registro', text: 'Crea tu cuenta de tienda fundadora.' },
   { icon: <Store />, title: 'Documentos', text: 'Sube los documentos de tu tienda.' },
+  { icon: <CreditCard />, title: 'Tu plan', text: 'Eliges el plan; hoy no pagas.' },
   { icon: <ClipboardCheck />, title: 'Validación', text: 'Nuestro equipo revisa tu tienda.' },
-  { icon: <PartyPopper />, title: 'Aprobación', text: 'Ingresas al panel de vendedores.' },
+  { icon: <PartyPopper />, title: 'Aprobación', text: 'Activas tu plan y empiezas a vender.' },
 ];
 
 /** Deja solo dígitos + dígito verificador (k/K) y aplica puntos de miles + guion, igual que el mono-repo. */
@@ -83,9 +85,9 @@ type Session = { sellerId: string; token: string; storeName: string; founder: bo
 function phaseForVerification(v: VerificacionResponse | null): number {
   if (!v) return 1; // sin documentos subidos todavía
   const status = (v.reviewStatus || '').toUpperCase();
-  if (status === 'APPROVED') return 3;
+  if (status === 'APPROVED') return 4;
   if (status === 'REJECTED' || status === 'NEEDS_CORRECTION') return 1; // vuelve a subir documentos
-  return 2; // PENDING (o vacío pero ya enviado) -> en validación
+  return 3; // PENDING (o vacío pero ya enviado) -> en validación
 }
 
 /**
@@ -649,7 +651,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
           <span className="founder-reg-ribbon"><Sparkles size={13} /> Postulación tienda fundadora</span>
           <h1>Únete como <em>tienda fundadora</em> de RepuesTop</h1>
           <p className="founder-reg-lead">
-            Completa tu registro y sigue las 4 fases para activar tu tienda con beneficios de fundador:
+            Completa tu registro y sigue las 5 fases para activar tu tienda con beneficios de fundador:
             tarifa de servicio RepuesTop 0% (gratis) durante tu marcha blanca de {founderOfferLabel()} (primeras {founderQuota()} tiendas aprobadas), distintivo oficial y mayor visibilidad. Después: {standardRateLabel()} + IVA por venta; el costo de Flow se mantiene.
           </p>
           <Timeline activePhase={activePhase} />
@@ -718,11 +720,18 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
                 />
               )}
 
-              {activePhase === 2 && (
-                <ReviewInfo storeName={session?.storeName} onFinish={() => setActivePhase(3)} />
+              {activePhase === 2 && session && (
+                <div className="founder-reg-card">
+                  <h2>Elige tu plan</h2>
+                  <ElegirPlanPaso perfil="TIENDA" sellerId={session.sellerId} onListo={() => setActivePhase(3)} />
+                </div>
               )}
 
               {activePhase === 3 && (
+                <ReviewInfo storeName={session?.storeName} onFinish={() => setActivePhase(4)} />
+              )}
+
+              {activePhase === 4 && (
                 <ApprovedInfo approved={alreadyApproved} onHome={onBack} />
               )}
             </>

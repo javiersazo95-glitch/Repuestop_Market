@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import {
+import { CreditCard,
   AlertCircle, ArrowLeft, BadgeCheck, Bike, CalendarCheck, Car, Check, CheckCircle2, CircleDot, Disc3, Eye, EyeOff, FileCheck2,
   Gauge, Lock, Mail, MapPin, Megaphone, PackageSearch, PaintBucket, PenLine, Search, ShieldCheck, Truck, UserPlus, UserRound,
   Warehouse, Wrench, Zap,
@@ -59,7 +59,8 @@ const beneficiosConPlanes = (publicaciones) => [
 const PASOS_CON_PLANES = [
   WORKSHOP_STEPS[0],
   WORKSHOP_STEPS[1],
-  { icon: BadgeCheck, title: 'Elige tu plan y recibe clientes', text: 'Quedas visible y verificado.' },
+  { icon: CreditCard, title: 'Elige tu plan', text: 'Después de los documentos; hoy no pagas.' },
+  { icon: BadgeCheck, title: 'Actívalo y recibe clientes', text: 'Cuando te aprobemos.' },
 ];
 const OTHER_GIRO = 'other';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -268,7 +269,8 @@ export default function WorkshopRegisterPage() {
         <ol className="taller-reg-next">
           <li className="is-done"><CheckCircle2 size={28} /><div><strong>Cuenta creada</strong><small>Ya puedes entrar con tu correo.</small></div></li>
           <li><FileCheck2 size={28} /><div><strong>Sube tus documentos</strong><small>Identidad, inicio de actividades y patente municipal.</small></div></li>
-          <li><BadgeCheck size={28} /><div><strong>Quedas visible</strong><small>Te avisamos apenas revisemos tu acreditación.</small></div></li>
+          {hayPlanes && <li><CreditCard size={28} /><div><strong>Elige tu plan</strong><small>Hoy no pagas nada.</small></div></li>}
+          <li><BadgeCheck size={28} /><div><strong>{hayPlanes ? 'Actívalo y quedas visible' : 'Quedas visible'}</strong><small>Te avisamos apenas revisemos tu acreditación.</small></div></li>
         </ol>
         <button type="button" className="btn-auth-primary" onClick={() => navigate(`${ROUTES.profile}/resumen`, { replace: true })}><CheckCircle2 size={18} /> <span>Ir a mi perfil y acreditar</span></button>
       </div>

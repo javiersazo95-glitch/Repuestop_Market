@@ -110,6 +110,9 @@
 /* «Mi plan» del taller sin activar: los cobros y la aceptacion van bajo la cabecera del plan. */
 .at-act-columnas.at-act-taller { padding: 0; }
 .at-act-taller > div { background: #fff; }
+/* Paso «Elige tu plan» del registro. */
+.at-paso-plan { display: grid; gap: 0.9rem; }
+.at-paso-nota { margin: 0; line-height: 1.5; color: #334155; }
 .at-act-planes { display: grid; gap: 0.75rem; padding: 1.4rem 1.75rem 0; }
 .at-act-planes .at-aviso { margin: 0; }
 .at-activar button.at-planes-elegir:disabled { opacity: 0.5; cursor: not-allowed; }

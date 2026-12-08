@@ -93,6 +93,7 @@ import AutomotiveServiceAccreditation from './AutomotiveServiceAccreditation';
 import ProfileWorkshopServicesPanel from './workshop/ProfileWorkshopServicesPanel';
 import ProfileServicioTallerPanel from './workshop/ProfileServicioTallerPanel';
 import WorkshopBookingStatus from './workshop/WorkshopBookingStatus';
+import PlanTallerAviso from './workshop/PlanTallerAviso';
 import WorkshopActiveAppointments from './workshop/WorkshopActiveAppointments';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -1911,6 +1912,9 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   onRefresh={refreshAccountStatus}
                   onHelp={() => navigate(ROUTES.support)}
                 />
+              )}
+              {(activeTab === 'resumen' || activeTab === 'mi_taller') && isWorkshop && !isBuyerBlocked && planTallerActivo && (
+                <PlanTallerAviso onOpenPlan={() => setActiveTab('diagnostico')} />
               )}
               {activeTab === 'resumen' && isWorkshop && !isBuyerBlocked && (
                 <WorkshopActiveAppointments onOpenAppointments={() => setActiveTab('citas_taller')} />

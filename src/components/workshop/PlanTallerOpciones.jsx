@@ -65,7 +65,7 @@ export function PlanTallerElegir({ planes, elegido, onElegir, deshabilitado }) {
   if (planes.length < 2) return null;
   return (
     <div className="at-plan-cambio">
-      <button type="button" className="at-plan-boton" disabled={deshabilitado} onClick={() => setAbierto(true)}>Cambiar de plan</button>
+      <button type="button" className="at-plan-boton" disabled={deshabilitado} onClick={() => setAbierto(true)}>Elegir otro plan</button>
       {abierto && (
         <PlanPopup titulo="Elige tu plan" ancho onCerrar={() => setAbierto(false)}>
           <Tarjetas planes={planes} actual={elegido} marca="Plan elegido"
