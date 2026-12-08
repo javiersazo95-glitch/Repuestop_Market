@@ -13,7 +13,7 @@ export default function PlanTallerAviso({ onOpenPlan }) {
     return () => { vivo = false; };
   }, []);
 
-  if (!datos?.activo) return null;
+  if (!datos?.planActivo) return null;
   const impaga = datos.estadoSuscripcion === 'IMPAGA';
   if (datos.estadoSuscripcion && datos.estadoSuscripcion !== 'PENDIENTE' && !impaga) return null;
   const plan = (datos.planes || []).find((p) => p.codigo === datos.planCodigo);
