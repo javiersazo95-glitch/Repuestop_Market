@@ -14,7 +14,7 @@ function descuentoPrimerMes(p, total) {
   return total > 0 ? `Primer mes ${montoCLP(total)} en vez de ${montoCLP(p.mensualidad)}` : 'Primer mes gratis';
 }
 
-// Beneficios que son una cantidad: al bajar no desaparecen, quedan en menos.
+// Beneficios que son una cantidad: entre planes no aparecen ni desaparecen, cambia cuántos son.
 const CANTIDADES = [
   ['servicios.max', 'servicio', 'servicios'],
   ['fotos.max', 'foto', 'fotos'],
@@ -22,56 +22,62 @@ const CANTIDADES = [
   ['marketing.reels_mes', 'reel al mes', 'reels al mes'],
 ];
 
-/** Qué queda en menos y qué se deja de tener al pasar de un plan a otro. */
-function diferencias(antes, despues) {
-  const menos = [];
-  const pierde = [];
+/** Lo que el plan mayor tiene y el menor no: `solo` (beneficios propios) y `cantidades` (cuánto da cada uno). */
+function diferencias(mayor, menor) {
+  const solo = [];
+  const cantidades = [];
   CANTIDADES.forEach(([clave, uno, varios]) => {
-    const a = Number(antes[clave]) || 0;
-    const d = Number(despues[clave]) || 0;
-    if (d >= a) return;
-    if (d > 0) menos.push(`${d} ${d === 1 ? uno : varios} en vez de ${a}`);
-    else pierde.push(`${a} ${a === 1 ? uno : varios}`);
+    const a = Number(mayor[clave]) || 0;
+    const b = Number(menor[clave]) || 0;
+    if (a <= b) return;
+    if (b > 0) cantidades.push({ mayor: a, menor: b, uno, varios });
+    else solo.push(`${a} ${a === 1 ? uno : varios}`);
   });
-  const sinCantidades = (b) => beneficiosDelPlanTaller(
-    Object.fromEntries(Object.entries(b).filter(([clave]) => !CANTIDADES.some(([c]) => c === clave))));
-  const quedan = sinCantidades(despues);
-  return { menos, pierde: [...sinCantidades(antes).filter((texto) => !quedan.includes(texto)), ...pierde] };
+  const sinCantidades = (beneficios) => beneficiosDelPlanTaller(
+    Object.fromEntries(Object.entries(beneficios).filter(([clave]) => !CANTIDADES.some(([c]) => c === clave))));
+  const delMenor = sinCantidades(menor);
+  return { solo: [...sinCantidades(mayor).filter((texto) => !delMenor.includes(texto)), ...solo], cantidades };
 }
 
-/** Confirmación de una bajada: hasta cuándo sigue el plan actual y qué cambia ese día. */
-function Bajada({ actual, nuevo, desde }) {
+function Lista({ titulo, textos, sube }) {
+  if (!textos.length) return null;
+  const Icono = sube ? Check : X;
+  return (
+    <>
+      <h4>{titulo}</h4>
+      <ul className={sube ? 'gana' : 'pierde'}>
+        {textos.map((texto) => <li key={texto}><Icono size={15} aria-hidden="true" /><span>{texto}</span></li>)}
+      </ul>
+    </>
+  );
+}
+
+/** Confirmación de un cambio: cuánto se paga, desde cuándo y qué se gana o se pierde. */
+function Cambio({ actual, nuevo, desde, descuento }) {
   const publicos = usePlanesTaller();
   const beneficios = (p) => publicos.find((x) => x.codigo === p.codigo)?.beneficios;
   const antes = beneficios(actual);
   const despues = beneficios(nuevo);
-  const cambios = antes && despues ? diferencias(antes, despues) : null;
+  const { sube } = nuevo;
+  const cambios = antes && despues ? diferencias(sube ? despues : antes, sube ? antes : despues) : null;
+  const cantidades = (cambios?.cantidades || []).map(({ mayor, menor, uno, varios }) => {
+    const [queda, habia] = sube ? [mayor, menor] : [menor, mayor];
+    return `${queda} ${queda === 1 ? uno : varios} en vez de ${habia}`;
+  });
   const dias = desde ? diasHasta(desde) : 0;
+  const hasta = desde ? `${dias === 1 ? '1 día' : `${dias} días`} más, hasta el ${fechaLarga(desde)}` : 'hasta tu próximo cobro';
   return (
-    <div className="at-plan-explica">
+    <div className="at-plan-cambia">
       <p>
-        {desde
-          ? `Sigues en ${actual.nombre} ${dias === 1 ? '1 día' : `${dias} días`} más, hasta el ${fechaLarga(desde)}. Desde ese día pagas ${montoCLP(nuevo.mensualidad)} al mes.`
-          : `Sigues en ${actual.nombre} hasta tu próximo cobro. Desde ese día pagas ${montoCLP(nuevo.mensualidad)} al mes.`}
+        {sube
+          ? `Hoy se cobran ${montoCLP(nuevo.cobroHoy)} y desde el próximo cobro ${montoCLP(nuevo.mensualidad)} al mes.`
+          : `Sigues en ${actual.nombre} ${hasta}. Desde ese día pagas ${montoCLP(nuevo.mensualidad)} al mes.`}
       </p>
-      {!cambios && <p>Lo que pase de {detalle(nuevo)} dejará de mostrarse.</p>}
-      {cambios?.pierde.length > 0 && (
-        <>
-          <h4>Dejas de tener</h4>
-          <ul className="at-plan-pierde">
-            {cambios.pierde.map((texto) => <li key={texto}><X size={14} aria-hidden="true" /><span>{texto}</span></li>)}
-          </ul>
-        </>
-      )}
-      {cambios?.menos.length > 0 && (
-        <>
-          <h4>Te quedas con menos</h4>
-          <ul className="at-plan-pierde">
-            {cambios.menos.map((texto) => <li key={texto}><X size={14} aria-hidden="true" /><span>{texto}</span></li>)}
-          </ul>
-          <p>Lo que sobre no se borra: deja de mostrarse.</p>
-        </>
-      )}
+      {sube && descuento && <p className="at-planes-descuento">{descuento}.</p>}
+      {!sube && !cambios && <p>Lo que pase de {detalle(nuevo)} dejará de mostrarse.</p>}
+      <Lista titulo={sube ? 'Ganas' : 'Dejas de tener'} textos={cambios?.solo || []} sube={sube} />
+      <Lista titulo={sube ? 'Y tienes más' : 'Te quedas con menos'} textos={cantidades} sube={sube} />
+      {!sube && cantidades.length > 0 && <p>Lo que sobre no se borra: deja de mostrarse.</p>}
     </div>
   );
 }
@@ -204,7 +210,7 @@ export function PlanTallerCambio({ datos, onCambiado }) {
       {abierto && (
         <PlanPopup
           titulo={elegido ? `${elegido.sube ? 'Subir' : 'Bajar'} al plan ${elegido.nombre}` : 'Elige tu plan'}
-          ancho={!elegido}
+          ancho
           bloqueado={ocupado}
           onCerrar={cerrar}
           pie={elegido && (
@@ -217,14 +223,7 @@ export function PlanTallerCambio({ datos, onCambiado }) {
           )}
         >
           {elegido
-            ? (
-              <>
-                {elegido.sube
-                  ? <p className="at-plan-explica">Hoy se cobran {montoCLP(elegido.cobroHoy)} y desde el próximo cobro {montoCLP(elegido.mensualidad)} al mes.</p>
-                  : <Bajada actual={actual} nuevo={elegido} desde={proximoCobro()} />}
-                {elegido.sube && descuento(elegido) && <p className="at-planes-descuento">{descuento(elegido)}.</p>}
-              </>
-            )
+            ? <Cambio actual={actual} nuevo={elegido} desde={elegido.sube ? null : proximoCobro()} descuento={descuento(elegido)} />
             : <Tarjetas planes={planes} actual={actual.codigo} marca="Tu plan" programado={pendiente?.codigo} descuento={descuento} onElegir={setElegido} />}
           {alerta}
         </PlanPopup>
