@@ -6,6 +6,14 @@ import { montoCLP } from '../utils/activacionTienda';
 import { beneficiosDelPlan, beneficiosDelPlanTaller } from '../utils/planBeneficios';
 import '../styles/activar-tienda.css';
 
+/** Lo que se paga al comienzo si el plan de taller trae descuento de lanzamiento. */
+function precioLanzamiento({ lanzamiento, mensualidad }) {
+  if (!lanzamiento?.monto) return null;
+  const queda = Math.max(0, mensualidad - lanzamiento.monto);
+  const plazo = lanzamiento.meses > 1 ? `Primeros ${lanzamiento.meses} meses` : 'Primer mes';
+  return `${plazo}: ${queda ? montoCLP(queda) : 'gratis'}`;
+}
+
 /**
  * Paso del registro, después de los documentos: dejar elegido el plan. No cobra ni pide tarjeta; se activa
  * cuando la cuenta queda aprobada. Si no hay planes que elegir, sigue de largo.
@@ -49,9 +57,11 @@ export default function ElegirPlanPaso({ perfil, sellerId, onListo }) {
 
   if (!planes) return <p className="at-plan-vacio"><Loader2 size={18} className="spin" /> Cargando planes…</p>;
 
+  const cupo = perfil === 'TALLER' ? planes.find((p) => p.lanzamiento?.monto)?.lanzamiento.cupo : null;
+
   return (
     <div className="at-activar at-paso-plan">
-      <p className="at-paso-nota"><strong>Hoy no pagas nada.</strong> Activas el plan cuando aprobemos tus documentos.</p>
+      <p className="at-paso-nota"><strong>Hoy no pagas nada.</strong> Activas el plan cuando aprobemos tus documentos.{cupo ? ` Descuento de lanzamiento para los primeros ${cupo} talleres.` : ''}</p>
       <div className="at-planes">
         {planes.map((p) => {
           const incluye = perfil === 'TIENDA'
@@ -61,6 +71,7 @@ export default function ElegirPlanPaso({ perfil, sellerId, onListo }) {
             <section key={p.codigo} className={`at-planes-tarjeta${p.codigo === actual ? ' actual' : ''}`} aria-label={`Plan ${p.nombre}`}>
               <h3>{p.nombre}</h3>
               <p className="at-planes-precio"><strong>{montoCLP(p.mensualidad)}</strong> al mes</p>
+              {perfil === 'TALLER' && precioLanzamiento(p) && <p className="at-planes-lanzamiento">{precioLanzamiento(p)}</p>}
               <ul>
                 {incluye.map((texto) => <li key={texto}><Check size={14} aria-hidden="true" /><span>{texto}</span></li>)}
               </ul>

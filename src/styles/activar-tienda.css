@@ -191,6 +191,7 @@
 .at-planes-tarjeta h3 { margin: 0; font-size: 1.1rem; color: #071b45; }
 .at-planes-precio { margin: 0; color: #475569; font-size: 0.9rem; }
 .at-planes-precio strong { font-size: 1.35rem; color: #071b45; }
+.at-planes-lanzamiento { align-self: flex-start; margin: 0; padding: 3px 10px; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: 0.82rem; font-weight: 700; }
 .at-popup .at-planes-tarjeta ul, .at-activar .at-planes-tarjeta ul { flex: 1; display: grid; align-content: start; gap: 0.45rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: #1e293b; }
 .at-planes-tarjeta li { display: flex; gap: 0.4rem; align-items: flex-start; }
 .at-planes-tarjeta li svg { flex: 0 0 auto; margin-top: 2px; color: #0066ff; }
