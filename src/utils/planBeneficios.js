@@ -35,3 +35,26 @@ export function beneficiosDelPlan(beneficios, { sinTope = false } = {}) {
   pronto(si(b['inventario.conectado']), 'Inventario conectado');
   return lista;
 }
+
+/** Lo mismo para un plan de taller. Todo lo que lista ya está construido. */
+export function beneficiosDelPlanTaller(beneficios) {
+  if (!beneficios) return [];
+  const b = beneficios;
+  return [
+    numero(b['servicios.max']) > 0 && cuantos(numero(b['servicios.max']), 'servicio', 'servicios'),
+    numero(b['fotos.max']) > 0 && cuantos(numero(b['fotos.max']), 'foto de tu taller', 'fotos de tu taller'),
+    si(b['pagina.color_aviso']) && 'Aviso en tu página',
+    numero(b['servicios.destacados']) > 0 && cuantos(numero(b['servicios.destacados']), 'servicio destacado', 'servicios destacados'),
+    Boolean(b['visitas.nivel']) && (b['visitas.nivel'] === 'CONTEO' ? 'Visitas a tu perfil'
+      : b['visitas.nivel'] === 'CITAS_Y_BUSQUEDAS' ? 'Visitas y qué buscan' : 'Visitas, búsquedas y fallas de tu comuna'),
+    si(b['recordatorios.mantencion']) && 'Recordatorios de mantención',
+    numero(b['sugerido.prioridad']) > 0 && 'Prioridad como taller sugerido',
+    si(b['portada.destacada']) && 'Destacado en la portada',
+    si(b['pagina.banner']) && 'Banner de ofertas',
+    numero(b['marketing.publicaciones_mes']) > 0
+      && cuantos(numero(b['marketing.publicaciones_mes']), 'publicación en redes al mes', 'publicaciones en redes al mes'),
+    numero(b['marketing.reels_mes']) > 0 && cuantos(numero(b['marketing.reels_mes']), 'reel al mes', 'reels al mes'),
+    si(b['publicidad.pagada']) && 'Publicidad pagada',
+    si(b['atencion.prioritaria']) && 'Atención prioritaria',
+  ].filter(Boolean);
+}

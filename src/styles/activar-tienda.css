@@ -107,6 +107,9 @@
 .at-act-seguro svg { flex: 0 0 auto; margin-top: 2px; }
 /* A lo ancho: los planes lado a lado y, debajo, los cobros junto a la aceptacion. */
 .at-rev.at-activar { max-width: 1100px; }
+/* «Mi plan» del taller sin activar: los cobros y la aceptacion van bajo la cabecera del plan. */
+.at-act-columnas.at-act-taller { padding: 0; }
+.at-act-taller > div { background: #fff; }
 .at-act-planes { display: grid; gap: 0.75rem; padding: 1.4rem 1.75rem 0; }
 .at-act-planes .at-aviso { margin: 0; }
 .at-activar button.at-planes-elegir:disabled { opacity: 0.5; cursor: not-allowed; }

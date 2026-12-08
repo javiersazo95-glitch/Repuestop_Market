@@ -1,72 +1,145 @@
 import React, { useState } from 'react';
+import { Check, Loader2 } from 'lucide-react';
 import { cambiarPlanTallerApi } from '../../services/workshopApi';
 import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
+import { beneficiosDelPlanTaller } from '../../utils/planBeneficios';
+import PlanPopup from '../PlanPopup';
+import { usePlanesTaller } from './planesRegistro';
 
 const detalle = (p) => `${p.servicios} servicios · ${p.fotos} fotos${p.aviso ? ' · aviso propio' : ''}`;
 
-/** Elegir plan antes de activar. Los topes y montos vienen del backend. */
-export function PlanTallerElegir({ planes, elegido, onElegir, deshabilitado }) {
+/** Lo que incluye un plan; mientras no llegan los beneficios, sus topes. */
+function incluidos(publicos, plan) {
+  if (!plan) return [];
+  const lista = beneficiosDelPlanTaller(publicos.find((x) => x.codigo === plan.codigo)?.beneficios);
+  return lista.length ? lista : [detalle(plan)];
+}
+
+/** Cabecera de «Mi plan», igual que la de las tiendas: el plan a la vista, su precio y lo que incluye. */
+export function PlanTallerCabecera({ titulo, nombre, plan, precio, estado, insignia, children }) {
+  const lista = incluidos(usePlanesTaller(), plan);
   return (
-    <fieldset className="at-plan-caja" disabled={deshabilitado}>
-      <legend><strong>Elige tu plan</strong></legend>
+    <header className="at-rev-cabecera at-plan-cabecera">
+      <div className="at-plan-titulo">
+        <h1>{titulo}</h1>
+        {insignia}
+      </div>
+      <p className="at-plan-precio">{nombre && `Plan ${nombre} · `}{precio} al mes</p>
+      {estado && <p role="status">{estado}</p>}
+      {children}
+      {lista.length > 0 && (
+        <ul className="at-plan-incluye" aria-label="Lo que incluye tu plan">
+          {lista.map((texto) => <li key={texto}><Check size={15} aria-hidden="true" />{texto}</li>)}
+        </ul>
+      )}
+    </header>
+  );
+}
+
+/** Las tarjetas del popup: el plan actual marcado y los demás con su botón. */
+function Tarjetas({ planes, actual, marca, programado, onElegir }) {
+  const publicos = usePlanesTaller();
+  return (
+    <div className="at-planes">
       {planes.map((p) => (
-        <label key={p.codigo} className="at-acepto">
-          <input type="radio" name="plan-taller" checked={elegido === p.codigo} onChange={() => onElegir(p.codigo)} />
-          <span><strong>{p.nombre} · {montoCLP(p.mensualidad)} al mes</strong><br /><small>{detalle(p)}</small></span>
-        </label>
+        <section key={p.codigo} className={`at-planes-tarjeta${p.codigo === actual ? ' actual' : ''}`} aria-label={`Plan ${p.nombre}`}>
+          <h3>{p.nombre}</h3>
+          <p className="at-planes-precio"><strong>{montoCLP(p.mensualidad)}</strong> al mes</p>
+          <ul>
+            {incluidos(publicos, p).map((texto) => (
+              <li key={texto}><Check size={14} aria-hidden="true" /><span>{texto}</span></li>
+            ))}
+          </ul>
+          {p.codigo === actual ? <span className="at-planes-marca">{marca}</span>
+            : p.codigo === programado ? <span className="at-planes-marca">Programado</span>
+              : <button type="button" className="at-planes-elegir" onClick={() => onElegir(p)}>Elegir {p.nombre}</button>}
+        </section>
       ))}
-    </fieldset>
+    </div>
+  );
+}
+
+/** Antes de activar: elegir otro plan en el popup solo cambia el que se va a contratar. */
+export function PlanTallerElegir({ planes, elegido, onElegir, deshabilitado }) {
+  const [abierto, setAbierto] = useState(false);
+  if (planes.length < 2) return null;
+  return (
+    <div className="at-plan-cambio">
+      <button type="button" className="at-plan-boton" disabled={deshabilitado} onClick={() => setAbierto(true)}>Cambiar de plan</button>
+      {abierto && (
+        <PlanPopup titulo="Elige tu plan" ancho onCerrar={() => setAbierto(false)}>
+          <Tarjetas planes={planes} actual={elegido} marca="Plan elegido"
+            onElegir={(p) => { onElegir(p.codigo); setAbierto(false); }} />
+        </PlanPopup>
+      )}
+    </div>
   );
 }
 
 /** Subir o bajar de plan con el plan ya activo. */
 export function PlanTallerCambio({ datos, onCambiado }) {
-  const [ocupado, setOcupado] = useState('');
+  const [abierto, setAbierto] = useState(false);
+  const [elegido, setElegido] = useState(null);
+  const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const planes = datos.planes || [];
   const actual = planes.find((p) => p.codigo === datos.planCodigo);
   const pendiente = planes.find((p) => p.codigo === datos.planPendiente);
   if (!actual || planes.length < 2 || !['PRUEBA', 'ACTIVA'].includes(datos.estadoSuscripcion)) return null;
 
-  const cambiar = async (p, pregunta) => {
-    if (pregunta && !window.confirm(pregunta)) return;
-    setOcupado(p.codigo);
+  const cerrar = () => { setAbierto(false); setElegido(null); setError(''); };
+
+  const cambiar = async (p) => {
+    setOcupado(true);
     setError('');
     try {
       await cambiarPlanTallerApi({ planCodigo: p.codigo, cargoHoy: p.cobroHoy });
+      cerrar();
       await onCambiado();
     } catch (err) {
       setError(err?.message || 'No pudimos cambiar tu plan.');
     }
-    setOcupado('');
+    setOcupado(false);
   };
 
-  const pregunta = (p) => (p.sube
-    ? `Subes a ${p.nombre}: hoy se cobran ${montoCLP(p.cobroHoy)} y desde el próximo cobro ${montoCLP(p.mensualidad)} al mes.`
-    : `Bajas a ${p.nombre} (${montoCLP(p.mensualidad)}) desde tu próximo cobro. Lo que pase de ${detalle(p)} dejará de mostrarse.`);
+  const explicacion = elegido && (elegido.sube
+    ? `Hoy se cobran ${montoCLP(elegido.cobroHoy)} y desde el próximo cobro ${montoCLP(elegido.mensualidad)} al mes.`
+    : `Pagas ${montoCLP(elegido.mensualidad)} desde tu próximo cobro. Lo que pase de ${detalle(elegido)} dejará de mostrarse.`);
+  const alerta = error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>;
 
   return (
-    <section className="at-plan-caja">
-      <h2>Cambiar de plan</h2>
+    <div className="at-plan-cambio">
+      <button type="button" className="at-plan-boton" onClick={() => setAbierto(true)}>Cambiar de plan</button>
       {pendiente && (
-        <p role="status">
-          Pasas a {pendiente.nombre} el {fechaLarga(datos.planPendienteDesde)}.{' '}
-          <button type="button" className="at-enlace" disabled={Boolean(ocupado)} onClick={() => cambiar(actual)}>Mantener {actual.nombre}</button>
-        </p>
+        <div className="at-plan-pendiente" role="status">
+          <span>El {fechaLarga(datos.planPendienteDesde)} pasas al plan {pendiente.nombre}.</span>
+          <button type="button" disabled={ocupado} onClick={() => cambiar(actual)}>
+            {ocupado && <Loader2 size={16} className="spin" />} Mantener {actual.nombre}
+          </button>
+        </div>
       )}
-      <dl className="at-plan-datos">
-        {planes.filter((p) => p.codigo !== actual.codigo && p.codigo !== datos.planPendiente).map((p) => (
-          <div key={p.codigo}>
-            <dt>{p.nombre} · {montoCLP(p.mensualidad)}<br /><small>{detalle(p)}</small></dt>
-            <dd>
-              <button type="button" className="at-enlace" disabled={Boolean(ocupado)} onClick={() => cambiar(p, pregunta(p))}>
-                {ocupado === p.codigo ? 'Cambiando…' : p.sube ? 'Subir' : 'Bajar'}
+      {!abierto && alerta}
+      {abierto && (
+        <PlanPopup
+          titulo={elegido ? `${elegido.sube ? 'Subir' : 'Bajar'} al plan ${elegido.nombre}` : 'Elige tu plan'}
+          ancho={!elegido}
+          bloqueado={ocupado}
+          onCerrar={cerrar}
+          pie={elegido && (
+            <>
+              <button type="button" className="btn-auth-secondary" disabled={ocupado} onClick={() => setElegido(null)}>Volver</button>
+              <button type="button" className="btn-auth-primary" disabled={ocupado} onClick={() => cambiar(elegido)}>
+                {ocupado && <Loader2 size={16} className="spin" />} {elegido.sube && elegido.cobroHoy > 0 ? `Pagar ${montoCLP(elegido.cobroHoy)}` : 'Confirmar'}
               </button>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-    </section>
+            </>
+          )}
+        >
+          {elegido
+            ? <p className="at-plan-explica">{explicacion}</p>
+            : <Tarjetas planes={planes} actual={actual.codigo} marca="Tu plan" programado={pendiente?.codigo} onElegir={setElegido} />}
+          {alerta}
+        </PlanPopup>
+      )}
+    </div>
   );
 }
