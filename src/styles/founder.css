@@ -687,7 +687,9 @@
 .repuestop-about-page .founder-reg-checklist svg { color: #1aa15c; margin-top: 1px; }
 
 /* Documentos */
-.repuestop-about-page .founder-reg-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.repuestop-about-page .founder-reg-docs { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px; margin-bottom: 18px; }
+.repuestop-about-page .founder-reg-docs > .founder-file { display: flex; flex-direction: column; }
+.repuestop-about-page .founder-reg-docs .founder-file-drop { flex: 1; }
 .repuestop-about-page .founder-file-drop { width: 100%; display: flex; align-items: center; gap: 12px; border: 1.5px dashed var(--about-line); background: var(--bg-page); border-radius: 14px; padding: 14px; text-align: left; cursor: pointer; transition: border-color .2s, background .2s; }
 .repuestop-about-page .founder-file-drop:hover { border-color: var(--about-blue); background: #f5f9ff; }
 .repuestop-about-page .founder-file.has-file .founder-file-drop { border-style: solid; border-color: #cfe6d6; background: #f4fbf6; }

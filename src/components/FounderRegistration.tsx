@@ -1593,10 +1593,15 @@ function DocumentsUpload({ session, notice, onDone }: { session: Session; notice
 
       {error && <div className="founder-reg-alert">{error}</div>}
 
-      {/* Habilitado aunque falte algo: al presionarlo dice que falta (antes no respondia). */}
-      <button className="button founder-reg-submit" onClick={submit} disabled={uploading}>
+      {/* Solo se habilita con los documentos obligatorios y la declaración de IVA; mientras tanto dice qué falta. */}
+      <button className="button founder-reg-submit" onClick={submit} disabled={uploading || !requiredReady}>
         {uploading ? 'Enviando documentos...' : <>Enviar documentos <ArrowRight size={18} /></>}
       </button>
+      {!requiredReady && !uploading && (
+        <p className="founder-reg-hint-error">
+          Falta: {[...docsFaltantes.map((d) => d.label), ...(faltaIva ? ['la declaración de IVA'] : [])].join(', ')}.
+        </p>
+      )}
     </div>
   );
 }
