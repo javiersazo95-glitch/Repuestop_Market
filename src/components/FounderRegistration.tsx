@@ -1576,7 +1576,7 @@ function DocumentsUpload({ session, notice, onDone }: { session: Session; notice
         <div className="founder-reg-terms">
           <input id="declaraContribuyenteIva" type="checkbox" checked={declaraIva}
             onChange={(e) => { setDeclaraIva(e.target.checked); setError(''); }} />
-          <label htmlFor="declaraContribuyenteIva">{DECLARACION_IVA_TEXTO}</label>
+          <label htmlFor="declaraContribuyenteIva">{DECLARACION_IVA_TEXTO} <i className="founder-req">*</i></label>
         </div>
       )}
       {mostrarFaltantes && faltaIva && (
@@ -1593,18 +1593,10 @@ function DocumentsUpload({ session, notice, onDone }: { session: Session; notice
 
       {error && <div className="founder-reg-alert">{error}</div>}
 
-      {/* Solo se habilita con los documentos obligatorios y la declaración de IVA; mientras tanto dice qué falta. */}
+      {/* Solo se habilita con los documentos obligatorios y la declaración de IVA; los obligatorios llevan asterisco. */}
       <button className="button founder-reg-submit" onClick={submit} disabled={uploading || !requiredReady}>
         {uploading ? 'Enviando documentos...' : <>Enviar documentos <ArrowRight size={18} /></>}
       </button>
-      {/* Espacio fijo: el aviso aparece y desaparece sin cambiar el alto de la tarjeta. */}
-      <div className="founder-reg-faltante" aria-live="polite">
-        {!requiredReady && !uploading && (
-          <p className="founder-reg-hint-error">
-            Falta: {[...docsFaltantes.map((d) => d.label), ...(faltaIva ? ['la declaración de IVA'] : [])].join(', ')}.
-          </p>
-        )}
-      </div>
     </div>
   );
 }
