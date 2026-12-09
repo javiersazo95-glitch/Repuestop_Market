@@ -427,7 +427,7 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
     <Wrapper {...wrapperProps}>
       {pasoPlan && (
         <PlanPopup titulo="Último paso: elige tu plan" ancho onCerrar={cerrarPasoPlan}>
-          <ElegirPlanPaso perfil="TALLER" onListo={cerrarPasoPlan} />
+          <ElegirPlanPaso perfil="TALLER" saltarSiElegido onListo={cerrarPasoPlan} />
         </PlanPopup>
       )}
       {!embedded && (

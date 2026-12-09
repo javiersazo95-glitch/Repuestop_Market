@@ -723,7 +723,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
               {activePhase === 2 && session && (
                 <div className="founder-reg-card">
                   <h2>Elige tu plan</h2>
-                  <ElegirPlanPaso perfil="TIENDA" sellerId={session.sellerId} onListo={() => setActivePhase(3)} />
+                  <ElegirPlanPaso perfil="TIENDA" sellerId={session.sellerId} saltarSiElegido onListo={() => setActivePhase(3)} />
                 </div>
               )}
 

@@ -11,7 +11,6 @@ export function beneficiosDelPlan(beneficios, { sinTope = false } = {}) {
   const b = beneficios;
   const lista = [];
   const listo = (cumple, texto) => { if (cumple) lista.push({ texto, pronto: false }); };
-  const pronto = (cumple, texto) => { if (cumple) lista.push({ texto, pronto: true }); };
 
   // Las tiendas que ya existían conservan lo que tienen: el tope de productos del plan no se les aplica.
   listo(sinTope, 'Tus productos, sin tope nuevo');
@@ -32,8 +31,23 @@ export function beneficiosDelPlan(beneficios, { sinTope = false } = {}) {
   listo(numero(b['marketing.reels_mes']) > 0, cuantos(numero(b['marketing.reels_mes']), 'reel al mes', 'reels al mes'));
   listo(si(b['publicidad.pagada']), 'Publicidad pagada');
   listo(si(b['atencion.prioritaria']), 'Atención prioritaria');
-  pronto(si(b['inventario.conectado']), 'Inventario conectado');
+  listo(si(b['inventario.conectado']), 'Inventario conectado por API');
   return lista;
+}
+
+/**
+ * Rebaja de lanzamiento de un plan, o null. Puede venir como descuento o, en las tiendas, como meses sin
+ * mensualidad: en esos meses solo se paga la diferencia con el plan más barato (el Básico).
+ */
+export function lanzamientoDe(plan, planes) {
+  const mensualidad = numero(plan?.mensualidad);
+  if (numero(plan?.lanzamiento?.monto) > 0) {
+    const { monto, meses, cupo } = plan.lanzamiento;
+    return { descuento: Math.min(numero(monto), mensualidad), meses: numero(meses), cupo: numero(cupo) };
+  }
+  if (plan?.perfil !== 'TIENDA' || !numero(plan.mesesGratis)) return null;
+  const base = Math.min(...planes.filter((p) => p.perfil === 'TIENDA').map((p) => numero(p.mensualidad)));
+  return { descuento: Math.min(base, mensualidad), meses: numero(plan.mesesGratis), cupo: numero(plan.cupoMesesGratis) };
 }
 
 /** Lo mismo para un plan de taller. Todo lo que lista ya está construido. */

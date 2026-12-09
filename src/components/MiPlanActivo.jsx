@@ -6,6 +6,7 @@ import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../utils/activ
 import MiPlanBaja from './MiPlanBaja';
 import MiPlanCambio from './MiPlanCambio';
 import MiPlanHistorial from './MiPlanHistorial';
+import MiPlanIntegracion from './MiPlanIntegracion';
 import PlanFranja, { PlanEstado } from './PlanFranja';
 import VisitasTienda from './VisitasTienda';
 import { getPlanesPublicosApi } from '../services/api';
@@ -87,6 +88,8 @@ export default function MiPlanActivo({
         {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
 
         <VisitasTienda sellerId={sellerId} />
+
+        {catalogo?.beneficios?.['inventario.conectado'] === 'SI' && <MiPlanIntegracion sellerId={sellerId} />}
 
         <PlanFranja
           datos={[

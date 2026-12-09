@@ -21878,3 +21878,14 @@ input.has-success {
 .quote-ws-stock-banner-chevron { flex: 0 0 auto; color: #d97706; transition: transform .18s ease; transform: rotate(180deg); }
 .quote-ws-stock-banner.is-collapsed { padding-top: 8px; padding-bottom: 8px; align-items: center; }
 .quote-ws-stock-banner.is-collapsed .quote-ws-stock-banner-chevron { transform: rotate(0deg); }
+
+/* Botón «Planes» del menú: mismo azul que «Categorías». */
+.light-market-header .primary-nav-inner > button.nav-item-plans,
+.primary-nav-inner > button.nav-item-plans {
+  margin-left: 10px; border-radius: 12px; color: #fff; font-weight: 800;
+  background: linear-gradient(135deg, #1672ff 0%, #0754d6 100%);
+  box-shadow: 0 10px 20px -8px rgba(8, 84, 214, .6);
+}
+.light-market-header .primary-nav-inner > button.nav-item-plans svg,
+.primary-nav-inner > button.nav-item-plans svg { color: #fff; }
+.light-market-header .primary-nav-inner > button.nav-item-plans::after { display: none; }

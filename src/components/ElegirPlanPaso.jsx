@@ -3,14 +3,15 @@ import { Check, Loader2 } from 'lucide-react';
 import { elegirPlanTiendaApi, getActivacionTiendaApi, getPlanesPublicosApi } from '../services/api';
 import { elegirPlanTallerApi } from '../services/workshopApi';
 import { montoCLP } from '../utils/activacionTienda';
-import { beneficiosDelPlan, beneficiosDelPlanTaller } from '../utils/planBeneficios';
+import { beneficiosDelPlan, beneficiosDelPlanTaller, lanzamientoDe } from '../utils/planBeneficios';
 import '../styles/activar-tienda.css';
 
-/** Lo que se paga al comienzo si el plan de taller trae descuento de lanzamiento. */
-function precioLanzamiento({ lanzamiento, mensualidad }) {
-  if (!lanzamiento?.monto) return null;
-  const queda = Math.max(0, mensualidad - lanzamiento.monto);
-  const plazo = lanzamiento.meses > 1 ? `Primeros ${lanzamiento.meses} meses` : 'Primer mes';
+/** Lo que se paga al comienzo si el plan trae rebaja de lanzamiento. */
+function precioLanzamiento(plan, planes) {
+  const l = lanzamientoDe(plan, planes);
+  if (!l) return null;
+  const queda = Math.max(0, plan.mensualidad - l.descuento);
+  const plazo = l.meses > 1 ? `Primeros ${l.meses} meses` : 'Primer mes';
   return `${plazo}: ${queda ? montoCLP(queda) : 'gratis'}`;
 }
 
@@ -18,7 +19,7 @@ function precioLanzamiento({ lanzamiento, mensualidad }) {
  * Paso del registro, después de los documentos: dejar elegido el plan. No cobra ni pide tarjeta; se activa
  * cuando la cuenta queda aprobada. Si no hay planes que elegir, sigue de largo.
  */
-export default function ElegirPlanPaso({ perfil, sellerId, actualCodigo, onListo }) {
+export default function ElegirPlanPaso({ perfil, sellerId, actualCodigo, saltarSiElegido = false, onListo }) {
   const [planes, setPlanes] = useState(null);
   const [actual, setActual] = useState(null);
   const [ocupado, setOcupado] = useState('');
@@ -35,12 +36,21 @@ export default function ElegirPlanPaso({ perfil, sellerId, actualCodigo, onListo
         const lista = (Array.isArray(publicos) ? publicos : []).filter((p) => p.perfil === perfil && p.disponible)
           .sort((a, b) => a.mensualidad - b.mensualidad);
         if (!lista.length || (tienda && !activacion?.pendienteActivacion)) { listo.current(); return; }
-        setActual(activacion?.plan?.codigo || actualCodigo || null);
-        setPlanes(lista);
+        const llave = tienda ? 'rt_plan_elegido' : 'rt_plan_taller';
+        const elegidoAntes = window.sessionStorage.getItem(llave);
+        const mostrar = (marcado) => { setActual(marcado); setPlanes(lista); };
+        // En el registro, quien ya eligió su plan en la página de planes no elige de nuevo (puede cambiarlo después).
+        if (saltarSiElegido && lista.some((p) => p.codigo === elegidoAntes)) {
+          (tienda ? elegirPlanTiendaApi(sellerId, elegidoAntes) : elegirPlanTallerApi(elegidoAntes))
+            .then(() => { window.sessionStorage.removeItem(llave); if (vivo) listo.current(elegidoAntes); })
+            .catch(() => { if (vivo) mostrar(elegidoAntes); });
+          return;
+        }
+        mostrar(activacion?.plan?.codigo || actualCodigo || elegidoAntes);
       })
       .catch(() => { if (vivo) listo.current(); });
     return () => { vivo = false; };
-  }, [perfil, sellerId, actualCodigo]);
+  }, [perfil, sellerId, actualCodigo, saltarSiElegido]);
 
   const elegir = async (codigo) => {
     setOcupado(codigo);
@@ -57,11 +67,12 @@ export default function ElegirPlanPaso({ perfil, sellerId, actualCodigo, onListo
 
   if (!planes) return <p className="at-plan-vacio"><Loader2 size={18} className="spin" /> Cargando planes…</p>;
 
-  const cupo = perfil === 'TALLER' ? planes.find((p) => p.lanzamiento?.monto)?.lanzamiento.cupo : null;
+  const cupo = planes.map((p) => lanzamientoDe(p, planes)).find(Boolean)?.cupo;
+  const quienes = perfil === 'TIENDA' ? 'las primeras ' + cupo + ' tiendas de cada plan' : 'los primeros ' + cupo + ' talleres';
 
   return (
     <div className="at-activar at-paso-plan">
-      <p className="at-paso-nota"><strong>Hoy no pagas nada.</strong> Activas el plan cuando aprobemos tus documentos.{cupo ? ` Descuento de lanzamiento para los primeros ${cupo} talleres.` : ''}</p>
+      <p className="at-paso-nota"><strong>Hoy no pagas nada.</strong> Activas el plan cuando aprobemos tus documentos.{cupo ? ` Descuento de lanzamiento para ${quienes}.` : ''}</p>
       <div className="at-planes">
         {planes.map((p) => {
           const incluye = perfil === 'TIENDA'
@@ -71,7 +82,7 @@ export default function ElegirPlanPaso({ perfil, sellerId, actualCodigo, onListo
             <section key={p.codigo} className={`at-planes-tarjeta${p.codigo === actual ? ' actual' : ''}`} aria-label={`Plan ${p.nombre}`}>
               <h3>{p.nombre}</h3>
               <p className="at-planes-precio"><strong>{montoCLP(p.mensualidad)}</strong> al mes</p>
-              {perfil === 'TALLER' && precioLanzamiento(p) && <p className="at-planes-lanzamiento">{precioLanzamiento(p)}</p>}
+              {precioLanzamiento(p, planes) && <p className="at-planes-lanzamiento">{precioLanzamiento(p, planes)}</p>}
               <ul>
                 {incluye.map((texto) => <li key={texto}><Check size={14} aria-hidden="true" /><span>{texto}</span></li>)}
               </ul>

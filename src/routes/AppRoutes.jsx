@@ -24,6 +24,7 @@ const TermsPage = lazy(() => import('../pages/TermsPage'));
 const PrivacyPage = lazy(() => import('../pages/PrivacyPage'));
 const AboutPage = lazy(() => import('../pages/AboutPage'));
 const BeneficiosPage = lazy(() => import('../pages/BeneficiosPage'));
+const DesarrolladoresPage = lazy(() => import('../pages/DesarrolladoresPage'));
 const BeneficiosTiendasPage = lazy(() => import('../pages/BeneficiosTiendasPage'));
 const BeneficiosTalleresPage = lazy(() => import('../pages/BeneficiosTalleresPage'));
 const PlateSearchPage = lazy(() => import('../pages/PlateSearchPage'));
@@ -84,6 +85,7 @@ export default function AppRoutes() {
               <Route path={ROUTES.referral} element={<ReferralLandingPage />} />
               <Route path={ROUTES.about} element={<AboutPage />} />
               <Route path={ROUTES.benefits} element={<BeneficiosPage />} />
+              <Route path={ROUTES.developers} element={<DesarrolladoresPage />} />
               <Route path={ROUTES.benefitsStores} element={<BeneficiosTiendasPage />} />
               <Route path={ROUTES.benefitsWorkshops} element={<BeneficiosTalleresPage />} />
               {/* El carrito es público: un invitado tiene que poder revisarlo antes de

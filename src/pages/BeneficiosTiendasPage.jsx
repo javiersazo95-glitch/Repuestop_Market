@@ -13,6 +13,7 @@ export default function BeneficiosTiendasPage() {
     <BeneficiosPerfil
       perfil={PERFILES.tiendas}
       onCta={() => navigate(ROUTES.sellerRegister)}
+      onElegir={(plan) => navigate(`${ROUTES.sellerRegister}?plan=${plan}`)}
     />
   );
 }

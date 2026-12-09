@@ -1599,6 +1599,17 @@ export async function elegirPlanTiendaApi(sellerId, planCodigo) {
   });
 }
 
+/** Clave de la API de integracion de la tienda (plan Avanzado). */
+export async function getClaveApiTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/integracion/clave`, { method: 'GET' });
+}
+export async function crearClaveApiTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/integracion/clave`, { method: 'POST' });
+}
+export async function revocarClaveApiTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/integracion/clave`, { method: 'DELETE' });
+}
+
 /** Planes que se muestran al publico (precio, lanzamiento y si hoy se venden). */
 export async function getPlanesPublicosApi() {
   return fetchApi('/config/planes', { method: 'GET' });

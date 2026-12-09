@@ -53,6 +53,7 @@ export const ROUTES = {
   benefits: '/beneficios',
   benefitsStores: '/beneficios/tiendas',
   benefitsWorkshops: '/beneficios/talleres',
+  developers: '/desarrolladores',
   // Activacion de la tienda con pago: aqui vuelve Flow (`?resultado=`) y a aqui lleva el correo de aprobacion.
   activateStore: '/activar-tienda',
   // Confirmacion de la baja del plan (publica: la sesion ya se cerro).
