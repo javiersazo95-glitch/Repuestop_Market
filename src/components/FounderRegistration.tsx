@@ -1597,11 +1597,14 @@ function DocumentsUpload({ session, notice, onDone }: { session: Session; notice
       <button className="button founder-reg-submit" onClick={submit} disabled={uploading || !requiredReady}>
         {uploading ? 'Enviando documentos...' : <>Enviar documentos <ArrowRight size={18} /></>}
       </button>
-      {!requiredReady && !uploading && (
-        <p className="founder-reg-hint-error">
-          Falta: {[...docsFaltantes.map((d) => d.label), ...(faltaIva ? ['la declaración de IVA'] : [])].join(', ')}.
-        </p>
-      )}
+      {/* Espacio fijo: el aviso aparece y desaparece sin cambiar el alto de la tarjeta. */}
+      <div className="founder-reg-faltante" aria-live="polite">
+        {!requiredReady && !uploading && (
+          <p className="founder-reg-hint-error">
+            Falta: {[...docsFaltantes.map((d) => d.label), ...(faltaIva ? ['la declaración de IVA'] : [])].join(', ')}.
+          </p>
+        )}
+      </div>
     </div>
   );
 }
