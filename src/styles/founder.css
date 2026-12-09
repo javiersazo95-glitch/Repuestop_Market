@@ -670,6 +670,12 @@
 .repuestop-about-page .founder-reg-hint-ok { color: #157a45; font-size: .8rem; margin: 4px 0 0; }
 
 .repuestop-about-page .founder-reg-submit { margin-top: 22px; width: 100%; min-height: 52px; font-size: 1rem; cursor: pointer; }
+.repuestop-about-page .founder-reg-submit:disabled { background: #cbd5e1; border-color: #cbd5e1; color: #64748b; box-shadow: none; cursor: not-allowed; opacity: 1; }
+/* Fase de documentos: la tarjeta de fases mide lo mismo que la de documentos. */
+@media (min-width: 901px) {
+  .repuestop-about-page .founder-reg-shell--igual { align-items: stretch; }
+  .repuestop-about-page .founder-reg-shell--igual .founder-reg-aside { position: static; }
+}
 .repuestop-about-page .founder-reg-centered .founder-reg-submit { max-width: 360px; }
 
 /* Verificación código */
