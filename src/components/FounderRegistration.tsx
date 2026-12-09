@@ -645,7 +645,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
         </button>
       </header>
 
-      <div className={`founder-reg-shell${activePhase === 1 && session ? ' founder-reg-shell--igual' : ''}`}>
+      <div className={`founder-reg-shell${activePhase === 1 && session ? ' founder-reg-shell--igual' : ''}${activePhase === 2 && session ? ' founder-reg-shell--planes' : ''}`}>
         {/* ---------------- columna izquierda: contexto + timeline ---------------- */}
         <aside className="founder-reg-aside">
           <span className="founder-reg-ribbon"><Sparkles size={13} /> Postulación tienda fundadora</span>
