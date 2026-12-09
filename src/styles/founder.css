@@ -671,6 +671,9 @@
 
 .repuestop-about-page .founder-reg-submit { margin-top: 22px; width: 100%; min-height: 52px; font-size: 1rem; cursor: pointer; }
 .repuestop-about-page .founder-reg-submit:disabled { background: #cbd5e1; border-color: #cbd5e1; color: #64748b; box-shadow: none; cursor: not-allowed; opacity: 1; }
+.repuestop-about-page .founder-reg-plan-franja { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: #eaf2ff; color: #0052cc; font-size: .88rem; }
+.repuestop-about-page .founder-reg-plan-franja span { display: inline-flex; align-items: center; gap: 6px; }
+.repuestop-about-page .founder-reg-plan-franja button { background: transparent; border: 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
 /* Fase «Tu plan»: tarjeta de fases simplificada y los tres planes en una fila. */
 .repuestop-about-page .founder-reg-shell--planes .founder-reg-lead,
 .repuestop-about-page .founder-reg-shell--planes .founder-timeline-body span { display: none; }

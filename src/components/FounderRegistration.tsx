@@ -18,7 +18,9 @@ import { CreditCard,
   UserRound, Store, ClipboardCheck, ShieldCheck, MailCheck, Sparkles, PartyPopper, X,
   RotateCcw, Search, KeyRound, AlertTriangle, Mail, RefreshCw, Boxes, House,
 } from 'lucide-react';
-import ElegirPlanPaso from './ElegirPlanPaso';
+import ElegirPlanRegistro from './ElegirPlanRegistro';
+import { getPlanesPublicosApi } from '../services/api';
+import { montoCLP } from '../utils/activacionTienda';
 import {
   registerSeller, validateReferral, verifyRegistrationCode, resendRegistrationCode,
   fetchPaises, fetchRegiones, fetchComunas,
@@ -33,8 +35,6 @@ import {
 // acepto, y con dos fuentes la constancia apunta a un documento que no es el que se mostro.
 import { VENDEDOR_TERMS, PRIVACIDAD_POLICY, LEGAL_VERSION_CODE, DECLARACION_IVA_TEXTO } from '../data/legalTexts';
 import SocialLinksFields from './SocialLinksFields';
-import { conPlan } from '../utils/textoTarifas';
-import { usePlanComercial } from '../hooks/usePlanComercial';
 import {
   EMPTY_SOCIAL_LINKS,
   socialLinksFromVerification,
@@ -61,10 +61,11 @@ const GIRO_OPTIONS = [
   'Venta de vehículos motorizados',
 ];
 
+// Fases: 0 plan, 1 registro, 2 documentos, 3 validación, 4 aprobación. El plan se elige primero y viaja con el registro.
 const PHASES = [
+  { icon: <CreditCard />, title: 'Tu plan', text: 'Eliges el plan; hoy no pagas.' },
   { icon: <UserRound />, title: 'Registro', text: 'Crea tu cuenta de tienda fundadora.' },
   { icon: <Store />, title: 'Documentos', text: 'Sube los documentos de tu tienda.' },
-  { icon: <CreditCard />, title: 'Tu plan', text: 'Eliges el plan; hoy no pagas.' },
   { icon: <ClipboardCheck />, title: 'Validación', text: 'Nuestro equipo revisa tu tienda.' },
   { icon: <PartyPopper />, title: 'Aprobación', text: 'Activas tu plan y empiezas a vender.' },
 ];
@@ -83,10 +84,10 @@ type Session = { sellerId: string; token: string; storeName: string; founder: bo
 
 /** Decide en qué fase de la línea de tiempo debe caer un vendedor que retoma su postulación. */
 function phaseForVerification(v: VerificacionResponse | null): number {
-  if (!v) return 1; // sin documentos subidos todavía
+  if (!v) return 2; // sin documentos subidos todavía
   const status = (v.reviewStatus || '').toUpperCase();
   if (status === 'APPROVED') return 4;
-  if (status === 'REJECTED' || status === 'NEEDS_CORRECTION') return 1; // vuelve a subir documentos
+  if (status === 'REJECTED' || status === 'NEEDS_CORRECTION') return 2; // vuelve a subir documentos
   return 3; // PENDING (o vacío pero ya enviado) -> en validación
 }
 
@@ -201,7 +202,10 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
   const { adoptSession } = useAuth() as unknown as {
     adoptSession: (authResponse: unknown, preferredRole?: string) => unknown;
   };
-  const [activePhase, setActivePhase] = useState(0);
+  // Plan que dejó elegido en la página de planes (`?plan=`) o en la fase 1: con él se salta directo al registro.
+  const [planElegido, setPlanElegido] = useState<string>(leerPlanElegido);
+  const [planes, setPlanes] = useState<any[]>([]);
+  const [activePhase, setActivePhase] = useState(() => (leerPlanElegido() ? 1 : 0));
   // El horario de atencion de la tienda. `SellerRegistrationPayload` ya tenia
   // `hours?` y el backend lo persiste en `Proveedor.hours`, pero la web nunca lo
   // llenaba: una tienda registrada aca quedaba sin horario, mientras que la
@@ -292,6 +296,36 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
 
   // Sesión creada
   const [session, setSession] = useState<Session | null>(null);
+
+  // Planes de tienda a la venta; con ellos se valida el plan que traía elegido de la página de planes.
+  useEffect(() => {
+    let vivo = true;
+    getPlanesPublicosApi()
+      .then((r: any) => {
+        if (!vivo) return;
+        const lista = (Array.isArray(r) ? r : [])
+          .filter((p: any) => p.perfil === 'TIENDA' && p.disponible)
+          .sort((x: any, y: any) => x.mensualidad - y.mensualidad);
+        setPlanes(lista);
+        // Sin planes a la venta no hay nada que elegir: se sigue al registro y el servidor asigna el de siempre.
+        if (!lista.length) setActivePhase((fase) => (fase === 0 ? 1 : fase));
+        setPlanElegido((actual) => {
+          if (actual && !lista.some((p: any) => p.codigo === actual)) {
+            try { window.sessionStorage.removeItem('rt_plan_elegido'); } catch { /* sin sesión de navegador */ }
+            return '';
+          }
+          return actual;
+        });
+      })
+      .catch(() => { if (vivo) setActivePhase((fase) => (fase === 0 ? 1 : fase)); });
+    return () => { vivo = false; };
+  }, []);
+
+  // Si el plan que traía ya no se vende, vuelve a la fase de elegir (siempre que aún no haya creado la cuenta).
+  useEffect(() => {
+    if (planes.length && !planElegido && activePhase === 1 && !session && !pendingEmail) setActivePhase(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planes, planElegido]);
   const [phaseNotice, setPhaseNotice] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<string | null>(null);
   // true solo cuando la verificación ya fue APPROVED de verdad (no la fase 3 informativa antes de aprobar).
@@ -350,7 +384,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
   // Viene del modal de acceso: entro con Google, el correo no tenia cuenta y eligio "Tienda". Se
   // retoma con ese mismo perfil, como si hubiera usado el boton de Google de este paso (404).
   useEffect(() => {
-    if (activePhase !== 0 || pendingEmail) return;
+    if (pendingEmail) return;
     const profile = tomarGoogleParaTienda();
     if (!profile) return;
     setGoogle(profile);
@@ -559,6 +593,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
         minimoDespacho: minimoDespacho.valor ?? undefined,
         vendeUsados: form.sellsUsed === 'si',
         specialistBrandIds: specialistBrands.length ? specialistBrands.map((b) => b.id) : undefined,
+        planCodigo: planElegido || undefined,
         acceptsTerms: true,
         termsVersion: LEGAL_VERSION_CODE,
         origin: 'SITIO_WEB',
@@ -574,6 +609,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
 
       const result = await registerSeller(payload);
       clearStoredCaptadorReferral();
+      window.sessionStorage.removeItem('rt_plan_elegido');
       if (isPendingVerification(result)) {
         setPendingEmail(result.email);
       } else {
@@ -585,7 +621,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
           founder: result.founder,
         });
         setAlreadyApproved(false);
-        setActivePhase(1);
+        setActivePhase(2);
       }
     } catch (err: any) {
       if (err instanceof ApiError && err.status === 409) {
@@ -616,7 +652,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
       });
       setPendingEmail(null);
       setAlreadyApproved(false);
-      setActivePhase(1);
+      setActivePhase(2);
     } catch (err: any) {
       setFormError(err?.message || 'El código no es válido o expiró.');
     } finally {
@@ -645,7 +681,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
         </button>
       </header>
 
-      <div className={`founder-reg-shell${activePhase === 1 && session ? ' founder-reg-shell--igual' : ''}${activePhase === 2 && session ? ' founder-reg-shell--planes' : ''}`}>
+      <div className={`founder-reg-shell${activePhase === 2 && session ? ' founder-reg-shell--igual' : ''}${activePhase === 0 ? ' founder-reg-shell--planes' : ''}`}>
         {/* ---------------- columna izquierda: contexto + timeline ---------------- */}
         <aside className="founder-reg-aside">
           <span className="founder-reg-ribbon"><Sparkles size={13} /> Postulación tienda fundadora</span>
@@ -656,7 +692,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
           </p>
           <Timeline activePhase={activePhase} />
 
-          {activePhase === 0 && !blocked && (
+          {activePhase <= 1 && !blocked && (
             <button type="button" className="founder-reg-resume-link" onClick={() => setShowResume(true)}>
               <span className="founder-reg-resume-link-icon"><RotateCcw size={16} /></span>
               <span className="founder-reg-resume-link-text">
@@ -679,7 +715,23 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
             />
           ) : (
             <>
-              {activePhase === 0 && !pendingEmail && (
+              {activePhase === 0 && (
+                <ElegirPlanRegistro
+                  planes={planes}
+                  elegido={planElegido}
+                  onElegir={(codigo: string) => {
+                    window.sessionStorage.setItem('rt_plan_elegido', codigo);
+                    setPlanElegido(codigo);
+                    setActivePhase(1);
+                  }}
+                />
+              )}
+
+              {activePhase === 1 && !pendingEmail && (
+                <PlanElegidoFranja plan={planes.find((p) => p.codigo === planElegido)} onCambiar={() => setActivePhase(0)} />
+              )}
+
+              {activePhase === 1 && !pendingEmail && (
                 <RegistrationForm
                   form={form} errors={visibleErrors} update={update} touch={touch}
                   isFormValid={isFormValid} pendingSummary={resumenPendiente}
@@ -703,7 +755,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
                 />
               )}
 
-              {activePhase === 0 && pendingEmail && (
+              {activePhase === 1 && pendingEmail && (
                 <VerifyCode
                   email={pendingEmail} code={code} setCode={setCode}
                   verifying={verifying} formError={formError} resent={resent}
@@ -712,19 +764,12 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
                 />
               )}
 
-              {activePhase === 1 && session && (
+              {activePhase === 2 && session && (
                 <DocumentsUpload
                   session={session}
                   notice={phaseNotice}
-                  onDone={() => { setPhaseNotice(null); setActivePhase(2); }}
+                  onDone={() => { setPhaseNotice(null); setActivePhase(3); }}
                 />
-              )}
-
-              {activePhase === 2 && session && (
-                <div className="founder-reg-card">
-                  <h2>Elige tu plan</h2>
-                  <ElegirPlanPaso perfil="TIENDA" sellerId={session.sellerId} saltarSiElegido onListo={() => setActivePhase(3)} />
-                </div>
               )}
 
               {activePhase === 3 && (
@@ -752,6 +797,22 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
 /* ==================================================================== *
  * Timeline
  * ==================================================================== */
+/** Plan que quedó elegido en esta pestaña (lo guarda la página de planes o la fase 1). */
+function leerPlanElegido(): string {
+  try { return window.sessionStorage.getItem('rt_plan_elegido') || ''; } catch { return ''; }
+}
+
+/** Franja de la fase de registro: el plan ya elegido y cómo cambiarlo. */
+function PlanElegidoFranja({ plan, onCambiar }: { plan?: { nombre: string; mensualidad: number }; onCambiar: () => void }) {
+  if (!plan) return null;
+  return (
+    <div className="founder-reg-plan-franja">
+      <span><Check size={16} /> Plan elegido: <strong>{plan.nombre}</strong> · {montoCLP(plan.mensualidad)} al mes</span>
+      <button type="button" onClick={onCambiar}>Cambiar</button>
+    </div>
+  );
+}
+
 function Timeline({ activePhase }: { activePhase: number }) {
   return (
     <ol className="founder-timeline">
@@ -818,7 +879,6 @@ type RegFormProps = {
 };
 
 function RegistrationForm(p: RegFormProps) {
-  const plan = usePlanComercial(); // con el plan encendido el registro dice cuanto cuesta
   const { form, errors, update, touch, referralStatus, referralAlias, onReferralBlur } = p;
   // Mensaje verde cuando el campo quedó bien, como en el registro del comprador.
   const ok = (key: keyof FormState, message: string) =>
@@ -1055,13 +1115,6 @@ function RegistrationForm(p: RegFormProps) {
           onBrandsChange={p.onSpecialistBrandsChange}
         />
       </Field>
-
-      {/* El costo se lee junto a la aceptacion, antes de crear la cuenta. */}
-      {plan && (
-        <p className="founder-reg-plan">
-          {conPlan('Plan de tu tienda: implementación de {implementacion} una sola vez y {mensualidad} al mes, con IVA incluido. Las primeras {cupo} tiendas no pagan la mensualidad durante {meses} meses. Pagas al activar, cuando tu tienda esté aprobada.', plan)}
-        </p>
-      )}
 
       <div className="founder-reg-terms">
         <input id="acceptsTerms" type="checkbox" checked={form.acceptsTerms}

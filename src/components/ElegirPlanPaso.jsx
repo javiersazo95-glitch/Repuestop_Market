@@ -7,7 +7,7 @@ import { beneficiosDelPlan, beneficiosDelPlanTaller, lanzamientoDe } from '../ut
 import '../styles/activar-tienda.css';
 
 /** Lo que se paga al comienzo si el plan trae rebaja de lanzamiento. */
-function precioLanzamiento(plan, planes) {
+export function precioLanzamiento(plan, planes) {
   const l = lanzamientoDe(plan, planes);
   if (!l) return null;
   const queda = Math.max(0, plan.mensualidad - l.descuento);

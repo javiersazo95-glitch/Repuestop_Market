@@ -32,6 +32,8 @@ export type SellerRegistrationPayload = {
   /** La tienda declara si vende repuestos usados o reacondicionados (23-nov). */
   vendeUsados?: boolean;
   specialistBrandIds?: number[];
+  /** Plan de tienda elegido en la fase 1; sin él el servidor asigna el primero que se vende. */
+  planCodigo?: string;
   referral?: string;
   referralChannel?: 'CASA_REPUESTOS';
   acceptsTerms: boolean;
