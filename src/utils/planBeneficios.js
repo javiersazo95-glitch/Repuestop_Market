@@ -72,3 +72,52 @@ export function beneficiosDelPlanTaller(beneficios) {
     si(b['atencion.prioritaria']) && 'Atención prioritaria',
   ].filter(Boolean);
 }
+
+/**
+ * Lo que un plan de tienda suma sobre el anterior, en lenguaje de venta, para la fase de elegir plan del registro.
+ * Sin `anterior` es el plan de entrada y lista todo lo suyo. `valorTop` es lo que vale un producto Top en pesos.
+ */
+export function beneficiosParaRegistro(beneficios, anterior, valorTop = 0) {
+  if (!beneficios) return [];
+  const b = beneficios;
+  const a = anterior || {};
+  const crece = (clave) => numero(b[clave]) > numero(a[clave]);
+  const nuevo = (clave) => si(b[clave]) && !si(a[clave]);
+  const lista = [];
+
+  if (numero(b['repuestin.prioridad']) > 0 && !numero(a['repuestin.prioridad'])) lista.push('Repuestín te recomienda primero');
+  if (crece('top.incluidos_mes')) {
+    const n = numero(b['top.incluidos_mes']);
+    const valor = valorTop > 0 ? ` (valor $${(n * valorTop).toLocaleString('es-CL')})` : '';
+    lista.push(`${cuantos(n, 'producto Top', 'productos Top')} al mes${valor}`);
+  }
+  if (b['visitas.nivel'] && b['visitas.nivel'] !== a['visitas.nivel']) {
+    lista.push(b['visitas.nivel'] === 'CONTEO' ? 'Cuántos visitan tu tienda'
+      : b['visitas.nivel'] === 'BUSQUEDAS' ? 'Qué buscan en tu tienda' : 'Lo que te piden y no tienes');
+  }
+  if (nuevo('portada.destacada')) lista.push('Destacada en la portada');
+  if (nuevo('publicidad.pagada')) lista.push('Publicidad pagada para tu tienda');
+  if (b['productos.max'] === 'SIN_LIMITE' && a['productos.max'] !== 'SIN_LIMITE') lista.push('Productos sin límite');
+  else if (crece('productos.max')) lista.push(`Hasta ${numero(b['productos.max']).toLocaleString('es-CL')} productos`);
+
+  const pagina = [];
+  if (nuevo('pagina.banner')) pagina.push('banner de ofertas');
+  else if (nuevo('pagina.color_aviso')) pagina.push('aviso');
+  if (crece('pagina.fotos_local')) pagina.push(cuantos(numero(b['pagina.fotos_local']), 'foto', 'fotos'));
+  if (crece('pagina.destacados')) pagina.push(cuantos(numero(b['pagina.destacados']), 'destacado', 'destacados'));
+  if (pagina.length) {
+    const ultimo = pagina[pagina.length - 1];
+    lista.push(`Tu página con ${pagina.length > 1 ? `${pagina.slice(0, -1).join(', ')} y ${ultimo}` : ultimo}`);
+  }
+
+  if (crece('marketing.publicaciones_mes') || crece('marketing.reels_mes')) {
+    const pub = numero(b['marketing.publicaciones_mes']);
+    const reels = numero(b['marketing.reels_mes']);
+    const partes = [pub > 0 && cuantos(pub, 'publicación', 'publicaciones'), reels > 0 && cuantos(reels, 'reel', 'reels')]
+      .filter(Boolean);
+    lista.push(`${partes.join(' y ')} al mes en nuestras redes`);
+  }
+  if (nuevo('inventario.conectado')) lista.push('Conecta tu sistema: stock y precios al día solos');
+  if (nuevo('atencion.prioritaria')) lista.push('Atención prioritaria');
+  return lista;
+}

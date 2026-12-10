@@ -309,3 +309,12 @@ a.at-enlace { text-decoration: underline; }
 .at-paso-plan .at-costos { margin: 1rem 0 0; padding-top: 0.8rem; border-top: 1px solid #e2e8f0; color: #475569; font-size: 0.85rem; }
 .at-paso-plan .at-costos strong { color: #071b45; }
 @media (max-width: 640px) { .at-paso-plan .at-incluido ul { grid-template-columns: minmax(0, 1fr); } }
+
+/* Registro, fase 1 (9-dic): franja de fundadora, sello del plan recomendado y «Todo lo de…, más». */
+.at-paso-plan .at-fundadora { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-radius: 10px; background: #fff7e0; color: #7a4f00; font-size: 0.85rem; }
+.at-paso-plan .at-fundadora svg { flex: 0 0 auto; margin-top: 2px; }
+.at-paso-plan .at-fundadora strong { color: #5c3b00; }
+.at-paso-plan .at-planes-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.at-paso-plan .at-planes-sello { padding: 2px 8px; border-radius: 6px; background: #e0ecff; color: #0052cc; font-size: 0.75rem; font-weight: 700; }
+.at-paso-plan .at-planes-tarjeta.recomendado:not(.actual) { border: 2px solid #0066ff; }
+.at-paso-plan .at-planes-incluye { margin: 0.2rem 0 0; color: #071b45; font-size: 0.82rem; font-weight: 700; }

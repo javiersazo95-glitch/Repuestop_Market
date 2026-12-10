@@ -63,7 +63,7 @@ const GIRO_OPTIONS = [
 
 // Fases: 0 plan, 1 registro, 2 documentos, 3 validación, 4 aprobación. El plan se elige primero y viaja con el registro.
 const PHASES = [
-  { icon: <CreditCard />, title: 'Tu plan', text: 'Eliges el plan; hoy no pagas.' },
+  { icon: <CreditCard />, title: 'Tu plan', text: 'Eliges el plan que contratas.' },
   { icon: <UserRound />, title: 'Registro', text: 'Crea tu cuenta de tienda fundadora.' },
   { icon: <Store />, title: 'Documentos', text: 'Sube los documentos de tu tienda.' },
   { icon: <ClipboardCheck />, title: 'Validación', text: 'Nuestro equipo revisa tu tienda.' },
