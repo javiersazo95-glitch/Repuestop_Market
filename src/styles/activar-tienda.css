@@ -299,3 +299,13 @@ a.at-enlace { text-decoration: underline; }
 .at-visitas-lista h3 { margin: 0.8rem 0 0.3rem; font-size: 0.92rem; }
 .at-visitas-lista ul { margin: 0; padding: 0; list-style: none; }
 .at-visitas-lista li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; font-size: 0.9rem; }
+
+/* Registro de tienda, fase 1: lo incluido en todos los planes y los costos fijos. */
+.at-paso-plan .at-incluido { margin: 0 0 1rem; padding: 0.8rem 1rem; border-radius: 12px; background: #f1f5f9; }
+.at-paso-plan .at-incluido h3, .at-paso-plan .at-cambia { margin: 0 0 0.5rem; font-size: 0.92rem; color: #071b45; }
+.at-paso-plan .at-incluido ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.3rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: #334155; }
+.at-paso-plan .at-incluido li { display: flex; gap: 0.4rem; align-items: flex-start; }
+.at-paso-plan .at-incluido li svg { flex: 0 0 auto; margin-top: 2px; color: #15803d; }
+.at-paso-plan .at-costos { margin: 1rem 0 0; padding-top: 0.8rem; border-top: 1px solid #e2e8f0; color: #475569; font-size: 0.85rem; }
+.at-paso-plan .at-costos strong { color: #071b45; }
+@media (max-width: 640px) { .at-paso-plan .at-incluido ul { grid-template-columns: minmax(0, 1fr); } }
