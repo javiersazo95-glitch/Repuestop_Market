@@ -685,13 +685,16 @@
 .repuestop-about-page .founder-reg-shell--planes .founder-timeline-marker { width: 32px; height: 32px; border-radius: 10px; }
 .repuestop-about-page .founder-reg-shell--planes .at-planes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 1100px) {
-  /* La tarjeta de fases mide lo mismo que la de planes y reparte las fases en todo su alto, sin hueco abajo. */
+  /* La tarjeta de fases mide lo mismo que la de planes: pasos juntos arriba, beneficios de fundadora al medio y
+     «¿Ya iniciaste?» al fondo, sin estirar los pasos. */
   .repuestop-about-page .founder-reg-shell--planes { grid-template-columns: 210px minmax(0, 1fr); align-items: stretch; }
   .repuestop-about-page .founder-reg-shell--planes .founder-reg-aside { display: flex; flex-direction: column; }
-  .repuestop-about-page .founder-reg-shell--planes .founder-timeline { flex: 1; display: flex; flex-direction: column; }
-  .repuestop-about-page .founder-reg-shell--planes .founder-timeline-step { flex: 1; align-content: start; }
-  .repuestop-about-page .founder-reg-shell--planes .founder-timeline-step:last-child { flex: 0 0 auto; }
+  .repuestop-about-page .founder-reg-shell--planes .founder-reg-resume-link { margin-top: auto; }
 }
+.repuestop-about-page .founder-reg-fundadora { margin: 22px 0 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.16); }
+.repuestop-about-page .founder-reg-fundadora strong { display: flex; align-items: center; gap: 6px; color: #ffd558; font-size: .8rem; margin-bottom: 8px; }
+.repuestop-about-page .founder-reg-fundadora ul { margin: 0; padding-left: 16px; color: rgba(255,255,255,.82); font-size: .76rem; line-height: 1.55; }
+.repuestop-about-page .founder-reg-fundadora li + li { margin-top: 4px; }
 @media (max-width: 1099px) {
   .repuestop-about-page .founder-reg-shell--planes { grid-template-columns: 1fr; gap: 20px; }
   .repuestop-about-page .founder-reg-shell--planes .at-planes { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }

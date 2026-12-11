@@ -18,7 +18,7 @@ import { CreditCard,
   UserRound, Store, ClipboardCheck, ShieldCheck, MailCheck, Sparkles, PartyPopper, X,
   RotateCcw, Search, KeyRound, AlertTriangle, Mail, RefreshCw, Boxes, House,
 } from 'lucide-react';
-import ElegirPlanRegistro from './ElegirPlanRegistro';
+import ElegirPlanRegistro, { beneficiosFundadora } from './ElegirPlanRegistro';
 import { getPlanesPublicosApi } from '../services/api';
 import { montoCLP } from '../utils/activacionTienda';
 import {
@@ -691,6 +691,13 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
             tarifa de servicio RepuesTop 0% (gratis) durante tu marcha blanca de {founderOfferLabel()} (primeras {founderQuota()} tiendas aprobadas), distintivo oficial y mayor visibilidad. Después: {standardRateLabel()} + IVA por venta; el costo de Flow se mantiene.
           </p>
           <Timeline activePhase={activePhase} />
+
+          {activePhase === 0 && (
+            <div className="founder-reg-fundadora">
+              <strong><Crown size={14} /> Primeras {founderQuota()} tiendas</strong>
+              <ul>{beneficiosFundadora().map((b) => <li key={String(b)}>{b}</li>)}</ul>
+            </div>
+          )}
 
           {activePhase <= 1 && !blocked && (
             <button type="button" className="founder-reg-resume-link" onClick={() => setShowResume(true)}>

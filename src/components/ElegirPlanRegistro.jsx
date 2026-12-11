@@ -1,11 +1,9 @@
 import React from 'react';
-import { Check, Crown, Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { montoCLP } from '../utils/activacionTienda';
 import { beneficiosParaRegistro } from '../utils/planBeneficios';
 import { precioLanzamiento } from './ElegirPlanPaso';
-import {
-  founderOfferLabel, founderQuota, founderRateIsDiscounted, founderRateLabel, standardRateLabel,
-} from '../utils/pricing';
+import { founderOfferLabel, founderRateIsDiscounted, founderRateLabel, standardRateLabel } from '../utils/pricing';
 import { remoteConfig } from '../remoteConfig/remoteConfig';
 import '../styles/activar-tienda.css';
 
@@ -22,10 +20,16 @@ const INCLUIDO_EN_TODOS = [
 /** Una moneda vale $50 (igual que en el resto del sitio); el Top cuesta `inventario.top.costo` monedas. */
 const PESOS_POR_MONEDA = 50;
 
-/** «a, b y c» */
-function enumerar(partes) {
-  if (partes.length < 2) return partes.join('');
-  return `${partes.slice(0, -1).join(', ')} y ${partes[partes.length - 1]}`;
+/**
+ * Beneficios de las primeras tiendas, para la tarjeta de fases. Salen de la configuración: la comisión rebajada
+ * solo se ofrece si está configurada en el mantenedor (la del primer mes está pendiente de decidir).
+ */
+export function beneficiosFundadora() {
+  return [
+    founderRateIsDiscounted() && `${founderRateLabel()} de comisión en tu marcha blanca de ${founderOfferLabel()}`,
+    'Distintivo de tienda fundadora',
+    'Carga asistida de tu catálogo',
+  ].filter(Boolean);
 }
 
 /**
@@ -41,20 +45,9 @@ export default function ElegirPlanRegistro({ planes, elegido, onElegir }) {
   // El plan del medio se sugiere solo cuando hay tres o más.
   const recomendado = planes.length >= 3 ? planes[Math.floor(planes.length / 2)].codigo : null;
 
-  // Lo de fundadora sale de la configuración: la comisión rebajada solo se ofrece si está configurada (pendiente de decidir).
-  const fundadora = [
-    founderRateIsDiscounted() && `${founderRateLabel()} de comisión en tu marcha blanca de ${founderOfferLabel()}`,
-    'distintivo de tienda fundadora',
-    'carga asistida de tu catálogo',
-  ].filter(Boolean);
-
   return (
     <div className="founder-reg-card at-activar at-paso-plan">
       <h2>Elige tu plan</h2>
-      <p className="at-fundadora">
-        <Crown size={16} aria-hidden="true" />
-        <span><strong>Primeras {founderQuota()} tiendas:</strong> {enumerar(fundadora)}.</span>
-      </p>
       <div className="at-planes">
         {planes.map((p, i) => {
           const anterior = i > 0 ? planes[i - 1] : null;
