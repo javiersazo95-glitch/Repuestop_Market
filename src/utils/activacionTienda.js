@@ -2,11 +2,20 @@ export function montoCLP(valor) {
   return `$${Math.round(Number(valor || 0)).toLocaleString('es-CL')}`;
 }
 
-/** "30 de mayo de 2027" a partir de "2027-05-30", sin correrse de dia por la zona horaria. */
+/**
+ * "30 de mayo de 2027" a partir de "2027-05-30", sin correrse de dia por la zona horaria. Tambien acepta fecha con hora
+ * ("2027-01-10T13:47:00-03:00", p. ej. el vencimiento del banner): muestra el dia de Chile; antes salia "Invalid Date".
+ */
 export function fechaLarga(iso) {
   if (!iso) return '';
-  const [anio, mes, dia] = String(iso).split('-').map(Number);
-  return new Date(anio, mes - 1, dia).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+  const texto = String(iso);
+  const formato = { day: 'numeric', month: 'long', year: 'numeric' };
+  if (texto.includes('T')) {
+    const fecha = new Date(texto);
+    return Number.isNaN(fecha.getTime()) ? '' : fecha.toLocaleDateString('es-CL', { ...formato, timeZone: 'America/Santiago' });
+  }
+  const [anio, mes, dia] = texto.split('-').map(Number);
+  return new Date(anio, mes - 1, dia).toLocaleDateString('es-CL', formato);
 }
 
 /** Dias que faltan desde hoy hasta una fecha "2027-05-30"; 0 si ya llego. */
