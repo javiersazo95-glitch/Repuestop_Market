@@ -41,10 +41,16 @@ curl -H "X-Api-Key: rt_tu_clave" ${BASE}/cuenta`)}
         Cambia <code>stock</code>, <code>precio</code> o ambos, por SKU. Hasta 500 productos por envío; manda solo lo que
         cambió. No crea ni borra productos. Los precios van en pesos chilenos, sin decimales.
       </p>
+      <p>
+        Para una venta hecha en tu local usa <code>restar</code> en vez de <code>stock</code>: descuenta esas unidades
+        de lo que hay en RepuesTop, sin pisar lo que RepuesTop ya descontó por sus propias ventas. Si deja el stock bajo
+        cero, queda en 0. No envíes <code>stock</code> y <code>restar</code> juntos.
+      </p>
       {ejemplo(`{
   "productos": [
     { "sku": "FIL-001", "stock": 11 },
-    { "sku": "PAS-204", "precio": 24990, "stock": 4 }
+    { "sku": "PAS-204", "precio": 24990, "stock": 4 },
+    { "sku": "BAT-090", "restar": 1 }
   ]
 }
 
@@ -74,9 +80,16 @@ Respuesta:
   "hayMas": false
 }`)}
       <p>
-        Descuenta la venta en tu sistema antes de enviarnos el stock, para no volver a publicar una unidad vendida. Usa los
-        datos del comprador solo para facturar y entregar esa venta.
+        Usa los datos del comprador solo para facturar y entregar esa venta.
       </p>
+
+      <h2>Mantener el stock igual en los dos lados</h2>
+      <p>RepuesTop no llama a tu sistema: cuando vendes aquí, descontamos nuestro stock al instante y tú lo lees en <code>/ventas</code>. Para no vender dos veces la misma unidad:</p>
+      <ol>
+        <li>Cada pocos minutos, lee <code>GET /ventas?desde=…</code> y descuenta esas ventas en tu sistema.</li>
+        <li>Cuando vendas en tu local, envía <code>restar</code> con las unidades vendidas.</li>
+        <li>Envía <code>stock</code> solo para corregir un conteo (por ejemplo, tras un inventario) y después de haber leído las ventas del paso 1.</li>
+      </ol>
 
       <h2>Errores y límites</h2>
       <table>
