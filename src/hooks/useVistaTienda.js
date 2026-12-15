@@ -5,11 +5,14 @@ import { getPublishedFilterOptionsApi, getVehicleCascadeOptionsApi } from '../se
 import { qk } from '../services/queryKeys';
 import { CATALOG_ADVANCED_PARAMS, catalogFilterFromParams } from '../routes/paths';
 
-/** Con menos publicaciones las pestañas y las filas se verian vacias: la tienda se muestra entera. */
-export const MINIMO_PARA_PESTANAS = 12;
+/** Con menos publicaciones no vale la pena separar el catalogo por marca de vehiculo. */
+const MINIMO_PARA_MARCAS = 12;
+
+/** «destacados» y «promocion» no tienen pestaña: se abren desde «Inicio». */
+const SECCIONES = ['destacados', 'promocion', 'categorias', 'opiniones', 'informacion', 'politicas', 'preguntas'];
 
 const PARAMETROS_CATALOGO = [
-  'vista', 'categoria', 'categoriaId', 'categoriaNombre', 'subcategoria', 'subcategoriaId', 'q', 'pagina', 'todos',
+  'vista', 'promo', 'categoria', 'categoriaId', 'categoriaNombre', 'subcategoria', 'subcategoriaId', 'q', 'pagina', 'todos',
   ...Object.values(CATALOG_ADVANCED_PARAMS),
 ];
 
@@ -22,8 +25,8 @@ function pideCatalogo(searchParams) {
 }
 
 /**
- * La pagina de una tienda tiene cinco secciones: Resumen, Productos (todos sus repuestos, una marca o una
- * categoria), Galeria, Opiniones e Informacion. La seccion vive en la direccion, para volver y compartir.
+ * La pagina de una tienda tiene siete secciones: Inicio, Productos (todos sus repuestos, una marca o una categoria),
+ * Categorias, Opiniones, Informacion, Politicas y Preguntas. La seccion vive en la direccion, para volver y compartir.
  */
 export function useVistaTienda(storeId) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -37,19 +40,19 @@ export function useVistaTienda(storeId) {
     staleTime: 5 * 60 * 1000,
     placeholderData: keepPreviousData,
   });
-  const conPestanas = (publicado.data?.total || 0) >= MINIMO_PARA_PESTANAS;
+  const total = publicado.data?.total || 0;
   const vehiculos = useQuery({
     queryKey: ['tienda-marcas', proveedorId],
     queryFn: ({ signal }) => getVehicleCascadeOptionsApi({ proveedorId, signal }),
-    enabled: Boolean(proveedorId) && conPestanas,
+    enabled: Boolean(proveedorId) && total >= MINIMO_PARA_MARCAS,
     staleTime: 5 * 60 * 1000,
   });
 
   const porCantidad = (lista) => [...(lista || [])].sort((a, b) => b.productos - a.productos);
   const vista = searchParams.get('vista');
-  // Una tienda con pocas publicaciones muestra el catalogo en «Resumen»: filtrar ahi no la saca de la seccion.
-  const pideProductos = pideCatalogo(searchParams) && (conPestanas || Boolean(vista));
-  const seccion = ['galeria', 'opiniones', 'informacion'].includes(vista) ? vista : pideProductos ? 'productos' : 'resumen';
+  // Las fotos viven en «Información»: los enlaces de antes a la galeria siguen llegando a ellas.
+  const pedida = vista === 'galeria' ? 'informacion' : vista;
+  const seccion = SECCIONES.includes(pedida) ? pedida : pideCatalogo(searchParams) ? 'productos' : 'inicio';
   const enCatalogo = seccion === 'productos';
 
   /** Cambia de vista: borra los filtros anteriores y deja solo los de la nueva. */
@@ -67,11 +70,11 @@ export function useVistaTienda(storeId) {
 
   return {
     listo: !publicado.isLoading,
-    conPestanas,
+    total,
     seccion,
     enCatalogo,
-    mostrarInicio: seccion === 'resumen',
-    mostrarCatalogo: !publicado.isLoading && (enCatalogo || (seccion === 'resumen' && !conPestanas)),
+    mostrarCatalogo: enCatalogo && !publicado.isLoading,
+    promocionId: searchParams.get('promo') || '',
     // Cambiar de pestaña vuelve a montar el catalogo con los filtros nuevos.
     montaje: searchParams.get('vista') || 'catalogo',
     marcaElegida: searchParams.get(CATALOG_ADVANCED_PARAMS.vehicleBrandId) || '',
@@ -80,7 +83,9 @@ export function useVistaTienda(storeId) {
     marcas: porCantidad(vehiculos.data?.marcas),
     categorias: porCantidad(publicado.data?.categorias),
     abrir,
+    abrirPromocion: (id) => abrir('promocion', { promo: id }),
     abrirTodos: () => abrir('todos', { todos: 1 }),
+    abrirPorPrecio: () => abrir('precios', { todos: 1, [CATALOG_ADVANCED_PARAMS.sort]: 'precio-asc' }),
     abrirMarca: (marca) => abrir(`marca-${marca.id}`, {
       todos: 1,
       [CATALOG_ADVANCED_PARAMS.vehicleBrandId]: marca.id,

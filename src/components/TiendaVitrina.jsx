@@ -1,17 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
-  BadgeCheck, Banknote, Calendar, ChevronLeft, ChevronRight, Clock, Copy, Megaphone, Package, PackageSearch,
+  BadgeCheck, Banknote, Calendar, ChevronLeft, ChevronRight, Clock, Copy, Megaphone, Package,
   Share2, ShieldCheck, Tag, Truck,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import CategoryIconTile from './CategoryIconTile';
-import { findCategoryBySlugOrName, useCategories } from '../data/categories';
-import { ROUTES } from '../routes/paths';
+import { usePartAssistant } from '../context/PartAssistantContext';
+import { RepuestinAvatar } from './assistant/AssistantBits';
 import '../styles/tienda-vitrina.css';
-
-/** Las categorias que caben en una fila del computador; el resto se ve en «Todos los repuestos». */
-const CATEGORIAS_A_LA_VISTA = 6;
 
 /**
  * El aviso de la tienda, como cinta que corre sobre la portada. El texto va repetido en dos mitades iguales para que
@@ -108,48 +103,34 @@ export function TiendaPorQue({ nombre, atributos }) {
   if (!atributos?.length) return null;
 
   return (
-    <div className="container">
-      <section className="tn-tarjeta tn-porque" aria-label={`Por qué elegir ${nombre}`}>
-        <h2>Por qué elegir {nombre}</h2>
-        <ul>
-          {atributos.map((texto) => <li key={texto}><BadgeCheck size={26} aria-hidden="true" /> {texto}</li>)}
-        </ul>
-      </section>
-    </div>
+    <section className="tn-tarjeta tn-porque" aria-label={`Por qué elegir ${nombre}`}>
+      <h2>Por qué elegir {nombre}</h2>
+      <ul>
+        {atributos.map((texto) => <li key={texto}><BadgeCheck size={26} aria-hidden="true" /> {texto}</li>)}
+      </ul>
+    </section>
   );
 }
 
-export function TiendaAyuda() {
+/** Repuestín pregunta qué necesita y se lo deja por mensaje a esta tienda. Una cuenta de tienda no encarga. */
+export function TiendaAyuda({ tienda }) {
+  const { open, canAsk } = usePartAssistant();
+
   return (
     <aside className="tn-tarjeta tn-ayuda" aria-label="Ayuda para encontrar tu repuesto">
-      <PackageSearch size={28} aria-hidden="true" />
+      <RepuestinAvatar size={56} />
       <h2>¿No encuentras tu repuesto?</h2>
-      <p>Publica un encargo y las casas de repuestos te envían ofertas.</p>
-      <Link className="tn-boton" to={ROUTES.auctions}>Encargar repuesto</Link>
+      <p>Cuéntale a Repuestín qué necesitas y se lo pide directo a {tienda.nombre}.</p>
+      <button
+        type="button"
+        className="tn-boton"
+        disabled={!canAsk}
+        onClick={() => open({ tiendaId: tienda.id, tiendaNombre: tienda.nombre, tiendaLogo: tienda.logoUrl })}
+      >
+        Encargar repuesto
+      </button>
+      {!canAsk && <small>Disponible para compradores y talleres.</small>}
     </aside>
-  );
-}
-
-export function TiendaCategorias({ categorias, onElegir, onVerTodas }) {
-  const catalogo = useCategories();
-  if (!categorias?.length) return null;
-
-  return (
-    <div className="container">
-      <nav className="tn-categorias" aria-label="Categorías de la tienda">
-        {categorias.slice(0, CATEGORIAS_A_LA_VISTA).map((categoria) => {
-          const conocida = findCategoryBySlugOrName(catalogo, categoria);
-          const visual = conocida ? catalogo.CATEGORY_VISUALS[conocida.id] : null;
-          return (
-            <button key={categoria.id} type="button" className="tn-categoria" onClick={() => onElegir(categoria)}>
-              <CategoryIconTile iconName={visual?.iconName} iconUrl={visual?.iconUrl} color={visual?.color} size={18} />
-              <span>{categoria.nombre}</span>
-            </button>
-          );
-        })}
-        <button type="button" className="tn-enlace" onClick={onVerTodas}>Ver todas <ChevronRight size={15} aria-hidden="true" /></button>
-      </nav>
-    </div>
   );
 }
 
@@ -159,7 +140,7 @@ export function TiendaInfo({ horario, anioInicio, productos, envios, minimo, res
     [Clock, 'Horario de atención', horario],
     [Calendar, 'En el rubro', anioInicio ? `Desde ${anioInicio}` : null],
     [Package, 'Productos publicados', productos],
-    [Truck, 'Envíos a todo Chile', envios],
+    [Truck, 'Entrega', envios],
     [Banknote, 'Mínimo de despacho', minimo],
     [Clock, 'Tiempo de respuesta', respuesta],
     [Tag, 'Marcas especialistas', marcas],

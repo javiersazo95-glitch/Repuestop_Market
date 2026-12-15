@@ -1,0 +1,78 @@
+/* Invitación de Repuestín a personalizar la tienda (it-) y el botón «Personalizar» encendido mientras falte algo. */
+.it { --x: 20%; --y: 0px; position: relative; display: grid; grid-template-columns: auto minmax(220px, 1fr) auto auto; align-items: center; gap: 14px 22px; box-sizing: border-box; padding: 14px 46px 14px 20px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 22px; background: radial-gradient(260px circle at var(--x) var(--y), rgba(255, 255, 255, .2), transparent 70%), linear-gradient(115deg, #06307A 0%, #0F4EC2 58%, #2f74ee 100%); box-shadow: 0 18px 40px rgba(2, 16, 50, .42); color: #fff; animation: it-entrar .6s cubic-bezier(.2, 1.2, .35, 1) .25s backwards; }
+.it.is-saliendo { opacity: 0; transform: translateY(-10px) scale(.97); transition: opacity .2s, transform .2s; }
+.it button { font: inherit; cursor: pointer; }
+.it button:focus-visible { outline: 3px solid #ffd43b; outline-offset: 2px; }
+.it-cara { margin-top: -34px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #ffd43b, 0 10px 24px rgba(2, 16, 50, .45); line-height: 0; animation: it-saludar 1s ease .75s, it-flotar 4.5s ease-in-out 1.8s infinite; }
+.it-texto { min-width: 0; }
+.it-texto strong { font-size: 19px; line-height: 1.25; }
+.it-texto p { min-height: 40px; margin: 4px 0 0; color: #dbe8ff; font-size: 14px; line-height: 1.42; animation: it-decir .28s ease; }
+
+.it-secciones { display: flex; }
+.it-secciones button { display: grid; justify-items: center; align-content: start; gap: 5px; width: 76px; padding: 4px 0; border: 0; border-radius: 12px; background: none; color: #fff; animation: it-brotar .4s cubic-bezier(.2, 1.4, .4, 1) calc(.55s + var(--i) * 60ms) backwards; }
+.it-secciones i { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #fff; color: var(--tono); transition: transform .2s cubic-bezier(.2, 1.4, .4, 1); }
+.it-secciones button:hover i, .it-secciones button:focus-visible i { transform: translateY(-5px) rotate(-6deg) scale(1.1); }
+.it-secciones small { font-size: 11.5px; font-weight: 650; line-height: 1.15; text-align: center; }
+.it-secciones .is-listo i { background: rgba(255, 255, 255, .2); color: #fff; }
+.it-lista { position: absolute; right: -4px; bottom: -4px; padding: 2px; border-radius: 50%; background: #18a957; color: #fff; }
+.it-secciones .is-sigue i { animation: it-llamar 1.9s ease-out infinite; }
+
+.it-accion { display: flex; align-items: center; gap: 14px; }
+.it-accion > div:last-child { display: grid; justify-items: center; gap: 4px; }
+.it-seguir { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 18px; border: 0; border-radius: 999px; background: #ffd43b; color: #1c1600; font-size: 14px !important; font-weight: 800 !important; white-space: nowrap; transition: transform .18s, background .18s; }
+.it-seguir:hover { background: #ffe07a; transform: translateY(-2px); }
+.it-seguir svg { transition: transform .18s; }
+.it-seguir:hover svg { transform: translateX(4px); }
+.it-nunca { min-height: 28px; padding: 2px 10px; border: 0; border-radius: 8px; background: none; color: #dbe8ff; font-size: 12.5px !important; text-decoration: underline; text-underline-offset: 3px; }
+.it-nunca:hover { color: #fff; }
+.it-cerrar { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .18); color: #fff; transition: background .18s, transform .18s; }
+.it-cerrar:hover { background: rgba(255, 255, 255, .34); transform: rotate(90deg); }
+
+/* Sobre la portada del panel: la portada crece y la invitación va bajo los datos de la tienda. */
+.profile-dashboard .facebook-cover-hero-container.con-invitacion { height: auto; padding-bottom: 20px; }
+/* La foto sobresale arriba y abajo: las portadas de plantilla traen márgenes blancos que se verían al crecer. */
+.profile-dashboard .facebook-cover-hero-container.con-invitacion { overflow: hidden; }
+.profile-dashboard .con-invitacion .facebook-cover-banner { position: absolute; inset: -21% 0; height: auto; }
+.profile-dashboard .con-invitacion .btn-change-cover-photo { top: calc(14.8% + 16px); }
+.profile-dashboard .con-invitacion .facebook-hero-bar { bottom: auto; height: 190px; }
+.con-invitacion > .it { z-index: 3; width: calc(100% - 56px); max-width: 1356px; margin: 0 auto; }
+.con-invitacion::before { content: ''; display: block; height: 206px; }
+
+/* El acceso a «Personalizar mi tienda», encendido. `is-quieto`: pidió no ver más la invitación. */
+.profile-dashboard .btn-change-cover-photo.falta-algo, .sh .sh-personalizar.falta-algo { border-color: #ffd43b; background: #ffd43b; color: #1c1600; animation: it-encender 2.2s ease-out infinite; }
+.profile-dashboard .btn-change-cover-photo.falta-algo:hover { background: #ffe07a; color: #1c1600; }
+.falta-algo svg { animation: it-pincel 2.2s ease-in-out infinite; }
+.falta-algo b { padding: 1px 7px; border-radius: 999px; background: #1c1600; color: #ffd43b; font-size: 11px; }
+.profile-dashboard .falta-algo.is-quieto, .falta-algo.is-quieto svg { animation: none; }
+
+@media (max-width: 1320px) {
+  .it { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .it-secciones { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; }
+  .it-secciones button { flex: 1; }
+}
+@media (max-width: 768px) {
+  .it { grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; margin-top: 26px; padding: 14px; border-radius: 20px; }
+  .it-cara { align-self: start; margin-top: -32px; }
+  .it-cara img { width: 78px !important; height: 78px !important; }
+  .it-texto { padding-right: 26px; }
+  .it-texto strong { font-size: 17px; }
+  .it-texto p { grid-column: 1 / -1; min-height: 0; font-size: 13.5px; }
+  .it-secciones { display: grid; grid-row: auto; grid-template-columns: repeat(3, 1fr); gap: 8px 4px; }
+  .it-secciones button { width: auto; }
+  .it-accion { grid-column: 1 / -1; }
+  .it-accion > div:last-child { flex: 1; }
+  .it-seguir { width: 100%; }
+}
+
+@keyframes it-entrar { from { opacity: 0; transform: translateY(26px) scale(.96); } }
+@keyframes it-saludar { 25% { transform: rotate(-12deg) scale(1.06); } 55% { transform: rotate(9deg); } 80% { transform: rotate(-4deg); } }
+@keyframes it-flotar { 50% { transform: translateY(-6px) rotate(2deg); } }
+@keyframes it-decir { from { opacity: 0; transform: translateX(8px); } }
+@keyframes it-brotar { from { opacity: 0; transform: scale(.5); } }
+@keyframes it-llamar { from { box-shadow: 0 0 0 0 rgba(255, 212, 59, .85); } to { box-shadow: 0 0 0 12px rgba(255, 212, 59, 0); } }
+@keyframes it-encender { from { box-shadow: 0 0 0 0 rgba(255, 212, 59, .8), 0 0 18px rgba(255, 212, 59, .55); } to { box-shadow: 0 0 0 14px rgba(255, 212, 59, 0), 0 0 18px rgba(255, 212, 59, .55); } }
+@keyframes it-pincel { 0%, 60%, 100% { transform: none; } 70% { transform: rotate(-18deg); } 85% { transform: rotate(14deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .it, .it *, .falta-algo, .falta-algo svg { animation: none !important; transition: none !important; }
+}

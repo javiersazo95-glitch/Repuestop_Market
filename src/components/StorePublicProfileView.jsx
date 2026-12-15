@@ -8,28 +8,31 @@ import { useSobreTienda } from '../hooks/useSobreTienda';
 import { qk } from '../services/queryKeys';
 import { esNoPublicado } from '../utils/publicacion';
 import {
-  Star,
   ArrowLeft, X, CheckCircle2,
   Heart, Share2, PenLine, Store as StoreIcon,
-  MessageCircle, Send, Mail, Link2, MoreHorizontal, Calendar
+  MessageCircle, MessageCircleMore, Send, Mail, Link2, MoreHorizontal
 } from 'lucide-react';
 import { OpinionesEnPagina } from './reviews/ProductReviewsSection';
 import { useAuth } from '../context/AuthContext';
 import ContextualReportButton from './ContextualReportButton';
-import { parseShippingMethods } from '../data/shippingMethods';
+import { parseShippingMethods, resolveShippingService } from '../data/shippingMethods';
 import { getStoreProfileApi, resolveMediaUrl } from '../services/api';
 import { adaptStore, DEFAULT_STORE_COVER } from '../services/adapters';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
 import { useMarketplace } from '../context/MarketplaceContext';
 import PartsCatalogView from './PartsCatalogView';
-import TiendaDestacados from './TiendaDestacados';
-import TiendaSobre from './TiendaSobre';
-import TiendaPestanas from './TiendaPestanas';
-import TiendaFilas from './TiendaFilas';
+import TiendaCategorias from './TiendaCategorias';
+import TiendaLateral from './TiendaLateral';
 import TiendaPatente from './TiendaPatente';
-import { TiendaAyuda, TiendaCarrusel, TiendaCategorias, TiendaCinta, TiendaComparte, TiendaGaleria, TiendaInfo, TiendaPorQue } from './TiendaVitrina';
+import TiendaPestanas from './TiendaPestanas';
+import TiendaPoliticas from './TiendaPoliticas';
+import { TiendaCifras, TiendaIdentidad, TiendaPortada, TiendaPromos } from './TiendaPortada';
+import { TiendaBanners, TiendaDestacados, TiendaPromocion } from './TiendaPromociones';
+import TiendaPreguntas from './TiendaPreguntas';
+import TiendaRepuestos from './TiendaRepuestos';
+import TiendaSobre from './TiendaSobre';
+import { TiendaAyuda, TiendaCinta, TiendaComparte, TiendaGaleria, TiendaInfo, TiendaPorQue } from './TiendaVitrina';
 import { useVistaTienda } from '../hooks/useVistaTienda';
-import '../styles/tienda-personalizada.css';
 import { useCatalogUrlState } from '../routes/useCatalogUrlState';
 import { useIsMobile } from '../hooks/useIsMobile';
 import SocialIcon from './SocialIcon';
@@ -147,9 +150,8 @@ export default function StorePublicProfileView({
     .filter(Boolean);
   const socialLinks = storeSocialLinks(currentStore);
   // Solo las redes con enlace; abren el perfil de la tienda en otra pestaña.
-  const renderSocialLinks = (variant) => socialLinks.length > 0 && (
-    <div className={`store-social-links ${variant}`}>
-      <span className="store-social-links-label">Redes sociales</span>
+  const redes = socialLinks.length > 0 && (
+    <div className="store-social-links">
       {socialLinks.map((social) => (
         <a
           key={social.key}
@@ -160,7 +162,7 @@ export default function StorePublicProfileView({
           aria-label={`${social.label} de ${currentStore.nombre}`}
           title={social.label}
         >
-          <SocialIcon network={social.key} size={variant === 'is-mobile' ? 14 : 15} />
+          <SocialIcon network={social.key} size={15} />
         </a>
       ))}
     </div>
@@ -285,8 +287,10 @@ export default function StorePublicProfileView({
     );
   }
 
-  // La portada va primera; despues las fotos del local.
-  const imagenes = [...new Set([currentStore.coverUrl || DEFAULT_STORE_COVER, ...(sobreTienda?.fotos || []).map(resolveMediaUrl)])];
+  const portada = currentStore.coverUrl || DEFAULT_STORE_COVER;
+  const fotos = (sobreTienda?.fotos || []).map(resolveMediaUrl).filter(Boolean);
+  const totalProductos = Math.max(Number(currentStore.totalPublicaciones ?? 0), vistas.total);
+  const guardada = isStoreSaved(currentStore.id);
 
   const logo = (
     <div className="store-avatar-box">
@@ -300,29 +304,12 @@ export default function StorePublicProfileView({
     </div>
   );
 
-  const reputacion = (
-    <div className="store-hero-reputacion">
-      <button type="button" onClick={() => vistas.abrir('opiniones')} title="Ver opiniones de compradores">
-        {rating > 0 && (
-          <span aria-label={`${rating.toFixed(1)} de 5 estrellas`}>
-            {Array.from({ length: 5 }, (_, index) => (
-              <Star key={index} size={15} className={index < Math.round(rating) ? 'estrella' : 'estrella is-vacia'} />
-            ))}
-            {' '}<strong>{rating.toFixed(1)}</strong>
-          </span>
-        )}
-        <span>{reviewCount > 0 ? `${reviewCount.toLocaleString('es-CL')} ${reviewCount === 1 ? 'opinión' : 'opiniones'}` : 'Sin evaluaciones'}</span>
-      </button>
-      {sobreTienda?.anioInicio && <span><Calendar size={14} /> En el rubro desde {sobreTienda.anioInicio}</span>}
-    </div>
-  );
-
   const infoTienda = (
     <TiendaInfo
       horario={sobreTienda?.horario}
       anioInicio={sobreTienda?.anioInicio}
-      productos={Number(currentStore.totalPublicaciones ?? 0).toLocaleString('es-CL')}
-      envios={shippingMethods.length ? `${shippingMethods.length} opciones` : 'Sin métodos declarados'}
+      productos={totalProductos.toLocaleString('es-CL')}
+      envios={shippingMethods.map((metodo) => resolveShippingService(metodo).label).join(', ') || 'Sin métodos declarados'}
       minimo={minimoVigente(currentStore.minimoDespacho) ? formatMinimo(currentStore.minimoDespacho) : null}
       respuesta={currentStore.responseTimeLabel}
       marcas={specialistBrands.join(', ')}
@@ -334,147 +321,116 @@ export default function StorePublicProfileView({
     <div className="store-public-profile-wrapper">
       <TiendaCinta texto={currentStore.avisoTienda} />
 
-      {/* Portada: a la izquierda quien es la tienda y a la derecha sus fotos. En el celular, fotos arriba. */}
-      {!isMobile && (
-        <div className="container tn-volver">
-          <button type="button" onClick={onBack || onBackToStores}><ArrowLeft size={16} /> {backLabel}</button>
-          {onEditStore && (
-            <button type="button" onClick={onEditStore} title="Editar mi tienda"><PenLine size={15} /> Editar tienda</button>
-          )}
-        </div>
-      )}
-      <div className={isMobile ? undefined : 'container'}>
-        <header className="tn-portada">
-          {!isMobile && (
-            <div className="tn-identidad">
-              {logo}
-              <div className="tn-identidad-texto">
-                <div className="store-title-badge-row">
-                  <h1>{currentStore.nombre}</h1>
-                  {isVerified && <span className="badge-official-store">Tienda verificada</span>}
-                </div>
-                <p>Repuestos y accesorios automotrices</p>
-                {reputacion}
-                {renderSocialLinks('on-cover')}
-              </div>
-
-              <div className="store-action-buttons">
-                <button
-                  className={`btn-follow-store ${isStoreSaved(currentStore.id) ? 'following' : ''}`}
-                  onClick={toggleSavedStore}
-                  type="button"
-                  title={isStoreSaved(currentStore.id) ? 'Quitar tienda de favoritos' : 'Guardar tienda en favoritos'}
-                >
-                  <Heart size={16} className={isStoreSaved(currentStore.id) ? 'fill-current' : ''} />
-                  <span>{isStoreSaved(currentStore.id) ? 'Tienda guardada' : 'Guardar tienda'}</span>
-                </button>
-
-                <div className="store-share-wrap" ref={shareMenuRef}>
-                  <button
-                    className="btn-share-store"
-                    onClick={() => setIsShareMenuOpen((open) => !open)}
-                    type="button"
-                    title="Compartir enlace de la tienda"
-                    aria-haspopup="menu"
-                    aria-expanded={isShareMenuOpen}
-                  >
-                    <Share2 size={16} />
-                    <span>Compartir</span>
-                  </button>
-
-                  {isShareMenuOpen && (
-                    <ul className="store-share-menu" role="menu">
-                      {canNativeShare && (
-                        <li role="none">
-                          <button type="button" role="menuitem" className="store-share-option native" onClick={shareNative}>
-                            <Share2 size={16} /> Compartir con…
-                          </button>
-                        </li>
-                      )}
-                      <li role="none">
-                        <button type="button" role="menuitem" className="store-share-option whatsapp" onClick={shareViaWhatsapp}>
-                          <MessageCircle size={16} /> WhatsApp
-                        </button>
-                      </li>
-                      <li role="none">
-                        <button type="button" role="menuitem" className="store-share-option messenger" onClick={shareViaMessenger}>
-                          <Send size={16} /> Messenger
-                        </button>
-                      </li>
-                      <li role="none">
-                        <button type="button" role="menuitem" className="store-share-option email" onClick={shareViaEmail}>
-                          <Mail size={16} /> Email
-                        </button>
-                      </li>
-                      <li role="none">
-                        <button type="button" role="menuitem" className="store-share-option copy" onClick={handleCopyLink}>
-                          <Link2 size={16} /> Copiar enlace
-                        </button>
-                      </li>
-                    </ul>
-                  )}
-                </div>
-
-                {!isOwnStore && (
-                  <ContextualReportButton
-                    tipoObjeto="TIENDA"
-                    objetoId={storeId}
-                    objetoTitulo={currentStore.nombre}
-                    className="btn-report-store"
-                  />
-                )}
-              </div>
-
-              {shareFeedback && (
-                <div className="store-action-toast-banner" role="status">
-                  <CheckCircle2 size={14} />
-                  <span>{shareFeedback}</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="tn-portada-fotos">
-            <TiendaCarrusel key={storeId} nombre={currentStore.nombre} imagenes={imagenes} />
-            {isMobile && (
-              <div className="store-mobile-cover-bar">
-                <button className="store-cover-icon-button" onClick={onBack || onBackToStores} type="button" aria-label={backLabel}>
-                  <ArrowLeft size={18} />
-                </button>
-                <button
-                  className="store-cover-icon-button"
-                  onClick={() => setMobileActionsOpen(true)}
-                  type="button"
-                  aria-label="Guardar, compartir y más opciones de la tienda"
-                  aria-haspopup="dialog"
-                  aria-expanded={mobileActionsOpen}
-                >
-                  <MoreHorizontal size={19} />
-                </button>
-              </div>
-            )}
+      {/* En el celular la portada queda limpia: solo la imagen, con volver y las opciones encima. */}
+      <TiendaPortada
+        nombre={currentStore.nombre}
+        verificada={isVerified}
+        imagen={portada}
+        especialidad={specialistBrands.length ? `Especialistas en ${specialistBrands.slice(0, 3).join(', ')}` : currentStore.ciudad}
+      >
+        {isMobile ? (
+          <div className="store-mobile-cover-bar">
+            <button className="store-cover-icon-button" onClick={onBack || onBackToStores} type="button" aria-label={backLabel}>
+              <ArrowLeft size={18} />
+            </button>
+            <button
+              className="store-cover-icon-button"
+              onClick={() => setMobileActionsOpen(true)}
+              type="button"
+              aria-label="Guardar, compartir y más opciones de la tienda"
+              aria-haspopup="dialog"
+              aria-expanded={mobileActionsOpen}
+            >
+              <MoreHorizontal size={19} />
+            </button>
           </div>
-        </header>
+        ) : (
+          <div className="tp-portada-barra">
+            <button type="button" onClick={onBack || onBackToStores}><ArrowLeft size={15} /> {backLabel}</button>
+            {onEditStore && <button type="button" onClick={onEditStore}><PenLine size={14} /> Editar tienda</button>}
+          </div>
+        )}
+      </TiendaPortada>
 
-        {isMobile && (
-          <div className="store-mobile-identity">
-            {logo}
-            <div className="store-mobile-identity-copy">
-              <h1>{currentStore.nombre}</h1>
-              {isVerified && <span className="badge-official-store">Tienda verificada</span>}
-              {reputacion}
-              {/* Debajo de la portada, nunca sobre ella: en el celular la imagen queda limpia. */}
-              {renderSocialLinks('is-mobile')}
-            </div>
-            {shareFeedback && (
-              <div className="store-action-toast-banner" role="status">
-                <CheckCircle2 size={14} />
-                <span>{shareFeedback}</span>
-              </div>
+      <TiendaIdentidad
+        logo={logo}
+        nombre={currentStore.nombre}
+        verificada={isVerified}
+        rating={rating}
+        opiniones={reviewCount}
+        onOpiniones={() => vistas.abrir('opiniones')}
+      >
+        <button
+          className={`tp-boton ${guardada ? 'is-guardada' : ''}`}
+          onClick={toggleSavedStore}
+          type="button"
+          aria-pressed={guardada}
+          title={guardada ? 'Quitar tienda de favoritos' : 'Guardar tienda en favoritos'}
+        >
+          <Heart size={19} className={guardada ? 'fill-current' : ''} aria-hidden="true" />
+          <span>{guardada ? 'Siguiendo' : 'Seguir tienda'}</span>
+        </button>
+        <button type="button" className="tp-boton is-claro" onClick={() => vistas.abrir('preguntas')}>
+          <MessageCircleMore size={19} aria-hidden="true" />
+          <span>Contactar</span>
+        </button>
+        {!isMobile && (
+          <div className="store-share-wrap" ref={shareMenuRef}>
+            <button
+              className="tp-boton is-claro"
+              onClick={() => setIsShareMenuOpen((open) => !open)}
+              type="button"
+              title="Compartir enlace de la tienda"
+              aria-haspopup="menu"
+              aria-expanded={isShareMenuOpen}
+            >
+              <Share2 size={19} aria-hidden="true" />
+              <span>Compartir</span>
+            </button>
+
+            {isShareMenuOpen && (
+              <ul className="store-share-menu" role="menu">
+                {canNativeShare && (
+                  <li role="none">
+                    <button type="button" role="menuitem" className="store-share-option native" onClick={shareNative}>
+                      <Share2 size={16} /> Compartir con…
+                    </button>
+                  </li>
+                )}
+                <li role="none">
+                  <button type="button" role="menuitem" className="store-share-option whatsapp" onClick={shareViaWhatsapp}>
+                    <MessageCircle size={16} /> WhatsApp
+                  </button>
+                </li>
+                <li role="none">
+                  <button type="button" role="menuitem" className="store-share-option messenger" onClick={shareViaMessenger}>
+                    <Send size={16} /> Messenger
+                  </button>
+                </li>
+                <li role="none">
+                  <button type="button" role="menuitem" className="store-share-option email" onClick={shareViaEmail}>
+                    <Mail size={16} /> Email
+                  </button>
+                </li>
+                <li role="none">
+                  <button type="button" role="menuitem" className="store-share-option copy" onClick={handleCopyLink}>
+                    <Link2 size={16} /> Copiar enlace
+                  </button>
+                </li>
+              </ul>
             )}
           </div>
         )}
-      </div>
+      </TiendaIdentidad>
+
+      <TiendaCifras
+        productos={totalProductos}
+        ventas={currentStore.ventas}
+        rating={rating}
+        opiniones={reviewCount}
+        anioInicio={sobreTienda?.anioInicio}
+        metodosEnvio={currentStore.metodosEnvio}
+      />
 
       {isMobile && mobileActionsOpen && typeof document !== 'undefined' && createPortal(
         <div className="store-actions-backdrop" onClick={() => setMobileActionsOpen(false)}>
@@ -540,88 +496,107 @@ export default function StorePublicProfileView({
         document.body,
       )}
 
-      <TiendaPestanas vistas={vistas}>{busquedaPorPatente}</TiendaPestanas>
+      <TiendaPestanas vistas={vistas} productos={totalProductos} opiniones={reviewCount} />
 
-      {vistas.mostrarInicio && (
+      {vistas.enCatalogo ? (
         <>
-          {/* Lo principal son los repuestos: van primero, con los datos de la tienda al lado. */}
-          <TiendaCategorias categorias={vistas.categorias} onElegir={vistas.abrirCategoria} onVerTodas={vistas.abrirTodos} />
-          <div className="container tn-fila">
-            <TiendaDestacados storeId={storeId} onView={onQuickView}
-              conRespaldo={vistas.conPestanas} onVerTodos={vistas.conPestanas ? vistas.abrirTodos : undefined} />
-            {infoTienda}
-          </div>
-        </>
-      )}
-
-      {vistas.seccion === 'galeria' && <TiendaGaleria nombre={currentStore.nombre} imagenes={imagenes} />}
-
-      {vistas.seccion === 'opiniones' && (
-        <div className="container">
-          <OpinionesEnPagina kind="store" id={storeId} title="Opiniones de la tienda"
-            emptyText="Las escriben los compradores después de recibir su pedido." />
-        </div>
-      )}
-
-      {vistas.seccion === 'informacion' && (
-        <>
-          <div className="container">{infoTienda}</div>
-          <div className="container tn-fila">
-            <TiendaSobre key={storeId} descripcion={currentStore.descripcion} />
-            <TiendaAyuda />
-          </div>
-          <TiendaPorQue nombre={currentStore.nombre} atributos={sobreTienda?.atributos} />
-        </>
-      )}
-
-      {vistas.mostrarInicio && sobreTienda?.bannerUrl && (
-        <div className="container">
-          <img className="tn-banner" src={resolveMediaUrl(sobreTienda.bannerUrl)} alt={`Ofertas de ${currentStore.nombre}`} />
-        </div>
-      )}
-
-      {/* Inventario de la tienda: el MISMO catálogo de /repuestos (filtros en el servidor, paginado
-          real) con la tienda fija. Antes era un panel propio con 4 filtros que filtraba en el
-          navegador sobre los primeros 100 productos. */}
-      {vistas.mostrarCatalogo && (
-        <PartsCatalogView
-          key={vistas.montaje}
-          lockedStoreId={storeId}
-          storeName={currentStore.nombre}
-          activeVehicle={vistas.enPestanaDeMarca ? null : initialActiveVehicle}
-          onVehicleChange={onVehicleChange}
-          onQuickView={onQuickView}
-          onOpenQuote={onOpenQuote}
-          initialCatalogFilter={catalogUrl.filter}
-          initialSearchQuery={catalogUrl.query}
-          initialPage={catalogUrl.page}
-          initialShowAll={catalogUrl.showAll}
-          initialAdvancedFilters={catalogUrl.advanced}
-          onNavigationStateChange={syncStoreCatalogUrl}
-        />
-      )}
-
-      {/* Despues de los repuestos: conocer la tienda y compartirla. */}
-      {vistas.mostrarInicio && (
-        <>
-          <div className="container tn-fila">
-            <TiendaSobre key={storeId} descripcion={currentStore.descripcion} />
-            <TiendaAyuda />
-          </div>
-          <TiendaPorQue nombre={currentStore.nombre} atributos={sobreTienda?.atributos} />
-          {vistas.conPestanas && (
-            <TiendaFilas storeId={storeId} categorias={vistas.categorias} onView={onQuickView} onVerMas={vistas.abrirCategoria} />
+          <div className="container tp-patente is-catalogo">{busquedaPorPatente}</div>
+          {/* El MISMO catálogo de /repuestos (filtros en el servidor, paginado real) con la tienda fija. */}
+          {vistas.mostrarCatalogo && (
+            <PartsCatalogView
+              key={vistas.montaje}
+              lockedStoreId={storeId}
+              storeName={currentStore.nombre}
+              storeLogo={currentStore.logoUrl}
+              activeVehicle={vistas.enPestanaDeMarca ? null : initialActiveVehicle}
+              onVehicleChange={onVehicleChange}
+              onQuickView={onQuickView}
+              onOpenQuote={onOpenQuote}
+              initialCatalogFilter={catalogUrl.filter}
+              initialSearchQuery={catalogUrl.query}
+              initialPage={catalogUrl.page}
+              initialShowAll={catalogUrl.showAll}
+              initialAdvancedFilters={catalogUrl.advanced}
+              onNavigationStateChange={syncStoreCatalogUrl}
+            />
           )}
-          <TiendaComparte
-            nombre={currentStore.nombre}
-            onCopiar={handleCopyLink}
-            onCompartir={canNativeShare ? shareNative : shareViaWhatsapp}
-          />
         </>
-      )}
-      {/* El aviso de «Enlace copiado» de arriba queda fuera de la vista al copiar desde aquí. */}
-      {shareFeedback && <div className="container" role="status">{shareFeedback}</div>}
+      ) : (
+        <div className="container tp-cuerpo">
+          <div className="tp-principal">
+            {vistas.seccion === 'inicio' && (
+              <>
+                <TiendaSobre key={storeId} nombre={currentStore.nombre} ciudad={currentStore.ciudad} descripcion={currentStore.descripcion} foto={fotos[0]} />
+                <TiendaCategorias categorias={vistas.categorias} onElegir={vistas.abrirCategoria} onVerTodas={() => vistas.abrir('categorias')} />
+                <TiendaRepuestos storeId={storeId} onView={onQuickView} onVerTodos={vistas.abrirTodos}
+                  onVerDestacados={() => vistas.abrir('destacados')} />
+                {sobreTienda?.bannerUrl && (
+                  <img className="tp-banner" src={resolveMediaUrl(sobreTienda.bannerUrl)} alt={`Ofertas de ${currentStore.nombre}`} loading="lazy" />
+                )}
+                <TiendaBanners storeId={storeId} onAbrir={vistas.abrirPromocion}>
+                  <TiendaPromos onPrecios={vistas.abrirPorPrecio} onProductos={vistas.abrirTodos} />
+                </TiendaBanners>
+              </>
+            )}
 
+            {vistas.seccion === 'promocion' && (
+              <TiendaPromocion storeId={storeId} promocionId={vistas.promocionId} onView={onQuickView} onVolver={() => vistas.abrir(null)} />
+            )}
+            {vistas.seccion === 'destacados' && <TiendaDestacados storeId={storeId} onView={onQuickView} onVolver={() => vistas.abrir(null)} />}
+
+            {vistas.seccion === 'categorias' && vistas.listo && <TiendaCategorias categorias={vistas.categorias} onElegir={vistas.abrirCategoria} />}
+
+            {vistas.seccion === 'opiniones' && (
+              <OpinionesEnPagina kind="store" id={storeId} title="Opiniones de la tienda"
+                emptyText="Las escriben los compradores después de recibir su pedido." />
+            )}
+
+            {vistas.seccion === 'informacion' && (
+              <>
+                {infoTienda}
+                <TiendaPorQue nombre={currentStore.nombre} atributos={sobreTienda?.atributos} />
+                <TiendaGaleria contenedor="" nombre={currentStore.nombre} imagenes={[...new Set([portada, ...fotos])]} />
+                <TiendaComparte
+                  contenedor=""
+                  nombre={currentStore.nombre}
+                  onCopiar={handleCopyLink}
+                  onCompartir={canNativeShare ? shareNative : shareViaWhatsapp}
+                />
+              </>
+            )}
+
+            {vistas.seccion === 'politicas' && <TiendaPoliticas tienda={currentStore} sobre={sobreTienda} />}
+
+            {vistas.seccion === 'preguntas' && (
+              <>
+                <TiendaPreguntas tienda={currentStore} onProductos={vistas.abrirTodos} onPoliticas={() => vistas.abrir('politicas')} />
+                <TiendaAyuda tienda={currentStore} />
+              </>
+            )}
+          </div>
+
+          <TiendaLateral
+            tienda={currentStore}
+            sobre={sobreTienda}
+            vistas={vistas}
+            patente={busquedaPorPatente}
+            redes={redes}
+            reportar={!isOwnStore && !isMobile && (
+              <ContextualReportButton
+                tipoObjeto="TIENDA"
+                objetoId={storeId}
+                objetoTitulo={currentStore.nombre}
+                className="tp-enlace"
+                label="Reportar tienda"
+              />
+            )}
+          />
+        </div>
+      )}
+
+      {shareFeedback && (
+        <div className="tp-aviso" role="status"><CheckCircle2 size={16} aria-hidden="true" /> {shareFeedback}</div>
+      )}
     </div>
   );
 }

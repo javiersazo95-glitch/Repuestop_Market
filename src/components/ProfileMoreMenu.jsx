@@ -3,7 +3,7 @@ import CapturerContactCard from './CapturerContactCard';
 import {
   Calendar, ChevronRight, Clipboard, Cog, Compass, FileText, Flag, Hammer, Headphones, Heart, HelpCircle, LifeBuoy, LogOut,
   MessageCircle, MessageSquare, MessagesSquare, PackageCheck, Activity, Search, Settings, ShieldCheck, Store, Tags, Telescope,
-  Trash2, Lock, Wallet, X, Users, Inbox, Wrench, QrCode, Building2, Share2, FolderOpen, Truck, CreditCard, CarFront, Sparkles,
+  Trash2, Lock, Wallet, X, Users, Inbox, Wrench, QrCode, Share2, FolderOpen, Truck, CreditCard, CarFront, Sparkles,
 } from 'lucide-react';
 import EngineIcon from './EngineIcon';
 import { ROUTES } from '../routes/paths';
@@ -74,15 +74,15 @@ const MENUS = {
       t('Reportes', Flag, COLORS.flag, { tab: 'consultas' }),
     ]],
     ['Configuración', [
-      // Los accesos de `app/(seller)/mas.tsx`, cada uno a su propia pantalla, con el mismo icono.
+      // El tablero completo y, debajo, los accesos directos de `app/(seller)/mas.tsx` con el mismo icono.
+      t('Configuración', Settings, COLORS.stores, { tab: 'configuracion' }),
       t('Que Repuestín te recomiende', Sparkles, '#6B4EFF', { tab: 'tienda_asistente' }),
-      t('Mi tienda y datos', Building2, COLORS.stores, { tab: 'tienda_datos' }),
+      t('Mi tienda: datos y diseño', Store, COLORS.stores, { tab: 'tienda_datos' }),
       t('Redes sociales', Share2, COLORS.person, { tab: 'tienda_redes' }),
       t('Documentos', FolderOpen, COLORS.docs, { tab: 'tienda_documentos' }),
       t('Métodos de envío', Truck, COLORS.orders, { tab: 'tienda_envios' }),
       t('Datos bancarios', CreditCard, COLORS.quotes, { tab: 'tienda_bancarios' }),
       t('Marcas especialistas', CarFront, COLORS.workshops, { tab: 'tienda_marcas' }),
-      t('Personalizar mi tienda', Store, COLORS.person, { tab: 'tienda_personalizar' }),
       t('Cambiar contraseña', Lock, COLORS.lock, { tab: 'cambiar_clave' }),
     ]],
     ['Información y ayuda', HELP_SECTION],

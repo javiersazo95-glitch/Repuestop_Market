@@ -21,6 +21,10 @@ export const EMPTY_ASSISTANT_CONTEXT = {
   catalogoId: '',
   // Sin subcategoría (el repuesto no existe en el catálogo): la más parecida, para sugerir casas que trabajan algo similar.
   subcategoriaParecidaId: '',
+  // Se abrió desde el perfil de una tienda: el mensaje va directo a ella, sin sugerir otras ni publicar un encargo.
+  tiendaId: '',
+  tiendaNombre: '',
+  tiendaLogo: '',
 };
 
 /** Normaliza lo que llega de afuera (catálogo, burbuja guardada): todo string, nada undefined. */
@@ -151,6 +155,8 @@ export function nudgeFor(step, ctx, otherStores = 0) {
         : 'Marca las casas a las que quieras escribirles y les dejo el mensaje: suelen responder rápido 🚀';
     case 'order':
       return `¿Publicamos el encargo${ctx.repuesto.trim() ? ` de ${ctx.repuesto.trim()}` : ''}? Así todas las casas de repuestos te ofertan sin que busques una por una 🙌`;
+    case 'direct':
+      return `¿Se lo enviamos a ${ctx.tiendaNombre || 'la tienda'}? Si quieres, agrega antes el lado, la medida o el código de la pieza 😉`;
     case 'sent':
       return '¿Buscamos otro repuesto para el mismo vehículo? Ya tengo sus datos, así es mucho más rápido 😉';
     default:
@@ -194,6 +200,13 @@ export function detectOrderIntent(text) {
     || /^(un |mi )?encargo\b/.test(clean)
     || /\bencargar\b/.test(clean)
     || /^quiero (un )?encargo/.test(clean);
+}
+
+/** «Quiero encargar una bomba de agua» → «una bomba de agua»: el encargo ya va a la tienda, importa el repuesto. */
+export function stripOrderIntent(text) {
+  return String(text || '')
+    .replace(/^.*?\b(encargar(le|les|lo|la)?|encargo)\b\s*(de\b|del\b|para\b|por\b)?\s*/i, '')
+    .trim();
 }
 
 /** Cantidad escrita o tocada: entero entre 1 y 999, o null si no sirve. */

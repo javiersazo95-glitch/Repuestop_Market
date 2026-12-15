@@ -280,6 +280,8 @@ export function adaptProduct(dto) {
     precio,
     precioOriginal,
     descuento: calcularDescuento(precio, precioOriginal),
+    // Promoción vigente de la tienda («Black Friday»); vacío si la rebaja no viene de una.
+    ofertaEtiqueta: dto.ofertaEtiqueta || '',
     vendidos: toNumber(dto.salesCount) ?? 0,
     // Unidades vendidas tal como las informa el backend (null si no llegan): la card las muestra
     // junto al stock para que se vea por que un repuesto va antes (5-oct).
@@ -395,6 +397,8 @@ export function adaptStore(dto, index = 0) {
       ? `Ingresada ${formatRelativeTime(dto.createdAt).toLowerCase()}`
       : 'Verificada recientemente',
     totalPublicaciones: toNumber(dto.productCount ?? dto.totalPublicaciones ?? dto.totalProductos) ?? 0,
+    // Pedidos entregados o finalizados; solo viene en la ficha de la tienda, no en los listados.
+    ventas: toNumber(dto.salesCount) ?? null,
     rating: toNumber(dto.rating) ?? 0,
     reviewCount: toNumber(dto.reviewCount) ?? 0,
     responseRate: toNumber(dto.responseRate) ?? null,
@@ -554,6 +558,7 @@ export function adaptCompatibleOffer(spare, offer) {
     precio,
     precioOriginal,
     descuento: calcularDescuento(precio, precioOriginal),
+    ofertaEtiqueta: offer.ofertaEtiqueta || '',
     vendidos: toNumber(offer.salesCount) ?? 0,
     ventas: toNumber(offer.salesCount),
     vendedor: offer.proveedor || offer.storeName || 'Tienda RepuesTop',

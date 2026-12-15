@@ -1,4 +1,4 @@
-/* Pagina de una tienda: pestañas, filas de «Inicio» y su catalogo con filtros simples. */
+/* Pagina de una tienda: patente y catalogo con filtros simples. Las pestañas de aqui son las del taller. */
 .tv-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 0.9rem; padding: 0.4rem 0.5rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; scroll-margin-top: 120px; }
 .tv-pestanas { position: relative; display: flex; flex: 1 1 520px; gap: 0.3rem; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .tv-pestana { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0.45rem 0.95rem; border: 0; border-radius: 10px; background: none; color: #334155; font: inherit; font-size: 0.93rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
@@ -22,21 +22,9 @@
 .store-catalog-toolbar-wrapper .tv-buscar-texto { margin-top: 0.9rem; }
 .store-catalog-toolbar-wrapper .tv-buscar-texto .catalog-text-search { width: 100%; max-width: none; }
 
-.tv-fila { margin-top: 1.6rem; }
-.tv-fila header { display: flex; align-items: baseline; gap: 0.9rem; margin-bottom: 0.7rem; }
-.tv-fila h2 { margin: 0; font-size: 1.15rem; }
-.tv-fila header button { padding: 0; border: 0; background: none; color: var(--tienda-color, #0F4EC2); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
-.tv-fila-lista { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
-
-@media (max-width: 1024px) {
-  .tv-fila-lista { display: flex; gap: 0.7rem; overflow-x: auto; padding-bottom: 0.4rem; scroll-snap-type: x proximity; }
-  .tv-fila-lista > * { flex: 0 0 180px; scroll-snap-align: start; }
-}
 @media (max-width: 640px) {
   .tv-barra { margin-top: 0.9rem; }
-  /* En el celular no caben al lado: la patente baja a su propia linea, a todo el ancho. */
   .tv-pestanas { flex-basis: 100%; }
-  .tv-patente-caja, .tv-barra > .tv-patente { flex: 1 1 100%; }
   .tv-patente-vehiculo { flex: 1; }
   /* En el celular el buscador de texto va en la fila fija de busqueda y filtros. */
   .store-catalog-toolbar-wrapper .tv-buscar-texto { display: none; }

@@ -316,7 +316,8 @@ function DocumentsSection({ sellerId }) {
   );
 }
 
-export default function SellerSettingsScreen({ section, user, storeInfo, sellerId }) {
+/** `sinCabecera`: dentro de «Configuración», que ya pone el título y el panel. */
+export default function SellerSettingsScreen({ section, user, storeInfo, sellerId, sinCabecera = false }) {
   const queryClient = useQueryClient();
   const meta = SELLER_SETTINGS[section];
   if (!meta) return null;
@@ -324,14 +325,16 @@ export default function SellerSettingsScreen({ section, user, storeInfo, sellerI
   const refreshStore = () => queryClient.invalidateQueries({ queryKey: qk.sellerStore(sellerId) });
 
   return (
-    <section className="profile-panel sst">
-      <header className="sst-head">
-        <span className="sst-head-icon"><HeaderIcon size={24} /></span>
-        <span className="sst-head-copy">
-          <h2 className="sst-title">{meta.title}</h2>
-          <p>{meta.subtitle}</p>
-        </span>
-      </header>
+    <section className={sinCabecera ? 'sst' : 'profile-panel sst'}>
+      {!sinCabecera && (
+        <header className="sst-head">
+          <span className="sst-head-icon"><HeaderIcon size={24} /></span>
+          <span className="sst-head-copy">
+            <h2 className="sst-title">{meta.title}</h2>
+            <p>{meta.subtitle}</p>
+          </span>
+        </header>
+      )}
       {section === 'tienda_redes' && <SocialSection sellerId={sellerId} storeInfo={storeInfo} onSaved={refreshStore} />}
       {section === 'tienda_envios' && <ShippingSection sellerId={sellerId} storeInfo={storeInfo} onSaved={refreshStore} />}
       {section === 'tienda_bancarios' && <BankSection sellerId={sellerId} email={user?.email} />}

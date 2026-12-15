@@ -7,12 +7,19 @@ import {
   MessageSquare, LogOut, Star, TrendingUp, Truck, Check, Save, X,
   Clock, ShieldCheck, PackageCheck, Loader2, Inbox, Search,
   ArrowUpRight, Sparkles, Camera, Upload, Image as ImageIcon,
-  Trash2, AlertTriangle, ReceiptText, Plus, MessageCircleQuestion, Headphones, Wallet,
+  AlertTriangle, ReceiptText, Plus, MessageCircleQuestion, Headphones, Wallet,
   Menu, ChevronRight, Home, Car, MapPin, PlayCircle, Gavel, PackageSearch, Wrench, CalendarClock,
-  Cog, Gauge, Telescope, Box, QrCode, Share2, FolderOpen, CreditCard, CarFront, Lock, LifeBuoy
+  Cog, Gauge, Telescope, Box, QrCode, CreditCard, LifeBuoy, Settings
 } from 'lucide-react';
 import EngineIcon from './EngineIcon';
 import ProfileMoreMenu from './ProfileMoreMenu';
+import ProfileSidebar from './ProfileSidebar';
+import MiTiendaConfiguracion from './MiTiendaConfiguracion';
+import { useConfiguracionTienda } from '../hooks/useConfiguracionTienda';
+import { esConfiguracion, FUNCIONES, funcionesQueFaltan } from '../utils/configuracionTienda';
+import InvitacionTienda from './tienda-estudio/InvitacionTienda';
+import { useInvitacionTienda } from '../hooks/useInvitacionTienda';
+import { datosDeTienda } from '../utils/datosTienda';
 import AssistantVisibilityScreen from './assistant/visibility/AssistantVisibilityScreen';
 import { AssistantMissingPopup, AssistantReminderIcon, AssistantVisibilityCard } from './assistant/visibility/AssistantReminder';
 import { useAssistantReminder } from '../utils/assistantReminder';
@@ -33,7 +40,6 @@ import SuspensionPanel from './account-suspension/SuspensionPanel';
 import SuspensionBanner from './account-suspension/SuspensionBanner';
 import AccountClosureModal from './AccountClosureModal';
 import ProfileAccountDataPanel from './ProfileAccountDataPanel';
-import StoreProfileMobile from './profile/StoreProfileMobile';
 import ProfileSummaryPanel from './ProfileSummaryPanel';
 import WorkshopHomeSummary from './workshop/WorkshopHomeSummary';
 import SellerHomeSummary from './seller/SellerHomeSummary';
@@ -178,29 +184,14 @@ const SELLER_SIDEBAR_GROUPS = [
     title: 'MI TIENDA',
     flag: 'market.perfil.vendedor.mi-tienda',
     items: [
-      { id: 'tienda_datos', label: 'Mi tienda y datos', icon: Store },
-      { id: 'tienda_personalizar', label: 'Personalizar mi tienda', icon: Palette },
+      { id: 'tienda_datos', label: 'Mi tienda: datos y diseño', icon: Store },
       { id: 'retiros', label: 'Retirar dinero', icon: Wallet },
       // Solo para tiendas con el modelo de suscripcion.
       { id: 'mi_plan', label: 'Mi plan', icon: CreditCard, href: ROUTES.activateStore, soloConPlan: true },
       // Acceso asistido: sale a produccion con el flag `global.acceso-asistido` (apagado si no hay bootstrap).
-      { id: 'ayuda_carga', label: 'Ayuda con la carga', icon: LifeBuoy, flag: 'global.acceso-asistido', flagFallback: false }
-    ]
-  },
-  {
-    // Los mismos accesos de «Configuración» del menú Más de la app (`app/(seller)/mas.tsx`).
-    title: 'CONFIGURACIÓN',
-    flag: 'market.perfil.vendedor.mi-tienda',
-    items: [
-      // «Que Repuestín te recomiende»: primer acceso de Configuración, como en el menú Más de la app.
-      { id: 'tienda_asistente', label: 'Que Repuestín te recomiende', icon: Sparkles },
-      { id: 'tienda_redes', label: 'Redes sociales', icon: Share2 },
-      { id: 'tienda_documentos', label: 'Documentos', icon: FolderOpen },
-      { id: 'tienda_envios', label: 'Métodos de envío', icon: Truck },
-      { id: 'tienda_bancarios', label: 'Datos bancarios', icon: CreditCard },
-      { id: 'tienda_marcas', label: 'Marcas especialistas', icon: CarFront },
-      { id: 'cambiar_clave', label: 'Cambiar contraseña', icon: Lock },
-      { id: 'favoritos', label: 'Favoritos', icon: Heart }
+      { id: 'ayuda_carga', label: 'Ayuda con la carga', icon: LifeBuoy, flag: 'global.acceso-asistido', flagFallback: false },
+      // Una sola vista con sus funciones (`utils/configuracionTienda.js`), de Repuestín a Favoritos.
+      { id: 'configuracion', label: 'Configuración', icon: Settings }
     ]
   },
   {
@@ -235,9 +226,9 @@ const SELLER_BLOCKED_HIDDEN_TABS = [
   'preguntas_productos',
   'tienda_datos',
   'tienda_redes',
-  'tienda_personalizar',
   'tienda_envios',
   'tienda_marcas',
+  'notificaciones',
   'mi_taller',
   'taller_personalizar',
   'citas_taller',
@@ -446,7 +437,6 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       navigate(location.pathname, { replace: true });
     }
   }, [location.search]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Celular + tienda: muestra bajo "Mi tienda y datos" el panel completo de ajustes.
   const [videoTutorialOpen, setVideoTutorialOpen] = useState(false);
 
   useEffect(() => {
@@ -455,10 +445,29 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
   // Cada pestaña es una URL propia (`/perfil/pedidos`), así el panel se puede
   // compartir, refrescar y recorrer con los botones atrás/adelante del navegador.
+  // Sección con que parte «Mi tienda: datos y diseño» cuando la abren la guía de inicio, Repuestín o el asistente.
+  const [seccionTienda, setSeccionTienda] = useState(null);
   const setActiveTab = useCallback((tab) => {
     setActiveTabState(tab);
+    setSeccionTienda(null);
     onTabChange?.(tab);
   }, [onTabChange]);
+  // Cada sección entra con un movimiento corto, para que se note que se cambió de lugar.
+  // Las funciones de «Configuración» de la tienda son un mismo lugar.
+  const enConfiguracion = role === 'SELLER' && esConfiguracion(activeTab);
+  const lugar = enConfiguracion ? 'configuracion' : activeTab;
+  const mainRef = useRef(null);
+  const lugarVisto = useRef(lugar);
+  useEffect(() => {
+    if (lugarVisto.current === lugar) return;
+    lugarVisto.current = lugar;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    mainRef.current?.animate?.(
+      [{ opacity: 0, transform: 'translateX(22px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 320, easing: 'cubic-bezier(.2, .8, .3, 1)' },
+    );
+  }, [lugar]);
+  const abrirEstudio = (seccion) => { setActiveTab('tienda_datos'); setSeccionTienda(seccion); };
 
   // U6 (5-oct): "Por despachar" y "Cotizaciones por responder" abren su pestaña ya filtrada con el
   // mismo criterio del contador. `nonce` remonta el panel para que un segundo toque vuelva a filtrar
@@ -734,6 +743,20 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // «Que Repuestín te recomiende» (como el layout de la app): la tienda que aún no registra qué trabaja ve el aviso
   // «Estás perdiendo clientes» una vez y después un ícono de advertencia junto a la campana, hasta que registre.
   const assistantReminder = useAssistantReminder(effectiveSellerId, Boolean(isSeller && !isSellerBlocked));
+  // «Mi tienda: datos y diseño»: mientras falte algo, Repuestín invita a seguir y los accesos quedan encendidos.
+  const datosTienda = useMemo(() => datosDeTienda(user, storeInfoQuery.data), [user, storeInfoQuery.data]);
+  const { avance: avanceTienda, nunca: sinInvitacion, invitar, cerrar: cerrarInvitacion, noMostrarMas } = useInvitacionTienda(effectiveSellerId, {
+    activa: isSeller && !isSellerBlocked && activeTab !== 'tienda_datos' && !storeInfoQuery.isPending,
+    logo: user?.userProfileUrl || storeInfoQuery.data?.logoUrl,
+    tienda: datosTienda,
+  });
+  const personalizacion = avanceTienda && isSeller && !isSellerBlocked
+    ? { texto: avanceTienda.faltan.length === 1 ? 'Falta 1' : `Faltan ${avanceTienda.faltan.length}`, clase: `falta-algo ${sinInvitacion ? 'is-quieto' : ''}` }
+    : null;
+  // Una cosa a la vez: primero el aviso «Estás perdiendo clientes», si está a la vista.
+  const invitacion = personalizacion && invitar && activeTab === 'resumen' && !assistantReminder.showPopup && (
+    <InvitacionTienda avance={avanceTienda} onAbrir={abrirEstudio} onCerrar={cerrarInvitacion} onNoMostrarMas={noMostrarMas} />
+  );
   const openAssistantScreen = useCallback(() => setActiveTab('tienda_asistente'), [setActiveTab]);
   // Guia de inicio (I10): los pasos de «Completa tu tienda» salen del backend, que es la misma fuente que ve el backoffice.
   const { data: guiaInicio } = useQuery({
@@ -799,6 +822,12 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // Version movil: items de la barra inferior y titulo de la app bar. Solo derivan de
   // `sidebarGroups` y `activeTab`; no hay estado nuevo.
   const sidebarItems = useMemo(() => sidebarGroups.flatMap((group) => group.items), [sidebarGroups]);
+  const funcionesVisibles = useMemo(() => (
+    isSeller && sidebarItems.some((item) => item.id === 'configuracion')
+      ? FUNCIONES.map((funcion) => funcion.id).filter((id) => !isSellerBlocked || !SELLER_BLOCKED_HIDDEN_TABS.includes(id))
+      : []
+  ), [sidebarItems, isSeller, isSellerBlocked]);
+  const pestanasDisponibles = new Set([...sidebarItems.map((item) => item.id), ...funcionesVisibles, 'repuestos', 'buscan']);
   const mobilePrimaryTabs = useMemo(() => (
     MOBILE_APP_TABS[isSeller ? 'seller' : isWorkshop ? 'workshop' : 'buyer']
       // Una cuenta bloqueada no ve las secciones que el sidebar oculta.
@@ -810,8 +839,9 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     if (activeTab === 'fallas_taller') return 'Fallas automotrices';
     if (activeTab === 'buscan') return 'Atender encargos';
     if (SELLER_SETTINGS[activeTab]) return SELLER_SETTINGS[activeTab].title;
-    return sidebarItems.find((item) => item.id === activeTab)?.label || 'Mi cuenta';
-  }, [sidebarItems, activeTab]);
+    return sidebarItems.find((item) => item.id === activeTab)?.label
+      || (isSeller && FUNCIONES.find((funcion) => funcion.id === activeTab)?.titulo) || 'Mi cuenta';
+  }, [sidebarItems, activeTab, isSeller]);
 
   // Hoja "Mas" abierta: se bloquea el scroll del body por CLASE (no por style inline,
   // para no pisar el guardado/restaurado de `body.style.overflow` que hacen los modales)
@@ -844,7 +874,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     // La cuenta vendedora es solo vendedora: no compra ni tiene taller, citas ni favoritos de comprador.
     const soloNoVendedor = isSeller && SELLER_REMOVED_TABS.includes(activeTab);
     // «Que Repuestín te recomiende» es de la tienda: un comprador o taller con el enlace vuelve al resumen.
-    const soloVendedor = activeTab === 'tienda_asistente' && !isSeller;
+    const soloVendedor = ['tienda_asistente', 'configuracion'].includes(activeTab) && !isSeller;
     if ((soloTaller && !isWorkshop) || (soloComprador && isWorkshop) || citasDeTaller || soloNoVendedor || soloVendedor) {
       setActiveTabState('resumen');
       onTabChange?.('resumen', { replace: true });
@@ -989,6 +1019,14 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     setSelectedQuote(found || foundAsBuyer);
   }, [deepLinkQuoteId, conversations, buyerConversations, isSeller, activeTab, setActiveTab]);
   const storeInfo = storeInfoQuery.data || null;
+  const estadosConfiguracion = useConfiguracionTienda(effectiveSellerId, {
+    activa: Boolean(isSeller && !isSellerBlocked && effectiveSellerId),
+    abierta: activeTab,
+    tienda: storeInfo,
+    cuentaQuery: bankAccountQuery,
+    favoritos: favorites.length,
+  });
+  const faltanConfiguracion = isSeller && !isSellerBlocked ? funcionesQueFaltan(estadosConfiguracion).length : 0;
   const isSellerFounder = Boolean(storeInfo?.founder ?? user?.founder ?? user?.fundador);
   const inventorySummary = inventorySummaryQuery.data || null;
   const localCatalog = useMemo(() => {
@@ -1235,8 +1273,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   const openNewProductModal = () => {
     const shippingMethods = String(storeInfo?.shippingMethods || user?.shippingMethods || '').trim();
     if (isSeller && !shippingMethods) {
-      if (window.confirm('Método de envío requerido\n\nPrimero registra al menos un método de envío en los datos de tu tienda antes de publicar un repuesto.\n\n¿Ir a configurarlo ahora?')) {
-        setActiveTab('tienda_datos');
+      if (window.confirm('Método de envío requerido\n\nPrimero registra al menos un método de envío antes de publicar un repuesto.\n\n¿Ir a configurarlo ahora?')) {
+        setActiveTab('tienda_envios');
       }
       return;
     }
@@ -1348,14 +1386,13 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     if (guiaInicio?.pasos?.length) {
       const tieneLogo = Boolean(user?.userProfileUrl || storeInfo?.logoUrl);
       const acciones = {
-        // Primero el logo (ventana de imagen); con el logo puesto, la portada se sube en «Personalizar mi tienda».
-        LOGO_PORTADA: () => (tieneLogo ? setActiveTab('tienda_personalizar') : handleOpenMediaModal('avatar')),
+        // Primero el logo (ventana de imagen); con el logo puesto, la portada se sube en «Mi tienda: datos y diseño».
+        LOGO_PORTADA: () => (tieneLogo ? abrirEstudio('portada') : handleOpenMediaModal('avatar')),
         PRODUCTOS: () => openNewProductModalRef.current(),
-        ENVIO: () => setActiveTab('tienda_datos'),
+        ENVIO: () => setActiveTab('tienda_envios'),
         RETIROS: () => setActiveTab('retiros'),
         COTIZACION: () => setActiveTab('cotizaciones'),
-        // «Comparte tu tienda» está al final de «Personalizar mi tienda».
-        COMPARTIR: () => setActiveTab('tienda_personalizar'),
+        COMPARTIR: () => abrirEstudio('compartir'),
       };
       return guiaInicio.pasos.map((paso) => ({
         id: paso.clave,
@@ -1375,7 +1412,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         id: 'shipping',
         label: 'Agregar métodos de envío',
         completed: Boolean(storeInfo?.shippingMethods && String(storeInfo.shippingMethods).trim().length > 0),
-        action: () => setActiveTab('tienda_datos')
+        action: () => setActiveTab('tienda_envios')
       },
       {
         id: 'payment',
@@ -1460,7 +1497,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Responder cotizaciones', description: 'Atiende a tus clientes', onClick: () => openFilteredTab('cotizaciones', 'pending') },
         { id: 'nuevo', tone: 'emerald', icon: Plus, title: 'Agregar producto', description: 'Publica un repuesto', onClick: () => openNewProductModalRef.current() },
         { id: 'retiros', tone: 'emerald', icon: Wallet, title: 'Retirar dinero', description: 'Pide tu depósito', onClick: () => setActiveTab('retiros') },
-        { id: 'tienda', tone: 'sky', icon: Store, title: 'Mi tienda y datos', description: 'Datos de tu negocio', onClick: () => setActiveTab('tienda_datos') },
+        { id: 'tienda', tone: 'sky', icon: Store, title: 'Mi tienda', description: 'Datos y diseño', onClick: () => setActiveTab('tienda_datos') },
         { id: 'video_tutorial', tone: 'blue', icon: PlayCircle, title: 'Aprende a usar RepuesTop', description: 'Video para tiendas', onClick: () => setVideoTutorialOpen(true) },
       ];
     }
@@ -1623,7 +1660,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       </div>
 
       {/* Facebook Style Cover & Hero Header */}
-      <div className="facebook-cover-hero-container">
+      <div className={`facebook-cover-hero-container ${invitacion && !isMobileView ? 'con-invitacion' : ''}`}>
         {/* Cover Photo Banner */}
         {/* El taller lleva una imagen generica de taller: sus portadas oficiales (5:2, con texto) se cortaban en esta
             franja tan ancha. Su portada la cambia en "Mi taller". */}
@@ -1637,12 +1674,12 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         >
           {isSeller && (
             <button
-              className="btn-change-cover-photo"
-              onClick={handleOpenCoverTemplates}
-              title="Cambiar Foto de Portada"
+              className={`btn-change-cover-photo ${personalizacion?.clase || ''}`}
+              onClick={() => setActiveTab('tienda_datos')}
             >
-              <Camera size={15} />
-              <span>Editar Portada</span>
+              <Palette size={15} aria-hidden="true" />
+              <span>Personalizar mi tienda</span>
+              {personalizacion && <b>{personalizacion.texto}</b>}
             </button>
           )}
         </div>
@@ -1824,68 +1861,31 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             </button>
           )}
         </div>
+        {!isMobileView && invitacion}
       </div>
 
       <div className="profile-body">
-        {/* Sidebar Nav */}
-        <aside className="profile-sidebar">
-          <div className={`sidebar-mini-profile ${isSeller ? 'mini-seller' : 'mini-buyer'}`}>
-            <div className="sidebar-mini-avatar">
-              {user?.userProfileUrl ? (
-                <img src={user.userProfileUrl} alt="" referrerPolicy="no-referrer" />
-              ) : (
-                initialsFromName(displayName)
-              )}
-            </div>
-            <div className="sidebar-mini-info">
-              <strong>{isSeller ? (storeInfo?.storeName || user?.storeName || displayName) : (isWorkshop ? (user?.workshopName || displayName) : displayName)}</strong>
-              <span>{isSeller ? 'Cuenta Proveedor' : isWorkshop ? 'Cuenta Taller' : 'Cuenta Comprador'}</span>
-            </div>
-          </div>
-
-          <nav className="sidebar-nav-list" aria-label={isSeller ? 'Menú de proveedor' : isWorkshop ? 'Menú de taller' : 'Menú de comprador'}>
-            {sidebarGroups.map((group) => (
-              <div key={group.title || 'general'} className="sidebar-nav-group">
-                {group.title && <span className="sidebar-group-title">{group.title}</span>}
-                <div className="sidebar-group-items">
-                  {group.items.filter((tab) => !tab.soloConPlan || tienePlan).map((tab) => {
-                    const Icon = tab.icon;
-                    const isActive = !tab.href && activeTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        aria-current={isActive ? 'page' : undefined}
-                        className={`profile-nav-item ${isSeller ? 'nav-seller' : 'nav-buyer'} ${isActive ? 'active' : ''}`}
-                        onClick={() => { setProfileNavOpen(false); if (tab.action === 'video_tutorial') setVideoTutorialOpen(true); else if (tab.href) navigate(tab.href); else setActiveTab(tab.id); }}
-                      >
-                        <Icon size={17} />
-                        <span>{tab.label}</span>
-                        {menuCounts[tab.id] > 0 && (
-                          <em className="inq-menu-count" aria-label={`${menuCounts[tab.id]} preguntas de disponibilidad nuevas`}>{menuCounts[tab.id] > 99 ? '99+' : menuCounts[tab.id]}</em>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-
-            <div className="profile-nav-final-actions">
-              {!isSellerBlocked && !isBuyerBlocked && (
-                <button type="button" className={`profile-nav-item profile-nav-feedback ${activeTab === 'feedback' ? 'active' : ''}`} onClick={openFeedback}>
-                  <MessageSquare size={17} /><span>Dejar feedback</span>
-                </button>
-              )}
-              <button type="button" className="profile-nav-item profile-nav-delete" onClick={() => setShowDeleteAccountModal(true)}>
-                <Trash2 size={17} /><span>Cerrar cuenta</span>
-              </button>
-            </div>
-          </nav>
-        </aside>
+        <ProfileSidebar
+          perfil={isSeller ? 'seller' : isWorkshop ? 'workshop' : 'buyer'}
+          grupos={sidebarGroups}
+          activa={lugar}
+          pendientes={{ configuracion: faltanConfiguracion }}
+          conteos={menuCounts}
+          porCompletar={personalizacion ? { tienda_datos: avanceTienda.faltan.length } : undefined}
+          sinPulso={sinInvitacion}
+          esVisible={(item) => !item.soloConPlan || tienePlan}
+          onElegir={(item) => {
+            setProfileNavOpen(false);
+            if (item.action === 'video_tutorial') setVideoTutorialOpen(true);
+            else if (item.href) navigate(item.href);
+            else setActiveTab(item.id);
+          }}
+          onFeedback={!isSellerBlocked && !isBuyerBlocked ? openFeedback : undefined}
+          onCerrarCuenta={() => setShowDeleteAccountModal(true)}
+        />
 
         {/* Main Content */}
-        <main className="profile-main">
+        <main className="profile-main" ref={mainRef}>
           {dataError && (
             <div className="auth-alert alert-error">
               <X size={16} />
@@ -1945,6 +1945,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
               {activeTab === 'resumen' && isSeller && !isSellerBlocked && !isBuyerBlocked && (
                 <AssistantVisibilityCard sellerId={effectiveSellerId} onOpen={openAssistantScreen} />
               )}
+              {/* En el celular no hay portada: la invitación encabeza el resumen. */}
+              {isMobileView && invitacion}
               {activeTab === 'resumen' && isSeller && isMobileView && !isSellerBlocked && !isBuyerBlocked && (
                 <SellerHomeSummary
                   sellerId={effectiveSellerId}
@@ -1963,6 +1965,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   onOpenOrders={() => setActiveTab('pedidos')}
                   onOpenChats={() => openFilteredTab('cotizaciones', 'pending')}
                   onOpenProducts={() => setActiveTab('productos')}
+                  onPersonalizar={() => setActiveTab('tienda_datos')}
+                  personalizacion={personalizacion}
                   onOpenWithdrawals={() => setActiveTab('retiros')}
                   onPublish={() => openNewProductModalRef.current()}
                   onOpenProduct={(productId) => navigate(productPath({ id: productId }))}
@@ -2014,7 +2018,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                 <ProfileMyQuestionsPanel effectiveUserId={effectiveUserId} />
               )}
 
-              {activeTab === 'favoritos' && (
+              {activeTab === 'favoritos' && !isSeller && (
                 <ProfileFavoritesPanel
                   userId={effectiveUserId}
                   productFavorites={favorites}
@@ -2106,27 +2110,36 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                 />
               )}
 
-              {activeTab === 'tienda_personalizar' && isSeller && !isSellerBlocked && (
-                <MiTiendaPersonalizar
+              {enConfiguracion && (
+                <MiTiendaConfiguracion
+                  abierta={activeTab === 'configuracion' ? null : activeTab}
+                  visibles={funcionesVisibles}
+                  estados={estadosConfiguracion}
+                  guiar={!isSellerBlocked}
+                  onAbrir={(id) => setActiveTab(id || 'configuracion')}
+                  user={user}
+                  storeInfo={storeInfo}
                   sellerId={effectiveSellerId}
-                  storeName={storeInfo?.storeName || user?.storeName}
-                  portadaPerfil={user?.coverUrl}
-                  onCambiarPlantilla={handleOpenCoverTemplates}
-                  onPortadaSubida={(url) => {
-                    queryClient.invalidateQueries({ queryKey: qk.sellerStore(effectiveSellerId) });
-                    return refreshProfile({ coverUrl: resolveMediaUrl(url) });
+                  propias={{
+                    tienda_asistente: (
+                      <AssistantVisibilityScreen
+                        sellerId={effectiveSellerId}
+                        storeName={storeInfo?.storeName || user?.storeName}
+                        storePhoto={user?.userProfileUrl || storeInfo?.logoUrl || null}
+                        isMobile={isMobileView}
+                        onOpenTab={(tab, seccion) => (seccion ? abrirEstudio(seccion) : setActiveTab(tab))}
+                        onOpenFiltered={openFilteredTab}
+                      />
+                    ),
+                    favoritos: (
+                      <ProfileFavoritesPanel
+                        userId={effectiveUserId}
+                        productFavorites={favorites}
+                        isLoading={favoritesQuery.isLoading}
+                        error={favoritesQuery.error}
+                      />
+                    ),
                   }}
-                />
-              )}
-
-              {activeTab === 'tienda_asistente' && isSeller && !isSellerBlocked && (
-                <AssistantVisibilityScreen
-                  sellerId={effectiveSellerId}
-                  storeName={storeInfo?.storeName || user?.storeName}
-                  storePhoto={user?.userProfileUrl || storeInfo?.logoUrl || null}
-                  isMobile={isMobileView}
-                  onOpenTab={setActiveTab}
-                  onOpenFiltered={openFilteredTab}
                 />
               )}
               {activeTab === 'mi_taller' && <MiTallerSection />}
@@ -2157,20 +2170,29 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
               {activeTab === 'feedback' && !isSellerBlocked && !isBuyerBlocked && <ProfileFeedbackPanel />}
 
-              {SELLER_SETTINGS[activeTab] && (isSeller || ACCOUNT_SUBSCREENS.includes(activeTab)) && (
+              {SELLER_SETTINGS[activeTab] && !enConfiguracion && (isSeller || ACCOUNT_SUBSCREENS.includes(activeTab)) && (
                 <SellerSettingsScreen section={activeTab} user={user} storeInfo={storeInfo} sellerId={effectiveSellerId} />
               )}
 
-              {/* Celular + tienda: la pantalla "Mi tienda y datos" de la app. Los ajustes largos (marcas, redes,
-                  envios, direcciones, clave, notificaciones) quedan en el panel de siempre, bajo "Más ajustes". */}
-              {isMobileView && isSeller && (activeTab === 'tienda_datos' || activeTab === 'datos') && (
-                <StoreProfileMobile
-                  user={user}
-                  storeInfo={storeInfo}
-                  effectiveSellerId={effectiveSellerId}
-                  onOpenMediaModal={() => handleOpenMediaModal('avatar')}
-                  onOpenCoverTemplates={handleOpenCoverTemplates}
-                />
+              {isSeller && !isSellerBlocked && (activeTab === 'tienda_datos' || activeTab === 'datos') && (
+                storeInfoQuery.isPending ? <p className="te-cargando"><Loader2 size={20} className="spin" /> Preparando tu tienda…</p> : (
+                  <MiTiendaPersonalizar
+                    sellerId={effectiveSellerId}
+                    user={user}
+                    tienda={storeInfo}
+                    logo={resolveMediaUrl(user?.userProfileUrl || storeInfo?.logoUrl || '')}
+                    portadaPerfil={user?.coverUrl}
+                    seccionInicial={seccionTienda}
+                    disponibles={pestanasDisponibles}
+                    onIr={setActiveTab}
+                    onCambiarLogo={() => handleOpenMediaModal('avatar')}
+                    onCambiarPlantilla={handleOpenCoverTemplates}
+                    onPortadaSubida={(url) => {
+                      queryClient.invalidateQueries({ queryKey: qk.sellerStore(effectiveSellerId) });
+                      return refreshProfile({ coverUrl: resolveMediaUrl(url) });
+                    }}
+                  />
+                )
               )}
               {/* Celular + comprador o taller: «Mis datos y perfil» de la app (`profile-edit.tsx`). */}
               {isMobileView && !isSeller && activeTab === 'datos' && (
@@ -2182,17 +2204,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   onCloseAccount={() => setShowDeleteAccountModal(true)}
                 />
               )}
-              {(activeTab === 'tienda_datos' || activeTab === 'datos') && !isMobileView && (
-                <ProfileAccountDataPanel
-                  user={user}
-                  isSeller={isSeller}
-                  storeInfo={storeInfo}
-                  effectiveSellerId={effectiveSellerId}
-                  setActiveTab={setActiveTab}
-                  onOpenMediaModal={() => handleOpenMediaModal('avatar')}
-                  onOpenCoverTemplates={handleOpenCoverTemplates}
-                />
-              )}
+              {activeTab === 'datos' && !isSeller && !isMobileView && <ProfileAccountDataPanel user={user} />}
             </>
           )}
         </main>
@@ -2255,10 +2267,12 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
               email={user?.email}
               avatarUrl={user?.userProfileUrl || storeInfo?.logoUrl}
               initials={initialsFromName(displayName)}
-              availableTabs={new Set([...sidebarItems.map((item) => item.id), 'repuestos', 'buscan'])}
+              availableTabs={pestanasDisponibles}
               activeTab={activeTab}
               counts={menuCounts}
               hints={isSeller ? {
+                tienda_datos: personalizacion?.texto,
+                configuracion: faltanConfiguracion === 1 ? 'Falta 1' : faltanConfiguracion > 1 ? `Faltan ${faltanConfiguracion}` : null,
                 tienda_envios: storeInfo && !String(storeInfo.shippingMethods || '').trim() ? 'Falta' : null,
                 tienda_bancarios: bankAccountQuery.isSuccess && !isCompleteBankAccount(bankAccountQuery.data) ? 'Falta' : null,
               } : {}}

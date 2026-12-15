@@ -187,6 +187,7 @@ export default function ProductDetailMobile({
                 <strong className="pdm-price">${precio.toLocaleString('es-CL')}</strong>
                 {precioOriginal > precio && <span className="pdm-price-old">${precioOriginal.toLocaleString('es-CL')}</span>}
                 {descuento > 0 && <span className="pdm-price-off">-{descuento}% OFF</span>}
+                {product.ofertaEtiqueta && <span className="pdm-price-off">{product.ofertaEtiqueta}</span>}
               </>
             )}
             <small>{quoteOnly ? 'Precio' : 'IVA incluido'}</small>

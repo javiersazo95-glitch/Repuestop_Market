@@ -5,6 +5,7 @@ import { useAppNavigation } from '../routes/useAppNavigation';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
 import { useSellerApproval } from '../hooks/useSellerApproval';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
+import { esConfiguracion } from '../utils/configuracionTienda';
 
 const ProfileDashboard = lazy(() => import('../components/ProfileDashboard'));
 
@@ -64,8 +65,10 @@ export default function ProfilePage() {
   // `replace`: el panel corrige una pestana que la cuenta suspendida no puede ver sin dejarla en
   // el historial (si no, "atras" volvia a ella y quedaba en un bucle).
   const handleTabChange = useCallback((nextTab, options) => {
-    navigate(profilePath(nextTab), options?.replace ? { replace: true } : undefined);
-  }, [navigate]);
+    // Entre funciones de «Configuración» la vista es la misma: ella acomoda el scroll.
+    const mismaVista = isSeller && esConfiguracion(tab) && esConfiguracion(nextTab);
+    navigate(profilePath(nextTab), { replace: Boolean(options?.replace), state: mismaVista ? { mismaVista } : undefined });
+  }, [navigate, isSeller, tab]);
 
   // El centro de ayuda salió del perfil: los enlaces y marcadores viejos a
   // /perfil/soporte siguen funcionando apuntando a la vista propia.
@@ -85,6 +88,11 @@ export default function ProfilePage() {
   // era "Gestión de anuncios". Los enlaces viejos caen ahí.
   if (tab === 'acreditar_servicio' || tab === 'anuncios') {
     return <Navigate to={profilePath('mi_taller')} replace />;
+  }
+
+  // Los datos y la personalización de la tienda son una sola vista.
+  if (tab === 'tienda_personalizar') {
+    return <Navigate to={profilePath('tienda_datos')} replace />;
   }
 
   // `/perfil/pedidos/:orderId` no declara `:tab`, asi que `tab` llega vacio: sin esta guarda la

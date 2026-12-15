@@ -1,0 +1,75 @@
+/* «Mi tienda: datos y diseño» (td-): los dos grupos de mosaicos y los editores de datos. Lo demás es de tienda-estudio.css. */
+.td-grupos { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 2fr); gap: .9rem; }
+.td-grupos > section { min-width: 0; padding: .7rem .8rem .8rem; border-radius: 20px; background: #e9f0fb; }
+.td-grupos > section + section { background: #fdf3dc; }
+.td-grupos h3 { margin: 0 0 .5rem .2rem; font-size: .95rem; }
+.td-grupos .te-mosaicos { gap: .55rem; }
+.td-grupos > section:first-child .te-mosaicos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.td-grupos .te-mosaicos button { gap: .55rem; padding: .6rem; }
+.td-grupos .te-mosaicos i { width: 36px; height: 36px; border-radius: 12px; }
+.td-grupos .te-mosaicos strong { font-size: .88rem; }
+/* Sobre la esquina: así no tapa el título. */
+.td .te-mosaicos .te-marca, .td .te-mosaicos .is-pendiente::after { top: -6px; right: -5px; }
+@media (max-width: 1400px) {
+  .td-grupos { grid-template-columns: minmax(0, 1fr); }
+  .td-grupos > section:first-child .te-mosaicos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.td .te-mosaicos small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td .te-mosaicos .is-listo small { color: #0b6a40; font-weight: 650; }
+.td .te-mosaicos .is-falta { border-color: #f3cf7a; background: #fffbef; }
+.td .te-mosaicos .is-pendiente small { color: var(--azul); font-weight: 700; }
+.td .te-mosaicos .is-pendiente::after { content: ''; position: absolute; width: 13px; height: 13px; border: 2px solid #fff; box-sizing: border-box; border-radius: 50%; background: var(--azul); animation: te-brinco .4s var(--suave); }
+
+.td .te-panel { border-top: 4px solid var(--tono); }
+.td-fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.td .pt-campo input[type='text'], .td .pt-campo select { box-sizing: border-box; width: 100%; min-height: 48px; padding: .6rem .8rem; border: 1px solid #cbd5e1; border-radius: 14px; background: #fff; color: inherit; font: inherit; font-size: 1rem; font-weight: 400; transition: border-color .2s, box-shadow .2s; }
+.td .pt-campo .has-locate > input[type='text'] { padding-right: 44px; }
+.td .address-autocomplete-locate { max-height: 48px; }
+.td .pt-campo input[type='text']:focus, .td .pt-campo select:focus { border-color: var(--azul); outline: none; box-shadow: 0 0 0 4px rgba(15, 78, 194, .14); }
+.td .pt-campo :disabled { background: #f5f7fb; color: #64748b; }
+.td-fijo { display: flex; align-items: center; gap: .5rem; min-height: 48px; margin: 0; padding: .6rem .8rem; border-radius: 14px; background: #f1f5fb; color: #475569; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+.td-fijo svg { flex: 0 0 auto; }
+.td .te-nota a { color: var(--azul); font-weight: 700; }
+
+.td-identidad-editor { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.2rem; }
+.td-cambiar-logo { display: grid; justify-items: center; gap: .4rem; padding: .3rem; border: 0; border-radius: 16px; background: none; color: var(--azul); font: inherit; font-size: .86rem; font-weight: 750; cursor: pointer; }
+.td-logo { position: relative; display: grid; place-items: center; overflow: hidden; border: 3px solid #fff; border-radius: 50%; background: #e8f0ff; box-shadow: 0 4px 14px rgba(15, 35, 80, .2); color: var(--azul); }
+.td-logo img { width: 100%; height: 100%; object-fit: cover; }
+.td-cambiar-logo .td-logo { width: 96px; height: 96px; }
+.td-cambiar-logo .td-logo i { position: absolute; inset: auto 0 0; display: grid; place-items: center; height: 34px; background: rgba(6, 30, 80, .72); color: #fff; transition: height .25s var(--suave); }
+.td-cambiar-logo:hover .td-logo i { height: 100%; }
+
+.td-horario .hours-picker { margin-top: 0; }
+@media (min-width: 1241px) {
+  /* Semana y fin de semana lado a lado: se guarda sin bajar. */
+  .td-horario .hours-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .td-horario .hours-picker > :not(.hours-block) { grid-column: 1 / -1; }
+  .td-horario .hours-block + .hours-block { margin-top: 0; }
+}
+
+.td-otras { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .7rem 1rem; border-radius: 16px; background: #eef3fb; }
+.td-otras strong { margin-right: .3rem; font-size: .9rem; }
+.td-otras button { display: inline-flex; align-items: center; gap: .4rem; min-height: 38px; padding: .3rem .9rem; border: 1px solid var(--borde); border-radius: 999px; background: #fff; color: #1e3a6e; font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; transition: border-color .18s, color .18s; }
+.td-otras button:hover { border-color: var(--azul); color: var(--azul); }
+
+@media (max-width: 767px) {
+  /* Cuatro por fila: las doce secciones a la vista, sin deslizar. */
+  .td-grupos { gap: .6rem; }
+  .td-grupos > section { padding: .55rem .5rem .6rem; border-radius: 16px; }
+  .td-grupos h3 { margin-bottom: .4rem; font-size: .88rem; }
+  .td-grupos .te-mosaicos { display: grid; margin: 0; padding: 0; gap: .4rem; overflow: visible; }
+  .td-grupos .te-mosaicos button { flex-direction: column; justify-content: flex-start; gap: .3rem; padding: .5rem .15rem; border-radius: 14px; text-align: center; }
+  .td-grupos .te-mosaicos strong { font-size: .68rem; line-height: 1.2; }
+  .td-grupos .te-mosaicos small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .td .te-mosaicos .te-marca, .td .te-mosaicos .is-pendiente::after { top: 3px; right: 3px; }
+  .td .te-hero { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: .3rem .9rem; padding: .7rem; }
+  .td .te-hero-cara img { width: 60px !important; height: 60px !important; }
+  .td .te-hero-avance { margin: 0 auto; }
+  .td .te-hero-avance > span { display: none; }
+  .td .te-hero-avance .rv-ring { zoom: .56; }
+  .td .te-globo { grid-row: 1 / span 2; grid-column: 2; align-self: center; padding: .6rem .8rem; }
+  .td .te-globo::before { top: 26px; left: -8px; }
+  .td .te-globo p { font-size: .9rem; }
+  .td-fila { grid-template-columns: minmax(0, 1fr); }
+  .td-otras strong { flex: 1 0 100%; }
+}

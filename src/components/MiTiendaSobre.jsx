@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { PenLine } from 'lucide-react';
 import SearchableDropdown from './SearchableDropdown';
-import MiTiendaHorario from './MiTiendaHorario';
 
 const MAX_DESCRIPCION = 500;
 // Desde el año en curso hacia atrás; 1900 es el mínimo que acepta el servidor.
@@ -9,50 +9,38 @@ const ANIOS = [
   { value: '', label: 'Sin indicar' },
   ...Array.from({ length: ANIO_ACTUAL - 1899 }, (_, i) => ({ value: String(ANIO_ACTUAL - i), label: String(ANIO_ACTUAL - i) })),
 ];
+/** Comienzos de frase para no partir de una hoja en blanco: la tienda los completa. */
+const COMIENZOS = ['Nos especializamos en ', 'Trabajamos con las marcas ', 'Lo que nos distingue es ', 'Te ayudamos a '];
 
-/** «Sobre la tienda» en el editor: lo que se publica con «Guardar cambios». */
-export default function MiTiendaSobre({ datos, campos, onCampo }) {
-  const { descripcion, anioInicio, horario, atributos } = campos;
-  const lleno = atributos.length >= datos.maximoAtributos;
+/** «Tu historia»: el texto con que se presenta la tienda y desde cuándo está en el rubro. */
+export default function MiTiendaSobre({ descripcion, anioInicio, onCampo }) {
+  const textoRef = useRef(null);
 
-  const alternar = (valor) => {
-    if (atributos.includes(valor)) onCampo('atributos', atributos.filter((x) => x !== valor));
-    else if (!lleno) onCampo('atributos', [...atributos, valor]);
+  const empezar = (frase) => {
+    const separador = !descripcion || /\s$/.test(descripcion) ? '' : /[.!?]$/.test(descripcion) ? ' ' : '. ';
+    onCampo('descripcion', (descripcion + separador + frase).slice(0, MAX_DESCRIPCION));
+    textoRef.current?.focus();
   };
 
   return (
-    <section className="pt-bloque">
-      <h3>Sobre la tienda</h3>
-      <p>Cuéntale al comprador quién eres. Lo que dejes vacío no se muestra. Sin teléfonos, correos ni direcciones web.</p>
-
+    <>
+      <div className="te-chips" role="group" aria-label="Ideas para empezar">
+        <span><PenLine size={15} aria-hidden="true" /> Empieza con</span>
+        {COMIENZOS.map((frase) => (
+          <button key={frase} type="button" className="te-chip" onClick={() => empezar(frase)}>{frase.trim()}…</button>
+        ))}
+      </div>
       <label className="pt-campo">
         Tu historia
-        <textarea rows={4} maxLength={MAX_DESCRIPCION} value={descripcion} onChange={(e) => onCampo('descripcion', e.target.value)}
+        <textarea ref={textoRef} rows={6} maxLength={MAX_DESCRIPCION} value={descripcion} onChange={(e) => onCampo('descripcion', e.target.value)}
           placeholder="Qué vendes, para qué vehículos y qué te distingue" />
         <span className="pt-contador">{descripcion.length}/{MAX_DESCRIPCION}</span>
       </label>
-
-      <div className="pt-fila">
-        <div className="pt-campo corto">
-          En el rubro desde
-          <SearchableDropdown value={anioInicio} options={ANIOS} placeholder="Elige el año"
-            onChange={(valor) => onCampo('anioInicio', String(valor))} />
-        </div>
-        <MiTiendaHorario horario={horario} guardado={datos.horario || ''} onChange={(valor) => onCampo('horario', valor)} />
+      <div className="pt-campo te-anio">
+        En el rubro desde
+        <SearchableDropdown value={anioInicio} options={ANIOS} placeholder="Elige el año"
+          onChange={(valor) => onCampo('anioInicio', String(valor))} />
       </div>
-
-      <div className="pt-campo">
-        Destaca hasta {datos.maximoAtributos} ({atributos.length} de {datos.maximoAtributos})
-        <small className="pt-dato">Los compradores lo ven en tu tienda: marca solo lo que cumples.</small>
-        <div className="pt-colores" role="group" aria-label="Atributos de la tienda">
-          {datos.atributosDisponibles.map((opcion) => (
-            <button key={opcion.valor} type="button" className="pt-color" aria-pressed={atributos.includes(opcion.valor)}
-              disabled={lleno && !atributos.includes(opcion.valor)} onClick={() => alternar(opcion.valor)}>
-              {opcion.etiqueta}
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
+    </>
   );
 }

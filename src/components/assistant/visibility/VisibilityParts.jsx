@@ -13,13 +13,13 @@ import { RepuestinAvatar } from '../AssistantBits';
  */
 
 /** Anillo de avance con el % al centro. */
-export function ProgressRing({ value, size = 96, stroke = 10, color = '#fff', track = 'rgba(255,255,255,.22)', textColor = '#fff', caption }) {
+export function ProgressRing({ value, size = 96, stroke = 10, color = '#fff', track = 'rgba(255,255,255,.22)', textColor = '#fff', caption, label = 'Perfil completo' }) {
   const clamped = Math.max(0, Math.min(100, Math.round(value)));
   const r = (size - stroke) / 2;
   const circumference = 2 * Math.PI * r;
   const offset = circumference * (1 - clamped / 100);
   return (
-    <div className="rv-ring" style={{ width: size, height: size }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={clamped} aria-label={`Perfil completo al ${clamped}%`}>
+    <div className="rv-ring" style={{ width: size, height: size }} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={clamped} aria-label={`${label} al ${clamped}%`}>
       <svg width={size} height={size} aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
         <circle

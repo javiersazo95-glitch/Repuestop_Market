@@ -22,8 +22,8 @@ export function partAck(part) {
 }
 
 /** La pieza tiene un detalle que se lleva a las tiendas («delantero», «izquierdo»). */
-export function detailAck(detail) {
-  return detail ? ` Les comento a las tiendas que es ${lower(detail)}.` : '';
+export function detailAck(detail, tienda) {
+  return detail ? ` ${tienda ? `Le comento a ${tienda}` : 'Les comento a las tiendas'} que es ${lower(detail)}.` : '';
 }
 
 /** La pregunta del vehículo. Si ya dijo algo del vehículo en la misma frase, Repuestín lo recoge. */
@@ -54,6 +54,19 @@ export function missingPartLine(part, similar, reported) {
   return pick([
     `Uy, «${name}» todavía no lo tenemos registrado como categoría en RepuesTop 😅 ${team} Pero tranqui, no te dejo botado: te busco casas de repuestos que trabajan cosas parecidas${alike} o que son especialistas en la marca de tu auto.`,
     `Mmm, «${name}» aún no existe como categoría en RepuesTop 😅 ${team} Mientras tanto te ayudo igual: te muestro casas que trabajan repuestos parecidos${alike} o que se la saben con tu marca.`,
+  ]);
+}
+
+/** Lo mismo, cuando el mensaje va directo a una tienda: no hay otras casas que buscar. */
+export function missingPartForStoreLine(part, tienda, reported) {
+  return `«${lower(part)}» todavía no es una categoría en RepuesTop 😅${reported ? ' Ya avisé al equipo de soporte para que lo revisen 🛠️' : ''} Pero no importa: se lo pregunto a ${tienda} tal como me lo dijiste.`;
+}
+
+/** El mensaje para la tienda está listo y la persona lo revisa antes de enviarlo. */
+export function directMessageLine(tienda) {
+  return pick([
+    `¡Listo! ✍️ Esto es lo que le voy a escribir a ${tienda}. Revísalo, cámbiale lo que quieras y lo envío.`,
+    `Ya tengo todo 🙌 Este es tu mensaje para ${tienda}. Si falta algún detalle, agrégalo y se lo mando.`,
   ]);
 }
 

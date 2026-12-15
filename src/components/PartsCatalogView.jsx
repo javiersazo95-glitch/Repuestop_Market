@@ -187,6 +187,7 @@ export default function PartsCatalogView({
   // vitrina no aplican (siempre hay contexto: la tienda).
   lockedStoreId = null,
   storeName = '',
+  storeLogo = '',
   onResultsChange,
 }) {
   const embedded = Boolean(lockedStoreId);
@@ -1029,7 +1030,10 @@ export default function PartsCatalogView({
     }, 1200);
     return () => clearTimeout(timer);
   }, [noResultsForAssistant, assistantInitial, activeCategoryId, selectedCondition, selectedOrigin, partBrandId, selectedComunaId, minPrice, maxPrice, partAssistant]);
-  const openAssistant = () => partAssistant.open(assistantInitial);
+  // Dentro de una tienda no se abre solo: se ofrece, y lo que se pida va directo a ella.
+  const openAssistant = () => partAssistant.open(lockedStoreId
+    ? { ...assistantInitial, tiendaId: lockedStoreId, tiendaNombre: storeName, tiendaLogo: storeLogo }
+    : assistantInitial);
 
   // Una URL con `?pagina=9999` (o bajar de 36 a 12 por página) puede dejar la página actual
   // fuera del tope navegable; se devuelve al último rango con resultados.
@@ -1908,13 +1912,15 @@ export default function PartsCatalogView({
               <div className="directory-empty-state">
                 <Wrench size={56} className="empty-icon-gray" />
                 <h3>{partAssistant.canAsk ? 'No encontramos piezas' : 'No se encontraron repuestos con los filtros seleccionados'}</h3>
-                <p>{partAssistant.canAsk ? 'Prueba ajustando los filtros o cuéntale a Repuestín qué necesitas: te ayuda a encontrarlo o a pedírselo a las casas de repuestos.' : 'Intenta ajustar la búsqueda por código OEM o seleccionar una categoría más amplia.'}</p>
-                {!lockedStoreId && partAssistant.canAsk && (
+                <p>{partAssistant.canAsk ? (lockedStoreId
+                  ? `Puede que ${storeName || 'la tienda'} lo tenga y aún no lo haya publicado. Cuéntale a Repuestín qué necesitas y se lo pide directo.`
+                  : 'Prueba ajustando los filtros o cuéntale a Repuestín qué necesitas: te ayuda a encontrarlo o a pedírselo a las casas de repuestos.') : 'Intenta ajustar la búsqueda por código OEM o seleccionar una categoría más amplia.'}</p>
+                {partAssistant.canAsk && (
                   <div className="ra-empty-actions">
                     <button type="button" className="ra-btn ra-btn-primary" onClick={openAssistant}>
-                      <RepuestinAvatar size={24} /> Pedir ayuda a Repuestín
+                      <RepuestinAvatar size={24} /> {lockedStoreId ? 'Pedírselo a la tienda' : 'Pedir ayuda a Repuestín'}
                     </button>
-                    <button type="button" className="ra-btn ra-btn-outline" onClick={handleOpenNeed}>Encargar el repuesto</button>
+                    {!lockedStoreId && <button type="button" className="ra-btn ra-btn-outline" onClick={handleOpenNeed}>Encargar el repuesto</button>}
                   </div>
                 )}
                 <button className="btn-reset-filters-large" onClick={handleResetFilters}>

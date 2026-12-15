@@ -4,6 +4,8 @@ import { Loader2, Package, X } from 'lucide-react';
 import { getSellerInventoryApi, getSellerInventoryCategoriesApi } from '../services/api';
 import { adaptProduct } from '../services/adapters';
 import { formatCLP } from '../utils/partAssistant';
+import { porcentajeRebaja } from '../utils/promociones';
+import PrecioOfertaCampo from './PrecioOfertaCampo';
 
 const POR_PAGINA = 8;
 
@@ -15,8 +17,13 @@ function resumen(producto) {
   return partes.join(' · ');
 }
 
-/** Buscador del inventario propio, de a pocos resultados: sirve igual con 10 que con 3.000 repuestos. */
-export default function MiTiendaSelectorDestacado({ sellerId, elegidos, maximo, onElegir, onCerrar }) {
+/**
+ * Buscador del inventario propio, de a pocos resultados: sirve igual con 10 que con 3.000 repuestos.
+ * Con `conOferta` pregunta el precio de oferta antes de agregar: `onElegir(dto, precioOferta)`.
+ */
+export default function MiTiendaSelectorDestacado({ sellerId, elegidos, maximo, conOferta = false, onElegir, onCerrar }) {
+  const [preguntando, setPreguntando] = useState(null);
+  const [oferta, setOferta] = useState(null);
   const [texto, setTexto] = useState('');
   const [categoriaId, setCategoriaId] = useState('');
   const [categorias, setCategorias] = useState([]);
@@ -86,8 +93,14 @@ export default function MiTiendaSelectorDestacado({ sellerId, elegidos, maximo, 
           {publicados.map((dto) => {
             const producto = adaptProduct(dto);
             const yaEsta = elegidos.includes(dto.id);
+            const impedida = yaEsta ? 'Ya está'
+              : elegidos.length >= maximo ? 'Máximo'
+                : conOferta && producto.soloCotizacion ? 'Sin precio'
+                  : conOferta && dto.precioOferta ? 'Ya en oferta' : '';
+            const valida = porcentajeRebaja(producto.precio, oferta) > 0;
+            const agregar = () => { onElegir(dto, oferta); setPreguntando(null); };
             return (
-              <li key={dto.id}>
+              <li key={dto.id} className={preguntando === dto.id && !yaEsta ? 'con-pregunta' : ''}>
                 <div className="pt-miniatura">
                   {producto.imagen ? <img src={producto.imagen} alt="" loading="lazy" /> : <Package size={18} aria-hidden="true" />}
                 </div>
@@ -95,9 +108,19 @@ export default function MiTiendaSelectorDestacado({ sellerId, elegidos, maximo, 
                   <span className="pt-nombre">{producto.titulo}</span>
                   <span className="pt-dato">{resumen(producto)}</span>
                 </div>
-                <button type="button" className="pt-boton" disabled={yaEsta} onClick={() => onElegir(dto)}>
-                  {yaEsta ? 'Ya está' : 'Agregar'}
-                </button>
+                {preguntando === dto.id && !yaEsta ? (
+                  <form className="pt-pregunta" onSubmit={(e) => { e.preventDefault(); if (valida) agregar(); }}>
+                    <span>¿Cuál es el precio con oferta?</span>
+                    <PrecioOfertaCampo autoFocus atajos precio={producto.precio} valor={oferta} onCambio={setOferta}
+                      etiqueta={`Precio con oferta de ${producto.titulo}`} />
+                    <button type="submit" className="pt-boton principal" disabled={!valida}>Agregar</button>
+                  </form>
+                ) : (
+                  <button type="button" className="pt-boton" disabled={Boolean(impedida)}
+                    onClick={() => { if (conOferta) { setOferta(null); setPreguntando(dto.id); } else onElegir(dto); }}>
+                    {impedida || 'Agregar'}
+                  </button>
+                )}
               </li>
             );
           })}

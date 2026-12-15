@@ -162,7 +162,7 @@ export const HELP_CATEGORIES = [
     faqs: [
       {
         q: '¿Cómo edito los datos de mi tienda?',
-        a: 'En tu perfil entra a "Mi tienda y datos": ahí actualizas la descripción, el logo, la portada, los horarios y los métodos de envío que aceptas. El nombre y el RUT de la tienda no se editan solos, porque son los datos con los que se verificó tu cuenta: para corregirlos escríbenos desde Contactar soporte.',
+        a: 'En tu perfil entra a "Mi tienda: datos y diseño": ahí cambias el nombre, el logo, la dirección, el horario, la portada, tu historia, tus destacados y tus promociones. Los métodos de envío están en "Configuración". El RUT no se edita solo, porque es el dato con que se verificó tu cuenta: para corregirlo escríbenos desde Contactar soporte.',
         roles: [HELP_ROLES.SELLER],
         topicId: 'seller-products',
       },

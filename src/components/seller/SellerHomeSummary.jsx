@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight, Banknote, Box, ChevronRight, MessageCircle, MessageSquare, PackagePlus, Send, Sparkles, Store, Timer, Truck, Wallet } from 'lucide-react';
+import { AlertCircle, ArrowRight, Banknote, Box, ChevronRight, MessageCircle, MessageSquare, PackagePlus, Palette, Send, Sparkles, Store, Timer, Truck, Wallet } from 'lucide-react';
 import { founderShortLabel } from '../../utils/founderBenefit';
 import FounderBenefitInfo from '../FounderBenefitInfo';
 import { getSellerBalanceApi, getSellerInventorySummaryApi, resolveMediaUrl } from '../../services/api';
@@ -17,7 +17,7 @@ const itemName = (item) => item?.nombre || item?.name || item?.productName || 'P
  */
 export default function SellerHomeSummary({
   sellerId, storeName, city, isOpen, logo, founder, orders, openChats, quoteSentCount, loading,
-  onOpenOrders, onOpenChats, onOpenProducts, onOpenWithdrawals, onPublish, onOpenProduct,
+  onOpenOrders, onOpenChats, onOpenProducts, onOpenWithdrawals, onPersonalizar, personalizacion, onPublish, onOpenProduct,
 }) {
   const [saldo, setSaldo] = useState(undefined); // undefined = cargando, null = falló
   const [inventory, setInventory] = useState({ published: 0, lowStock: 0, lowStockSample: [] });
@@ -93,6 +93,9 @@ export default function SellerHomeSummary({
           <span className="sh-identity-copy"><small>Panel vendedor · {city || 'Sin ciudad'}</small><strong>{storeName || 'Tu tienda'}</strong></span>
           {isOpen != null && <span className={`sh-chip ${isOpen ? 'is-green' : 'is-red'}`}>{isOpen ? 'Abierta' : 'Cerrada'}</span>}
         </div>
+        <button type="button" className={`sh-personalizar ${personalizacion?.clase || ''}`} onClick={onPersonalizar}>
+          <Palette size={16} aria-hidden="true" /> Personalizar mi tienda {personalizacion && <b>{personalizacion.texto}</b>}
+        </button>
         {founder && (
           <span className="sh-founder">Fundador · {founderShortLabel(founder.until)}
             <FounderBenefitInfo founderSince={founder.since} founderUntil={founder.until} /></span>

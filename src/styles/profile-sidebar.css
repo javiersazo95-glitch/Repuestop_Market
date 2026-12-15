@@ -1,0 +1,57 @@
+/* Menú izquierdo del panel (ps-): una franja de color pegada al borde, de arriba abajo. El acceso elegido toma el fondo de
+   la página y se une con la ventana de la derecha. En el celular no existe. */
+.profile-dashboard { --ps-arriba: #2a66cc; --ps-abajo: #163f8c; --ps-fondo: #f8fafc; --ps-ancho: 284px; }
+.profile-dashboard[data-role='buyer'] { --ps-arriba: #12788f; --ps-abajo: #0a4d62; }
+.profile-dashboard[data-role='workshop'] { --ps-arriba: #4d5d78; --ps-abajo: #2a3549; }
+
+.profile-dashboard .profile-sidebar.ps { position: sticky; top: 64px; align-self: start; box-sizing: border-box; max-height: calc(100vh - 64px); padding: 22px 0 40px 18px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 22px calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 22px calc(100% - 40px), transparent); }
+
+.ps-grupo { display: grid; gap: 2px; padding-bottom: 16px; }
+.ps-titulo { padding: 4px 14px 6px; color: #dbe7fb; font-size: 11px; font-weight: 700; letter-spacing: .7px; }
+.ps-item { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 18px 6px 14px; border: 0; border-radius: 22px 0 0 22px; background: none; color: #fff; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; transition: background .25s, color .25s; }
+.ps-item i { display: grid; flex: 0 0 auto; place-items: center; width: 26px; height: 26px; border-radius: 50%; transition: color .25s, transform .3s ease; }
+.ps-item > span { flex: 1 1 auto; min-width: 0; transition: transform .3s ease; }
+.ps-item:not([aria-current]):hover { background: linear-gradient(90deg, rgba(255, 255, 255, .17), transparent); }
+.ps-item:not([aria-current]):hover > span { transform: translateX(4px); }
+.ps-item:hover i { transform: scale(1.12); }
+.ps-item:focus-visible { outline: 2px solid #ffe48a; outline-offset: -3px; }
+
+/* La pestaña que viaja hasta el acceso elegido; sus dos curvas la funden con el contenido. */
+.ps-pastilla { position: absolute; z-index: 0; top: 0; left: 0; border-radius: 22px 0 0 22px; background: var(--ps-fondo); opacity: 0; pointer-events: none; }
+.ps-pastilla::before, .ps-pastilla::after { content: ''; position: absolute; right: 0; width: 18px; height: 18px; }
+.ps-pastilla::before { bottom: 100%; background: radial-gradient(circle at 0 0, transparent 17.5px, var(--ps-fondo) 18px); }
+.ps-pastilla::after { top: 100%; background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--ps-fondo) 18px); }
+.ps-pastilla.is-lista { transition: transform .45s cubic-bezier(.25, .9, .3, 1), width .3s, height .3s, opacity .2s; }
+.ps-item[aria-current] { color: var(--ps-abajo); font-weight: 750; }
+.ps-item[aria-current] i { animation: ps-llegar .45s ease .1s; }
+
+.ps-item .inq-menu-count, .ps-falta { flex: 0 0 auto; }
+.ps-item:has(.ps-falta) { padding-right: 9px; }
+.ps-falta { min-width: 21px; padding: 2px 6px; text-align: center; border-radius: 999px; background: #ffe48a; color: #4a3600; font-size: 11px; font-style: normal; font-weight: 800; }
+.ps-item.is-encendido i { background: #ffe48a; color: #6b4e00; animation: ps-encender 2.6s ease-out infinite; }
+.ps-item.is-encendido.is-quieto i { animation: none; }
+
+.ps-final { padding: 0; }
+
+@media (min-width: 901px) {
+  .profile-dashboard:has(.ps) { background: linear-gradient(var(--ps-arriba), var(--ps-abajo) 900px) 0 0 / var(--ps-ancho) 100% no-repeat var(--ps-fondo); }
+  .profile-dashboard .profile-body:has(.ps) { grid-template-columns: var(--ps-ancho) minmax(0, 1fr); padding-top: 0; padding-left: 0; }
+  .profile-body:has(.ps) > .profile-main { padding-top: 24px; }
+  /* Un píxel de más, para que la franja no asome en la unión con zoom fraccionario. */
+  .profile-dashboard .profile-sidebar.ps { margin-right: -1px; }
+}
+/* En tableta los grupos van en fila, sobre la misma franja a lo ancho. */
+@media (max-width: 900px) {
+  .profile-dashboard .profile-sidebar.ps { position: relative; top: auto; max-height: none; margin: -18px -18px 0; padding: 16px 18px; overflow: auto hidden; background: linear-gradient(var(--ps-arriba), var(--ps-abajo)); -webkit-mask-image: none; mask-image: none; }
+  .ps nav { display: flex; gap: 10px; }
+  .ps .ps-grupo { flex: 0 0 auto; align-content: start; width: 230px; padding-bottom: 0; }
+  .ps-item, .ps-pastilla { border-radius: 999px; }
+  .ps-pastilla::before, .ps-pastilla::after { content: none; }
+}
+
+@keyframes ps-llegar { 50% { transform: scale(1.18); } }
+@keyframes ps-encender { from { box-shadow: 0 0 0 0 rgba(255, 228, 138, .7); } to { box-shadow: 0 0 0 9px rgba(255, 228, 138, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ps *, .ps-pastilla.is-lista { animation: none !important; transition: none !important; }
+}

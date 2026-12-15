@@ -273,6 +273,10 @@
 .ra-all-stores-copy strong { font-size: 15px; }
 .ra-all-stores-copy small { font-size: 12px; line-height: 17px; color: var(--ra-text-muted); }
 .ra-all-stores-copy .ra-all-stores-feedback { color: var(--ra-primary-dark); font-weight: 600; }
+.ra-direct-store { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: #fff; }
+.ra-direct-store > div { display: flex; flex-direction: column; min-width: 0; }
+.ra-direct-store small { color: var(--ra-text-muted); font-size: 12px; }
+.ra-direct-store strong { overflow-wrap: anywhere; }
 .ra-message-card { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 16px; background: #fff; }
 .ra-chassis-note { display: flex; align-items: center; gap: 6px; color: var(--ra-text-muted); font-size: 12px; }
 

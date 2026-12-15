@@ -4,7 +4,9 @@ import {
   AlertTriangle, ArrowLeft, CheckCircle2, FileText, Loader2, Lock, PackageSearch, Sparkles, Store, Truck, User,
 } from 'lucide-react';
 import '../styles/auction-purchase.css';
+import { useQueryClient } from '@tanstack/react-query';
 import { useMarketplace } from '../context/MarketplaceContext';
+import { qk } from '../services/queryKeys';
 import { useAuth } from '../context/AuthContext';
 import {
   checkoutCartApi, checkoutConversationQuoteApi, confirmOrderPaymentApi, createAddressApi, getAddressesApi, getProfileApi,
@@ -90,6 +92,7 @@ export default function CheckoutPage() {
   const { user } = useAuth();
   const isSeller = user?.role === 'SELLER';
   const buyerQuotesPath = buyerProfilePath(user, 'quotes');
+  const queryClient = useQueryClient();
   const { activeVehicle, cartItems, cartCount, cartTotals, clearCart, removeFromCart } = useMarketplace();
   const userId = user?.userId ?? user?.id;
 
@@ -791,6 +794,8 @@ export default function CheckoutPage() {
       // El backend rechazó por compatibilidad: si la revisión de esta página había fallado en
       // silencio, se vuelve a pedir para que aparezca el aviso y la casilla para confirmarlo.
       if (!isQuoteMode && /no figura como compatible/i.test(submitError.message || '')) retryCompatibility();
+      // Terminó o cambió la oferta de un repuesto: se traen los precios de hoy.
+      if (!isQuoteMode && /Cambió la oferta/i.test(submitError.message || '')) queryClient.invalidateQueries({ queryKey: qk.cart(userId) });
       submittingRef.current = false;
       setPlacing(false);
       setPaymentProcessingStatus('');

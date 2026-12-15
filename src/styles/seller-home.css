@@ -62,3 +62,5 @@
 .sh-avatar { overflow: hidden; }
 .sh-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .sh-founder { justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px 4px 10px; border-radius: 999px; border: 1px solid #E4C56F; background: #FFF8DC; color: #8A6112; font-size: 12px; font-weight: 800; }
+
+.sh .sh-personalizar { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 42px; margin: 4px 0 10px; border: 1px solid #0F4EC2; border-radius: 12px; background: #fff; color: #0F4EC2; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }

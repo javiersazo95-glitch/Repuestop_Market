@@ -328,6 +328,7 @@ export default function ProductDetailDesktop({
                 <span className="pdd-price-old">
                   <s>{formatCLP(precioOriginal)}</s>
                   {descuento > 0 && <em>-{descuento}% OFF</em>}
+                  {product.ofertaEtiqueta && <em>{product.ofertaEtiqueta}</em>}
                 </span>
               )}
               <span className="pdd-price">{formatCLP(product.precio)} <small>CLP</small></span>

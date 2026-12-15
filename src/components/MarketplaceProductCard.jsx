@@ -54,7 +54,7 @@ export default function MarketplaceProductCard({ product, onView, fallbackCity, 
   const oldPrice = Number(product.precioOriginal || 0);
   const isOffer = Number(product.descuento || 0) > 0;
   const isTop = isProductTopActive(product);
-  const badgeLabel = isOffer ? '🔥 Oferta' : null;
+  const badgeLabel = isOffer ? `🔥 ${product.ofertaEtiqueta || 'Oferta'}` : null;
   const city = product.ciudad || product.ciudadVendedor || fallbackCity || 'Santiago, RM';
   const partBrand = getPartBrand(product);
   const partType = getPartType(product);

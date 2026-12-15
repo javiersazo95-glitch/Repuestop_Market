@@ -5,13 +5,13 @@ import { createAuction, uploadAuctionPhoto } from '../../services/auctionApi';
 import { getAssistantAvailability, loadAssistantSubcategories, reportMissingPart, sendPartBroadcast } from '../../services/assistantApi';
 import { capitalize, suggestionQuery, understandPart } from '../../utils/partUnderstanding';
 import {
-  askVehicle, checkingLine, detailAck, missingPartLine, partAck, productsFoundLine, smallTalkReply, storesIntroLine,
+  askVehicle, checkingLine, detailAck, directMessageLine, missingPartForStoreLine, missingPartLine, partAck, productsFoundLine, smallTalkReply, storesIntroLine,
 } from '../../utils/repuestinLines';
 import { isValidPlate, lookupVehicleByPlate, normalizePlate } from '../../utils/vehicleLookup';
 import {
   EMPTY_ASSISTANT_CONTEXT, MAX_ORDER_ITEMS, MAX_ORDER_PHOTOS, NUDGE_AFTER_MS, URGENCY_OPTIONS, addressLabel, auctionTrackingCode,
   buildAuctionPayload, buildBroadcastText, detectOrderIntent, emptyOrderDraft, findSubcategory, formatCLP, nextQuestion,
-  normalizeText, nudgeFor, orderMissing, orderSummary, otherStoresCount, parseBudget, pickOutcome, suggestSubcategories,
+  normalizeText, nudgeFor, orderMissing, orderSummary, otherStoresCount, parseBudget, pickOutcome, stripOrderIntent, suggestSubcategories,
   toAssistantContext, vehicleLabel,
 } from '../../utils/partAssistant';
 import { RepuestinAvatar, TypingDots } from './AssistantBits';
@@ -24,7 +24,7 @@ const BOT_NAME = 'Repuestín';
 const TYPING_MS = 650;
 /** Respuesta casi inmediata cuando el usuario ya pidió algo concreto (p. ej. publicar un encargo). */
 const QUICK_REPLY_MS = 120;
-const NUDGE_STEPS = ['part', 'vehicle', 'products', 'stores', 'order', 'sent'];
+const NUDGE_STEPS = ['part', 'vehicle', 'products', 'stores', 'direct', 'order', 'sent'];
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
@@ -74,6 +74,24 @@ function OrderCard({ selected, onToggle }) {
         )}
       </div>
       {selected ? <CheckCircle2 size={26} className="ra-check is-on" aria-hidden="true" /> : <Circle size={26} className="ra-check" aria-hidden="true" />}
+    </div>
+  );
+}
+
+/** El mensaje que se deja, editable antes de enviarlo: a las casas elegidas o, desde su perfil, a una sola tienda. */
+function MessageCard({ ctx, value, onChange }) {
+  const una = Boolean(ctx.tiendaId);
+  return (
+    <div className="ra-message-card">
+      <label className="ra-label" htmlFor="ra-message">{una ? 'Tu mensaje para la tienda' : 'Tu mensaje para las tiendas'}</label>
+      <textarea id="ra-message" className="ra-textarea" value={value} maxLength={500} rows={3} onChange={(event) => onChange(event.target.value)} />
+      <small className="ra-caption">Sin teléfonos ni enlaces: todo se conversa dentro de RepuesTop.</small>
+      {(ctx.chasis || ctx.patente) && (
+        <div className="ra-chassis-note">
+          <Barcode size={16} className="ra-primary" />
+          <small>{una ? 'Le' : 'Les'} entrego el chasis {ctx.chasis || 'de tu patente'} para que {una ? 'dé' : 'den'} con la pieza exacta.</small>
+        </div>
+      )}
     </div>
   );
 }
@@ -213,6 +231,13 @@ export default function PartAssistantSheet({
   }, [botSay, goTo]);
 
   const check = useCallback(async (next) => {
+    // Desde el perfil de una tienda no se busca a quién escribirle: el mensaje va directo a ella.
+    if (next.tiendaId) {
+      setSelected([Number(next.tiendaId)]);
+      setMessageText(buildBroadcastText(next));
+      goTo('direct', botSay(directMessageLine(next.tiendaNombre)));
+      return;
+    }
     setStep('checking');
     const thinking = botSay(checkingLine());
     let result;
@@ -335,15 +360,26 @@ export default function PartAssistantSheet({
     });
     const knownVehicle = Boolean(start.marca.trim() && start.modelo.trim()) || Boolean(plate);
     const complete = returning && Boolean(name) && Boolean(start.marca.trim() && start.modelo.trim());
-    void botSay(returning ? '¡Volviste! 🙌 Tu búsqueda sigue sin resolverse y no quiero que te quedes sin tu repuesto.' : '¡Hola! Soy Repuestín 👋🔧', 450);
+    const tienda = start.tiendaId ? start.tiendaNombre : '';
+    void botSay(returning
+      ? tienda
+        ? `¡Volviste! 🙌 Quedó pendiente tu mensaje para ${tienda}.`
+        : '¡Volviste! 🙌 Tu búsqueda sigue sin resolverse y no quiero que te quedes sin tu repuesto.'
+      : tienda
+        ? `¡Hola! Soy Repuestín 👋🔧 Cuéntame qué necesitas y se lo pido directo a ${tienda}.`
+        : '¡Hola! Soy Repuestín 👋🔧', 450);
     if (complete) {
       setStep(null);
       void check(start);
       return;
     }
     void botSay(vehicleLine, 500);
-    const ask = start.subcategoriaId && name
-      ? botSay(`Vi que estabas mirando «${name}» y no hay resultados… ¡pero no te vayas todavía! Lo dejé escrito: si es eso, toca enviar; si buscas otra cosa, escríbelo y te sugiero cómo se llama. Yo te ayudo a conseguirlo.`)
+    const ask = tienda
+      ? botSay(name
+        ? `Vi que buscabas «${name}» y la tienda no lo tiene publicado. Lo dejé escrito: si es eso, toca enviar; si es otra cosa, cámbialo.`
+        : '¿Qué repuesto buscas? Escríbelo y te voy sugiriendo cómo se llama.')
+      : start.subcategoriaId && name
+        ? botSay(`Vi que estabas mirando «${name}» y no hay resultados… ¡pero no te vayas todavía! Lo dejé escrito: si es eso, toca enviar; si buscas otra cosa, escríbelo y te sugiero cómo se llama. Yo te ayudo a conseguirlo.`)
       : name
         ? botSay(`Vi que buscabas «${name}» y no apareció nada… ¡pero no te vayas todavía! Escríbeme qué repuesto necesitas y te sugiero cómo se llama para que lo busquemos bien.`)
         : botSay(knownVehicle
@@ -459,7 +495,15 @@ export default function PartAssistantSheet({
 
   const submitPart = () => {
     if (!partValue) return;
-    if (detectOrderIntent(partValue)) {
+    // Con una tienda elegida, «quiero encargar…» ya es lo que se está haciendo: solo importa el repuesto.
+    const asked = ctx.tiendaId && detectOrderIntent(partValue) ? stripOrderIntent(partValue) : partValue;
+    if (!asked) {
+      push('me', partValue);
+      setPartText('');
+      void botSay(`¡Claro! 🙌 ¿Qué repuesto quieres que le pida a ${ctx.tiendaNombre}?`);
+      return;
+    }
+    if (!ctx.tiendaId && detectOrderIntent(partValue)) {
       push('me', partValue);
       setPartText('');
       setSelectedSub(null);
@@ -470,18 +514,18 @@ export default function PartAssistantSheet({
     vehicleHint.current = '';
     similarName.current = '';
     partMissing.current = false;
-    const fromList = selectedSub ?? findSubcategory(subOptions, { name: partValue });
+    const fromList = selectedSub ?? findSubcategory(subOptions, { name: asked });
     if (fromList) {
       advance({ ...ctx, repuesto: fromList.nombre, subcategoriaId: String(fromList.id), categoriaId: String(fromList.categoriaId), subcategoriaParecidaId: '' });
       return;
     }
     // Sin la lista de subcategorías no se puede saber si existe: se busca tal cual, sin decir que falta.
     if (subOptions.length === 0) {
-      advance({ ...ctx, repuesto: capitalize(suggestionQuery(partValue)) || partValue, subcategoriaId: '', categoriaId: '', subcategoriaParecidaId: '' });
+      advance({ ...ctx, repuesto: capitalize(suggestionQuery(asked)) || asked, subcategoriaId: '', categoriaId: '', subcategoriaParecidaId: '' });
       return;
     }
     // Escribe como le hablaría a un vendedor («ando buscando un filtro de aire porfa»): se separa el relleno del repuesto.
-    const understood = understandPart(partValue, subOptions);
+    const understood = understandPart(asked, subOptions);
     if (understood.smallTalk) {
       setPartText('');
       setSelectedSub(null);
@@ -502,7 +546,7 @@ export default function PartAssistantSheet({
           subcategoriaParecidaId: '',
           descripcion: detail || ctx.descripcion,
         },
-        { ack: `${partAck(understood.match.nombre)}${detailAck(understood.detail)}` },
+        { ack: `${partAck(understood.match.nombre)}${detailAck(understood.detail, ctx.tiendaNombre)}` },
       );
       return;
     }
@@ -517,7 +561,9 @@ export default function PartAssistantSheet({
       categoriaId: '',
       subcategoriaParecidaId: parecida ? String(parecida.id) : '',
     };
-    void botSay(reportMissingPart(next).then((reported) => missingPartLine(understood.part, understood.similar, reported)), TYPING_MS + 200);
+    void botSay(reportMissingPart(next).then((reported) => (ctx.tiendaId
+      ? missingPartForStoreLine(understood.part, ctx.tiendaNombre, reported)
+      : missingPartLine(understood.part, understood.similar, reported))), TYPING_MS + 200);
     advance(next, { ack: false });
   };
 
@@ -574,7 +620,7 @@ export default function PartAssistantSheet({
       chasis: vehicle.chasis || ctx.chasis,
       catalogoId: vehicle.catalogoId ? String(vehicle.catalogoId) : '',
     };
-    void botSay(`¡Lo tengo! 🚗 ${vehicleLabel(next)}${vehicle.chasis ? ` · chasis ${vehicle.chasis}` : ''}. Se lo paso a las tiendas para que den con la pieza exacta.`);
+    void botSay(`¡Lo tengo! 🚗 ${vehicleLabel(next)}${vehicle.chasis ? ` · chasis ${vehicle.chasis}` : ''}. Se lo paso a ${ctx.tiendaNombre || 'las tiendas'} para que ${ctx.tiendaId ? 'dé' : 'den'} con la pieza exacta.`);
     advance(next);
   };
 
@@ -787,7 +833,7 @@ export default function PartAssistantSheet({
 
   /** Otro repuesto para el mismo vehículo: se conservan patente, marca, modelo, año y chasis. */
   const searchAnother = () => {
-    push('me', 'Quiero buscar otro repuesto');
+    push('me', ctx.tiendaId ? 'Quiero pedirle otro repuesto' : 'Quiero buscar otro repuesto');
     const next = { ...ctx, repuesto: '', subcategoriaId: '', categoriaId: '', descripcion: '', subcategoriaParecidaId: '' };
     vehicleHint.current = '';
     similarName.current = '';
@@ -825,6 +871,10 @@ export default function PartAssistantSheet({
       const result = await sendPartBroadcast(ctx, selected, messageText);
       onResolved?.();
       push('me', messageText.trim());
+      if (ctx.tiendaId) {
+        goTo('sent', botSay(`¡Listo! 🚀 Le dejé tu mensaje a ${ctx.tiendaNombre}${ctx.chasis || ctx.patente ? ' con los datos de tu vehículo y el chasis' : ''}. Te aviso apenas responda.`));
+        return;
+      }
       const count = result.tiendasContactadas === 1 ? '1 casa de repuestos' : `${result.tiendasContactadas} casas de repuestos`;
       void botSay(`¡Listo! 🚀 Le escribí a ${count}${ctx.chasis || ctx.patente ? ' con los datos de tu vehículo y el chasis' : ''}. Te aviso apenas respondan.`);
       const rest = availability ? otherStoresCount(availability) : 0;
@@ -908,19 +958,19 @@ export default function PartAssistantSheet({
                 {availability.totalStores > 0 && (
                   <OrderCard selected={orderSelected} onToggle={toggleOrder} />
                 )}
-                {selected.length > 0 && (
-                  <div className="ra-message-card">
-                    <label className="ra-label" htmlFor="ra-message">Tu mensaje para las tiendas</label>
-                    <textarea id="ra-message" className="ra-textarea" value={messageText} maxLength={500} rows={3} onChange={(event) => setMessageText(event.target.value)} />
-                    <small className="ra-caption">Sin teléfonos ni enlaces: todo se conversa dentro de RepuesTop.</small>
-                    {(ctx.chasis || ctx.patente) && (
-                      <div className="ra-chassis-note">
-                        <Barcode size={16} className="ra-primary" />
-                        <small>{ctx.chasis ? `Les entrego el chasis ${ctx.chasis}` : 'Les entrego el chasis de tu patente'} para que den con la pieza exacta.</small>
-                      </div>
-                    )}
-                  </div>
-                )}
+                {selected.length > 0 && <MessageCard ctx={ctx} value={messageText} onChange={setMessageText} />}
+              </div>
+            )}
+
+            {step === 'direct' && (
+              <div className="ra-block">
+                <div className="ra-direct-store">
+                  {ctx.tiendaLogo
+                    ? <img className="ra-store-logo" src={ctx.tiendaLogo} alt="" referrerPolicy="no-referrer" />
+                    : <span className="ra-store-logo is-fallback"><Store size={22} /></span>}
+                  <div><small>Se lo pido directo a</small><strong>{ctx.tiendaNombre}</strong></div>
+                </div>
+                <MessageCard ctx={ctx} value={messageText} onChange={setMessageText} />
               </div>
             )}
           </div>
@@ -962,7 +1012,7 @@ export default function PartAssistantSheet({
               ) : partValue.length >= 3 && suggestions.length === 0 && !subLoading ? (
                 <small className="ra-caption">Escríbelo como te salga, yo le entiendo 😉</small>
               ) : null}
-              {!orderMode.current && isLoggedIn && (
+              {!orderMode.current && isLoggedIn && !ctx.tiendaId && (
                 <QuickReplies options={[{ key: 'order', label: 'Prefiero publicar un encargo', icon: 'megaphone' }]} onPick={askForOrder} />
               )}
               <form className="ra-composer" onSubmit={(event) => { event.preventDefault(); submitPart(); }}>
@@ -1055,6 +1105,12 @@ export default function PartAssistantSheet({
             )
           )}
 
+          {step === 'direct' && (
+            <button type="button" className="ra-btn ra-btn-primary ra-btn-block" onClick={send} disabled={sending || !messageText.trim()}>
+              {sending ? 'Enviando…' : isLoggedIn ? `Enviar a ${ctx.tiendaNombre}` : 'Iniciar sesión para enviar'}
+            </button>
+          )}
+
           {step === 'order' && (
             <>
               <button type="button" className="ra-btn ra-btn-primary ra-btn-block" onClick={askForOrder}>Publicar encargo aquí</button>
@@ -1142,10 +1198,14 @@ export default function PartAssistantSheet({
           {step === 'sent' && (
             <>
               <button type="button" className="ra-btn ra-btn-primary ra-btn-block" onClick={() => go(buyerMessagesLink)}>Ver mis mensajes</button>
-              <div className="ra-two-cols">
-                <button type="button" className="ra-btn ra-btn-outline" onClick={searchAnother}>Buscar otro</button>
-                <button type="button" className="ra-btn ra-btn-outline" onClick={askForOrder}>Encargarlo</button>
-              </div>
+              {ctx.tiendaId ? (
+                <button type="button" className="ra-btn ra-btn-outline ra-btn-block" onClick={searchAnother}>Pedirle otro repuesto</button>
+              ) : (
+                <div className="ra-two-cols">
+                  <button type="button" className="ra-btn ra-btn-outline" onClick={searchAnother}>Buscar otro</button>
+                  <button type="button" className="ra-btn ra-btn-outline" onClick={askForOrder}>Encargarlo</button>
+                </div>
+              )}
             </>
           )}
         </footer>

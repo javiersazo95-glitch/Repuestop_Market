@@ -290,7 +290,7 @@ export default function AssistantVisibilityScreen({ sellerId, storeName, storePh
     liveFicha.entregas.length === 0 ? { key: 'env', label: 'Cómo entregas', onPress: () => onOpenTab('tienda_envios') } : null,
     !liveFicha.tiposRepuesto ? { key: 'tip', label: 'Qué tipo vendes', onPress: () => goToStep('CONSIGUE') } : null,
     !liveFicha.consiguePorEncargo ? { key: 'enc', label: 'Si consigues por encargo', onPress: () => goToStep('CONSIGUE') } : null,
-    !liveFicha.horario ? { key: 'hor', label: 'Tu horario', onPress: () => onOpenTab('tienda_datos') } : null,
+    !liveFicha.horario ? { key: 'hor', label: 'Tu horario', onPress: () => onOpenTab('tienda_datos', 'horario') } : null,
     liveFicha.repuestosPublicados === 0 ? { key: 'cat', label: 'Repuestos publicados', onPress: () => onOpenTab('productos') } : null,
   ].filter(Boolean);
   const myPosition = ranking?.miTienda?.posicion ?? null;

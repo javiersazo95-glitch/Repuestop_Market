@@ -2,11 +2,6 @@
 .tn-tarjeta { box-sizing: border-box; min-width: 0; margin-top: 1.25rem; padding: 1.2rem 1.3rem; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; color: #0f172a; }
 .tn-tarjeta h2 { margin: 0 0 0.6rem; font-size: 1.1rem; }
 .tn-tarjeta p { margin: 0; color: #334155; line-height: 1.55; }
-.tn-fila { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 0 1.25rem; align-items: stretch; }
-.tn-fila > :only-child { grid-column: 1 / -1; }
-.tn-fila:empty { display: none; }
-.tn-fila > .tienda-destacados { margin-top: 0.6rem; padding: 0.8rem 1rem; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; }
-.tn-fila > .tienda-destacados .tienda-destacados-lista { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
 
 .tn-cinta { overflow: hidden; background: var(--tienda-color, #0F4EC2); color: #fff; font-size: 0.92rem; font-weight: 700; white-space: nowrap; }
 .tn-cinta-pista { display: flex; width: max-content; animation: tn-correr linear infinite; }
@@ -23,8 +18,6 @@
 }
 
 /* Portada: identidad y fotos en un solo bloque. */
-.tn-volver { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.4rem; margin-bottom: 0.35rem; }
-.tn-volver button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0; border: 0; background: none; color: var(--tienda-color, #0F4EC2); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
 .tn-portada { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); border-radius: 16px; background: #0b234b; }
 .tn-identidad { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; gap: 0.6rem 1rem; padding: 0.8rem 1.4rem; color: #fff; }
 .tn-identidad .store-avatar-box { width: 84px !important; height: 84px !important; border-radius: 50% !important; }
@@ -53,25 +46,16 @@
 .tn-porque ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
 .tn-porque li { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; }
 .tn-porque svg { flex: 0 0 auto; color: var(--tienda-color, #0F4EC2); }
-.tienda-destacados header h2 { margin-bottom: 0.5rem; }
-.tienda-destacados header { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; }
 
 .tn-ayuda { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.5rem; background: #eef4ff; border-color: #d5e3ff; }
-.tn-ayuda > svg { color: var(--tienda-color, #0F4EC2); }
 .tn-ayuda h2 { margin: 0; }
 .tn-boton { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 42px; padding: 0.5rem 1.2rem; border: 1px solid var(--tienda-color, #0F4EC2); border-radius: 10px; background: var(--tienda-color, #0F4EC2); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
 .tn-ayuda .tn-boton { margin-top: 0.4rem; }
+.tn-boton:disabled { opacity: 0.55; cursor: default; }
 .tn-boton.is-claro { background: #fff; color: var(--tienda-color, #0F4EC2); }
 
 .tn-enlace { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.2rem; padding: 0; border: 0; background: none; color: var(--tienda-color, #0F4EC2); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
-/* Categorias en una sola fila baja, para que los repuestos queden a la vista. */
-.tn-categorias { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.6rem; overflow-x: auto; scrollbar-width: none; }
-.tn-categorias::-webkit-scrollbar { display: none; }
-.tn-categoria { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0.3rem 0.9rem 0.3rem 0.35rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; color: #0f172a; font: inherit; font-size: 0.86rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
-.tn-categoria:hover { border-color: var(--tienda-color, #0F4EC2); }
-.tn-categoria .category-icon-tile { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 8px; }
 
-.tn-fila > .tn-info { margin-top: 0.6rem; }
 .tn-info dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 1.2rem; margin: 0; }
 .tn-info dl > div { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 0.5rem; padding: 0.65rem 0; border-top: 1px solid #eef2f7; }
 .tn-info svg { grid-row: span 2; margin-top: 2px; color: var(--tienda-color, #0F4EC2); }
@@ -84,7 +68,7 @@
 .tn-comparte-fila input { flex: 1 1 240px; min-width: 0; min-height: 42px; box-sizing: border-box; padding: 0.5rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: #334155; font: inherit; font-size: 0.88rem; }
 .tn-qr { flex: 0 0 auto; border: 1px solid #e2e8f0; border-radius: 10px; }
 
-/* Calificacion bajo el nombre, sobre la portada (y en la identidad del celular). */
+/* Calificacion bajo el nombre, sobre la portada. */
 .store-hero-reputacion { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.9rem; font-size: 0.9rem; }
 .store-hero-reputacion button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .store-hero-reputacion button span:last-child { text-decoration: underline; text-underline-offset: 3px; }
@@ -93,7 +77,6 @@
 .store-hero-reputacion > span { display: inline-flex; align-items: center; gap: 0.35rem; }
 
 @media (max-width: 900px) {
-  .tn-fila { grid-template-columns: minmax(0, 1fr); }
   .tn-portada { grid-template-columns: minmax(0, 1fr); }
   .tn-portada-fotos { order: -1; }
   .tn-pista { border-radius: 16px 16px 0 0; }
@@ -103,11 +86,8 @@
   .tn-pista { height: 168px; border-radius: 0; }
   .tn-flecha { display: none; }
   .tn-pista li { min-height: 0; }
-  .store-mobile-identity .store-hero-reputacion { flex-basis: 100%; color: #334155; font-size: 0.82rem; }
 }
 @media (max-width: 640px) {
   .tn-tarjeta { margin-top: 0.9rem; padding: 0.95rem 1rem; }
-  .tn-fila > .tienda-destacados { margin-top: 0.9rem; padding: 0.95rem 0.8rem; }
-  .tn-fila > .tienda-destacados .tienda-destacados-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tn-qr { display: none; }
 }

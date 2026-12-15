@@ -613,8 +613,35 @@ export async function getSobreTiendaApi(storeId) {
   return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/sobre`, { method: 'GET' });
 }
 
-export async function getDestacadosTiendaApi(storeId) {
-  return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/destacados`, { method: 'GET' });
+/** Respuestas con caché de un minuto: `fresco` la salta y la renueva, para que la tienda vea al tiro lo que guardó. */
+export async function getDestacadosTiendaApi(storeId, { fresco = false } = {}) {
+  return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/destacados`, { method: 'GET', ...(fresco && { cache: 'reload' }) });
+}
+
+/** Promociones propias: plantillas de banner, las publicadas con sus repuestos y los máximos. */
+export async function getPromocionesPropiasApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/promociones`, { method: 'GET' });
+}
+
+/** Sin `promocionId` crea una; con él, la reemplaza. */
+export async function guardarPromocionApi(sellerId, promocionId, cambios) {
+  const base = `/proveedores/${encodeURIComponent(sellerId)}/promociones`;
+  return fetchApi(promocionId ? `${base}/${encodeURIComponent(promocionId)}` : base, {
+    method: promocionId ? 'PUT' : 'POST',
+    body: JSON.stringify(cambios),
+  });
+}
+
+export async function quitarPromocionApi(sellerId, promocionId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/promociones/${encodeURIComponent(promocionId)}`, { method: 'DELETE' });
+}
+
+export async function getPromocionesTiendaApi(storeId, { fresco = false } = {}) {
+  return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/promociones`, { method: 'GET', ...(fresco && { cache: 'reload' }) });
+}
+
+export async function getProductosPromocionApi(storeId, promocionId) {
+  return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/promociones/${encodeURIComponent(promocionId)}/productos`, { method: 'GET' });
 }
 
 export async function getStoreCoverTemplatesApi() {

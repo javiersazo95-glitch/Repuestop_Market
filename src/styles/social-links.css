@@ -15,18 +15,7 @@
 .social-links-error { color: #de350b; font-size: .76rem; }
 .social-links-field.has-error input { border-color: #de350b; }
 
-/* Perfil público: iconos pequeños y de color apagado; no compiten con la portada. */
+/* Perfil público: iconos pequeños y de color apagado, en la columna de datos. */
 .store-social-links { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.store-social-links-label { font-size: .78rem; color: var(--text-muted); margin-right: 2px; }
 .store-social-link { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border-subtle); color: var(--text-muted); background: transparent; transition: color var(--transition-smooth), border-color var(--transition-smooth); }
 .store-social-link:hover, .store-social-link:focus-visible { border-color: currentColor; transform: translateY(-1px); }
-
-/* Escritorio: va dentro de la cabecera sobre la portada, en blanco translúcido como el resto. */
-.store-social-links.on-cover .store-social-links-label { color: rgba(255, 255, 255, .85); text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
-.store-social-links.on-cover .store-social-link { border-color: transparent; background: rgba(255, 255, 255, .95); box-shadow: 0 1px 4px rgba(15, 23, 42, .25); }
-.store-social-links.on-cover .store-social-link:hover, .store-social-links.on-cover .store-social-link:focus-visible { background: #fff; }
-
-/* Celular: bajo la portada, en la ficha de identidad; más pequeño todavía. */
-.store-social-links.is-mobile { flex-basis: 100%; gap: 6px; margin-top: 2px; }
-.store-social-links.is-mobile .store-social-links-label { font-size: 12px; font-weight: 600; color: #64748b; }
-.store-social-links.is-mobile .store-social-link { width: 26px; height: 26px; background: #fff; }

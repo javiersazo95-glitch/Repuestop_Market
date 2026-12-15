@@ -114,7 +114,7 @@ const TARGETS = {
     return `${PROFILE('mi_taller')}?${query.toString()}`;
   },
 
-  '/provider-verification-status': () => PROFILE('tienda_datos'),
+  '/provider-verification-status': () => PROFILE('tienda_documentos'),
 
   '/withdrawals': () => PROFILE('retiros'),
   '/withdrawal-payments': () => PROFILE('retiros'),

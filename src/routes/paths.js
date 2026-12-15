@@ -110,11 +110,12 @@ export const PROFILE_TABS = [
   'resumen', 'pedidos', 'compras', 'favoritos', 'datos', 'consultas',
   'cotizaciones', 'mis_cotizaciones', 'productos', 'preguntas_productos', 'retiros', 'ayuda_carga', 'tienda', 'tienda_datos',
   'mi_taller', 'feedback',
-  // Configuración del vendedor: una pantalla por acceso del menú Más (como `app/(seller)/tienda-*.tsx`).
+  // Configuración de la tienda: el tablero y cada una de sus funciones, con su dirección propia.
+  'configuracion',
   'tienda_redes', 'tienda_documentos', 'tienda_envios', 'tienda_bancarios', 'tienda_marcas', 'cambiar_clave',
   // «Que Repuestín te recomiende» (`app/(seller)/tienda-asistente.tsx`): lo que la tienda trabaja para el asistente.
   'tienda_asistente',
-  // «Personalizar mi tienda»: portada, textos, color y destacados de la página pública.
+  // Antes tenía su propia vista: `ProfilePage` lleva a «Mi tienda: datos y diseño» (`tienda_datos`).
   'tienda_personalizar',
   // Subpantallas de «Mis datos y perfil» del comprador y del taller (como `app/addresses.tsx` y `notification-settings.tsx`).
   'mis_direcciones', 'notificaciones',
