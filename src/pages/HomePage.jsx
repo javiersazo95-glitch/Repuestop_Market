@@ -2,6 +2,7 @@ import React from 'react';
 import OfficialPatentHero from '../components/OfficialPatentHero';
 import HomeFeaturedParts from '../components/home/HomeFeaturedParts';
 import HomeEncargarBanner from '../components/home/HomeEncargarBanner';
+import HomeFeaturedWorkshops from '../components/home/HomeFeaturedWorkshops';
 import HomeFeaturedStores from '../components/home/HomeFeaturedStores';
 import HomeServiceBanners from '../components/home/HomeServiceBanners';
 import SocialProofTestimonials from '../components/SocialProofTestimonials';
@@ -62,6 +63,11 @@ export default function HomePage() {
 
       {/* 4 y 5. Fallas automotrices y talleres (la cuenta vendedora no tiene talleres) */}
       <HomeServiceBanners showWorkshops={!isSellerAccount} />
+      {!isSellerAccount && (
+        <Feature flag="market.home.talleres">
+          <HomeFeaturedWorkshops />
+        </Feature>
+      )}
 
       {/* 6. Comentarios de usuarios */}
       <Feature flag="market.home.testimonios">

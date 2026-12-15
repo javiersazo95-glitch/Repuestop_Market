@@ -1,3 +1,4 @@
+import RecordatorioCita from './RecordatorioCita';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -796,6 +797,7 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
             <div className="bk-success">
               <span className="bk-success-icon"><CheckCircle2 size={48} /></span>
               <h3>{isRescheduling ? '¡Cambio de hora solicitado!' : '¡Solicitud de cita enviada!'}</h3>
+              <RecordatorioCita citaId={confirmedAppointment?.id} />
               <p>
                 Avisamos a <strong>{taller.name}</strong>. Tu cita queda pendiente hasta que
                 el taller la confirme: te avisaremos con una notificación.

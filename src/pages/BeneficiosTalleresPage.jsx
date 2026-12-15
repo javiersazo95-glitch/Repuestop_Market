@@ -13,6 +13,10 @@ export default function BeneficiosTalleresPage() {
     <BeneficiosPerfil
       perfil={PERFILES.talleres}
       onCta={() => navigate(ROUTES.workshopRegister)}
+      onElegir={(plan) => {
+        window.sessionStorage.setItem('rt_plan_taller', plan);
+        navigate(ROUTES.workshopRegister);
+      }}
     />
   );
 }

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Pencil, Plus, Search, Trash2, Wrench, X } from 'lucide-react';
 import {
   createWorkshopService, deleteWorkshopService, getDiagnosticStatus, getWorkshopServiceCategories, getWorkshopServices, updateWorkshopService,
@@ -9,6 +9,8 @@ import { MAX_PRICE, MAX_SEARCH_LENGTH } from '../../utils/inputLimits';
 import ConfirmDialog from '../ConfirmDialog';
 import SheetSelect from '../SheetSelect';
 import SpecialistBrandsManager from '../SpecialistBrandsManager';
+import { useTopesTaller } from '../../hooks/useTopesTaller';
+import { ROUTES } from '../../routes/paths';
 import EditDialog from '../talleres/EditDialog';
 import '../../styles/faults.css';
 import '../talleres/taller-editor.css';
@@ -69,6 +71,8 @@ export default function ProfileWorkshopServicesPanel({ onBack }) {
   const [deleteError, setDeleteError] = useState('');
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
+  const { topes, hayMayor } = useTopesTaller();
+  const lleno = Boolean(topes) && services.length >= topes.servicios;
 
   const load = useCallback(async () => {
     setLoadError('');
@@ -211,10 +215,17 @@ export default function ProfileWorkshopServicesPanel({ onBack }) {
             <h2>Servicios y precios</h2>
             <p>Regístralos con su precio y las marcas en que eres especialista. Sin al menos un servicio, tu taller no aparece en el buscador.</p>
           </div>
-          <button type="button" className="ft-btn ft-btn-primary" onClick={() => open('new')}><Plus size={16} /> Nuevo servicio</button>
+          <button type="button" className="ft-btn ft-btn-primary" disabled={lleno} onClick={() => open('new')}><Plus size={16} /> Nuevo servicio</button>
         </div>
 
         {notice && <div className="taller-editor__ok" role="status"><CheckCircle2 size={15} /> {notice}</div>}
+
+        {topes && !loading && !loadError && (
+          <p className="ft-sub" role="status">
+            {services.length} de {topes.servicios} servicios de tu plan.
+            {lleno && hayMayor('servicios') && <> <Link to={`${ROUTES.profile}/diagnostico`}>Cambiar de plan</Link></>}
+          </p>
+        )}
 
         {services.length > 0 && (
           <div className="taller-editor__list-tools">

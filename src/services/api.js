@@ -296,11 +296,28 @@ export async function registerBuyerApi(buyerData) {
   });
 }
 
+/**
+ * Plan que la tienda eligio en la pagina de beneficios («Elegir Medio» lleva a `?plan=MEDIO`). Se guarda en la
+ * sesion del navegador para que sobreviva a la navegacion hasta el registro; el servidor valida que se venda.
+ */
+function planElegidoEnLaUrl() {
+  if (typeof window === 'undefined') return undefined;
+  try {
+    const plan = new URLSearchParams(window.location.search).get('plan');
+    if (plan && /^[A-Za-z0-9_]{1,30}$/.test(plan)) window.sessionStorage.setItem('rt_plan_elegido', plan.toUpperCase());
+    return window.sessionStorage.getItem('rt_plan_elegido') || undefined;
+  } catch {
+    return undefined;
+  }
+}
+planElegidoEnLaUrl();
+
 export async function registerSellerApi(sellerData) {
   return fetchApi('/auth/register/seller', {
     method: 'POST',
     body: JSON.stringify({
       ...origenParaRegistro(),
+      planCodigo: sellerData.planCodigo || planElegidoEnLaUrl(),
       email: sellerData.email.trim(),
       password: sellerData.password,
       userName: sellerData.userName || sellerData.nombreTienda,
@@ -576,6 +593,20 @@ export async function quitarFotoTiendaApi(sellerId, url) {
     method: 'POST',
     body: JSON.stringify({ url }),
   });
+}
+
+export async function subirBannerTiendaApi(sellerId, file) {
+  const formData = new FormData();
+  formData.append('file', await compressImageFile(file));
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion/banner`, {
+    method: 'POST',
+    body: formData,
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
+export async function quitarBannerTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/personalizacion/banner/quitar`, { method: 'POST' });
 }
 
 export async function getSobreTiendaApi(storeId) {
@@ -1560,6 +1591,39 @@ export async function getDocumentoCobroTiendaApi(sellerId, cobroId) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/cobros/${encodeURIComponent(cobroId)}/documento/url`, { method: 'GET' });
 }
 
+/** Antes de pagar la implementacion: cambiar cual plan se contrata. */
+export async function elegirPlanTiendaApi(sellerId, planCodigo) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/plan`, {
+    method: 'PUT',
+    body: JSON.stringify({ planCodigo }),
+  });
+}
+
+/** Clave de la API de integracion de la tienda (plan Avanzado). */
+export async function getClaveApiTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/integracion/clave`, { method: 'GET' });
+}
+export async function crearClaveApiTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/integracion/clave`, { method: 'POST' });
+}
+export async function revocarClaveApiTiendaApi(sellerId) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/integracion/clave`, { method: 'DELETE' });
+}
+
+/** Planes que se muestran al publico (precio, lanzamiento y si hoy se venden). */
+export async function getPlanesPublicosApi() {
+  return fetchApi('/config/planes', { method: 'GET' });
+}
+
+/** Subir o bajar de plan una tienda activa. Toca Flow: puede tardar mas que los 15 s por defecto. */
+export async function cambiarPlanTiendaApi(sellerId, planCodigo, cargoHoy) {
+  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/cambio-plan`, {
+    method: 'POST',
+    body: JSON.stringify({ planCodigo, cargoHoy }),
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
 export async function cambiarTarjetaTiendaApi(sellerId) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/tarjeta`, { method: 'POST' });
 }
@@ -1592,6 +1656,11 @@ export async function rechazarPorEnlaceApi(token, comentario) {
 /** Cotizacion de un enlace compartido (publico: el token firmado es la autorizacion). */
 export async function getSharedQuoteApi(token) {
   return fetchApi(`/cotizaciones/compartidas/${encodeURIComponent(token)}`, { method: 'GET' });
+}
+
+/** Tiendas cuyo plan las pone en la portada; vienen barajadas. */
+export async function getPortadaStoresApi({ signal } = {}) {
+  return fetchApi('/tiendas/portada', { method: 'GET', signal, anonymous: true });
 }
 
 export async function getStoreProfileApi(storeId) {
@@ -2797,4 +2866,9 @@ export async function uploadSellerCertificadoCumplimientoApi(proveedorId, file) 
     method: 'POST',
     body: formData,
   });
+}
+
+/** Talleres con plan Avanzado para el inicio y el buscador. */
+export async function getTalleresPortadaApi({ signal } = {}) {
+  return fetchApi('/talleres/portada', { method: 'GET', signal });
 }

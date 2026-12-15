@@ -74,6 +74,7 @@ export default function ActivarTiendaPage() {
         aceptaCondiciones: acepta || aceptaDirecto === true,
         implementacionMonto: datos.plan.implementacionMonto,
         mensualidadMonto: datos.plan.mensualidadMonto,
+        diferenciaMonto: datos.plan.diferenciaMonto ?? undefined,
       });
       if (inicio.url) {
         window.location.assign(inicio.url);
@@ -261,6 +262,8 @@ export default function ActivarTiendaPage() {
       rotuloBoton={resultado === 'pendiente' ? 'Revisar mi activación' : 'Inscribir tarjeta y activar'}
       onContrato={verContratoFirmado}
       abriendoContrato={abriendoContrato}
+      sellerId={sellerId}
+      onCambioPlan={() => { setAcepta(false); return cargar(); }}
     />
   );
 }

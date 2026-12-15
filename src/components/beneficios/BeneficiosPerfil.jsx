@@ -1,17 +1,16 @@
 import React, { useState } from 'react';
-import { useParametro } from '../../remoteConfig/hooks';
-import { usePlanComercial } from '../../hooks/usePlanComercial';
 import { calculateSimplePricingSummary, flowRateLabel, standardRateLabel } from '../../utils/pricing';
 import { montoCLP } from '../../utils/activacionTienda';
+import BeneficiosPestanas from './BeneficiosPestanas';
+import PlanesPerfil from './PlanesPerfil';
 import '../../styles/beneficios.css';
+import '../../styles/beneficios-planes.css';
 
 /** Rango de la calculadora: de un repuesto chico a uno de alto valor. */
 const PRECIO_MIN = 5000;
 const PRECIO_MAX = 500000;
 const PRECIO_PASO = 5000;
 const PRECIO_INICIAL = 100000;
-
-const textoMeses = (n) => (Number(n) === 1 ? '1 mes' : `${n} meses`);
 
 /**
  * Lo que queda de una venta después de las tarifas, con las tasas vigentes. Es lo único interactivo de la
@@ -47,77 +46,37 @@ function Calculadora() {
   );
 }
 
-/** Panel oscuro de las tiendas: lo que cuesta, a la izquierda, y la calculadora, a la derecha. */
+/** Panel oscuro de las tiendas: cuánto queda de cada venta, con la calculadora. */
 function PanelTiendas() {
-  const plan = usePlanComercial();
   return (
     <section className="bn-panel" id="calculadora" aria-labelledby="bn-costo">
       <div className="bn-panel-texto">
-        <h2 id="bn-costo">{plan ? 'Un plan simple, y la tarifa solo cuando vendes' : 'Publicar es gratis. Pagas solo cuando vendes.'}</h2>
-        {plan ? (
-          <ul className="bn-costos">
-            <li><strong>{montoCLP(plan.implementacion)}</strong> de implementación, una sola vez.</li>
-            <li><strong>{montoCLP(plan.mensualidad)}</strong> al mes. Las primeras {plan.cupoMesesGratis} tiendas no la pagan durante {textoMeses(plan.mesesGratis)}.</li>
-            <li>Más la tarifa de servicio de cada venta. Todos los montos del plan incluyen IVA.</li>
-          </ul>
-        ) : (
-          <p>Subir tu catálogo no cuesta. Cuando vendes, la tarifa de servicio se descuenta de esa misma venta.</p>
-        )}
+        <h2 id="bn-costo">Cuánto recibes por cada venta</h2>
+        <p>La tarifa de servicio se descuenta de esa misma venta, sea cual sea tu plan.</p>
       </div>
       <Calculadora />
     </section>
   );
 }
 
-/** Panel oscuro de los talleres: solo existe con el plan de talleres vigente, porque sin él no hay precio que mostrar. */
-function PanelTalleres() {
-  const activo = useParametro('taller.plan.activo', false);
-  const inscripcion = Number(useParametro('taller.plan.inscripcion', 0)) || 0;
-  const mensualidad = Number(useParametro('taller.plan.mensualidad', 0)) || 0;
-  const meses = Number(useParametro('taller.plan.meses-gratis', 0)) || 0;
-  const cupo = Number(useParametro('taller.plan.cupo', 0)) || 0;
-  if (activo !== true || mensualidad <= 0) return null;
-  return (
-    <section className="bn-panel bn-panel-simple" aria-labelledby="bn-costo">
-      <div className="bn-panel-texto">
-        <h2 id="bn-costo">Una mensualidad, sin comisión por tus trabajos</h2>
-        <ul className="bn-costos">
-          <li>{inscripcion > 0 ? <><strong>{montoCLP(inscripcion)}</strong> de inscripción.</> : <>Inscribirte <strong>no tiene costo</strong>.</>}</li>
-          {meses > 0 && cupo > 0 && <li>Los primeros {cupo} talleres no pagan mensualidad durante {textoMeses(meses)}.</li>}
-          <li>El servicio lo cobras tú, directo al cliente.</li>
-        </ul>
-      </div>
-      <p className="bn-precio-taller">
-        <strong>{montoCLP(mensualidad)}</strong>
-        <span>al mes, IVA incluido</span>
-      </p>
-    </section>
-  );
-}
-
 /**
- * Página de beneficios de un perfil, para enlazar desde la publicidad. Una portada con imagen real, la
- * secuencia de pasos, los beneficios como lista, un panel con el costo, para quién es y para quién no, y
- * las preguntas. Solo dice lo que la plataforma ya hace.
+ * Página de beneficios de un perfil, para enlazar desde la publicidad. Arriba, las pestañas por tipo de negocio
+ * y los planes de ese perfil. Debajo: los pasos (las tiendas suman la calculadora), para quién es y las preguntas.
  */
-export default function BeneficiosPerfil({ perfil, onCta }) {
+export default function BeneficiosPerfil({ perfil, onCta, onElegir }) {
   const esTienda = perfil.clave === 'tiendas';
   return (
-    <main className={`bn-pagina bn-${perfil.clave}`}>
-      <header className="bn-hero">
-        <div className="bn-hero-texto">
-          <h1>{perfil.titulo}</h1>
-          <p className="bn-subtitulo">{perfil.subtitulo}</p>
-          <div className="bn-acciones">
-            <button type="button" className="bn-boton" onClick={onCta}>{perfil.cta}</button>
-            <a className="bn-enlace" href={esTienda ? '#calculadora' : '#pasos'}>{perfil.secundario}</a>
-          </div>
-        </div>
-        <figure className="bn-hero-imagen">
-          <img src={perfil.imagen} alt={perfil.imagenAlt} width={perfil.imagenAncho} height={perfil.imagenAlto} />
-        </figure>
-      </header>
-
+    <main>
+      <div className="bp">
+        <BeneficiosPestanas activa={perfil.clave} />
+        <PlanesPerfil
+          perfil={perfil}
+          comision={standardRateLabel()}
+          onCta={onCta}
+          onElegir={onElegir}
+        />
+      </div>
+      <div className="bn-pagina">
       <section className="bn-seccion" id="pasos" aria-labelledby="bn-pasos">
         <h2 id="bn-pasos">{perfil.pasosTitulo}</h2>
         <ol className="bn-pasos">
@@ -131,16 +90,7 @@ export default function BeneficiosPerfil({ perfil, onCta }) {
         </ol>
       </section>
 
-      <section className="bn-seccion" aria-labelledby="bn-beneficios">
-        <h2 id="bn-beneficios">Lo que ganas</h2>
-        <dl className="bn-filas">
-          {perfil.beneficios.map(({ titulo, texto }) => (
-            <div key={titulo} className="bn-fila"><dt>{titulo}</dt><dd>{texto}</dd></div>
-          ))}
-        </dl>
-      </section>
-
-      {esTienda ? <PanelTiendas /> : <PanelTalleres />}
+      {esTienda && <PanelTiendas />}
 
       <section className="bn-seccion bn-doble" aria-labelledby="bn-para">
         <h2 id="bn-para">¿Es para ti?</h2>
@@ -167,6 +117,7 @@ export default function BeneficiosPerfil({ perfil, onCta }) {
         <h2>{perfil.cierre}</h2>
         <button type="button" className="bn-boton" onClick={onCta}>{perfil.cta}</button>
       </footer>
+      </div>
     </main>
   );
 }

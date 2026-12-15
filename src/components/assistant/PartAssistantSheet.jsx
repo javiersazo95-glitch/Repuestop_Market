@@ -897,6 +897,7 @@ export default function PartAssistantSheet({
                     logoUrl={store.logoUrl}
                     comuna={store.comuna}
                     affinity={store.affinity}
+                    featured={store.featured}
                     reasons={store.reasons?.length ? store.reasons : store.summary ? [store.summary] : []}
                     ficha={store.ficha ?? fallbackFicha(store)}
                     selected={selected.includes(store.proveedorId)}

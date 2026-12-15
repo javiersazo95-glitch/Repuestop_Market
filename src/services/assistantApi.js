@@ -81,6 +81,7 @@ export async function getAssistantAvailability(ctx, { comuna } = {}) {
       logoUrl: store.logoUrl || undefined,
       rating: store.rating ?? undefined,
       affinity: store.afinidad ?? 'POSIBLE',
+      featured: store.destacada === true,
       summary: store.resumen ?? '',
       reasons: Array.isArray(store.razones) && store.razones.length > 0 ? store.razones : store.resumen ? [store.resumen] : [],
       ficha: store.ficha ?? undefined,

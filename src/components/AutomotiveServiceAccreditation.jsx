@@ -14,6 +14,11 @@ import AddressAutocompleteInput from './AddressAutocompleteInput';
 import { normalizarNombreGeografico } from '../services/geoLookup';
 import { formatRut, isValidRut } from '../services/adapters';
 import { validateUpload, FILE_LIMITS } from '../utils/fileValidation';
+import { LIMITES, limpiarCampo, problemasCampos } from '../data/accreditationFields';
+import ElegirPlanPaso from './ElegirPlanPaso';
+import PlanPopup from './PlanPopup';
+import PlanElegidoTaller from './workshop/PlanElegidoTaller';
+import { useParametro } from '../remoteConfig/hooks';
 
 const EMPTY_FORM = {
   nombreNegocio: '', rutNegocio: '', giro: '', responsable: '',
@@ -107,6 +112,13 @@ function LogoPicker({ value, onPick, busy, error, caption }) {
   );
 }
 
+/** Aviso bajo el campo: qué falta (después de tocarlo) o que está correcto. */
+function Aviso({ error, ok }) {
+  if (error) return <small className="auth-field-error"><AlertCircle size={13} /> {error}</small>;
+  if (ok) return <small className="auth-field-success"><Check size={13} /> {ok}</small>;
+  return null;
+}
+
 /** Una línea legible para el modo consulta. */
 function hoursSummary(record, hours) {
   const parts = [];
@@ -160,6 +172,8 @@ function DocumentField({ label, file, received, onPick }) {
 }
 
 export default function AutomotiveServiceAccreditation({ user, embedded = false, onSaved }) {
+  const conPlan = useParametro('taller.plan.activo', false);
+  const [pasoPlan, setPasoPlan] = useState(null);
   const [record, setRecord] = useState(null);
   const [form, setForm] = useState({
     ...EMPTY_FORM,
@@ -230,7 +244,7 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
   const editable = EDITABLE_STATES.includes(estado);
   const isApproved = estado === 'APROBADO';
 
-  const handleChange = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  const handleChange = (key, value) => setForm((current) => ({ ...current, [key]: limpiarCampo(key, value) }));
 
   const handleRegionChange = (regionId) => setForm((current) => ({ ...current, regionId, comunaId: '' }));
 
@@ -258,6 +272,17 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
     pendingComunaRef.current = '';
     setForm((current) => ({ ...current, comunaId: String(comunaMatch.id) }));
   }, [comunas]);
+
+  // Validación reactiva, como en el registro: un campo vacío solo avisa después de tocarlo.
+  const [tocados, setTocados] = useState({});
+  const tocar = (campo) => () => setTocados((current) => ({ ...current, [campo]: true }));
+  const problemas = problemasCampos(form, isValidRut(form.rutNegocio));
+  const aviso = (campo) => (tocados[campo] || String(form[campo]).trim() ? problemas[campo] : null);
+  const estadoCampo = (campo) => (aviso(campo) ? 'has-error' : problemas[campo] ? '' : 'has-success');
+  const faltaDocumento = REQUIRED_DOCS.find((doc) => !files[doc.key] && !record?.[doc.recordField]);
+  const falta = Object.values(problemas).find(Boolean)
+    || (workshopHoursMissing(hours).length ? `Horario de atención: indica ${workshopHoursMissing(hours).join(', ')}.` : null)
+    || (faltaDocumento ? `Adjunta: ${faltaDocumento.label}.` : null);
 
   const regionNombre = regiones.find((r) => String(r.id) === String(form.regionId))?.nombre;
   const comunaNombre = comunas.find((c) => String(c.id) === String(form.comunaId))?.nombre;
@@ -301,6 +326,11 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
     } finally {
       setLogoBusy(false);
     }
+  };
+
+  const cerrarPasoPlan = () => {
+    onSaved?.(pasoPlan?.saved ?? null);
+    setPasoPlan(null);
   };
 
   const handleSubmit = async (event) => {
@@ -351,7 +381,8 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
       setRecord(saved || null);
       setFiles(EMPTY_FILES);
       setSuccess('Expediente enviado. Te avisaremos cuando sea revisado.');
-      onSaved?.(saved || null);
+      if (conPlan) setPasoPlan({ saved: saved || null });
+      else onSaved?.(saved || null);
     } catch (err) {
       setError(err.message || 'No se pudo enviar la acreditación.');
     } finally {
@@ -394,6 +425,11 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
 
   return (
     <Wrapper {...wrapperProps}>
+      {pasoPlan && (
+        <PlanPopup titulo="Último paso: elige tu plan" ancho onCerrar={cerrarPasoPlan}>
+          <ElegirPlanPaso perfil="TALLER" saltarSiElegido onListo={cerrarPasoPlan} />
+        </PlanPopup>
+      )}
       {!embedded && (
         <div className="profile-panel-header-row">
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -417,6 +453,7 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
           {record.captadorAlias && (
             <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#64748b' }}>Referido por @{record.captadorAlias}</p>
           )}
+          {conPlan && !pasoPlan && (estado === 'PENDIENTE' || estado === 'POR_CORREGIR') && <PlanElegidoTaller />}
         </div>
       )}
 
@@ -531,7 +568,12 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
       )}
 
       {editable && (
-        <form onSubmit={handleSubmit} style={{ marginTop: '18px' }}>
+        <form onSubmit={handleSubmit} className="acc-form">
+          <fieldset className="taller-reg-section">
+          <div className="taller-reg-section-head">
+            <span className="taller-reg-section-number">1</span>
+            <div><h3>Datos del negocio</h3><small>Así te verán los conductores.</small></div>
+          </div>
           {/* El logo va al inicio: es lo primero que verá el cliente en el buscador. */}
           <LogoPicker
             value={logoUrl}
@@ -547,9 +589,13 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
                 type="text"
                 value={form.nombreNegocio}
                 onChange={(e) => handleChange('nombreNegocio', e.target.value)}
+                onBlur={tocar('nombreNegocio')}
+                className={estadoCampo('nombreNegocio')}
+                maxLength={LIMITES.nombreNegocio}
                 placeholder="Taller Los Robles"
                 required
               />
+              <Aviso error={aviso('nombreNegocio')} />
             </div>
             <div className="form-group">
               <label>RUT del negocio</label>
@@ -557,9 +603,13 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
                 type="text"
                 value={form.rutNegocio}
                 onChange={(e) => handleChange('rutNegocio', formatRut(e.target.value))}
+                onBlur={tocar('rutNegocio')}
+                className={estadoCampo('rutNegocio')}
+                maxLength={12}
                 placeholder="76.123.456-7"
                 required
               />
+              <Aviso error={aviso('rutNegocio')} ok={!problemas.rutNegocio && 'RUT válido'} />
             </div>
           </div>
 
@@ -570,8 +620,12 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
                 type="text"
                 value={form.giro}
                 onChange={(e) => handleChange('giro', e.target.value)}
+                onBlur={tocar('giro')}
+                className={estadoCampo('giro')}
+                maxLength={LIMITES.giro}
                 placeholder="Servicio técnico automotriz"
               />
+              <Aviso error={aviso('giro')} />
             </div>
             <div className="form-group">
               <label>Responsable</label>
@@ -579,45 +633,65 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
                 type="text"
                 value={form.responsable}
                 onChange={(e) => handleChange('responsable', e.target.value)}
+                onBlur={tocar('responsable')}
+                className={estadoCampo('responsable')}
+                maxLength={LIMITES.responsable}
                 required
               />
+              <Aviso error={aviso('responsable')} />
             </div>
           </div>
 
+          </fieldset>
+
+          <fieldset className="taller-reg-section">
+          <div className="taller-reg-section-head">
+            <span className="taller-reg-section-number">2</span>
+            <div><h3>Ubicación y contacto</h3><small>Dónde atiendes y cómo te ubican.</small></div>
+          </div>
           <div className="form-grid-2">
             <div className="form-group">
               <label>Región</label>
-              <select value={form.regionId} onChange={(e) => handleRegionChange(e.target.value)} required>
+              <select value={form.regionId} onChange={(e) => handleRegionChange(e.target.value)} onBlur={tocar('regionId')} className={estadoCampo('regionId')} required>
                 <option value="">Selecciona una región</option>
                 {regiones.map((region) => <option key={region.id} value={region.id}>{region.nombre}</option>)}
               </select>
+              <Aviso error={aviso('regionId')} />
             </div>
             <div className="form-group">
               <label>Comuna</label>
               <select
                 value={form.comunaId}
                 onChange={(e) => handleChange('comunaId', e.target.value)}
+                onBlur={tocar('comunaId')}
+                className={estadoCampo('comunaId')}
                 disabled={!form.regionId}
                 required
               >
                 <option value="">Selecciona una comuna</option>
                 {comunas.map((comuna) => <option key={comuna.id} value={comuna.id}>{comuna.nombre}</option>)}
               </select>
+              <Aviso error={aviso('comunaId')} />
             </div>
           </div>
 
           <div className="form-group">
             <label>Dirección *</label>
-            <AddressAutocompleteInput
-              value={form.direccion}
-              onChange={(valor) => handleChange('direccion', valor)}
-              onSelectLocation={handleAddressLocation}
-              comuna={comunaNombre}
-              region={regionNombre}
-              placeholder="Av. Italia 1234"
-            />
+            <div className={`taller-register-address ${estadoCampo('direccion')}`} onBlur={tocar('direccion')}>
+              <AddressAutocompleteInput
+                value={form.direccion}
+                onChange={(valor) => handleChange('direccion', valor)}
+                onSelectLocation={handleAddressLocation}
+                comuna={comunaNombre}
+                region={regionNombre}
+                placeholder="Av. Italia 1234"
+                maxLength={LIMITES.direccion}
+              />
+            </div>
+            <Aviso error={aviso('direccion')} />
           </div>
 
+          <div className="form-grid-2">
           <div className="form-group">
             <label htmlFor="automotive-service-phone">Teléfono de contacto</label>
             <div className="phone-field">
@@ -629,12 +703,16 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
                 autoComplete="tel-national"
                 value={form.telefono}
                 onChange={(e) => handleChange('telefono', normalizeChileanPhone(e.target.value))}
+                onBlur={tocar('telefono')}
+                className={estadoCampo('telefono')}
                 placeholder="9 1234 5678"
                 maxLength={9}
                 required
               />
             </div>
-            <small>Ingresa los 9 dígitos, sin el prefijo +56.</small>
+            {aviso('telefono')
+              ? <Aviso error={aviso('telefono')} />
+              : <small>Ingresa los 9 dígitos, sin el prefijo +56.</small>}
           </div>
 
           <div className="form-group">
@@ -644,16 +722,26 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
               value={form.referido}
               onChange={(e) => handleChange('referido', e.target.value.toUpperCase())}
               placeholder="Ej: RT-CAPTADOR-00001"
-              maxLength={40}
+              maxLength={LIMITES.referido}
               autoComplete="off"
             />
           </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '14px' }}>
-            <strong style={{ fontSize: '12.5px', fontWeight: 700, color: '#334155' }}>Horario de atención</strong>
-            <WorkshopHoursSection value={hours} onChange={setHours} disabled={saving} idPrefix="acc-hours" />
           </div>
+          </fieldset>
 
+          <fieldset className="taller-reg-section">
+          <div className="taller-reg-section-head">
+            <span className="taller-reg-section-number">3</span>
+            <div><h3>Horario de atención</h3><small>Cuándo recibes a tus clientes.</small></div>
+          </div>
+          <WorkshopHoursSection value={hours} onChange={setHours} disabled={saving} idPrefix="acc-hours" />
+          </fieldset>
+
+          <fieldset className="taller-reg-section">
+          <div className="taller-reg-section-head">
+            <span className="taller-reg-section-number">4</span>
+            <div><h3>Documentos</h3><small>PDF o imagen, legibles.</small></div>
+          </div>
           {REQUIRED_DOCS.map((doc) => (
             <DocumentField
               key={doc.key}
@@ -663,9 +751,12 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
               onPick={(file) => handleFileChange(doc.key, file)}
             />
           ))}
+          </fieldset>
+
+          {falta && <div className="auth-validation-summary"><span><AlertCircle size={13} /> {falta}</span></div>}
 
           <div className="profile-data-form-actions" style={{ marginTop: '10px' }}>
-            <button type="submit" className="btn-auth-primary" disabled={saving} style={{ width: 'auto' }}>
+            <button type="submit" className="btn-auth-primary" disabled={saving || Boolean(falta)} style={{ width: 'auto' }}>
               {saving ? <Loader2 size={16} className="spin-icon" /> : <ShieldCheck size={16} />}
               {saving ? 'Enviando...' : 'Enviar expediente a validación'}
             </button>

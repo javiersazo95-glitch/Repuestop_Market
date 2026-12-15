@@ -1,3 +1,4 @@
+import AvisoCupoProductos from './AvisoCupoProductos';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -145,6 +146,7 @@ export default function ProfileCatalogPanel({
 
   return (
     <div className="profile-panel">
+      <AvisoCupoProductos />
       <div className="profile-panel-header-row">
         <h2 className="profile-panel-title">
           Catálogo Publicado {catalogTotalElements > 0 && <span className="catalog-total-badge">{catalogTotalElements}</span>}

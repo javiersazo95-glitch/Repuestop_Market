@@ -94,6 +94,17 @@ export function standardRateLabel() {
   return percentLabel(pricingRates().standardRate);
 }
 
+/** Comisión de las fundadoras en su marcha blanca como texto ("0%"). */
+export function founderRateLabel() {
+  return percentLabel(pricingRates().founderRate);
+}
+
+/** Si las fundadoras tienen hoy una comisión menor a la normal (se configura en el mantenedor). */
+export function founderRateIsDiscounted() {
+  const { founderRate, standardRate } = pricingRates();
+  return Number(founderRate) < Number(standardRate);
+}
+
 /** Tasa de Flow vigente como texto ("2,89%"). */
 export function flowRateLabel() {
   return percentLabel(pricingRates().flowRate, 2);

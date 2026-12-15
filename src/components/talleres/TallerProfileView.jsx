@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import { registrarVisitaTaller } from '../../services/visitasTaller';
+import React, { useEffect, useMemo, useState } from 'react';
 import TallerRating from './TallerRating';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
@@ -22,10 +23,11 @@ import MobileStickyBar from '../MobileStickyBar';
 import TallerProfileMobile from './TallerProfileMobile';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { TiendaCarrusel, TiendaCinta, TiendaComparte, TiendaGaleria } from '../TiendaVitrina';
-import { colorDeTienda } from '../../utils/tiendaColores';
 import '../../styles/tienda-vistas.css';
 import './ad-detail.css';
 import './taller-profile.css';
+import '../../styles/tienda-personalizada.css';
+import '../../styles/home-sections.css';
 
 const formatMonthYear = (value) => {
   if (!value) return null;
@@ -54,6 +56,7 @@ const HOW_IT_WORKS = [
 ];
 
 export default function TallerProfileView({ taller, onBack, backLabel = 'Volver a talleres' }) {
+  useEffect(() => { registrarVisitaTaller(taller.id); }, [taller.id]);
   const isMobile = useIsMobile();
   const [searchParams, setSearchParams] = useSearchParams();
   const vista = searchParams.get('vista');
@@ -271,8 +274,9 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
   );
 
   return (
-    <main className={`ad-detail-page taller-profile${taller.color ? ' tienda-con-color' : ''}`} style={{ '--tienda-color': colorDeTienda(taller.color) }}>
+    <main className="ad-detail-page taller-profile">
       <TiendaCinta texto={taller.notice} etiqueta="Aviso del taller" />
+      {taller.banner && <div className="container"><img className="pt-banner" src={taller.banner} alt={`Promociones de ${taller.name}`} /></div>}
       <div className="container">
         <nav className="ad-detail-breadcrumb" aria-label="Ruta de navegación">
           <Link to={ROUTES.home}>Inicio</Link>
@@ -377,7 +381,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
                             <tr key={service.name}>
                               <td>
                                 <div className="taller-services__name">
-                                  <strong>{service.name}</strong>
+                                  <strong>{service.name}{service.featured && <span className="hb-store-tag taller-destacado">Destacado</span>}</strong>
                                   {category && <small>{category.label}</small>}
                                 </div>
                               </td>

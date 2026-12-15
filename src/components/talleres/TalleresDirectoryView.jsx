@@ -1,3 +1,4 @@
+import { registrarBusquedaTaller } from '../../services/visitasTaller';
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../routes/paths';
@@ -26,6 +27,7 @@ import { useUserLocation } from '../../hooks/useUserLocation';
 import { distanceKmTo, sortByDistance } from '../../utils/geoDistance';
 import { useSavedMarketplaceItems } from '../../hooks/useSavedMarketplaceItems';
 import TallerCard from './TallerCard';
+import HomeFeaturedWorkshops from '../home/HomeFeaturedWorkshops';
 import TalleresSearchBar from './TalleresSearchBar';
 import TalleresFiltersSidebar, { ALL_BRANDS, ALL_COMMUNES, ALL_TAGS } from './TalleresFiltersSidebar';
 import TalleresFilterModal from './TalleresFilterModal';
@@ -125,6 +127,20 @@ export default function TalleresDirectoryView() {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [selectedCategory, setSelectedCategory] = useRestoredState(VIEW_ID, 'selectedCategory', 'TODAS');
   const [selectedCommune, setSelectedCommune] = useRestoredState(VIEW_ID, 'selectedCommune', ALL_COMMUNES);
+  // Lo que se busca al mirar una comuna se cuenta una vez, cuando deja de escribirse (sin datos personales).
+  const busquedasContadas = useRef(new Set());
+  useEffect(() => {
+    if (selectedCommune === ALL_COMMUNES) return undefined;
+    const timer = setTimeout(() => {
+      [...serviceTerms, searchQuery].map((t) => t.trim()).filter((t) => t.length >= 3).forEach((texto) => {
+        const clave = `${selectedCommune}|${texto.toLowerCase()}`;
+        if (busquedasContadas.current.has(clave)) return;
+        busquedasContadas.current.add(clave);
+        registrarBusquedaTaller(selectedCommune, texto);
+      });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [searchQuery, serviceTerms, selectedCommune]);
   const [selectedServiceTag, setSelectedServiceTag] = useRestoredState(VIEW_ID, 'selectedServiceTag', ALL_TAGS);
   // Filtro por marca especialista del taller (paridad con la app, ads-wall.tsx).
   const [selectedSpecialistBrand, setSelectedSpecialistBrand] = useRestoredState(VIEW_ID, 'selectedSpecialistBrand', ALL_BRANDS);
@@ -261,7 +277,7 @@ export default function TalleresDirectoryView() {
     (onlyBooking ? 1 : 0);
 
   const handleMyWorkshopClick = () => {
-    if (!isLoggedIn) openAuthModal();
+    if (!isLoggedIn) openAuthModal({ initialStep: 'select_role', isRegistrationFlow: true, selectedRole: 'WORKSHOP' });
     else nav.goProfile('mi_taller');
   };
 
@@ -872,6 +888,7 @@ export default function TalleresDirectoryView() {
             </label>
           </div>
 
+          <HomeFeaturedWorkshops />
           <div className="ads-results-bar">
             <span className="ads-results-count">
               {isLoading && talleres.length === 0 ? (

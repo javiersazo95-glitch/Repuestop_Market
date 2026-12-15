@@ -1,0 +1,101 @@
+/* Pestañas de beneficios y planes de tiendas y talleres. Misma paleta que beneficios.css. */
+.bp {
+  --bp-azul: #0066ff;
+  --bp-noche: #0a2a66;
+  --bp-hondo: #061a45;
+  --bp-hielo: #f3f6fb;
+  --bp-pizarra: #44546f;
+  --bp-linea: #d5deec;
+  --bp-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  color: var(--bp-pizarra);
+  font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif);
+  line-height: 1.55;
+}
+.bp h1, .bp h2, .bp h3 { margin: 0; color: var(--bp-noche); font-family: var(--bp-display); font-weight: 700; line-height: 1; }
+.bp p { margin: 0; }
+.bp ul { list-style: none; margin: 0; padding: 0; }
+.bp-ancho { max-width: 1120px; margin: 0 auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+
+.bp-pestanas { display: flex; width: max-content; max-width: calc(100% - 2rem); margin: 1rem auto; gap: 4px; padding: 4px; border-radius: 999px; background: var(--bp-hielo); }
+.bp-pestanas button { border: 0; border-radius: 999px; padding: 0.6rem 1.4rem; background: none; color: var(--bp-noche); font: inherit; font-weight: 700; cursor: pointer; }
+.bp-pestanas button[aria-current='page'] { background: var(--bp-noche); color: #fff; }
+
+.bp-portada { position: relative; overflow: hidden; background: var(--bp-hondo); }
+.bp-portada > img { position: absolute; top: 0; right: 0; width: 68%; height: 100%; object-fit: cover; object-position: 38% 20%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 28%); mask-image: linear-gradient(90deg, transparent, #000 28%); }
+.bp-portada .bp-ancho { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 320px; padding-top: 1.6rem; padding-bottom: 1.6rem; }
+.bp .bp-portada h1 { max-width: 17ch; color: #fff; font-size: clamp(2.2rem, 3.6vw, 2.8rem); }
+.bp-portada p { max-width: 24rem; margin-top: 0.9rem; color: #dbe6fb; }
+.bp-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem; margin-top: 1.6rem; }
+.bp-acciones a { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.bp-boton { min-height: 50px; padding: 0 1.8rem; border: 0; border-radius: 999px; background: var(--bp-azul); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+
+.bp-ventajas { display: grid; grid-template-columns: 1.1fr repeat(3, minmax(0, 1fr)); gap: 1rem; padding-top: 2rem; padding-bottom: 2rem; }
+.bp .bp-ventajas h2 { align-self: center; font-size: 2.1rem; }
+.bp-ventaja { display: flex; gap: 0.8rem; padding: 1rem; border: 1px solid var(--bp-linea); border-radius: 16px; font-size: 0.88rem; }
+.bp-ventaja svg { flex: none; color: var(--bp-azul); }
+.bp-ventaja b { display: block; color: var(--bp-noche); font-size: 0.98rem; }
+
+.bp-banda { position: relative; overflow: hidden; padding: 2.6rem 0 2.8rem; background: var(--bp-hondo); scroll-margin-top: 90px; }
+.bp-pieza { position: absolute; bottom: 0; width: 220px; opacity: 0.9; }
+.bp-izquierda { left: 0; -webkit-mask-image: radial-gradient(ellipse at 0 100%, #000 55%, transparent 78%); mask-image: radial-gradient(ellipse at 0 100%, #000 55%, transparent 78%); }
+.bp-derecha { right: 0; -webkit-mask-image: radial-gradient(ellipse at 100% 100%, #000 55%, transparent 78%); mask-image: radial-gradient(ellipse at 100% 100%, #000 55%, transparent 78%); }
+.bp-banda .bp-ancho { position: relative; }
+.bp-portada-talleres > img { object-position: 55% 15%; }
+.bp-banda-talleres .bp-pieza { height: 210px; object-fit: cover; }
+.bp-banda-talleres .bp-izquierda { object-position: 58% 30%; }
+.bp .bp-banda h2 { margin-bottom: 1rem; color: #fff; font-size: 2.4rem; text-align: center; }
+.bp .bp-oferta { width: max-content; max-width: 100%; margin: 0 auto 2.4rem; padding: 0.7rem 1.4rem; border-radius: 14px; background: var(--bp-azul); color: #fff; text-align: center; }
+.bp-oferta b { display: block; font-family: var(--bp-display); font-size: 1.6rem; line-height: 1.15; }
+.bp-oferta span { font-size: 0.85rem; }
+
+/* Los tres planes comparten filas: 5 de encabezado y boton mas 14 beneficios. */
+.bp-planes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1rem; }
+.bp-plan { display: grid; grid-row: span 19; grid-template-rows: subgrid; row-gap: 0; padding: 1.4rem 1.3rem; border-radius: 18px; background: #fff; }
+.bp-recomendado { box-shadow: 0 0 0 3px var(--bp-azul); }
+.bp-cabecera { position: relative; display: flex; align-items: center; gap: 0.7rem; }
+.bp-cabecera svg { flex: none; color: var(--bp-azul); }
+.bp .bp-cabecera h3 { font-size: 1.75rem; }
+.bp-cabecera small { display: block; font-size: 0.8rem; line-height: 1.3; }
+.bp-etiqueta { position: absolute; top: -2.2rem; left: 50%; transform: translateX(-50%); padding: 0.2rem 0.9rem; border-radius: 999px; background: var(--bp-azul); color: #fff; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.bp-precio { padding: 0.8rem 0; }
+.bp-precio > span { display: block; font-size: 0.82rem; }
+.bp-precio strong { display: block; color: var(--bp-noche); font-family: var(--bp-display); font-size: 3.2rem; line-height: 1; }
+.bp-precio > .bp-antes { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+.bp-antes s { font-size: 1.05rem; }
+.bp-antes em { padding: 0.1rem 0.5rem; border-radius: 6px; background: #e5efff; color: var(--bp-noche); font-size: 0.75rem; font-style: normal; font-weight: 700; }
+.bp-precio > .bp-despues { margin-top: 0.5rem; padding: 0.35rem 0.7rem; border-radius: 8px; background: var(--bp-hielo); color: var(--bp-noche); font-size: 0.85rem; font-weight: 700; }
+.bp .bp-dato { padding: 0.7rem 0; border-top: 1px solid var(--bp-linea); color: var(--bp-noche); font-weight: 700; }
+.bp-dato small { display: block; color: var(--bp-pizarra); font-size: 0.8rem; font-weight: 400; }
+.bp .bp-plan ul { display: grid; grid-row: span 14; grid-template-rows: subgrid; border-top: 2px solid var(--bp-noche); font-size: 0.87rem; }
+.bp-plan li { position: relative; display: flex; align-items: center; padding: 0.45rem 0 0.45rem 1.3rem; border-bottom: 1px solid var(--bp-linea); line-height: 1.35; }
+.bp-plan li::before { content: '✓'; position: absolute; left: 0; color: var(--bp-azul); font-weight: 700; }
+.bp-plan li.bp-no { color: #7b879c; }
+.bp-plan li.bp-no::before { content: '—'; color: #7b879c; }
+.bp-pronto { display: inline-block; margin-left: 0.15rem; padding: 0 0.4rem; border: 1px solid var(--bp-linea); border-radius: 999px; background: var(--bp-hielo); color: var(--bp-noche); font-size: 0.68rem; font-style: normal; font-weight: 700; line-height: 1.5; vertical-align: 1px; white-space: nowrap; }
+.bp-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bp-elegir { margin-top: 1.1rem; min-height: 48px; border: 2px solid var(--bp-noche); border-radius: 999px; background: #fff; color: var(--bp-noche); font: inherit; font-weight: 700; cursor: pointer; }
+.bp-recomendado .bp-elegir { border-color: var(--bp-azul); background: var(--bp-azul); color: #fff; }
+.bp .bp-nota { max-width: 34rem; margin: 1.2rem auto 0; color: #cfdcf5; font-size: 0.84rem; text-align: center; }
+.bp-nota b { color: #fff; }
+
+.bp-incluye { padding-top: 2.4rem; padding-bottom: 1rem; text-align: center; }
+.bp .bp-incluye h2 { margin-bottom: 1rem; font-size: 2.2rem; }
+.bp-local { display: block; width: 100%; height: 230px; margin-top: 2rem; border-radius: 18px; object-fit: cover; object-position: 50% 60%; }
+.bp .bp-incluye ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.bp-incluye li { padding: 0.45rem 0.9rem; border: 1px solid var(--bp-linea); border-radius: 999px; font-size: 0.9rem; }
+
+.bp-pestanas button:focus-visible, .bp-boton:focus-visible, .bp-elegir:focus-visible, .bp-acciones a:focus-visible { outline: 3px solid #7aa7ff; outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .bp-ventajas { grid-template-columns: 1fr; }
+  .bp-portada > img { position: static; display: block; width: 100%; height: 190px; object-position: 45% 15%; -webkit-mask-image: none; mask-image: none; }
+  .bp-portada .bp-ancho { min-height: 0; }
+  .bp-planes { grid-template-columns: 1fr; row-gap: 2rem; }
+  .bp-plan, .bp .bp-plan ul { display: block; }
+  .bp-plan li.bp-no { display: none; }
+  .bp-boton, .bp-elegir { width: 100%; }
+  .bp-pieza { display: none; }
+  .bp-pestanas { width: calc(100% - 2rem); }
+  .bp-pestanas button { flex: 1; padding: 0.6rem 0.4rem; }
+}
+.bp-elegir:disabled { opacity: 0.6; cursor: default; }

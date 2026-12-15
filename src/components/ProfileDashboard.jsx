@@ -93,6 +93,7 @@ import AutomotiveServiceAccreditation from './AutomotiveServiceAccreditation';
 import ProfileWorkshopServicesPanel from './workshop/ProfileWorkshopServicesPanel';
 import ProfileServicioTallerPanel from './workshop/ProfileServicioTallerPanel';
 import WorkshopBookingStatus from './workshop/WorkshopBookingStatus';
+import PlanTallerAviso from './workshop/PlanTallerAviso';
 import WorkshopActiveAppointments from './workshop/WorkshopActiveAppointments';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -1546,7 +1547,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             </div>
           </div>
         </div>
-        <div style={{ maxWidth: 880, margin: '0 auto', padding: '24px 16px' }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '24px 16px' }}>
           <AutomotiveServiceAccreditation
             user={user}
             onSaved={() => workshopAccreditation.refetch()}
@@ -1691,7 +1692,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   Marcha blanca (2026-10-18): servicio 0% desde la aprobación (2 meses si postulo hasta el 10-nov, 1 mes desde el 11-nov);
                   `founderUntil` (puede venir null) alimenta el contador de días. Con 7 días
                   o menos el chip sube un poco el tono (`is-ending`). */}
-              {isSeller && storeInfo?.founder && (() => {
+              {isSeller && storeInfo?.founder && !storeInfo.conSuscripcion && (() => {
                 const founderUntil = storeInfo.founderUntil ?? user?.founderUntil ?? null;
                 const founderSince = storeInfo.founderSince ?? user?.founderSince ?? null;
                 const { daysLeft, endsAt } = founderDaysLeft(founderUntil);
@@ -1912,6 +1913,9 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   onHelp={() => navigate(ROUTES.support)}
                 />
               )}
+              {(activeTab === 'resumen' || activeTab === 'mi_taller') && isWorkshop && !isBuyerBlocked && planTallerActivo && (
+                <PlanTallerAviso onOpenPlan={() => setActiveTab('diagnostico')} />
+              )}
               {activeTab === 'resumen' && isWorkshop && !isBuyerBlocked && (
                 <WorkshopActiveAppointments onOpenAppointments={() => setActiveTab('citas_taller')} />
               )}
@@ -1948,7 +1952,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   city={storeInfo?.ciudad || storeInfo?.comuna || user?.city}
                   isOpen={storeInfo?.isOpen ?? storeInfo?.abierto ?? null}
                   logo={resolveMediaUrl(user?.userProfileUrl || storeInfo?.logoUrl || '')}
-                  founder={storeInfo?.founder ? { since: storeInfo.founderSince ?? user?.founderSince ?? null, until: storeInfo.founderUntil ?? user?.founderUntil ?? null } : null}
+                  founder={storeInfo?.founder && !storeInfo.conSuscripcion ? { since: storeInfo.founderSince ?? user?.founderSince ?? null, until: storeInfo.founderUntil ?? user?.founderUntil ?? null } : null}
                   orders={orders || []}
                   loading={ordersQuery.isLoading}
                   openChats={(conversations || []).filter((conversation) => (

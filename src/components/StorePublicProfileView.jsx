@@ -1,4 +1,5 @@
 import React, { useCallback, useState, useEffect, useRef } from 'react';
+import { useContarVisita } from '../services/visitasTienda';
 import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useDocumentTitle, useNoIndexWhen } from '../routes/useDocumentTitle';
@@ -28,7 +29,6 @@ import TiendaFilas from './TiendaFilas';
 import TiendaPatente from './TiendaPatente';
 import { TiendaAyuda, TiendaCarrusel, TiendaCategorias, TiendaCinta, TiendaComparte, TiendaGaleria, TiendaInfo, TiendaPorQue } from './TiendaVitrina';
 import { useVistaTienda } from '../hooks/useVistaTienda';
-import { colorDeTienda } from '../utils/tiendaColores';
 import '../styles/tienda-personalizada.css';
 import { useCatalogUrlState } from '../routes/useCatalogUrlState';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -84,6 +84,7 @@ export default function StorePublicProfileView({
     enabled: Boolean(initialStoreId),
   });
   const storeNotPublished = esNoPublicado(storeError);
+  useContarVisita(fetchedStore ? initialStoreId : null);
 
   // Normaliza lo que llega por `state` desde el directorio para pintar la cabecera
   // mientras viaja la ficha completa. NO inventa valores: un dato que el backend no
@@ -112,7 +113,6 @@ export default function StorePublicProfileView({
       facebookUrl: inputStore.facebookUrl || null,
       tiktokUrl: inputStore.tiktokUrl || null,
       descripcion: inputStore.descripcion || '',
-      colorTienda: inputStore.colorTienda || null,
       avisoTienda: inputStore.avisoTienda || '',
       direccion: inputStore.direccion || '',
       telefono: inputStore.telefono || '',
@@ -331,7 +331,7 @@ export default function StorePublicProfileView({
   );
 
   return (
-    <div className={`store-public-profile-wrapper${currentStore.colorTienda ? ' tienda-con-color' : ''}`} style={{ '--tienda-color': colorDeTienda(currentStore.colorTienda) }}>
+    <div className="store-public-profile-wrapper">
       <TiendaCinta texto={currentStore.avisoTienda} />
 
       {/* Portada: a la izquierda quien es la tienda y a la derecha sus fotos. En el celular, fotos arriba. */}
@@ -572,6 +572,12 @@ export default function StorePublicProfileView({
           </div>
           <TiendaPorQue nombre={currentStore.nombre} atributos={sobreTienda?.atributos} />
         </>
+      )}
+
+      {vistas.mostrarInicio && sobreTienda?.bannerUrl && (
+        <div className="container">
+          <img className="tn-banner" src={resolveMediaUrl(sobreTienda.bannerUrl)} alt={`Ofertas de ${currentStore.nombre}`} />
+        </div>
       )}
 
       {/* Inventario de la tienda: el MISMO catálogo de /repuestos (filtros en el servidor, paginado

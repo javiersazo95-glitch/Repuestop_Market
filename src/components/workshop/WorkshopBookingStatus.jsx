@@ -24,6 +24,8 @@ export default function WorkshopBookingStatus({ onOpenWorkshop, onOpenService })
 
   if (!state) return null;
   const { enabled, days, activo } = state;
+  // Sin plan activo lo dice PlanTallerAviso, con su boton.
+  if (plan && !activo) return null;
   // Con plan, el servicio vigente lo dice el backend (el plan no tiene días que contar); sin plan, los días de Monedas.
   const vigente = plan ? activo : days > 0;
   const daysText = days === 1 ? '1 día' : `${days} días`;

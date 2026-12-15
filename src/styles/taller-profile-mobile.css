@@ -65,4 +65,3 @@
 .tpm-brand small { font-size: 11px; font-weight: 700; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tpm-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--ak-text-muted, #5a6b7a); font-size: 12px; }
 .tpm-card.is-plain { border: 0; background: transparent; overflow: visible; }
-.tpm.tienda-con-color .tpm-btn { background: var(--tienda-color); }

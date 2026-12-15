@@ -105,6 +105,32 @@
 .at-act-pie .at-aviso { margin: 0; }
 .at-act-seguro { display: flex; justify-content: center; align-items: flex-start; gap: 0.4rem; margin: 0; font-size: 0.82rem; line-height: 1.45; color: #64748b; }
 .at-act-seguro svg { flex: 0 0 auto; margin-top: 2px; }
+/* A lo ancho: los planes lado a lado y, debajo, los cobros junto a la aceptacion. */
+.at-rev.at-activar { max-width: 1100px; }
+/* «Mi plan» del taller sin activar: los cobros y la aceptacion van bajo la cabecera del plan. */
+.at-act-columnas.at-act-taller { padding: 0; }
+.at-act-taller > div { background: #fff; }
+/* Paso «Elige tu plan» del registro. */
+.at-paso-plan { display: grid; gap: 0.9rem; }
+.at-paso-nota { margin: 0; line-height: 1.5; color: #334155; }
+.at-act-planes { display: grid; gap: 0.75rem; padding: 1.4rem 1.75rem 0; }
+.at-act-planes .at-aviso { margin: 0; }
+.at-activar button.at-planes-elegir:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Misma rejilla de las tarjetas: los cobros ocupan dos planes y la aceptacion el tercero. */
+.at-act-columnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; padding: 0.9rem 1.75rem 1.4rem; }
+.at-act-columnas > * { border: 1px solid #dbe3ef; border-radius: 14px; }
+.at-act-columnas.cambiando { opacity: 0.45; pointer-events: none; }
+.at-act-columnas > div { grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; }
+.at-act-columnas .at-rev-pasos { padding: 1.25rem 1.25rem 0; }
+.at-act-columnas .at-act-detalle { padding: 0 1.25rem 1.25rem; }
+.at-act-columnas .at-act-pie { align-content: space-between; padding: 1.25rem 1rem; }
+@media (max-width: 860px) {
+  .at-act-columnas { grid-template-columns: minmax(0, 1fr); }
+  .at-act-columnas > div { grid-column: auto; }
+}
+@media (max-width: 640px) {
+  .at-act-planes, .at-act-columnas { padding-left: 1.15rem; padding-right: 1.15rem; }
+}
 @media (max-width: 640px) {
   .at-act-detalle, .at-act-pie, .at-vista-cuerpo { padding-left: 1.15rem; padding-right: 1.15rem; }
   .at-act-aviso:not(:empty) { padding-left: 1.15rem; padding-right: 1.15rem; }
@@ -129,6 +155,69 @@
 .at-cobro-documento { text-align: right; }
 .at-cobro-documento .at-enlace { padding: 0; }
 .at-cobro-monto { text-align: right; font-variant-numeric: tabular-nums; }
+.at-plan-franja { display: grid; grid-template-columns: repeat(var(--datos, 3), minmax(0, 1fr)); margin: 0; padding: 0; }
+.at-plan-franja > div { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.1rem 1.5rem; }
+.at-plan-franja > div + div { border-left: 1px solid #dbe3ef; }
+.at-plan-franja dt { color: #475569; font-size: 0.85rem; }
+.at-plan-franja dd { margin: 0; color: #071b45; font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.at-plan-franja dd.at-franja-detalle { color: #475569; font-size: 0.85rem; font-weight: 400; }
+.at-franja-estado { display: inline-block; padding: 0.15rem 0.75rem; border-radius: 999px; font-size: 0.95rem; }
+.at-franja-estado.bien { background: #dcfce7; color: #166534; }
+.at-franja-estado.aviso { background: #fef3c7; color: #92400e; }
+.at-franja-estado.mal { background: #fee2e2; color: #991b1b; }
+.at-plan-franja dd.at-franja-detalle .at-plan-cambiar { align-self: flex-start; padding-left: 0; }
+.at-plan-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.at-plan-titulo .at-franja-estado { font-weight: 800; }
+.at-plan-cabecera p.at-plan-precio { margin: 0.25rem 0 0.5rem; font-size: 1.15rem; font-weight: 700; color: #fff; }
+.at-plan-boton { margin-top: 0.9rem; padding: 0.65rem 1.2rem; border: 0; border-radius: 10px; background: #0066ff; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.at-plan-cabecera p.at-plan-descuento { margin: 0.6rem 0 0; color: #ffd558; }
+.at-plan-pendiente { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; margin-top: 0.9rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: #fff3cd; color: #78350f; font-size: 0.95rem; }
+.at-plan-pendiente button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.9rem; border: 1px solid #d97706; border-radius: 9px; background: #fff; color: #78350f; font: inherit; font-weight: 700; cursor: pointer; }
+.at-plan-incluye { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.45rem 1rem; margin: 1rem 0 0; padding: 0.9rem 0 0; border-top: 1px solid rgba(255, 255, 255, 0.18); list-style: none; color: #fff; font-size: 0.92rem; }
+.at-plan-incluye li { display: flex; align-items: center; gap: 0.45rem; }
+.at-plan-incluye li.pronto { color: #a8b6d3; }
+.at-plan-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.at-plan-historial-boton { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1.1rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0052cc; font: inherit; font-weight: 700; cursor: pointer; }
+.commission-modal-card.at-popup.at-popup-ancho { max-width: 560px; }
+.commission-modal-card.at-popup.at-popup-ancho:has(.at-planes) { max-width: 860px; }
+.at-plan-historial { margin: 0; padding: 0; list-style: none; }
+.at-plan-historial li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1rem; padding: 0.75rem 0; border-top: 1px solid #eef2f7; font-size: 0.92rem; }
+.at-plan-historial li:first-child { border-top: 0; padding-top: 0; }
+.at-plan-historial .at-cobro-monto, .at-plan-historial .at-plan-estado { justify-self: end; }
+.at-plan-historial .at-cobro-documento { grid-column: 1 / -1; text-align: left; }
+.at-planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
+.at-planes-tarjeta { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.1rem 1rem; border: 1px solid #dbe3ef; border-radius: 14px; }
+.at-planes-tarjeta.actual { border: 2px solid #0066ff; background: #f5f9ff; }
+.at-planes-tarjeta h3 { margin: 0; font-size: 1.1rem; color: #071b45; }
+.at-planes-precio { margin: 0; color: #475569; font-size: 0.9rem; }
+.at-planes-precio strong { font-size: 1.35rem; color: #071b45; }
+.at-planes-lanzamiento { align-self: flex-start; margin: 0; padding: 3px 10px; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: 0.82rem; font-weight: 700; }
+.at-popup .at-planes-tarjeta ul, .at-activar .at-planes-tarjeta ul { flex: 1; display: grid; align-content: start; gap: 0.45rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: #1e293b; }
+.at-planes-tarjeta li { display: flex; gap: 0.4rem; align-items: flex-start; }
+.at-planes-tarjeta li svg { flex: 0 0 auto; margin-top: 2px; color: #0066ff; }
+.at-planes-tarjeta li.pronto, .at-planes-tarjeta li.pronto svg { color: #94a3b8; }
+.at-planes-marca, .at-popup button.at-planes-elegir, .at-activar button.at-planes-elegir { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; margin: 0; border-radius: 10px; font: inherit; font-weight: 700; }
+.at-planes-marca { gap: 0.4rem; background: #e0ecff; color: #0052cc; }
+.at-planes-marca.apagada { background: #f1f5f9; color: #64748b; }
+.at-popup button.at-planes-elegir, .at-activar button.at-planes-elegir { gap: 0.4rem; border: 0; background: #0066ff; color: #fff; cursor: pointer; }
+.at-plan-explica { margin: 0; line-height: 1.5; }
+.commission-modal-card.at-popup.at-popup-ancho:has(.at-plan-cambia) { max-width: 720px; }
+.at-plan-cambia { font-size: 1rem; line-height: 1.55; }
+.at-plan-cambia p { margin: 0; }
+.at-plan-cambia h4 { margin: 18px 0 8px; font-size: 1rem; }
+.at-popup .at-plan-cambia ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 20px; margin: 0 0 8px; padding: 0; list-style: none; }
+.at-plan-cambia li { display: flex; align-items: flex-start; gap: 8px; }
+.at-plan-cambia li svg { flex: none; margin-top: 4px; }
+.at-plan-cambia ul.gana svg { color: #15803d; }
+.at-plan-cambia ul.pierde svg { color: #dc2626; }
+.at-planes-descuento { margin: 6px 0 0; color: #15803d; font-size: 0.85rem; font-weight: 700; }
+@media (max-width: 860px) {
+  .at-plan-franja { grid-template-columns: minmax(0, 1fr); padding: 0 1.1rem; }
+  .at-plan-franja > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; align-items: center; padding: 0.8rem 0; }
+  .at-plan-franja > div + div { border-left: 0; border-top: 1px solid #dbe3ef; }
+  .at-plan-franja dd { font-size: 1.05rem; text-align: right; }
+  .at-plan-franja dd.at-franja-detalle { grid-column: 1 / -1; text-align: left; }
+}
 .at-plan-estado { justify-self: start; padding: 0.1rem 0.55rem; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
 .at-plan-estado.pagado { background: #dcfce7; color: #166534; }
 .at-plan-estado.impago { background: #fee2e2; color: #991b1b; }
@@ -145,6 +234,9 @@
 .at-plan-contrato { display: grid; gap: 0.75rem; justify-items: start; }
 .at-plan-contrato p { margin: 0; font-size: 0.88rem; line-height: 1.55; color: #475569; }
 .at-plan-contrato .at-enlace { justify-self: start; padding-left: 0; }
+.at-plan-caja.at-plan-contrato { padding: 1.25rem 1.4rem; }
+.at-plan-pie > .at-plan-perfil:only-child { margin: 0 auto; }
+.at-plan-tarjeta { margin: 0.6rem 0 0; color: #475569; font-size: 0.85rem; }
 .at-plan-datos { margin: 0; }
 .at-plan-datos > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid #eef2f7; font-size: 0.95rem; }
 .at-plan-datos > div:first-child { border-top: 0; }
@@ -189,3 +281,40 @@
 .at-barra { height: 8px; overflow: hidden; border-radius: 999px; background: #eef2f7; }
 .at-barra > div { height: 100%; background: #0066ff; }
 a.at-enlace { text-decoration: underline; }
+
+/* Cambio de plan en «Mi plan» */
+.at-plan-cambio { display: flex; flex-direction: column; align-items: flex-start; }
+.at-plan-cambio .at-plan-pendiente { align-self: stretch; }
+.at-plan-botones { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-top: 0.9rem; }
+.at-plan-botones > .at-boton, .at-plan-botones .at-plan-boton { margin: 0; min-height: 44px; }
+.at-plan-botones > a + .at-plan-cambio .at-plan-boton { background: transparent; border: 1px solid rgba(255, 255, 255, 0.45); }
+.at-plan-botones .at-plan-cambio:has(.at-plan-pendiente) { flex-basis: 100%; }
+.at-popup ul.at-plan-opciones button.at-plan-elegir { width: auto; height: auto; min-width: 96px; min-height: 40px; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; border: 0; margin: 0 0 1rem; padding: 0; }
+.at-plan-elegir legend { font-weight: 700; padding: 0; margin-bottom: 0.4rem; }
+.at-plan-elegir label { display: flex; align-items: center; gap: 0.4rem; }
+
+.at-visitas { margin: 1rem 0 0; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; color: #0f172a; }
+.at-visitas p { margin: 0; }
+.at-visitas p b { color: #0F4EC2; font-size: 1.25rem; }
+.at-visitas-lista h3 { margin: 0.8rem 0 0.3rem; font-size: 0.92rem; }
+.at-visitas-lista ul { margin: 0; padding: 0; list-style: none; }
+.at-visitas-lista li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; font-size: 0.9rem; }
+
+/* Registro de tienda, fase 1: lo incluido en todos los planes y los costos fijos. */
+.at-paso-plan .at-incluido { margin: 0 0 1rem; padding: 0.8rem 1rem; border-radius: 12px; background: #f1f5f9; }
+.at-paso-plan .at-incluido h3, .at-paso-plan .at-cambia { margin: 0 0 0.5rem; font-size: 0.92rem; color: #071b45; }
+.at-paso-plan .at-incluido ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.3rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: #334155; }
+.at-paso-plan .at-incluido li { display: flex; gap: 0.4rem; align-items: flex-start; }
+.at-paso-plan .at-incluido li svg { flex: 0 0 auto; margin-top: 2px; color: #15803d; }
+.at-paso-plan .at-costos { margin: 1rem 0 0; padding-top: 0.8rem; border-top: 1px solid #e2e8f0; color: #475569; font-size: 0.85rem; }
+.at-paso-plan .at-costos strong { color: #071b45; }
+@media (max-width: 640px) { .at-paso-plan .at-incluido ul { grid-template-columns: minmax(0, 1fr); } }
+
+/* Registro, fase 1 (9-dic): franja de fundadora, sello del plan recomendado y «Todo lo de…, más». */
+.at-paso-plan .at-fundadora { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-radius: 10px; background: #fff7e0; color: #7a4f00; font-size: 0.85rem; }
+.at-paso-plan .at-fundadora svg { flex: 0 0 auto; margin-top: 2px; }
+.at-paso-plan .at-fundadora strong { color: #5c3b00; }
+.at-paso-plan .at-planes-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.at-paso-plan .at-planes-sello { padding: 2px 8px; border-radius: 6px; background: #e0ecff; color: #0052cc; font-size: 0.75rem; font-weight: 700; }
+.at-paso-plan .at-planes-tarjeta.recomendado:not(.actual) { border: 2px solid #0066ff; }
+.at-paso-plan .at-planes-incluye { margin: 0.2rem 0 0; color: #071b45; font-size: 0.82rem; font-weight: 700; }

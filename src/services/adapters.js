@@ -401,7 +401,6 @@ export function adaptStore(dto, index = 0) {
     especialidad: dto.giro || '',
     descripcion: dto.description || dto.descripcion || dto.giro || '',
     // Personalizacion de la pagina publica.
-    colorTienda: dto.colorTienda || null,
     avisoTienda: dto.avisoTienda || '',
     metodosEnvio,
     // Mínimo de compra para despachar (22-nov); null = sin mínimo.
@@ -678,6 +677,7 @@ export function adaptTaller(dto) {
         durationMinutes: toNumber(item?.duracionMinutos) ?? null,
         brands: Array.isArray(item?.marcasEspecialistas) ? item.marcasEspecialistas.filter(Boolean) : [],
         includes: Array.isArray(item?.incluye) ? item.incluye.filter(Boolean) : [],
+        featured: item?.destacado === true,
       };
     })
     .filter((item) => item.name);
@@ -703,6 +703,7 @@ export function adaptTaller(dto) {
     // «Personalizar mi taller»: aviso en movimiento, color y lo que destaca.
     notice: dto.vitrina?.aviso || '',
     color: dto.vitrina?.color || '',
+    banner: resolveMediaUrl(dto.vitrina?.banner) || '',
     highlights: Array.isArray(dto.vitrina?.destaca) ? dto.vitrina.destaca.filter(Boolean) : [],
     photos: (Array.isArray(dto.fotos) ? dto.fotos : []).map(resolveMediaUrl).filter(Boolean),
     region: dto.region || '',
@@ -754,7 +755,7 @@ export function adaptTalleres(list) {
 export function toTallerProfilePayload(profile) {
   const text = (value) => String(value ?? '').trim();
   const payload = {};
-  if ('photos' in profile) payload.fotos = (Array.isArray(profile.photos) ? profile.photos : []).map(toMediaPath).filter(Boolean).slice(0, 6);
+  if ('photos' in profile) payload.fotos = (Array.isArray(profile.photos) ? profile.photos : []).map(toMediaPath).filter(Boolean).slice(0, 12); // 12: el plan mayor; el tope de cada plan lo valida el backend.
   if ('whatsapp' in profile) payload.whatsapp = text(profile.whatsapp).replace(/\D/g, '');
   if ('hours' in profile) payload.horarioTexto = text(profile.hours);
   if ('homeService' in profile) payload.servicioDomicilio = profile.homeService === true;

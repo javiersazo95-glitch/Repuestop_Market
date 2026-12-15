@@ -670,6 +670,40 @@
 .repuestop-about-page .founder-reg-hint-ok { color: #157a45; font-size: .8rem; margin: 4px 0 0; }
 
 .repuestop-about-page .founder-reg-submit { margin-top: 22px; width: 100%; min-height: 52px; font-size: 1rem; cursor: pointer; }
+.repuestop-about-page .founder-reg-submit:disabled { background: #cbd5e1; border-color: #cbd5e1; color: #64748b; box-shadow: none; cursor: not-allowed; opacity: 1; }
+.repuestop-about-page .founder-reg-plan-franja { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: #eaf2ff; color: #0052cc; font-size: .88rem; }
+.repuestop-about-page .founder-reg-plan-franja span { display: inline-flex; align-items: center; gap: 6px; }
+.repuestop-about-page .founder-reg-plan-franja button { background: transparent; border: 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+/* Fase «Tu plan»: tarjeta de fases simplificada y los tres planes en una fila. */
+.repuestop-about-page .founder-reg-shell--planes .founder-reg-lead,
+.repuestop-about-page .founder-reg-shell--planes .founder-timeline-body span { display: none; }
+.repuestop-about-page .founder-reg-shell--planes .founder-reg-aside { position: static; padding: 22px 16px; }
+.repuestop-about-page .founder-reg-shell--planes .founder-reg-aside h1 { font-size: 1.05rem; margin: 12px 0 18px; }
+.repuestop-about-page .founder-reg-shell--planes .founder-reg-ribbon { display: none; }
+.repuestop-about-page .founder-reg-shell--planes .founder-timeline-step { grid-template-columns: 32px 1fr; gap: 10px; padding-bottom: 16px; align-items: center; }
+.repuestop-about-page .founder-reg-shell--planes .founder-timeline-step::before { left: 15px; top: 32px; }
+.repuestop-about-page .founder-reg-shell--planes .founder-timeline-marker { width: 32px; height: 32px; border-radius: 10px; }
+.repuestop-about-page .founder-reg-shell--planes .at-planes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 1100px) {
+  /* La tarjeta de fases mide lo mismo que la de planes: pasos juntos arriba, beneficios de fundadora al medio y
+     «¿Ya iniciaste?» al fondo, sin estirar los pasos. */
+  .repuestop-about-page .founder-reg-shell--planes { grid-template-columns: 210px minmax(0, 1fr); align-items: stretch; }
+  .repuestop-about-page .founder-reg-shell--planes .founder-reg-aside { display: flex; flex-direction: column; }
+  .repuestop-about-page .founder-reg-shell--planes .founder-reg-resume-link { margin-top: auto; }
+}
+.repuestop-about-page .founder-reg-fundadora { margin: 22px 0 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.16); }
+.repuestop-about-page .founder-reg-fundadora strong { display: flex; align-items: center; gap: 6px; color: #ffd558; font-size: .8rem; margin-bottom: 8px; }
+.repuestop-about-page .founder-reg-fundadora ul { margin: 0; padding-left: 16px; color: rgba(255,255,255,.82); font-size: .76rem; line-height: 1.55; }
+.repuestop-about-page .founder-reg-fundadora li + li { margin-top: 4px; }
+@media (max-width: 1099px) {
+  .repuestop-about-page .founder-reg-shell--planes { grid-template-columns: 1fr; gap: 20px; }
+  .repuestop-about-page .founder-reg-shell--planes .at-planes { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+}
+/* Fase de documentos: la tarjeta de fases mide lo mismo que la de documentos. */
+@media (min-width: 901px) {
+  .repuestop-about-page .founder-reg-shell--igual { align-items: stretch; }
+  .repuestop-about-page .founder-reg-shell--igual .founder-reg-aside { position: static; }
+}
 .repuestop-about-page .founder-reg-centered .founder-reg-submit { max-width: 360px; }
 
 /* Verificación código */
@@ -687,7 +721,9 @@
 .repuestop-about-page .founder-reg-checklist svg { color: #1aa15c; margin-top: 1px; }
 
 /* Documentos */
-.repuestop-about-page .founder-reg-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.repuestop-about-page .founder-reg-docs { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px; margin-bottom: 18px; }
+.repuestop-about-page .founder-reg-docs > .founder-file { display: flex; flex-direction: column; }
+.repuestop-about-page .founder-reg-docs .founder-file-drop { flex: 1; }
 .repuestop-about-page .founder-file-drop { width: 100%; display: flex; align-items: center; gap: 12px; border: 1.5px dashed var(--about-line); background: var(--bg-page); border-radius: 14px; padding: 14px; text-align: left; cursor: pointer; transition: border-color .2s, background .2s; }
 .repuestop-about-page .founder-file-drop:hover { border-color: var(--about-blue); background: #f5f9ff; }
 .repuestop-about-page .founder-file.has-file .founder-file-drop { border-style: solid; border-color: #cfe6d6; background: #f4fbf6; }

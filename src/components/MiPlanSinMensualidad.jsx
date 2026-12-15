@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, CreditCard, Gift, Loader2 } from 'lucide-react';
+import { Check, Clock, CreditCard, Gift, Loader2 } from 'lucide-react';
 import { ROUTES } from '../routes/paths';
 import { fechaLarga, montoCLP, textoRestante, tiempoRestante } from '../utils/activacionTienda';
+import PlanFranja, { PlanEstado } from './PlanFranja';
+import { getPlanesPublicosApi } from '../services/api';
+import { beneficiosDelPlan } from '../utils/planBeneficios';
 
 /**
  * Plan de una tienda actual (D23): un año sin mensualidad y, al terminar, inscribe su tarjeta sin pagar
- * implementación. Misma distribución que «Mi plan».
+ * implementación. Misma distribución que «Mi plan»: primero el plan y su precio, después los datos.
  */
 export default function MiPlanSinMensualidad({
   tienda, datos, aviso, error, ocupado, acepta, onAcepta, onContrato, abriendoContrato, onInscribir, rotuloBoton,
@@ -19,84 +22,92 @@ export default function MiPlanSinMensualidad({
   const desde = terminado ? 'desde hoy' : `desde el ${fechaLarga(datos.finGratis)}`;
   const restante = useRestante(enPlazo ? datos.plazoSinTarjetaHasta : datos.finGratis, enPlazo);
 
-  const titulo = oculta ? 'Tu tienda dejó de mostrarse' : enPlazo ? 'Inscribe tu tarjeta para seguir' : 'Tu año sin mensualidad';
+  const [incluye, setIncluye] = useState([]);
+  useEffect(() => {
+    let vivo = true;
+    getPlanesPublicosApi()
+      .then((r) => {
+        const catalogo = (Array.isArray(r) ? r : []).find((p) => p.perfil === 'TIENDA' && p.codigo === plan.codigo);
+        if (vivo) setIncluye(beneficiosDelPlan(catalogo?.beneficios, { sinTope: true }));
+      })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [plan.codigo]);
+
+  const titulo = oculta ? 'Tu tienda dejó de mostrarse' : enPlazo ? 'Inscribe tu tarjeta para seguir' : `Plan ${plan.nombre}`;
   const estado = oculta ? 'Vuelve a verse apenas inscribas tu tarjeta. Los pedidos ya pagados siguen en curso.'
     : enPlazo ? `Tienes hasta el ${fechaLarga(datos.plazoSinTarjetaHasta)} para inscribirla. Tu tienda se sigue viendo.`
-      : `Termina el ${fechaLarga(datos.finGratis)}. No pagas implementación.`;
-  const paso = oculta ? 'Inscribe tu tarjeta'
-    : restante ? `${enPlazo ? 'Para inscribirla quedan' : 'Te quedan'} ${restante}`
-      : enPlazo ? 'Inscribe tu tarjeta' : 'Período sin mensualidad';
+      : '';
+  const valor = oculta ? 'Terminó' : restante || (enPlazo ? 'Inscribe tu tarjeta' : 'En curso');
 
   return (
     <main className="at-pagina">
       <section className="at-plan">
         <header className="at-rev-cabecera at-plan-cabecera">
           {tienda && <p className="at-rev-tienda">{tienda}</p>}
-          <h1>{titulo}</h1>
-          <p role="status">{estado}</p>
+          <div className="at-plan-titulo">
+            <h1>{titulo}</h1>
+            <PlanEstado tono={oculta ? 'mal' : enPlazo ? 'aviso' : 'bien'}>{oculta ? 'Oculta' : enPlazo ? 'Visible' : 'Activo'}</PlanEstado>
+          </div>
+          <p className="at-plan-precio">
+            {terminado && `Plan ${plan.nombre} · `}{mensualidad} al mes {desde}
+          </p>
+          {estado && <p role="status">{estado}</p>}
           {!terminado && (
             <p className="at-gracias">
               <Gift size={18} aria-hidden="true" />
-              En agradecimiento por ser una de las primeras tiendas en confiar en RepuesTop, te obsequiamos un año sin mensualidad.
+              Por ser una de las primeras tiendas en confiar en RepuesTop, tienes un año sin mensualidad.
             </p>
+          )}
+          {incluye.length > 0 && (
+            <ul className="at-plan-incluye" aria-label="Lo que incluye tu plan">
+              {incluye.map(({ texto, pronto }) => (
+                <li key={texto} className={pronto ? 'pronto' : undefined}>
+                  {pronto ? <Clock size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
+                  {texto}{pronto && ' · Pronto'}
+                </li>
+              ))}
+            </ul>
           )}
         </header>
 
         {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
 
-        <ol className="at-rev-pasos at-act-pasos at-plan-caja at-plan-pasos">
-          <li className="hecho">
-            <span className="at-rev-marca"><Check size={14} aria-label="Listo" /></span>
-            <h2>{terminado ? 'Año sin mensualidad' : 'Tienda activa'}</h2>
-          </li>
-          <li className="actual" aria-current="step">
-            <span className="at-rev-marca" />
-            <h2 role="timer">{paso}</h2>
-          </li>
-          <li>
-            <span className="at-rev-marca" />
-            <h2 className="at-act-fila">Primera mensualidad <strong>{mensualidad}</strong></h2>
-            <p>{terminado ? 'Al inscribir tu tarjeta' : `El ${fechaLarga(datos.finGratis)}`}, con cobro automático.</p>
-          </li>
-        </ol>
+        <PlanFranja
+          datos={[
+            { etiqueta: enPlazo ? 'Para inscribir tu tarjeta' : 'Sin mensualidad', valor, esContador: true },
+            {
+              etiqueta: 'Primera mensualidad',
+              valor: mensualidad,
+              detalle: `${terminado ? 'Al inscribir tu tarjeta' : `El ${fechaLarga(datos.finGratis)}`}, con cobro automático. Sin implementación.`,
+            },
+            {
+              etiqueta: 'Tarjeta',
+              valor: 'Sin tarjeta',
+              detalle: datos.inscripcionAbierta ? 'Inscríbela más abajo.' : 'Todavía no la necesitas.',
+            },
+          ]}
+        />
 
-        <div className="at-plan-columnas">
-          <section className="at-plan-caja at-plan-cobros">
-            <h2>Tu tarjeta</h2>
-            {!datos.inscripcionAbierta && <p className="at-plan-vacio">Todavía no necesitas inscribirla.</p>}
-            {datos.inscripcionAbierta && (
-              <div className="at-plan-contrato">
-                {!datos.contratoActualFirmado && (
-                  <button type="button" className="at-enlace" onClick={onContrato} disabled={abriendoContrato}>
-                    {abriendoContrato ? 'Abriendo…' : 'Leer el contrato actualizado'}
-                  </button>
-                )}
-                <p>
-                  Al inscribirla autorizas el cobro automático de {mensualidad} al mes, {desde}. Se inscribe en la
-                  página segura de Flow; RepuesTop no ve ni guarda los datos de tu tarjeta.
-                </p>
-                {!datos.contratoActualFirmado && (
-                  <label className="at-acepto">
-                    <input type="checkbox" checked={acepta} onChange={(e) => onAcepta(e.target.checked)} disabled={ocupado} />
-                    <span>Acepto el contrato actualizado, que incluye la mensualidad de {mensualidad} {desde} y su cobro automático.</span>
-                  </label>
-                )}
-              </div>
+        {datos.inscripcionAbierta && (
+          <div className="at-plan-caja at-plan-contrato">
+            {!datos.contratoActualFirmado && (
+              <button type="button" className="at-enlace" onClick={onContrato} disabled={abriendoContrato}>
+                {abriendoContrato ? 'Abriendo…' : 'Leer el contrato actualizado'}
+              </button>
             )}
-          </section>
-
-          <aside className="at-plan-caja at-plan-resumen">
-            <h2>Tu plan</h2>
-            <dl className="at-plan-datos">
-              <div><dt>Plan</dt><dd>{plan.nombre}</dd></div>
-              <div><dt>Mensualidad</dt><dd>{mensualidad}</dd></div>
-              <div><dt>Implementación</dt><dd>{montoCLP(0)}</dd></div>
-            </dl>
-            <div className="at-plan-acciones">
-              <Link className="at-plan-perfil" to={ROUTES.profile}>Ir a mi perfil</Link>
-            </div>
-          </aside>
-        </div>
+            <p>
+              Al inscribirla autorizas el cobro automático de {mensualidad} al mes, {desde}. Se inscribe en la
+              página segura de Flow; RepuesTop no ve ni guarda los datos de tu tarjeta.
+            </p>
+            {!datos.contratoActualFirmado && (
+              <label className="at-acepto">
+                <input type="checkbox" checked={acepta} onChange={(e) => onAcepta(e.target.checked)} disabled={ocupado} />
+                <span>Acepto el contrato actualizado, que incluye la mensualidad de {mensualidad} {desde} y su cobro automático.</span>
+              </label>
+            )}
+          </div>
+        )}
 
         {datos.inscripcionAbierta && (
           <>
@@ -115,6 +126,10 @@ export default function MiPlanSinMensualidad({
             </div>
           </>
         )}
+
+        <div className="at-plan-pie">
+          <Link className="at-plan-perfil" to={ROUTES.profile}>Ir a mi perfil</Link>
+        </div>
       </section>
     </main>
   );

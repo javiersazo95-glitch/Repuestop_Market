@@ -1,5 +1,5 @@
 /*
- * Páginas de beneficios por perfil (/beneficios, /beneficios/tiendas, /beneficios/talleres).
+ * Páginas de beneficios por perfil (/beneficios/tiendas, /beneficios/talleres).
  *
  * Dirección: titulares en Barlow Condensed, que nace de la señalética de caminos y patentes (el mundo del
  * repuesto), y texto en Plus Jakarta Sans, la tipografía de la web. Azul RepuesTop solo en el botón y en la
@@ -24,25 +24,14 @@
 .bn-pagina h2,
 .bn-pagina h3 { color: var(--bn-noche); font-family: var(--bn-display); font-weight: 700; margin: 0; }
 
-/* Portada */
-.bn-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 3rem; align-items: center; padding: 1rem 0 4.5rem; }
-.bn-hero h1 { font-size: clamp(2.7rem, 5.6vw, 4.4rem); line-height: 0.98; letter-spacing: -0.01em; max-width: 14ch; }
-.bn-subtitulo { margin: 1.4rem 0 0; max-width: 34rem; font-size: 1.15rem; }
-.bn-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 1.4rem; margin-top: 2rem; }
+/* Botón del cierre */
 .bn-boton {
   min-height: 52px; padding: 0.7rem 1.9rem; border: 0; border-radius: 999px;
   background: var(--bn-azul); color: #fff; font: inherit; font-weight: 700; cursor: pointer;
   transition: background-color 0.15s;
 }
 .bn-boton:hover { background: #0052cc; }
-.bn-boton:focus-visible, .bn-enlace:focus-visible, .bn-faq summary:focus-visible, .bn-calc input:focus-visible { outline: 3px solid #7aa7ff; outline-offset: 3px; }
-.bn-enlace { border: 0; background: none; padding: 0; color: var(--bn-noche); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.bn-hero-imagen { margin: 0; position: relative; }
-.bn-hero-imagen::before { content: ''; position: absolute; inset: 1.1rem -1.1rem -1.1rem 1.1rem; border-radius: 22px; background: var(--bn-azul); }
-.bn-hero-imagen img { position: relative; display: block; width: 100%; height: auto; border-radius: 22px; border: 1px solid var(--bn-linea); background: #fff; }
-/* El taller es una foto horizontal: se recorta vertical para que quede el mecánico. */
-.bn-talleres .bn-hero-imagen img { aspect-ratio: 4 / 5; object-fit: cover; object-position: 46% center; border: 0; }
-
+.bn-boton:focus-visible, .bn-faq summary:focus-visible, .bn-calc input:focus-visible { outline: 3px solid #7aa7ff; outline-offset: 3px; }
 /* Secciones */
 .bn-seccion { padding: 0 0 4.5rem; }
 .bn-seccion > h2 { font-size: clamp(2.1rem, 4.2vw, 3rem); line-height: 1; margin-bottom: 2rem; }
@@ -55,21 +44,13 @@
 .bn-pasos h3 { margin-top: 0.6rem; font-size: 1.7rem; line-height: 1.05; }
 .bn-pasos p { margin: 0.5rem 0 0; max-width: 24rem; }
 
-/* Beneficios como filas: el título a la izquierda, la explicación a la derecha. */
-.bn-filas { margin: 0; border-top: 1px solid var(--bn-linea); }
-.bn-fila { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); gap: 2.5rem; padding: 1.5rem 0; border-bottom: 1px solid var(--bn-linea); }
-.bn-fila dt { font-family: var(--bn-display); font-size: 1.9rem; font-weight: 700; line-height: 1.05; color: var(--bn-noche); }
-.bn-fila dd { margin: 0; max-width: 38rem; }
-
-/* Panel oscuro: lo que cuesta y la calculadora */
+/* Panel oscuro: la calculadora */
 .bn-panel {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: center;
   margin-bottom: 4.5rem; padding: 3.5rem; border-radius: 28px; background: var(--bn-noche); color: #cfdcf5;
 }
 .bn-panel h2 { color: #fff; font-size: clamp(2.1rem, 4vw, 3rem); line-height: 1; }
 .bn-panel-texto p { margin: 1.2rem 0 0; max-width: 28rem; }
-.bn-costos { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; gap: 0.7rem; max-width: 28rem; }
-.bn-costos strong { color: #fff; font-weight: 700; }
 .bn-calc { display: grid; gap: 1rem; }
 .bn-calc-precio { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .bn-calc-precio strong { font-family: var(--bn-display); font-size: 1.9rem; color: #fff; }
@@ -80,8 +61,6 @@
 .bn-calc-detalle { margin: 0; display: grid; gap: 0.5rem; font-size: 0.95rem; }
 .bn-calc-detalle > div { display: flex; justify-content: space-between; gap: 1rem; padding-top: 0.5rem; border-top: 1px solid #335291; }
 .bn-calc-detalle dd { margin: 0; color: #fff; font-weight: 600; white-space: nowrap; }
-.bn-panel-simple .bn-precio-taller { display: grid; margin: 0; }
-.bn-precio-taller strong { font-family: var(--bn-display); font-size: clamp(4rem, 9vw, 6.5rem); line-height: 0.95; color: #fff; }
 
 /* ¿Es para ti? Dos columnas de texto, sin marcos. */
 .bn-doble { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; }
@@ -106,31 +85,11 @@
 .bn-cierre { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2rem 3rem; padding: 3rem 0 1rem; border-top: 2px solid var(--bn-noche); }
 .bn-cierre h2 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); line-height: 1; max-width: 22ch; }
 
-/* Entrada: elegir perfil. Dos bloques con foto y capa azul sólida para que el texto se lea. */
-.bn-elegir { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
-.bn-elegir button {
-  position: relative; display: grid; align-content: end; gap: 0.5rem; min-height: 340px; padding: 2rem;
-  border: 0; border-radius: 24px; overflow: hidden; background: var(--bn-noche); color: #dbe6fb;
-  font: inherit; text-align: left; cursor: pointer; isolation: isolate;
-}
-.bn-elegir button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
-.bn-elegir button::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(10, 42, 102, 0.74); transition: background-color 0.15s; }
-.bn-elegir button:hover::after { background: rgba(10, 42, 102, 0.62); }
-.bn-elegir button:focus-visible { outline: 3px solid #7aa7ff; outline-offset: 3px; }
-.bn-elegir strong { font-family: var(--bn-display); font-size: clamp(2.2rem, 4vw, 3rem); line-height: 1; color: #fff; }
-.bn-intro { padding: 1rem 0 3rem; }
-.bn-intro h1 { font-size: clamp(2.9rem, 6.6vw, 5rem); line-height: 0.96; max-width: 14ch; }
-.bn-intro p { margin: 1.2rem 0 0; font-size: 1.15rem; }
-
 @media (max-width: 900px) {
   .bn-cierre { grid-template-columns: 1fr; }
-  .bn-hero { grid-template-columns: 1fr; gap: 2.6rem; padding-bottom: 3.5rem; }
-  .bn-hero-imagen { margin-right: 1.1rem; }
   .bn-panel { grid-template-columns: 1fr; padding: 2.2rem 1.5rem; gap: 2.2rem; }
   .bn-doble { grid-template-columns: 1fr; gap: 2rem; }
   .bn-doble > h2 { margin-bottom: 0; }
-  .bn-elegir { grid-template-columns: 1fr; }
-  .bn-elegir button { min-height: 240px; }
 }
 @media (max-width: 640px) {
   .bn-pagina { padding: 1.5rem 1rem 3rem; }
@@ -138,10 +97,9 @@
   .bn-pasos { grid-template-columns: 1fr; }
   .bn-pasos li, .bn-pasos li + li { padding: 1.2rem 0; border-left: 0; }
   .bn-pasos li + li { border-top: 1px solid var(--bn-linea); }
-  .bn-fila { grid-template-columns: 1fr; gap: 0.5rem; padding: 1.2rem 0; }
   .bn-boton { width: 100%; }
   .bn-panel { margin-bottom: 3.2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bn-boton, .bn-elegir button::after { transition: none; }
+  .bn-boton { transition: none; }
 }

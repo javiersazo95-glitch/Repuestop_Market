@@ -2,22 +2,23 @@ import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { getTallerPersonalizacion, saveTallerPersonalizacion } from '../../services/workshopApi';
+import {
+  destacarServiciosTallerApi, getTallerPersonalizacion, quitarBannerTallerApi, saveTallerPersonalizacion, subirBannerTallerApi,
+} from '../../services/workshopApi';
+import MiTiendaBanner from '../MiTiendaBanner';
 import { fetchMiTaller } from '../../services/talleresStorage';
 import MiTiendaCompartir from '../MiTiendaCompartir';
-import { COLORES_TIENDA, COLOR_REPUESTOP } from '../../utils/tiendaColores';
 import { profilePath, tallerPath } from '../../routes/paths';
 import '../../styles/tienda-personalizada.css';
 
 /**
- * "Personalizar mi taller": aviso, color, lo que destaca y compartir. La portada, el logo, las fotos, los servicios y
+ * "Personalizar mi taller": aviso, lo que destaca y compartir. La portada, el logo, las fotos, los servicios y
  * el horario se editan en «Mi taller».
  */
 export default function MiTallerPersonalizar() {
   const queryClient = useQueryClient();
   const [datos, setDatos] = useState(null);
   const [aviso, setAviso] = useState('');
-  const [color, setColor] = useState('');
   const [atributos, setAtributos] = useState([]);
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState(null);
@@ -27,7 +28,6 @@ export default function MiTallerPersonalizar() {
   const aplicar = (respuesta) => {
     setDatos(respuesta);
     setAviso(respuesta.aviso || '');
-    setColor(respuesta.color || '');
     setAtributos(respuesta.atributos || []);
   };
 
@@ -40,7 +40,7 @@ export default function MiTallerPersonalizar() {
     setGuardando(true);
     setMensaje(null);
     try {
-      aplicar(await saveTallerPersonalizacion({ aviso, color, atributos }));
+      aplicar(await saveTallerPersonalizacion({ aviso, atributos }));
       queryClient.invalidateQueries({ queryKey: ['taller'] });
       setMensaje({ texto: 'Guardado. Ya se ve en tu perfil.' });
     } catch (err) {
@@ -59,28 +59,27 @@ export default function MiTallerPersonalizar() {
   ));
   const taller = perfil.data;
 
+  const destacados = (datos.destacados || []).map(String);
+  const destacar = async (id) => {
+    const ids = destacados.includes(id) ? destacados.filter((x) => x !== id) : [...destacados, id];
+    setMensaje(null);
+    try {
+      setDatos(await destacarServiciosTallerApi(ids.map(Number)));
+      queryClient.invalidateQueries({ queryKey: ['taller'] });
+    } catch (err) {
+      setMensaje({ error: true, texto: err?.message || 'No pudimos guardar los destacados.' });
+    }
+  };
+
   return (
     <div className="pt-editor">
       <section className="pt-bloque">
         <h3>Aviso</h3>
         <p>Pasa como una cinta en movimiento sobre tu perfil, por ejemplo una promoción o vacaciones. Déjalo vacío para quitarlo.</p>
-        <textarea rows={2} maxLength={datos.maximoAviso} value={aviso} onChange={(e) => setAviso(e.target.value)}
-          aria-label="Aviso de tu taller" placeholder="Este sábado atendemos hasta las 14:00" />
+        <textarea rows={2} maxLength={datos.maximoAviso} disabled={datos.avisoPermitido === false} value={aviso} onChange={(e) => setAviso(e.target.value)}
+          aria-label="Aviso de tu taller"
+          placeholder={datos.avisoPermitido === false ? 'Disponible desde el plan Medio' : 'Este sábado atendemos hasta las 14:00'} />
         <span className="pt-contador">{aviso.length}/{datos.maximoAviso}</span>
-      </section>
-
-      <section className="pt-bloque">
-        <h3>Color</h3>
-        <div className="pt-colores" role="group" aria-label="Color de tu taller">
-          <button type="button" className="pt-color" aria-pressed={!color} onClick={() => setColor('')}>
-            <span style={{ background: COLOR_REPUESTOP }} /> RepuesTop
-          </button>
-          {datos.coloresDisponibles.map((codigo) => (
-            <button key={codigo} type="button" className="pt-color" aria-pressed={color === codigo} onClick={() => setColor(codigo)}>
-              <span style={{ background: COLORES_TIENDA[codigo]?.valor }} /> {COLORES_TIENDA[codigo]?.nombre || codigo}
-            </button>
-          ))}
-        </div>
       </section>
 
       <section className="pt-bloque">
@@ -94,6 +93,29 @@ export default function MiTallerPersonalizar() {
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="pt-bloque">
+        <h3>Servicios destacados{datos.maximoDestacados > 0 && ` (${destacados.length} de ${datos.maximoDestacados})`}</h3>
+        {datos.maximoDestacados > 0 ? (
+          <div className="pt-colores" role="group" aria-label="Servicios destacados">
+            {(taller?.services || []).map((servicio) => (
+              <button key={servicio.id} type="button" className="pt-color" aria-pressed={destacados.includes(servicio.id)}
+                disabled={destacados.length >= datos.maximoDestacados && !destacados.includes(servicio.id)}
+                onClick={() => destacar(servicio.id)}>
+                {servicio.name}
+              </button>
+            ))}
+          </div>
+        ) : <p>Disponible desde el plan Medio.</p>}
+      </section>
+
+      <section className="pt-bloque">
+        {datos.bannerPermitido ? (
+          <MiTiendaBanner titulo="Banner de promociones" url={datos.banner} hasta={datos.bannerHasta}
+            subirApi={subirBannerTallerApi} quitarApi={quitarBannerTallerApi}
+            onCambio={(respuesta) => { setDatos(respuesta); queryClient.invalidateQueries({ queryKey: ['taller'] }); }} />
+        ) : <><h3>Banner de promociones</h3><p>Disponible en el plan Avanzado.</p></>}
       </section>
 
       {mensaje && <p className={`pt-mensaje ${mensaje.error ? 'error' : ''}`} role={mensaje.error ? 'alert' : 'status'}>{mensaje.texto}</p>}

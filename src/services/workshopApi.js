@@ -1,4 +1,5 @@
 import { fetchApi } from './api';
+import { compressImageFile } from '../utils/imageCompression';
 import { LEGAL_VERSION_CODE } from '../data/legalTexts';
 import { origenParaRegistro } from '../utils/origenVisita';
 
@@ -69,7 +70,7 @@ export async function saveTallerInfo(payload) {
   return fetchApi('/taller/informacion', { method: 'PUT', body: JSON.stringify(payload) });
 }
 
-// --- «Personalizar mi taller» (`/taller/personalizacion`): aviso, color y lo que destaca ---
+// --- «Personalizar mi taller» (`/taller/personalizacion`): aviso y lo que destaca ---
 
 export async function getTallerPersonalizacion() {
   return fetchApi('/taller/personalizacion');
@@ -79,13 +80,40 @@ export async function saveTallerPersonalizacion(cambios) {
   return fetchApi('/taller/personalizacion', { method: 'PUT', body: JSON.stringify(cambios) });
 }
 
+export async function destacarServiciosTallerApi(servicioIds) {
+  return fetchApi('/taller/personalizacion/destacados', { method: 'PUT', body: JSON.stringify({ servicioIds }) });
+}
+
+export async function subirBannerTallerApi(file) {
+  const formData = new FormData();
+  formData.append('file', await compressImageFile(file));
+  return fetchApi('/taller/personalizacion/banner', { method: 'POST', body: formData });
+}
+
+export async function quitarBannerTallerApi() {
+  return fetchApi('/taller/personalizacion/banner/quitar', { method: 'POST' });
+}
+
 // --- Servicio Diagnostico (`/taller/diagnostico`) ---
 
 export async function getDiagnosticStatus() {
   return fetchApi('/taller/diagnostico');
 }
 
+export async function cambiarPlanTallerApi(body) {
+  return fetchApi('/taller/suscripcion/cambio-plan', {
+    method: 'POST',
+    body: JSON.stringify(body),
+    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
+  });
+}
+
 /** Plan de pago del taller (I16): condiciones, estado, tarjeta y cobros. */
+/** Deja elegido el plan que se activara despues; no cobra nada. */
+export async function elegirPlanTallerApi(planCodigo) {
+  return fetchApi('/taller/suscripcion/plan', { method: 'PUT', body: JSON.stringify({ planCodigo }) });
+}
+
 export async function getPlanTallerApi() {
   return fetchApi('/taller/suscripcion');
 }

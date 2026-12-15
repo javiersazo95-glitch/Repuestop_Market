@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Package, Plus, Trash2 } from 'lucide-react';
 import MiTiendaSelectorDestacado from './MiTiendaSelectorDestacado';
+import DesdePlanMedio from './DesdePlanMedio';
 import { getSellerProductApi } from '../services/api';
 import { adaptProduct } from '../services/adapters';
 import { formatCLP } from '../utils/partAssistant';
 
 /**
- * Los destacados como espacios fijos: la tarjeta no crece con el inventario. Elegir se hace en el
+ * Los destacados en miniaturas: los elegidos y un solo espacio para agregar. Elegir se hace en el
  * buscador aparte; aqui se ordena y se quita. Nada se publica hasta «Guardar cambios».
  */
 export default function MiTiendaDestacados({ sellerId, elegidos, maximo, onChange }) {
@@ -40,6 +41,10 @@ export default function MiTiendaDestacados({ sellerId, elegidos, maximo, onChang
     if (elegidos.length + 1 >= maximo) setAbierto(false);
   };
 
+  if (maximo === 0) {
+    return <section className="pt-bloque"><h3>Repuestos destacados</h3><DesdePlanMedio /></section>;
+  }
+
   return (
     <section className="pt-bloque">
       <h3>Repuestos destacados ({elegidos.length} de {maximo})</h3>
@@ -70,13 +75,13 @@ export default function MiTiendaDestacados({ sellerId, elegidos, maximo, onChang
             </li>
           );
         })}
-        {Array.from({ length: Math.max(maximo - elegidos.length, 0) }, (_, i) => (
-          <li key={`libre-${i}`}>
+        {elegidos.length < maximo && (
+          <li>
             <button type="button" className="pt-espacio libre" onClick={() => setAbierto(true)}>
-              <Plus size={22} aria-hidden="true" /> Agregar repuesto
+              <Plus size={20} aria-hidden="true" /> Agregar repuesto
             </button>
           </li>
-        ))}
+        )}
       </ol>
       {abierto && (
         <MiTiendaSelectorDestacado sellerId={sellerId} elegidos={elegidos} maximo={maximo}

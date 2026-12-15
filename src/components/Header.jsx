@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import {
+import { Crown,
   Truck, ShieldCheck, Store, HelpCircle, Search, ShoppingCart, User,
   ChevronDown, ChevronRight, ArrowLeft, X, LogOut, LayoutDashboard, MessageSquare, Menu,
   Package, Info, Wrench, Heart, PackageSearch, Cog, CarFront, CalendarClock } from 'lucide-react';
@@ -745,6 +745,10 @@ export default function Header({
           {/* La cuenta vendedora solo vende: no tiene talleres ni servicios automotrices. */}
           {!isSellerAccount && (
             <button type="button" className="nav-item-ads" aria-current={navCurrent(ROUTES.talleres)} onClick={() => { setShowMobileNav(false); onOpenTalleres(); }}><CarFront size={16} /> <span>Servicios automotrices</span></button>
+          )}
+          {/* Planes de tiendas y talleres: para quien todavia no tiene esa cuenta (quien la tiene usa «Mi plan»). */}
+          {!isSellerAccount && String(role || '').toUpperCase() !== 'WORKSHOP' && (
+            <button type="button" className="nav-item-plans" onClick={() => { setShowMobileNav(false); navigate(ROUTES.benefitsStores); }}><Crown size={17} /> <span>Planes</span></button>
           )}
           <button type="button" className="nav-item-about mobile-only-nav-item" aria-current={navCurrent(ROUTES.about)} onClick={() => { setShowMobileNav(false); onOpenAbout(); }}><Info size={16} /> <span>Sobre RepuesTop</span></button>
           <p className="mobile-drawer-section-title is-more mobile-only-nav-item">RepuesTop</p>
