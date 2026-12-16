@@ -1,17 +1,12 @@
-import React, { useCallback, useState, useEffect, useRef } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useContarVisita } from '../services/visitasTienda';
-import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useDocumentTitle, useNoIndexWhen } from '../routes/useDocumentTitle';
 import { storeSeo, storeTitle, usePageSeo } from '../routes/pageSeo';
 import { useSobreTienda } from '../hooks/useSobreTienda';
 import { qk } from '../services/queryKeys';
 import { esNoPublicado } from '../utils/publicacion';
-import {
-  ArrowLeft, X, CheckCircle2,
-  Heart, Share2, PenLine, Store as StoreIcon,
-  MessageCircle, MessageCircleMore, Send, Mail, Link2, MoreHorizontal
-} from 'lucide-react';
+import { ArrowLeft, Heart, MessageCircleMore, MoreHorizontal, PenLine, Store as StoreIcon } from 'lucide-react';
 import { OpinionesEnPagina } from './reviews/ProductReviewsSection';
 import { useAuth } from '../context/AuthContext';
 import ContextualReportButton from './ContextualReportButton';
@@ -21,6 +16,7 @@ import { adaptStore, DEFAULT_STORE_COVER } from '../services/adapters';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
 import { useMarketplace } from '../context/MarketplaceContext';
 import PartsCatalogView from './PartsCatalogView';
+import { HojaOpciones, MenuCompartir, PerfilAviso } from './PerfilPublico';
 import TiendaCategorias from './TiendaCategorias';
 import TiendaLateral from './TiendaLateral';
 import TiendaPatente from './TiendaPatente';
@@ -32,6 +28,7 @@ import TiendaPreguntas from './TiendaPreguntas';
 import TiendaRepuestos from './TiendaRepuestos';
 import TiendaSobre from './TiendaSobre';
 import { TiendaAyuda, TiendaCinta, TiendaComparte, TiendaGaleria, TiendaInfo, TiendaPorQue } from './TiendaVitrina';
+import { useCompartir } from '../hooks/useCompartir';
 import { useVistaTienda } from '../hooks/useVistaTienda';
 import { useCatalogUrlState } from '../routes/useCatalogUrlState';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -66,13 +63,11 @@ export default function StorePublicProfileView({
     [syncCatalogUrl]
   );
 
-  const [shareFeedback, setShareFeedback] = useState('');
-  const [isShareMenuOpen, setIsShareMenuOpen] = useState(false);
   // Movil (5-oct): la portada queda limpia (imagen y logo); guardar, compartir, reportar y
   // editar viven en una hoja que abre un solo icono sobre la portada.
   const isMobile = useIsMobile();
   const [mobileActionsOpen, setMobileActionsOpen] = useState(false);
-  const shareMenuRef = useRef(null);
+  const cerrarOpciones = useCallback(() => setMobileActionsOpen(false), []);
   const { isStoreSaved, toggleStore } = useSavedMarketplaceItems(user?.userId ?? user?.id);
 
 
@@ -185,68 +180,10 @@ export default function StorePublicProfileView({
     <TiendaPatente vehiculo={initialActiveVehicle} onVehiculo={onVehicleChange} onVerRepuestos={vistas.abrirTodos} />
   );
 
-  // Cierra el menú de compartir al hacer clic fuera, mismo patrón que los demás
-  // dropdowns del header.
-  useEffect(() => {
-    if (!isShareMenuOpen) return undefined;
-    const handleClickOutside = (event) => {
-      if (shareMenuRef.current && !shareMenuRef.current.contains(event.target)) {
-        setIsShareMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('touchstart', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('touchstart', handleClickOutside);
-    };
-  }, [isShareMenuOpen]);
-
-  const shareText = `Mira los repuestos de ${currentStore?.nombre || 'esta tienda'} en RepuesTop`;
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
-
-  const closeShareMenuAnd = (action) => {
-    setIsShareMenuOpen(false);
-    setMobileActionsOpen(false);
-    action();
-  };
-
-  const shareViaWhatsapp = () => closeShareMenuAnd(() => {
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`, '_blank', 'noopener,noreferrer');
+  const compartir = useCompartir({
+    titulo: currentStore?.nombre || 'RepuesTop',
+    texto: `Mira los repuestos de ${currentStore?.nombre || 'esta tienda'} en RepuesTop`,
   });
-
-  const shareViaMessenger = () => closeShareMenuAnd(() => {
-    // Deep link nativo: abre la app de Messenger en el celular. En escritorio, sin un
-    // app_id de Meta registrado, no hay un dialogo web equivalente que funcione siempre.
-    window.open(`fb-messenger://share/?link=${encodeURIComponent(shareUrl)}`, '_blank', 'noopener,noreferrer');
-  });
-
-  const shareViaEmail = () => closeShareMenuAnd(() => {
-    window.location.href = `mailto:?subject=${encodeURIComponent(currentStore?.nombre || 'RepuesTop')}&body=${encodeURIComponent(`${shareText}\n${shareUrl}`)}`;
-  });
-
-  // En el celular: la hoja nativa (WhatsApp, Instagram, correo, lo que tenga la persona).
-  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-  const shareNative = () => closeShareMenuAnd(() => {
-    navigator.share({ title: currentStore?.nombre || 'RepuesTop', text: shareText, url: shareUrl }).catch(() => {});
-  });
-
-  const handleCopyLink = () => closeShareMenuAnd(async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setShareFeedback('Enlace copiado');
-    } catch {
-      setShareFeedback('No se pudo copiar el enlace');
-    }
-    setTimeout(() => setShareFeedback(''), 2500);
-  });
-
-  useEffect(() => {
-    if (!mobileActionsOpen) return undefined;
-    const onKeyDown = (event) => { if (event.key === 'Escape') setMobileActionsOpen(false); };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [mobileActionsOpen]);
 
   const toggleSavedStore = () => {
     if (!user) { openAuthModal(); return; }
@@ -374,53 +311,7 @@ export default function StorePublicProfileView({
           <MessageCircleMore size={19} aria-hidden="true" />
           <span>Contactar</span>
         </button>
-        {!isMobile && (
-          <div className="store-share-wrap" ref={shareMenuRef}>
-            <button
-              className="tp-boton is-claro"
-              onClick={() => setIsShareMenuOpen((open) => !open)}
-              type="button"
-              title="Compartir enlace de la tienda"
-              aria-haspopup="menu"
-              aria-expanded={isShareMenuOpen}
-            >
-              <Share2 size={19} aria-hidden="true" />
-              <span>Compartir</span>
-            </button>
-
-            {isShareMenuOpen && (
-              <ul className="store-share-menu" role="menu">
-                {canNativeShare && (
-                  <li role="none">
-                    <button type="button" role="menuitem" className="store-share-option native" onClick={shareNative}>
-                      <Share2 size={16} /> Compartir con…
-                    </button>
-                  </li>
-                )}
-                <li role="none">
-                  <button type="button" role="menuitem" className="store-share-option whatsapp" onClick={shareViaWhatsapp}>
-                    <MessageCircle size={16} /> WhatsApp
-                  </button>
-                </li>
-                <li role="none">
-                  <button type="button" role="menuitem" className="store-share-option messenger" onClick={shareViaMessenger}>
-                    <Send size={16} /> Messenger
-                  </button>
-                </li>
-                <li role="none">
-                  <button type="button" role="menuitem" className="store-share-option email" onClick={shareViaEmail}>
-                    <Mail size={16} /> Email
-                  </button>
-                </li>
-                <li role="none">
-                  <button type="button" role="menuitem" className="store-share-option copy" onClick={handleCopyLink}>
-                    <Link2 size={16} /> Copiar enlace
-                  </button>
-                </li>
-              </ul>
-            )}
-          </div>
-        )}
+        {!isMobile && <MenuCompartir opciones={compartir.opciones} titulo="Compartir enlace de la tienda" />}
       </TiendaIdentidad>
 
       <TiendaCifras
@@ -432,68 +323,31 @@ export default function StorePublicProfileView({
         metodosEnvio={currentStore.metodosEnvio}
       />
 
-      {isMobile && mobileActionsOpen && typeof document !== 'undefined' && createPortal(
-        <div className="store-actions-backdrop" onClick={() => setMobileActionsOpen(false)}>
-          <div
-            className="store-actions-sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Opciones de la tienda"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <header>
-              <strong>{currentStore.nombre}</strong>
-              <button type="button" onClick={() => setMobileActionsOpen(false)} aria-label="Cerrar">
-                <X size={20} />
-              </button>
-            </header>
-            <div className="store-actions-list">
-              <button
-                type="button"
-                className={`store-actions-option ${isStoreSaved(currentStore.id) ? 'is-saved' : ''}`}
-                onClick={() => { setMobileActionsOpen(false); toggleSavedStore(); }}
-              >
-                <Heart size={18} className={isStoreSaved(currentStore.id) ? 'fill-current' : ''} />
-                <span>{isStoreSaved(currentStore.id) ? 'Quitar de tiendas guardadas' : 'Guardar tienda'}</span>
-              </button>
-              <small className="store-actions-group-label">Compartir</small>
-              {canNativeShare && (
-                <button type="button" className="store-actions-option" onClick={shareNative}>
-                  <Share2 size={18} /> <span>Compartir con…</span>
-                </button>
-              )}
-              <button type="button" className="store-actions-option" onClick={shareViaWhatsapp}>
-                <MessageCircle size={18} /> <span>WhatsApp</span>
-              </button>
-              <button type="button" className="store-actions-option" onClick={shareViaMessenger}>
-                <Send size={18} /> <span>Messenger</span>
-              </button>
-              <button type="button" className="store-actions-option" onClick={shareViaEmail}>
-                <Mail size={18} /> <span>Email</span>
-              </button>
-              <button type="button" className="store-actions-option" onClick={handleCopyLink}>
-                <Link2 size={18} /> <span>Copiar enlace</span>
-              </button>
-              {/* Reportar exige sesion (ContextualReportButton no se pinta sin usuario). */}
-              {(onEditStore || (!isOwnStore && user)) && <small className="store-actions-group-label">Más</small>}
-              {onEditStore && (
-                <button type="button" className="store-actions-option" onClick={() => { setMobileActionsOpen(false); onEditStore(); }}>
-                  <PenLine size={18} /> <span>Editar tienda</span>
-                </button>
-              )}
-              {!isOwnStore && (
-                <ContextualReportButton
-                  tipoObjeto="TIENDA"
-                  objetoId={storeId}
-                  objetoTitulo={currentStore.nombre}
-                  className="store-actions-option is-danger"
-                  label="Reportar tienda"
-                />
-              )}
-            </div>
-          </div>
-        </div>,
-        document.body,
+      {isMobile && mobileActionsOpen && (
+        <HojaOpciones
+          nombre={currentStore.nombre}
+          etiqueta="Opciones de la tienda"
+          guardar={{ texto: guardada ? 'Quitar de tiendas guardadas' : 'Guardar tienda', Icono: Heart, activa: guardada, elegir: toggleSavedStore }}
+          compartir={compartir.opciones}
+          onCerrar={cerrarOpciones}
+        >
+          {/* Reportar exige sesion (ContextualReportButton no se pinta sin usuario). */}
+          {(onEditStore || (!isOwnStore && user)) && <small className="store-actions-group-label">Más</small>}
+          {onEditStore && (
+            <button type="button" className="store-actions-option" onClick={() => { cerrarOpciones(); onEditStore(); }}>
+              <PenLine size={18} /> <span>Editar tienda</span>
+            </button>
+          )}
+          {!isOwnStore && (
+            <ContextualReportButton
+              tipoObjeto="TIENDA"
+              objetoId={storeId}
+              objetoTitulo={currentStore.nombre}
+              className="store-actions-option is-danger"
+              label="Reportar tienda"
+            />
+          )}
+        </HojaOpciones>
       )}
 
       <TiendaPestanas vistas={vistas} productos={totalProductos} opiniones={reviewCount} />
@@ -559,8 +413,8 @@ export default function StorePublicProfileView({
                 <TiendaComparte
                   contenedor=""
                   nombre={currentStore.nombre}
-                  onCopiar={handleCopyLink}
-                  onCompartir={canNativeShare ? shareNative : shareViaWhatsapp}
+                  onCopiar={compartir.copiar}
+                  onCompartir={compartir.compartir}
                 />
               </>
             )}
@@ -594,9 +448,7 @@ export default function StorePublicProfileView({
         </div>
       )}
 
-      {shareFeedback && (
-        <div className="tp-aviso" role="status"><CheckCircle2 size={16} aria-hidden="true" /> {shareFeedback}</div>
-      )}
+      <PerfilAviso texto={compartir.aviso} />
     </div>
   );
 }

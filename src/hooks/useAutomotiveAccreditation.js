@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getAutomotiveServiceAccreditationApi, getAutomotiveServiceOnboardingApi } from '../services/api';
+import { getAutomotiveServiceAccreditationApi } from '../services/api';
 
 /**
  * Estado del expediente de servicio automotriz de la cuenta en sesión, tal como
@@ -16,8 +16,6 @@ const KNOWN_STATUSES = ['SIN_SOLICITUD', 'PENDIENTE', 'POR_CORREGIR', 'RECHAZADO
 
 export function useAutomotiveAccreditation(enabled = true) {
   const [record, setRecord] = useState(null);
-  // Pasos pendientes del taller aprobado (banner "Próximos pasos"); null si no aplica.
-  const [onboarding, setOnboarding] = useState(null);
   const [isLoading, setIsLoading] = useState(enabled);
 
   const load = useCallback(async ({ signal } = {}) => {
@@ -29,8 +27,6 @@ export function useAutomotiveAccreditation(enabled = true) {
     try {
       const data = await getAutomotiveServiceAccreditationApi({ signal });
       setRecord(data || null);
-      const approved = String(data?.estado || '').toUpperCase() === 'APROBADO';
-      setOnboarding(approved ? await getAutomotiveServiceOnboardingApi({ signal }) : null);
     } catch (error) {
       if (error?.name === 'AbortError') return;
       // Un fallo de red no debe bloquear la vista: se asume "sin solicitud" y el
@@ -77,7 +73,6 @@ export function useAutomotiveAccreditation(enabled = true) {
         }
       : null,
     record,
-    onboarding,
     refresh: () => load(),
   };
 }

@@ -1,0 +1,60 @@
+/* «Mi taller: datos y diseño» (tt-): lo propio del taller. La base es de tienda-estudio.css y tienda-datos.css. */
+.tt .td-grupos { grid-template-columns: minmax(0, 1fr); }
+.tt .td-grupos > section:first-child .te-mosaicos, .tt .te-mosaicos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Lo que solo ve el taller va en gris, aparte de lo público. */
+.tt .td-grupos > section:last-child { background: #eceff4; }
+.tt .td-grupos > section:last-child .te-mosaicos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tt .td-grupos h3 small { margin-left: .35rem; color: #52617a; font-size: .84rem; font-weight: 500; }
+
+.tt-visible { display: flex; align-items: center; gap: .6rem; margin: 0; padding: .75rem 1rem; border-radius: 14px; background: #f1f5f9; color: #334155; font-size: .92rem; font-weight: 600; }
+.tt-visible.is-visible { background: #e8f6ef; color: #0b6a40; }
+.tt-visible svg { flex: 0 0 auto; }
+.tt-visible a { color: var(--azul); font-weight: 750; }
+
+.tt-telefono { display: flex; align-items: stretch; }
+.tt-telefono b { display: grid; place-items: center; padding: 0 .8rem; border: 1px solid #cbd5e1; border-right: 0; border-radius: 14px 0 0 14px; background: #f1f5fb; color: #475569; font-size: 1rem; font-weight: 600; }
+.td .pt-campo .tt-telefono input[type='text'] { border-radius: 0 14px 14px 0; font-variant-numeric: tabular-nums; }
+.tt-casilla { display: inline-flex; align-items: center; justify-self: start; gap: .55rem; min-height: 36px; font-size: .95rem; font-weight: 650; cursor: pointer; }
+.tt-casilla input { width: 20px; height: 20px; margin: 0; accent-color: var(--azul); }
+
+.tt-interruptor { display: flex; align-items: center; gap: .85rem; padding: .85rem 1rem; border: 1.5px solid var(--borde); border-radius: 16px; background: #fff; cursor: pointer; }
+.tt-interruptor > i { display: grid; flex: 0 0 auto; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #e8f0ff; color: var(--azul); }
+.tt-interruptor > span { display: grid; flex: 1; min-width: 0; }
+.tt-interruptor small { color: #475569; font-size: .86rem; line-height: 1.4; }
+.tt-interruptor input { position: relative; flex: 0 0 auto; width: 48px; height: 28px; margin: 0; border-radius: 999px; background: #a3b1c6; cursor: pointer; appearance: none; transition: background .2s; }
+.tt-interruptor input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(15, 35, 80, .3); transition: transform .2s var(--suave); }
+.tt-interruptor input:checked { background: #0e7a4b; }
+.tt-interruptor input:checked::after { transform: translateX(20px); }
+.tt-interruptor input:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+.tt-interruptor:has(:disabled) { background: #f6f8fb; cursor: default; }
+.tt-interruptor input:disabled { opacity: .55; cursor: default; }
+
+.tt-direccion { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; padding: 1rem; border-radius: 16px; background: #f1f5fb; }
+.tt-direccion > i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #fff; color: #d6161d; }
+.tt-direccion p { display: grid; flex: 1 1 220px; margin: 0; color: #475569; overflow-wrap: anywhere; }
+.tt-direccion strong { color: #0f172a; font-size: 1.08rem; }
+
+.tt-ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .9rem 1.4rem; margin: 0; }
+.tt-ficha dt { color: #52617a; font-size: .84rem; }
+.tt-ficha dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.tt-anios input { max-width: 110px; }
+.tt-desde h4, .tt-desde p { margin: 0; }
+.tt-desde a, .te-grupo a, .tt .te-bloqueo a { color: var(--azul); font-weight: 700; }
+
+/* El catálogo trae su propia tipografía y sus colores: aquí solo se ajusta la estrella. */
+.tt .ft-icon-btn.is-destacado { color: #c27803; }
+
+.tt-servicios { display: grid; gap: .25rem; }
+.tt-servicios li { display: flex; justify-content: space-between; gap: .4rem; font-size: .66rem; }
+.tt-servicios li span { min-width: 0; overflow-wrap: anywhere; }
+.tt-servicios li svg { margin-right: .15rem; color: #c27803; vertical-align: -1px; }
+.tt-servicios li b { flex: 0 0 auto; }
+.tv-tarjeta > small { color: #475569; font-size: .62rem; }
+.tv-datos.tt-contacto { background: linear-gradient(135deg, #04652f, #0a8a43); }
+.tt-contacto p, .tt-contacto svg { color: #fff; }
+.tv-datos.is-oculto p:not(:last-of-type) { opacity: .5; }
+
+@media (max-width: 1100px) { .tt .td-grupos h3 small { display: none; } }
+@media (max-width: 767px) {
+  .tt-direccion .pt-boton { flex: 1 1 130px; justify-content: center; }
+}

@@ -1055,14 +1055,7 @@
   /* -------------------------------------------------------------------------
      12. GESTION DE ANUNCIOS
      ------------------------------------------------------------------------- */
-  .profile-dashboard .ads-mgmt-header { flex-direction: column; align-items: stretch; gap: 12px; }
-  .profile-dashboard .ads-mgmt-header-main { flex-direction: column; align-items: stretch; }
-  .profile-dashboard .ads-mgmt-titles-row { flex-direction: column; align-items: stretch; gap: 10px; }
-  .profile-dashboard .ads-mgmt-titles-actions { width: 100%; padding-top: 0; }
-  .profile-dashboard .ads-mgmt-actions-row { flex-wrap: wrap; justify-content: stretch; }
-  .profile-dashboard .ads-mgmt-actions-row > * { flex: 1 1 auto; min-height: 44px; justify-content: center; }
   .profile-dashboard .ads-mgmt-toolbar { flex-direction: column; align-items: stretch; gap: 8px; }
-  .profile-dashboard .ads-mgmt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .profile-dashboard .ads-mgmt-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .profile-dashboard .ads-mgmt-table { min-width: 640px; }
 
@@ -1323,9 +1316,6 @@
 }
 
 /* Mi taller en el celular: sin la fila "Actualizar" + estado de acreditación (la acreditación se abre desde sus avisos y pasos). */
-@media (max-width: 768px) {
-  .profile-dashboard .ads-mgmt-titles-actions { display: none; }
-}
 
 /* Barra inferior como la de la app: 64 px, iconos de 24, etiqueta de 12 px y una marca azul arriba de la pestaña activa. */
 @media (max-width: 768px) {

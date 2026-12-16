@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Pencil, Plus, Search, Trash2, Wrench, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, Pencil, Plus, Search, Star, Trash2, Wrench, X } from 'lucide-react';
 import {
   createWorkshopService, deleteWorkshopService, getDiagnosticStatus, getWorkshopServiceCategories, getWorkshopServices, updateWorkshopService,
 } from '../../services/workshopApi';
@@ -50,9 +50,10 @@ function toPayload(form) {
 /**
  * Catálogo de servicios del taller, con la misma organización de `mobile/components/workshop/WorkshopServicesManager.tsx`:
  * lista con búsqueda y filtro, y alta o edición en una ventana. El nombre se elige de las subcategorías del catálogo para
- * evitar errores de tipeo; «Otro» deja escribir uno propio. Se llega desde Mi taller (`onBack` vuelve); `?nuevo=1` abre uno nuevo.
+ * evitar errores de tipeo; «Otro» deja escribir uno propio. Vive en «Mi taller: datos y diseño»; `?nuevo=1` abre uno nuevo.
+ * `onDestacar(id)` pone o saca un servicio de los destacados; `onCambio` avisa que el catálogo cambió.
  */
-export default function ProfileWorkshopServicesPanel({ onBack }) {
+export default function ProfileWorkshopServicesPanel({ destacados, maximoDestacados, onDestacar, onCambio }) {
   const [services, setServices] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -69,6 +70,8 @@ export default function ProfileWorkshopServicesPanel({ onBack }) {
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+  const [starError, setStarError] = useState('');
+  const [starring, setStarring] = useState(false);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const { topes, hayMayor } = useTopesTaller();
@@ -115,7 +118,7 @@ export default function ProfileWorkshopServicesPanel({ onBack }) {
     setFormError('');
   };
 
-  // El «+» de Mi taller llega con `?nuevo=1`: se consume una sola vez.
+  // «Agregar servicio» llega con `?nuevo=1`: se consume una sola vez.
   useEffect(() => {
     if (searchParams.get('nuevo') !== '1') return;
     open('new');
@@ -172,6 +175,7 @@ export default function ProfileWorkshopServicesPanel({ onBack }) {
       else await updateWorkshopService(editing.id, toPayload(form));
       setEditing(null);
       await load();
+      onCambio?.();
       if (isNew) await announceDiagnostic();
     } catch (err) {
       setFormError(err?.message || 'No pudimos guardar el servicio.');
@@ -189,11 +193,24 @@ export default function ProfileWorkshopServicesPanel({ onBack }) {
       await deleteWorkshopService(pendingDelete.id);
       setPendingDelete(null);
       await load();
+      onCambio?.();
     } catch (err) {
       setDeleteError(err?.message || 'No pudimos eliminar el servicio.');
     } finally {
       setDeleting(false);
     }
+  };
+
+  const isStarred = (id) => destacados.includes(String(id));
+  const toggleStar = async (id) => {
+    setStarring(true);
+    setStarError('');
+    try {
+      await onDestacar(id);
+    } catch (err) {
+      setStarError(err?.message || 'No pudimos guardar los destacados.');
+    }
+    setStarring(false);
   };
 
   const categoriesInUse = useMemo(() => {
@@ -210,14 +227,13 @@ export default function ProfileWorkshopServicesPanel({ onBack }) {
     <div className="ft-page" style={{ background: 'transparent', minHeight: 0, paddingBottom: 0 }}>
       <div className="ft-shell" style={{ padding: 0 }}>
         <div className="ft-head">
-          <div>
-            {onBack && <button type="button" className="ft-btn ft-btn-outline" style={{ marginBottom: 10 }} onClick={onBack}><ArrowLeft size={15} /> Volver a Mi taller</button>}
-            <h2>Servicios y precios</h2>
-            <p>Regístralos con su precio y las marcas en que eres especialista. Sin al menos un servicio, tu taller no aparece en el buscador.</p>
-          </div>
+          <p>{maximoDestacados > 0
+            ? `Marca con la estrella los que van primero en tu perfil (${destacados.length} de ${maximoDestacados}).`
+            : <>Destacar servicios está disponible desde el plan Medio. <Link to={`${ROUTES.profile}/diagnostico`}>Cambiar de plan</Link></>}</p>
           <button type="button" className="ft-btn ft-btn-primary" disabled={lleno} onClick={() => open('new')}><Plus size={16} /> Nuevo servicio</button>
         </div>
 
+        {starError && <p className="pt-mensaje error" role="alert">{starError}</p>}
         {notice && <div className="taller-editor__ok" role="status"><CheckCircle2 size={15} /> {notice}</div>}
 
         {topes && !loading && !loadError && (
@@ -259,6 +275,12 @@ export default function ProfileWorkshopServicesPanel({ onBack }) {
                 <div className="ft-card-top">
                   <div><h3>{service.nombre}</h3><span className="ft-price">{service.precioTexto}</span></div>
                   <div className="ft-actions">
+                    {maximoDestacados > 0 && (
+                      <button type="button" className={`ft-icon-btn ${isStarred(service.id) ? 'is-destacado' : ''}`} aria-pressed={isStarred(service.id)} aria-label={`Destacar ${service.nombre}`}
+                        disabled={starring || (!isStarred(service.id) && destacados.length >= maximoDestacados)} onClick={() => toggleStar(String(service.id))}>
+                        <Star size={17} fill={isStarred(service.id) ? 'currentColor' : 'none'} />
+                      </button>
+                    )}
                     <button type="button" className="ft-icon-btn" onClick={() => open(service)} aria-label={`Editar ${service.nombre}`}><Pencil size={17} /></button>
                     <button type="button" className="ft-icon-btn" onClick={() => { setDeleteError(''); setPendingDelete(service); }} aria-label={`Eliminar ${service.nombre}`}><Trash2 size={17} /></button>
                   </div>

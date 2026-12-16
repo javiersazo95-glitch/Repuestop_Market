@@ -720,6 +720,10 @@ export function adaptTaller(dto) {
     phone: dto.telefono || '',
     whatsapp: dto.whatsapp || null,
     hours: dto.horario || '',
+    // Su semana, de lunes (0) a domingo; `open` vacío = cerrado. Sin horario registrado, lista vacía.
+    week: (Array.isArray(dto.semana) ? dto.semana : []).map((item) => ({
+      day: item.dia, open: item.abre || '', close: item.cierra || '', breakFrom: item.pausaDesde || '', breakTo: item.pausaHasta || '',
+    })),
     is24Hours: dto.atiende24Horas === true,
     only24Hours: dto.solo24Horas === true,
     // Lo que atiende a toda hora (grúa, scanner…): el taller lo marca en Mi taller.

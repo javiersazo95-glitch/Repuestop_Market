@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import {
   X, CalendarClock, CalendarDays, Check, XCircle, Loader2, AlertTriangle,
-  Phone, Car, StickyNote, CarFront, ChevronRight, ClipboardList, RotateCcw, Wrench, Clock, Settings, Home, Lock, MessageCircle, Star, Flag, MapPin,
+  Phone, Car, StickyNote, CarFront, ChevronRight, ClipboardList, RotateCcw, Wrench, Clock, Home, Lock, MessageCircle, Star, Flag, MapPin,
   ChevronDown, ChevronUp, UserRound, History } from 'lucide-react';
 import { confirmWhatsappContact } from '../../utils/whatsappContact';
 import {
@@ -20,7 +21,7 @@ import AppointmentDetailDialog from './AppointmentDetailDialog';
 import '../../styles/appointment-detail.css';
 import { apiErrorMessage } from '../../services/walletStorage';
 import AppointmentsCalendarModal from './AppointmentsCalendarModal';
-import PrincipalAgendaCard from './PrincipalAgendaCard';
+import { seccionTallerPath } from '../../utils/estudioTaller';
 import AppointmentChatDialog from './AppointmentChatDialog';
 import AuctionAvatar from '../AuctionAvatar';
 import ListPager from '../ListPager';
@@ -51,7 +52,7 @@ const HISTORY_OUTCOME = [
  * separadas en próximas (Gestión) y pasadas/cerradas (Historial).
  *
  * Port de `mobile/app/appointments-history.tsx`. La lista llega ya cargada desde
- * `MiTallerSection` o `MyAppointmentsHub` (`GET /agendamientos/mias`), que devuelve las
+ * `MyAppointmentsHub` (`GET /agendamientos/mias`), que devuelve las
  * citas de los dos roles en una sola respuesta.
  */
 export default function AppointmentsHistoryModal({
@@ -69,7 +70,7 @@ export default function AppointmentsHistoryModal({
   focusAppointmentId = null,
   /** Si ya se cargo el taller propio: hasta entonces no se sabe con qué bandeja abrir. */
   tallerLoaded = true,
-  /** Dentro de una pagina (la pestaña Citas de Mi taller) en vez de ventana flotante. */
+  /** Dentro de una pagina («Citas del taller») en vez de ventana flotante. */
   inline = false,
   /** Comprador: solo las horas que pidio, sin bandeja de recibidas ni agenda. */
   customerOnly = false,
@@ -80,12 +81,12 @@ export default function AppointmentsHistoryModal({
   /** Taller: solo las citas de este cliente (clave de `appointmentClientKey`) y el aviso con el que se quita el filtro. */
   clientKey = null,
   onClearClient,
-  /** Taller: abre el perfil del cliente de la cita (pestaña Clientes de Mi taller). */
+  /** Taller: abre el perfil del cliente de la cita («Mis clientes»). */
   onOpenClient
 }) {
   // La bandeja inicial se decide recién cuando se sabe si la cuenta tiene un taller acreditado:
   // antes partía en "Recibidas" y un cliente la veía un instante antes de saltar a sus reservas.
-  const [segment, setSegment] = useState(initialSegment || null); // 'pedidas' | 'recibidas' | 'agenda'
+  const [segment, setSegment] = useState(initialSegment || null); // 'pedidas' | 'recibidas'
   const [showHistory, setShowHistory] = useState(initialView === 'history');
   const [historyFilter, setHistoryFilter] = useState('all'); // 'all' | 'cancelled' | 'unanswered' | 'finished'
   const [reasonTarget, setReasonTarget] = useState(null); // { kind, appointment }
@@ -496,21 +497,9 @@ export default function AppointmentsHistoryModal({
     );
   };
 
-  const renderAgendaPanel = () => (
-    <div className="appt-agenda-panel">
-      <p className="appt-agenda-intro">
-        Este horario se comparte con la app y define cuándo los clientes pueden pedirte una hora
-        desde tu perfil.
-      </p>
-      <PrincipalAgendaCard />
-    </div>
-  );
-
   // Con pestañas el título dice en cuál vista estás: «Historial de citas» no se confunde con las citas vigentes.
   const pageTitle = tabbed && showHistory ? 'Historial de citas' : (customerOnly ? 'Mis citas' : 'Citas del taller');
-  const scheduleOpen = segment === 'agenda';
   const currentCount = segment === 'pedidas' ? bookedSummary.current : receivedSummary.current;
-  const homeSegment = customerOnly ? 'pedidas' : 'recibidas';
 
   const card = (
         <div className={`booking-modal-card agenda-modal-card ${inline ? 'is-inline' : ''} ${tabbed ? 'is-tabbed' : ''}`}>
@@ -522,16 +511,9 @@ export default function AppointmentsHistoryModal({
             {tabbed && !isResolving && !showHistory && (
               <div className="appt-head-tools">
                 {!customerOnly && isProviderAccount && (
-                  <button
-                    type="button"
-                    className={`appt-tool ${scheduleOpen ? 'is-active' : ''}`}
-                    onClick={() => chooseSegment(scheduleOpen ? homeSegment : 'agenda')}
-                    aria-pressed={scheduleOpen}
-                    aria-label={scheduleOpen ? 'Volver a las citas' : 'Configurar mi horario de atención'}
-                    title={scheduleOpen ? 'Volver a las citas' : 'Mi horario de atención'}
-                  >
+                  <Link className="appt-tool" to={seccionTallerPath('horario')} aria-label="Configurar mi horario de atención" title="Mi horario de atención">
                     <Clock size={19} />
-                  </button>
+                  </Link>
                 )}
                 <button type="button" className="appt-tool" onClick={() => setIsCalendarOpen(true)} aria-label="Ver calendario" title="Ver calendario">
                   <CalendarDays size={19} />
@@ -562,13 +544,13 @@ export default function AppointmentsHistoryModal({
               <button type="button" role="tab" aria-selected={!showHistory} className={!showHistory ? 'is-active' : ''} onClick={() => { setShowHistory(false); }}>
                 <CalendarClock size={15} /> Citas {currentCount > 0 && <i>{currentCount}</i>}
               </button>
-              <button type="button" role="tab" aria-selected={showHistory} className={showHistory ? 'is-active' : ''} onClick={() => { setShowHistory(true); if (segment === 'agenda') setSegment(homeSegment); }}>
+              <button type="button" role="tab" aria-selected={showHistory} className={showHistory ? 'is-active' : ''} onClick={() => { setShowHistory(true); }}>
                 <History size={15} /> Historial
               </button>
             </div>
           )}
 
-          {segment !== 'agenda' && !(tabbed && showHistory) && (
+          {!(tabbed && showHistory) && (
             <div className={`appt-counters ${tabbed ? 'is-compact' : ''}`}>
               {counters.map((counter) => (
                 <div key={counter.key} className={`appt-counter tone-${counter.tone}`}>
@@ -602,36 +584,25 @@ export default function AppointmentsHistoryModal({
                   Mis reservas ({bookedSummary.current})
                 </button>
               )}
-              {isProviderAccount && (
-                <button
-                  type="button"
-                  className={segment === 'agenda' ? 'active' : ''}
-                  onClick={() => chooseSegment('agenda')}
-                >
-                  <Settings size={13} /> Configuración de agenda
-                </button>
-              )}
             </div>
             )}
 
-            {segment !== 'agenda' && (
-              <div className="appt-history-toolbar-right">
-                <button
-                  type="button"
-                  className={`appt-toggle ${showHistory ? 'active' : ''}`}
-                  onClick={() => setShowHistory((current) => !current)}
-                >
-                  {showHistory ? 'Ver próximas' : `Ver historial (${groups.past.length})`}
-                </button>
-                <button type="button" className="btn-ad-phone" onClick={() => setIsCalendarOpen(true)}>
-                  <CalendarDays size={15} /> <span>Ver calendario</span>
-                </button>
-              </div>
-            )}
+            <div className="appt-history-toolbar-right">
+              <button
+                type="button"
+                className={`appt-toggle ${showHistory ? 'active' : ''}`}
+                onClick={() => setShowHistory((current) => !current)}
+              >
+                {showHistory ? 'Ver próximas' : `Ver historial (${groups.past.length})`}
+              </button>
+              <button type="button" className="btn-ad-phone" onClick={() => setIsCalendarOpen(true)}>
+                <CalendarDays size={15} /> <span>Ver calendario</span>
+              </button>
+            </div>
           </div>
           )}
 
-          {tabbed && showHistory && segment !== 'agenda' && (
+          {tabbed && showHistory && (
             <>
               {clientKey && (
                 <div className="appt-client-banner">
@@ -661,14 +632,14 @@ export default function AppointmentsHistoryModal({
             </>
           )}
 
-          {actionError && segment !== 'agenda' && (
+          {actionError && (
             <div className="ad-form-error">
               <AlertTriangle size={15} />
               <span>{actionError}</span>
             </div>
           )}
 
-          {segment !== 'agenda' && showHistory && !tabbed && (
+          {showHistory && !tabbed && (
             <div className="appt-filter-row">
               {[
                 { key: 'all', label: `Todas (${groups.past.length})` },
@@ -688,9 +659,7 @@ export default function AppointmentsHistoryModal({
             </div>
           )}
 
-          {segment === 'agenda' ? (
-            renderAgendaPanel()
-          ) : list.length === 0 ? (
+          {list.length === 0 ? (
             <div className="ads-mgmt-state">
               <CalendarDays size={22} />
               <p>

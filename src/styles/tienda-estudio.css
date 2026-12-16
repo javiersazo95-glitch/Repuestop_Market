@@ -236,6 +236,7 @@
 .te-barra .te-descartar { border-color: #4a5b7a; background: transparent; color: #fff; }
 .te-barra .principal { background: #ffd43b; border-color: #ffd43b; color: #1c1600; }
 .te-ver { display: none; }
+.te-ver b { font: inherit; color: inherit; }
 .te-hoja { display: flex; flex-direction: column; gap: .8rem; width: 100%; max-width: 460px; max-height: 88vh; padding: 1rem; border-radius: 22px; background: #fff; animation: te-subir .35s var(--suave); }
 .te-hoja > header strong { margin-right: auto; }
 .te-hoja .tv { flex: 1; min-height: 0; max-height: none; }

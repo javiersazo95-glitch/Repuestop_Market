@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Bell, Camera, ChevronRight, Info, Lock, MapPin, PencilLine, ShieldCheck, Trash2 } from 'lucide-react';
+import { Camera, ChevronRight, Info, Lock, MapPin, PencilLine, Trash2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getComunasApi, getPaisesApi, getRegionesApi, resolveMediaUrl } from '../../services/api';
 import { resolverUbicacionPorNombre } from '../../services/geoLookup';
@@ -63,13 +63,11 @@ function MenuRow({ icon: Icon, label, onClick }) {
 }
 
 /**
- * «Mis datos y perfil» del comprador y del taller en el celular: igual que `app/profile-edit.tsx`. Foto con su cámara,
+ * «Mis datos y perfil» del comprador en el celular: igual que `app/profile-edit.tsx`. Foto con su cámara,
  * «Datos personales», los datos en tarjetas que se bloquean hasta tocar «Editar datos», y el menú «Configuración».
- * El comprador además edita su ubicación, la dirección de envío y los datos para factura; el taller solo nombre y teléfono.
  */
-export default function BuyerProfileMobile({ user, isWorkshop, onOpenMediaModal, onOpenTab, onCloseAccount }) {
+export default function BuyerProfileMobile({ user, onOpenMediaModal, onOpenTab, onCloseAccount }) {
   const { updateProfile } = useAuth();
-  const isBuyer = !isWorkshop;
   const base = useMemo(() => ({
     userName: user?.userName || user?.nombre || '',
     phone: user?.phone || user?.telefono || '',
@@ -107,20 +105,18 @@ export default function BuyerProfileMobile({ user, isWorkshop, onOpenMediaModal,
     const next = {};
     if (!draft.userName.trim()) next.userName = 'Ingresa tu nombre.';
     if (draft.phone.trim() && !isValidClPhone(draft.phone.trim())) next.phone = 'Ingresa un teléfono válido, por ejemplo +56912345678.';
-    if (isBuyer && draft.facturaRut.trim() && !isValidRut(draft.facturaRut)) next.facturaRut = 'El RUT no es válido. Revisa el dígito verificador.';
+    if (draft.facturaRut.trim() && !isValidRut(draft.facturaRut)) next.facturaRut = 'El RUT no es válido. Revisa el dígito verificador.';
     setErrors(next);
     if (Object.keys(next).length) { setNotice({ type: 'error', message: 'Corrige los campos marcados en rojo antes de guardar.' }); return; }
     const payload = { userName: draft.userName.trim(), phone: draft.phone.trim() };
-    if (isBuyer) {
-      const regionName = geo.regiones.find((item) => String(item.id) === regionId)?.nombre;
-      const comunaName = geo.comunas.find((item) => String(item.id) === comunaId)?.nombre;
-      if (comunaId) Object.assign(payload, { comunaId: Number(comunaId), region: regionName, city: comunaName });
-      if (draft.address.trim()) payload.address = draft.address.trim();
-      Object.assign(payload, {
-        facturaRut: draft.facturaRut.trim(), taxId: draft.facturaRut.trim(),
-        facturaRazonSocial: draft.facturaRazonSocial.trim(), facturaGiro: draft.facturaGiro.trim(),
-      });
-    }
+    const regionName = geo.regiones.find((item) => String(item.id) === regionId)?.nombre;
+    const comunaName = geo.comunas.find((item) => String(item.id) === comunaId)?.nombre;
+    if (comunaId) Object.assign(payload, { comunaId: Number(comunaId), region: regionName, city: comunaName });
+    if (draft.address.trim()) payload.address = draft.address.trim();
+    Object.assign(payload, {
+      facturaRut: draft.facturaRut.trim(), taxId: draft.facturaRut.trim(),
+      facturaRazonSocial: draft.facturaRazonSocial.trim(), facturaGiro: draft.facturaGiro.trim(),
+    });
     setSaving(true);
     setNotice(null);
     const result = await updateProfile(payload);
@@ -155,47 +151,36 @@ export default function BuyerProfileMobile({ user, isWorkshop, onOpenMediaModal,
         <Field label="Teléfono" error={errors.phone}>
           <input value={draft.phone} type="tel" inputMode="tel" maxLength={16} readOnly={locked} onChange={(event) => update('phone', event.target.value.replace(/[^0-9+]/g, ''))} />
         </Field>
-        {isBuyer && (
-          <>
-            <Field label="Región">
-              <select value={regionId} disabled={locked} onChange={(event) => { setRegionId(event.target.value); setComunaId(''); geo.loadComunas(event.target.value); }}>
-                <option value="">Selecciona una región</option>
-                {geo.regiones.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
-              </select>
-            </Field>
-            <Field label="Comuna / Ciudad">
-              <select value={comunaId} disabled={locked || !regionId} onChange={(event) => setComunaId(event.target.value)}>
-                <option value="">{!regionId ? 'Primero selecciona una región' : 'Selecciona una comuna'}</option>
-                {geo.comunas.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
-              </select>
-            </Field>
-            <Field label="Dirección de envío" helper={editing ? 'Usa la dirección donde normalmente recibes tus repuestos.' : undefined}>
-              <input value={draft.address} maxLength={160} readOnly={locked} placeholder="Ej. Av. Providencia 1234" onChange={(event) => update('address', event.target.value)} />
-            </Field>
-          </>
-        )}
-        {isWorkshop && user?.address && (
-          <Field label="Dirección del taller" helper="Es la dirección que registraste al acreditar tu taller. Es fija y solo informativa.">
-            <input value={[user.address, user.comuna || user.city, user.region].filter(Boolean).join(', ')} readOnly className="is-locked" />
-          </Field>
-        )}
+        <Field label="Región">
+          <select value={regionId} disabled={locked} onChange={(event) => { setRegionId(event.target.value); setComunaId(''); geo.loadComunas(event.target.value); }}>
+            <option value="">Selecciona una región</option>
+            {geo.regiones.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
+          </select>
+        </Field>
+        <Field label="Comuna / Ciudad">
+          <select value={comunaId} disabled={locked || !regionId} onChange={(event) => setComunaId(event.target.value)}>
+            <option value="">{!regionId ? 'Primero selecciona una región' : 'Selecciona una comuna'}</option>
+            {geo.comunas.map((item) => <option key={item.id} value={item.id}>{item.nombre}</option>)}
+          </select>
+        </Field>
+        <Field label="Dirección de envío" helper={editing ? 'Usa la dirección donde normalmente recibes tus repuestos.' : undefined}>
+          <input value={draft.address} maxLength={160} readOnly={locked} placeholder="Ej. Av. Providencia 1234" onChange={(event) => update('address', event.target.value)} />
+        </Field>
       </section>
 
-      {isBuyer && (
-        <section className="bpm-panel">
-          <h3>Datos para factura</h3>
-          <p className="bpm-muted">Guarda estos datos para no tener que escribirlos cada vez que elijas “Factura” al pagar.</p>
-          <Field label="RUT" error={errors.facturaRut}>
-            <input value={draft.facturaRut} maxLength={12} readOnly={locked} onChange={(event) => update('facturaRut', formatRut(event.target.value))} />
-          </Field>
-          <Field label="Razón social (opcional)">
-            <input value={draft.facturaRazonSocial} maxLength={120} readOnly={locked} onChange={(event) => update('facturaRazonSocial', event.target.value)} />
-          </Field>
-          <Field label="Giro (opcional)">
-            <input value={draft.facturaGiro} maxLength={120} readOnly={locked} onChange={(event) => update('facturaGiro', event.target.value)} />
-          </Field>
-        </section>
-      )}
+      <section className="bpm-panel">
+        <h3>Datos para factura</h3>
+        <p className="bpm-muted">Guarda estos datos para no tener que escribirlos cada vez que elijas “Factura” al pagar.</p>
+        <Field label="RUT" error={errors.facturaRut}>
+          <input value={draft.facturaRut} maxLength={12} readOnly={locked} onChange={(event) => update('facturaRut', formatRut(event.target.value))} />
+        </Field>
+        <Field label="Razón social (opcional)">
+          <input value={draft.facturaRazonSocial} maxLength={120} readOnly={locked} onChange={(event) => update('facturaRazonSocial', event.target.value)} />
+        </Field>
+        <Field label="Giro (opcional)">
+          <input value={draft.facturaGiro} maxLength={120} readOnly={locked} onChange={(event) => update('facturaGiro', event.target.value)} />
+        </Field>
+      </section>
 
       {notice && <p className={`bpm-notice is-${notice.type}`} role={notice.type === 'error' ? 'alert' : 'status'}><Info size={16} /> {notice.message}</p>}
 
@@ -208,7 +193,7 @@ export default function BuyerProfileMobile({ user, isWorkshop, onOpenMediaModal,
         ) : (
           <>
             <button type="button" className="bpm-btn is-primary" onClick={startEditing}><PencilLine size={18} /> Editar datos</button>
-            {isBuyer && <button type="button" className="bpm-btn is-danger" onClick={onCloseAccount}><Trash2 size={18} /> Cerrar cuenta</button>}
+            <button type="button" className="bpm-btn is-danger" onClick={onCloseAccount}><Trash2 size={18} /> Cerrar cuenta</button>
           </>
         )}
       </div>
@@ -217,9 +202,7 @@ export default function BuyerProfileMobile({ user, isWorkshop, onOpenMediaModal,
         <section className="spm-group">
           <h3>Configuración</h3>
           <div className="spm-card">
-            {isWorkshop && <MenuRow icon={ShieldCheck} label="Acreditación del taller" onClick={() => onOpenTab('mi_taller')} />}
-            {!isWorkshop && <MenuRow icon={MapPin} label="Mis direcciones" onClick={() => onOpenTab('mis_direcciones')} />}
-            {isWorkshop && <MenuRow icon={Bell} label="Notificaciones" onClick={() => onOpenTab('notificaciones')} />}
+            <MenuRow icon={MapPin} label="Mis direcciones" onClick={() => onOpenTab('mis_direcciones')} />
             <MenuRow icon={Lock} label="Cambiar contraseña" onClick={() => onOpenTab('cambiar_clave')} />
           </div>
         </section>

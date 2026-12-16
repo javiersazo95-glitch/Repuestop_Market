@@ -161,7 +161,7 @@ export const OWN_TALLER_BLOCK_MESSAGES = {
   },
   booking: {
     title: 'Es tu propio taller',
-    message: 'No puedes agendar una cita en tu propio taller. Para ver las reservas que te han hecho, abre la agenda desde Mi taller.'
+    message: 'No puedes agendar una cita en tu propio taller. Para ver las reservas que te han hecho, entra a Citas del taller.'
   }
 };
 

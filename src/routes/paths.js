@@ -131,13 +131,13 @@ export const PROFILE_TABS = [
   'subastas',
   // Seguimiento de las ofertas que envió una tienda a pedidos de subasta.
   'gestion_subastas',
-  // Perfil Taller: sus servicios, el servicio Diagnostico y sus fallas comentadas. `mis_fallas` es del comprador.
+  // Perfil Taller: sus servicios (hoy una sección de `mi_taller`), el servicio Diagnostico y sus fallas comentadas. `mis_fallas` es del comprador.
   'mis_fallas', 'fallas_taller', 'servicios_taller', 'diagnostico',
-  // «Citas del taller»: las citas vigentes y su historial (Mi taller queda con el perfil y los clientes).
-  'citas_taller',
+  // «Citas del taller» (las vigentes y su historial) y «Mis clientes» (quienes le agendaron).
+  'citas_taller', 'clientes_taller',
   // «Invitar compradores»: QR y código del taller; cada 25 compradores registrados gana agendamiento gratis.
   'invitar_compradores',
-  // «Personalizar mi taller»: aviso, color, lo que destaca y compartir.
+  // Antes tenía su propia vista: `ProfilePage` lleva a «Mi taller: datos y diseño» (`mi_taller`).
   'taller_personalizar',
   // Celular: el catálogo y el mural de búsquedas dentro de la cuenta, para que la barra inferior no desaparezca.
   'repuestos', 'buscan',

@@ -3,7 +3,7 @@ import { ShieldCheck, UploadCloud, Loader2, Check, AlertCircle, ImagePlus, Build
 import {
   getPaisesApi, getRegionesApi, getComunasApi,
   getAutomotiveServiceAccreditationApi, submitAutomotiveServiceAccreditationApi,
-  updateAutomotiveServiceLogoApi, updateAutomotiveServicePhoneApi, updateAutomotiveServiceHoursApi, resolveMediaUrl,
+  updateAutomotiveServiceHoursApi, resolveMediaUrl,
 } from '../services/api';
 import WorkshopHoursSection from './talleres/WorkshopHoursSection';
 import { EMPTY_WORKSHOP_HOURS, hoursFromRecord, toWorkshopHoursPayload, workshopHoursMissing } from '../data/workshopHours';
@@ -74,7 +74,7 @@ const normalizeChileanPhone = (value = '') => value
  * botón para reemplazarla. Sube el archivo por el mismo endpoint que las fotos de
  * anuncios y entrega la URL ya resuelta.
  */
-function LogoPicker({ value, onPick, busy, error, caption }) {
+function LogoPicker({ value, onPick, busy, error }) {
   const inputRef = useRef(null);
   return (
     <div className="acc-logo-field">
@@ -86,7 +86,7 @@ function LogoPicker({ value, onPick, busy, error, caption }) {
       </span>
       <div className="acc-logo-copy">
         <strong>Logo de tu empresa</strong>
-        <span>{caption || 'Se muestra en tu tarjeta del buscador y en tu perfil. PNG o JPG, cuadrado se ve mejor.'}</span>
+        <span>Se muestra en tu tarjeta del buscador y en tu perfil. PNG o JPG, cuadrado se ve mejor.</span>
         <button
           type="button"
           className="btn-auth-secondary acc-logo-btn"
@@ -171,7 +171,7 @@ function DocumentField({ label, file, received, onPick }) {
   );
 }
 
-export default function AutomotiveServiceAccreditation({ user, embedded = false, onSaved }) {
+export default function AutomotiveServiceAccreditation({ user, onSaved }) {
   const conPlan = useParametro('taller.plan.activo', false);
   const [pasoPlan, setPasoPlan] = useState(null);
   const [record, setRecord] = useState(null);
@@ -188,14 +188,8 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Logo de la empresa. Se puede cargar antes de enviar el expediente y también
-  // cambiar cuando ya está APROBADO (ahí el formulario queda en modo consulta).
+  // Logo de la empresa: viaja con el expediente. Ya aprobado se cambia en «Mi taller: datos y diseño».
   const [logoUrl, setLogoUrl] = useState('');
-  // Telefono publicado: editable aunque el expediente este aprobado (paridad con la app).
-  const [phoneEditing, setPhoneEditing] = useState(false);
-  const [phoneDraft, setPhoneDraft] = useState('');
-  const [phoneSaving, setPhoneSaving] = useState(false);
-  const [phoneError, setPhoneError] = useState('');
   const [logoBusy, setLogoBusy] = useState(false);
   const [logoError, setLogoError] = useState('');
   // Horario de atención y 24/7: viaja con el expediente y, ya enviado, se cambia
@@ -242,7 +236,6 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
 
   const estado = record?.estado || 'SIN_SOLICITUD';
   const editable = EDITABLE_STATES.includes(estado);
-  const isApproved = estado === 'APROBADO';
 
   const handleChange = (key, value) => setForm((current) => ({ ...current, [key]: limpiarCampo(key, value) }));
 
@@ -302,8 +295,7 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
     setFiles((current) => ({ ...current, [key]: file }));
   };
 
-  // Sube la imagen y deja la URL en estado. Cuando el expediente ya está
-  // aprobado, además persiste el cambio de inmediato con el PATCH dedicado.
+  // Sube la imagen y deja la URL en estado: se guarda con el expediente.
   const handleLogoPick = async (file) => {
     const problemaLogo = validateUpload(file, { maxBytes: FILE_LIMITS.IMAGE, accept: 'image', label: 'El logo' });
     if (problemaLogo) {
@@ -316,11 +308,6 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
       const [url] = await uploadTallerPhotos([file]);
       if (!url) throw new Error('No se pudo procesar la imagen.');
       setLogoUrl(url);
-      if (!editable) {
-        const saved = await updateAutomotiveServiceLogoApi(url);
-        setRecord(saved || record);
-        onSaved?.(saved || record);
-      }
     } catch (err) {
       setLogoError(err.message || 'No se pudo subir el logo.');
     } finally {
@@ -412,37 +399,33 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
   };
 
   if (loading) {
-    const spinner = (
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#64748b' }}>
-        <Loader2 size={18} className="spin-icon" /> Cargando acreditación...
+    return (
+      <div className="profile-panel">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#64748b' }}>
+          <Loader2 size={18} className="spin-icon" /> Cargando acreditación...
+        </div>
       </div>
     );
-    return embedded ? spinner : <div className="profile-panel">{spinner}</div>;
   }
 
-  const Wrapper = embedded ? React.Fragment : 'div';
-  const wrapperProps = embedded ? {} : { className: 'profile-panel' };
-
   return (
-    <Wrapper {...wrapperProps}>
+    <div className="profile-panel">
       {pasoPlan && (
         <PlanPopup titulo="Último paso: elige tu plan" ancho onCerrar={cerrarPasoPlan}>
           <ElegirPlanPaso perfil="TALLER" saltarSiElegido onListo={cerrarPasoPlan} />
         </PlanPopup>
       )}
-      {!embedded && (
-        <div className="profile-panel-header-row">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <ShieldCheck size={26} style={{ color: '#0066ff' }} />
-            <div>
-              <h3 className="profile-panel-title" style={{ margin: 0 }}>Acreditar servicio automotriz</h3>
-              <p style={{ margin: '2px 0 0', fontSize: '0.85rem', color: '#64748b' }}>
-                Nuestro equipo revisa tus documentos antes de publicar tu taller.
-              </p>
-            </div>
+      <div className="profile-panel-header-row">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <ShieldCheck size={26} style={{ color: '#0066ff' }} />
+          <div>
+            <h3 className="profile-panel-title" style={{ margin: 0 }}>Acreditar servicio automotriz</h3>
+            <p style={{ margin: '2px 0 0', fontSize: '0.85rem', color: '#64748b' }}>
+              Nuestro equipo revisa tus documentos antes de publicar tu taller.
+            </p>
           </div>
         </div>
-      )}
+      </div>
 
       {record && (
         <div style={{ margin: '18px 0', padding: '14px', borderRadius: '10px', background: '#eff6ff', border: '1px solid #cfe0fb' }}>
@@ -460,81 +443,7 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
       {error && <div className="auth-alert alert-error" style={{ margin: '12px 0' }}><AlertCircle size={16} /><span>{error}</span></div>}
       {success && <div className="auth-alert alert-success" style={{ margin: '12px 0' }}><Check size={16} /><span>{success}</span></div>}
 
-      {isApproved && (
-        <>
-          <p style={{ marginTop: '16px', fontSize: '13.5px', fontWeight: 700, color: '#166534' }}>
-            Tu servicio está aprobado: completa tu perfil para aparecer en el buscador de talleres.
-          </p>
-          <div className="form-group" style={{ marginTop: '14px' }}>
-            <label>Teléfono publicado en tu perfil</label>
-            {phoneEditing ? (
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  value={phoneDraft}
-                  onChange={(e) => { setPhoneDraft(normalizeChileanPhone(e.target.value)); setPhoneError(''); }}
-                  placeholder="912345678"
-                  maxLength={9}
-                  style={{ maxWidth: '180px' }}
-                />
-                <button
-                  type="button"
-                  className="btn-auth-primary"
-                  style={{ width: 'auto' }}
-                  disabled={phoneSaving}
-                  onClick={async () => {
-                    if (phoneDraft.length !== 9) {
-                      setPhoneError('Ingresa un celular de 9 dígitos (ej. 912345678).');
-                      return;
-                    }
-                    setPhoneSaving(true);
-                    setPhoneError('');
-                    try {
-                      const saved = await updateAutomotiveServicePhoneApi(phoneDraft);
-                      if (saved) setRecord(saved);
-                      setPhoneEditing(false);
-                      setSuccess('Teléfono actualizado.');
-                    } catch (err) {
-                      setPhoneError(err.message || 'No se pudo guardar el teléfono.');
-                    } finally {
-                      setPhoneSaving(false);
-                    }
-                  }}
-                >
-                  {phoneSaving ? <Loader2 size={15} className="spin-icon" /> : <Check size={15} />} Guardar
-                </button>
-                <button type="button" className="btn-auth-secondary" style={{ width: 'auto' }} disabled={phoneSaving} onClick={() => { setPhoneEditing(false); setPhoneError(''); }}>
-                  Cancelar
-                </button>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                <strong>{record?.telefono || 'Sin teléfono'}</strong>
-                <button
-                  type="button"
-                  className="btn-auth-secondary"
-                  style={{ width: 'auto', padding: '6px 12px' }}
-                  onClick={() => { setPhoneDraft(normalizeChileanPhone(record?.telefono || '')); setPhoneEditing(true); }}
-                >
-                  Cambiar
-                </button>
-              </div>
-            )}
-            {phoneError && <small className="field-error-text">{phoneError}</small>}
-          </div>
-          {/* El logo se puede cambiar aunque el expediente esté cerrado. */}
-          <LogoPicker
-            value={logoUrl}
-            onPick={handleLogoPick}
-            busy={logoBusy}
-            error={logoError}
-            caption="Este logo aparece en tu perfil de taller. Puedes cambiarlo cuando quieras."
-          />
-        </>
-      )}
-
-      {/* Horario y urgencias: editable con el expediente en revisión o aprobado. Sin `.form-group`: sus reglas de label deforman las casillas del editor. */}
+      {/* Horario y urgencias: editable con el expediente en revisión. Sin `.form-group`: sus reglas de label deforman las casillas del editor. */}
       {!editable && record && (
         <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <strong style={{ fontSize: '12.5px', fontWeight: 700, color: '#334155' }}>Horario y urgencias</strong>
@@ -763,6 +672,6 @@ export default function AutomotiveServiceAccreditation({ user, embedded = false,
           </div>
         </form>
       )}
-    </Wrapper>
+    </div>
   );
 }

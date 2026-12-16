@@ -1,54 +1,17 @@
 /* «Mi perfil» del taller: arma sus grupos y filas con las clases de la agenda (`.agenda-cfg-*`, ads-wall.css) y aqui
    solo agrega lo que esas clases no tienen. Colores: la misma paleta de Mi taller. */
 .taller-editor { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
-.taller-editor__row { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.taller-editor__row .agenda-cfg-row-summary { overflow-wrap: anywhere; }
-.taller-editor__attention { color: #b45309; font-weight: 700; }
-.taller-editor__inline-link { padding: 0; border: none; background: none; color: var(--ads-primary, #0066ff); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
-.taller-editor__check { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--ads-primary, #0066ff); cursor: pointer; }
-.taller-editor__check:disabled { cursor: default; }
 .taller-editor .agenda-cfg-icon:disabled { opacity: 0.55; cursor: default; }
 
 /* Portada y logo */
-.taller-editor__identity { padding: 0; gap: 0; overflow: hidden; }
 /* Las portadas oficiales de taller miden 1983x793 (5:2). En escritorio la franja es baja (7:1) y cada portada se
    encuadra en su logo o titulo (`tallerCoverPosition`); en el celular (abajo) vuelve a 5:2, completa. */
-.taller-editor__cover { position: relative; aspect-ratio: 7 / 1; background: #F7F9FB; border-bottom: 1px solid var(--ads-border, #D9E0E7); }
-.taller-editor__cover img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
 .taller-editor__cover-empty { display: flex; align-items: center; justify-content: center; gap: 8px; height: 100%; color: #64748b; font-size: 13px; font-weight: 700; }
-.taller-editor__cover-btn { position: absolute; right: 10px; bottom: 10px; }
 /* «Ver cómo se ve mi perfil»: arriba a la derecha de la portada, como en el celular. */
-.taller-editor__eye-btn { position: absolute; top: 10px; right: 10px; z-index: 2; }
-.taller-editor__who { display: flex; align-items: center; gap: 14px; padding: 12px 14px; min-width: 0; }
-.taller-editor__logo { position: relative; flex-shrink: 0; width: 72px; height: 72px; }
-.taller-editor__logo-img {
-  display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; overflow: hidden;
-  border: 1px solid var(--ads-border, #D9E0E7); border-radius: 14px; background: var(--ads-primary-light, #EAF2FF); color: var(--ads-primary, #0066ff);
-}
-.taller-editor__logo-img img { width: 100%; height: 100%; object-fit: cover; }
-.taller-editor__logo .agenda-cfg-icon { position: absolute; right: -8px; bottom: -8px; width: 28px; height: 28px; border: 2px solid #fff; }
-.taller-editor__who-text { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
-.taller-editor__who-text strong { font-size: 16px; font-weight: 800; color: #0f172a; overflow-wrap: anywhere; }
-.taller-editor__who-text > span { font-size: 12px; font-weight: 700; color: #b45309; }
-.taller-editor__who-text > span.is-on { color: #059669; }
 
 /* Progreso bajo «Recibir citas en linea» */
-.taller-editor__progress { display: flex; flex-direction: column; gap: 5px; padding: 0 12px; }
-.taller-editor__progress-track { height: 6px; border-radius: 3px; overflow: hidden; background: #e2e8f0; }
-.taller-editor__progress-track > div { height: 100%; background: var(--ads-primary, #0066ff); }
-.taller-editor__progress p { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 11.5px; color: #64748b; }
-.taller-editor__progress strong { font-weight: 800; }
-.taller-editor__progress .is-ok { color: #059669; }
-.taller-editor__progress .is-warn { color: #b45309; }
 
 /* Galeria */
-.taller-editor__photos { display: flex; flex-wrap: wrap; gap: 8px; }
-.taller-editor__photo { position: relative; width: 96px; height: 72px; border-radius: 10px; overflow: hidden; border: 1px solid var(--ads-border, #D9E0E7); }
-.taller-editor__photo img { width: 100%; height: 100%; object-fit: cover; }
-.taller-editor__photo button {
-  position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 22px; height: 22px;
-  border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.94); color: #dc2626; cursor: pointer;
-}
 
 /* Ventanas de edicion */
 .taller-editor__dialog textarea,
@@ -57,26 +20,9 @@
 .taller-editor__dialog input[type='tel'] { width: 100%; font-family: inherit; }
 /* El textarea no tiene estilo propio en `.form-group`: toma el de sus inputs. */
 .taller-editor__dialog textarea { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; font-size: 13.5px; resize: vertical; }
-.taller-editor__counter { display: block; text-align: right; font-size: 11.5px; color: #94a3b8; }
 .taller-editor__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.taller-editor__phone { display: flex; align-items: center; gap: 8px; }
-.taller-editor__phone span { padding: 10px 11px; border-radius: 10px; background: #f1f5f9; color: #475569; font-size: 13.5px; font-weight: 700; }
-.taller-editor__checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-.taller-editor__checks label {
-  display: flex; align-items: center; justify-content: flex-start; gap: 9px; margin: 0; padding: 9px 11px; border: 1px solid var(--ads-border, #D9E0E7); border-radius: 10px;
-  background: #F7F9FB; font-size: 12.5px; font-weight: 600; color: #0f172a; cursor: pointer;
-}
-.taller-editor__checks label.is-on { border-color: var(--ads-primary, #0066ff); background: var(--ads-primary-light, #EAF2FF); }
-.taller-editor__checks input { width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--ads-primary, #0066ff); }
 
 /* Pestañas de Mi taller */
-.taller-editor__tabs { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-.taller-editor__tabs button {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 18px; border: 1px solid var(--ads-border, #D9E0E7); border-radius: 12px;
-  background: #fff; color: #334155; font-size: 13.5px; font-weight: 700; cursor: pointer;
-}
-.taller-editor__tabs button.is-active { border-color: var(--ads-primary, #0066ff); background: var(--ads-primary, #0066ff); color: #fff; }
-.taller-editor__tabs i { min-width: 18px; padding: 0 5px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 11px; font-style: normal; line-height: 18px; text-align: center; }
 
 /* Citas dentro de la pagina, sin la caja flotante */
 .agenda-modal-card.is-inline { max-width: none; max-height: none; width: 100%; margin-top: 14px; overflow: visible; animation: none; box-shadow: none; border: 1px solid var(--ads-border, #D9E0E7); }
@@ -96,7 +42,6 @@
 }
 
 @media (max-width: 760px) {
-  .taller-editor__cover { aspect-ratio: 5 / 2; }
   .taller-editor__pair { grid-template-columns: 1fr; }
 }
 

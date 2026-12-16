@@ -95,18 +95,18 @@ const TARGETS = {
   // Perfil publico de un taller. Los avisos de anuncio viejos (`/ad-detail`) caen en el buscador.
   '/workshop-detail': (params) => (params?.id ? `${ROUTES.talleres}/${encodeURIComponent(params.id)}` : ROUTES.talleres),
   '/ad-detail': () => ROUTES.talleres,
-  // `seccion: 'agenda'` (aprobación del taller): Mi taller abre el horario principal si la
-  // agenda sigue pendiente (lo atiende `MiTallerSection`).
+  // `seccion: 'agenda'` (aprobación del taller): Mi taller abre «Horario y citas»
+  // (lo atiende `MiTallerEstudio`).
   '/my-workshop': (params) => (params?.seccion === 'agenda'
     ? `${PROFILE('mi_taller')}?seccion=agenda`
     : PROFILE('mi_taller')),
   '/ads-management': (params) => (params?.seccion === 'agenda'
     ? `${PROFILE('mi_taller')}?seccion=agenda`
     : PROFILE('mi_taller')),
-  // En la web la acreditación vive dentro de Mi taller (`AccreditationModal`).
-  '/automotive-service-accreditation': () => PROFILE('mi_taller'),
+  // Sin aprobar, el perfil del taller muestra solo su acreditación.
+  '/automotive-service-accreditation': () => `${PROFILE('mi_taller')}?seccion=acreditacion`,
   // Notificaciones de cita (las crea el backend): abren la página de citas del perfil (`Mis citas` del comprador,
-  // `Mi taller > Citas` del taller) en la bandeja que corresponde, con la cita resaltada. Lo atiende `MiTallerSection`.
+  // `Citas del taller`) en la bandeja que corresponde, con la cita resaltada. Al taller lo lleva `destinoTaller`.
   '/appointments-history': (params) => {
     const query = new URLSearchParams({ citas: params?.segmento === 'received' ? 'recibidas' : 'pedidas' });
     if (params?.id) query.set('cita', params.id);

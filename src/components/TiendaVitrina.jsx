@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React from 'react';
 import {
-  BadgeCheck, Banknote, Calendar, ChevronLeft, ChevronRight, Clock, Copy, Megaphone, Package,
+  BadgeCheck, Banknote, Calendar, Clock, Copy, Megaphone, Package,
   Share2, ShieldCheck, Tag, Truck,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -34,50 +34,6 @@ export function TiendaCinta({ texto, etiqueta = 'Aviso de la tienda' }) {
   );
 }
 
-/**
- * La portada y las fotos del local, una a la vez: se deslizan con el dedo o con las flechas. Las direcciones llegan
- * ya resueltas. Si una imagen no carga, se descarta.
- */
-export function TiendaCarrusel({ nombre, imagenes }) {
-  const pista = useRef(null);
-  const [actual, setActual] = useState(0);
-  const [rotas, setRotas] = useState([]);
-  const urls = imagenes.filter((url) => url && !rotas.includes(url));
-
-  const irA = (posicion) => {
-    const destino = (posicion + urls.length) % urls.length;
-    setActual(destino);
-    pista.current?.scrollTo({ left: destino * pista.current.clientWidth, behavior: 'smooth' });
-  };
-
-  return (
-    <section className="tn-carrusel" aria-label={`Fotos de ${nombre}`}>
-      <ul ref={pista} className="tn-pista"
-        onScroll={(e) => setActual(Math.round(e.currentTarget.scrollLeft / (e.currentTarget.clientWidth || 1)))}>
-        {urls.map((url, posicion) => (
-          <li key={url}>
-            {/* La misma foto desenfocada al fondo: una vertical se ve entera sin franjas vacias. */}
-            <span className="tn-fondo" style={{ backgroundImage: `url("${url}")` }} aria-hidden="true" />
-            <img src={url} alt={`Foto ${posicion + 1} de ${nombre}`} loading={posicion ? 'lazy' : undefined}
-              onError={() => setRotas((antes) => [...antes, url])} />
-          </li>
-        ))}
-      </ul>
-      {urls.length > 1 && (
-        <>
-          <button type="button" className="tn-flecha is-anterior" onClick={() => irA(actual - 1)} aria-label="Foto anterior"><ChevronLeft size={20} /></button>
-          <button type="button" className="tn-flecha is-siguiente" onClick={() => irA(actual + 1)} aria-label="Foto siguiente"><ChevronRight size={20} /></button>
-          <div className="tn-puntos">
-            {urls.map((url, posicion) => (
-              <button key={url} type="button" aria-label={`Ver foto ${posicion + 1}`} aria-current={posicion === actual ? 'true' : undefined} onClick={() => irA(posicion)} />
-            ))}
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
-
 /** Todas las fotos a la vista, para conocer la tienda. Cada una se abre en grande en otra pestaña. */
 export function TiendaGaleria({ nombre, imagenes, contenedor = 'container' }) {
   return (
@@ -98,16 +54,15 @@ export function TiendaGaleria({ nombre, imagenes, contenedor = 'container' }) {
   );
 }
 
-/** Lo que la tienda destaca de si misma. */
-export function TiendaPorQue({ nombre, atributos }) {
-  if (!atributos?.length) return null;
+/** Lo que la tienda (o el taller) destaca de si misma. `children` va debajo. */
+export function TiendaPorQue({ nombre, atributos, children }) {
+  if (!atributos?.length && !children) return null;
 
   return (
     <section className="tn-tarjeta tn-porque" aria-label={`Por qué elegir ${nombre}`}>
       <h2>Por qué elegir {nombre}</h2>
-      <ul>
-        {atributos.map((texto) => <li key={texto}><BadgeCheck size={26} aria-hidden="true" /> {texto}</li>)}
-      </ul>
+      {atributos?.length > 0 && <ul>{atributos.map((texto) => <li key={texto}><BadgeCheck size={26} aria-hidden="true" /> {texto}</li>)}</ul>}
+      {children}
     </section>
   );
 }
@@ -134,32 +89,37 @@ export function TiendaAyuda({ tienda }) {
   );
 }
 
-/** Solo lo que la tienda tiene declarado: un dato vacio no ocupa fila. */
-export function TiendaInfo({ horario, anioInicio, productos, envios, minimo, respuesta, marcas, registro }) {
-  const filas = [
-    [Clock, 'Horario de atención', horario],
-    [Calendar, 'En el rubro', anioInicio ? `Desde ${anioInicio}` : null],
-    [Package, 'Productos publicados', productos],
-    [Truck, 'Entrega', envios],
-    [Banknote, 'Mínimo de despacho', minimo],
-    [Clock, 'Tiempo de respuesta', respuesta],
-    [Tag, 'Marcas especialistas', marcas],
-    [ShieldCheck, 'En RepuesTop', registro],
-  ].filter(([, , valor]) => Boolean(valor));
-
+/** Datos declarados, con su icono: [Icono, título, valor]. Uno vacio no ocupa fila. */
+export function FichaDatos({ titulo, filas, children }) {
   return (
-    <section className="tn-tarjeta tn-info" aria-label="Información de la tienda">
-      <h2>Información de la tienda</h2>
+    <section className="tn-tarjeta tn-info" aria-label={titulo}>
+      <h2>{titulo}</h2>
       <dl>
-        {filas.map(([Icono, titulo, valor]) => (
-          <div key={titulo}>
+        {filas.filter(([, , valor]) => Boolean(valor)).map(([Icono, nombre, valor]) => (
+          <div key={nombre}>
             <Icono size={18} aria-hidden="true" />
-            <dt>{titulo}</dt>
+            <dt>{nombre}</dt>
             <dd>{valor}</dd>
           </div>
         ))}
       </dl>
+      {children}
     </section>
+  );
+}
+
+export function TiendaInfo({ horario, anioInicio, productos, envios, minimo, respuesta, marcas, registro }) {
+  return (
+    <FichaDatos titulo="Información de la tienda" filas={[
+      [Clock, 'Horario de atención', horario],
+      [Calendar, 'En el rubro', anioInicio ? `Desde ${anioInicio}` : null],
+      [Package, 'Productos publicados', productos],
+      [Truck, 'Entrega', envios],
+      [Banknote, 'Mínimo de despacho', minimo],
+      [Clock, 'Tiempo de respuesta', respuesta],
+      [Tag, 'Marcas especialistas', marcas],
+      [ShieldCheck, 'En RepuesTop', registro],
+    ]} />
   );
 }
 
@@ -173,7 +133,7 @@ export function TiendaComparte({ nombre, onCompartir, onCopiar, titulo = 'Compar
           <h2>{titulo}</h2>
           <p>Invita a otros a conocer {nombre}.</p>
           <div className="tn-comparte-fila">
-            <input type="text" readOnly value={enlace} aria-label="Enlace de la tienda" onFocus={(e) => e.target.select()} />
+            <input type="text" readOnly value={enlace} aria-label="Enlace de esta página" onFocus={(e) => e.target.select()} />
             <button type="button" className="tn-boton is-claro" onClick={onCopiar}><Copy size={16} aria-hidden="true" /> Copiar</button>
             <button type="button" className="tn-boton" onClick={onCompartir}><Share2 size={16} aria-hidden="true" /> Compartir</button>
           </div>

@@ -25,7 +25,7 @@ const shortDate = (iso) => {
 };
 
 /**
- * Pestaña Clientes de "Mi taller": una tarjeta por cliente (identidad, resumen de su historial con el taller y datos
+ * «Mis clientes»: una tarjeta por cliente (identidad, resumen de su historial con el taller y datos
  * para reconocerlo), con buscador, filtro avanzado y orden, y una flecha al historial de sus citas.
  */
 export default function WorkshopClientsTab({ clients, highlightKey = null, onOpenHistory }) {

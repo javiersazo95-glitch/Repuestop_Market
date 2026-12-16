@@ -1,5 +1,4 @@
 /* Pagina publica de una tienda (en el azul de RepuesTop) y su editor en el perfil. */
-.pt-editor { display: grid; gap: 1rem; max-width: 760px; }
 .pt-bloque { display: grid; gap: 0.7rem; padding: 1.1rem 1.2rem; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
 .pt-bloque h3 { margin: 0; font-size: 1rem; }
 .pt-bloque p { margin: 0; color: #475569; font-size: 0.9rem; line-height: 1.5; }
@@ -10,10 +9,6 @@
 .pt-boton { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 42px; padding: 0.5rem 1.1rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0f172a; font: inherit; font-weight: 700; cursor: pointer; }
 .pt-boton.principal { background: #0F4EC2; border-color: #0F4EC2; color: #fff; }
 .pt-boton:disabled { opacity: 0.5; cursor: not-allowed; }
-.pt-colores { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-.pt-color { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 40px; padding: 0.35rem 0.8rem; border: 2px solid #e2e8f0; border-radius: 999px; background: #fff; font: inherit; font-size: 0.9rem; cursor: pointer; }
-.pt-color[aria-pressed='true'] { border-color: #0f172a; font-weight: 700; }
-.pt-color span { width: 18px; height: 18px; border-radius: 50%; }
 .pt-foto, .pt-miniatura { display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px; background: #f1f5f9; color: #64748b; }
 .pt-foto { height: 96px; }
 .pt-foto img, .pt-miniatura img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
@@ -50,7 +45,6 @@
 .pt-fila .pt-campo.corto { flex: 0 1 160px; }
 .pt-fila .pt-campo { align-content: start; }
 .pt-campo .catalog-search-select { font-weight: 400; }
-.pt-color:disabled { opacity: 0.45; cursor: not-allowed; }
 .pt-fotos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
 .pt-fotos li { position: relative; aspect-ratio: 4 / 3; }
 .pt-fotos img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; background: #e2e8f0; }

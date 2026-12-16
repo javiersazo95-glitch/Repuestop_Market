@@ -17293,34 +17293,6 @@ button.role-option-card {
   border-radius: 14px !important;
 }
 
-.store-title-badge-row {
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  flex-wrap: wrap !important;
-}
-
-.store-title-badge-row h1 {
-  font-size: 24px !important;
-  font-weight: 800 !important;
-  color: #ffffff !important;
-  margin: 0 !important;
-  letter-spacing: -0.01em !important;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65) !important;
-}
-
-.badge-official-store {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 4px !important;
-  padding: 4px 12px !important;
-  background: #0d6efd !important;
-  color: #ffffff !important;
-  border-radius: 12px !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-}
-
 .store-description-text {
   color: rgba(255, 255, 255, 0.94) !important;
   font-size: 13.5px !important;
@@ -17349,57 +17321,6 @@ button.role-option-card {
 
 .meta-divider {
   opacity: 0.4 !important;
-}
-
-.store-action-buttons {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  margin-top: 4px !important;
-  flex-wrap: wrap !important;
-}
-
-.btn-follow-store {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  padding: 8px 18px !important;
-  background: #0066ff !important;
-  border: none !important;
-  border-radius: 8px !important;
-  color: #ffffff !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  box-shadow: 0 2px 8px rgba(0, 102, 255, 0.3) !important;
-  transition: all 0.2s ease !important;
-}
-
-.btn-follow-store:hover {
-  background: #0052cc !important;
-}
-
-.btn-follow-store.following {
-  background: #059669 !important;
-}
-
-.btn-share-store {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  padding: 8px 18px !important;
-  background: #ffffff !important;
-  border: none !important;
-  border-radius: 8px !important;
-  color: #1e293b !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  transition: all 0.2s ease !important;
-}
-
-.btn-share-store:hover {
-  background: #f1f5f9 !important;
 }
 
 .store-share-wrap {
@@ -17442,27 +17363,6 @@ button.role-option-card {
 .store-share-option.messenger svg { color: #0084FF; }
 .store-share-option.email svg { color: #ea580c; }
 .store-share-option.copy svg { color: #64748b; }
-
-.btn-report-store {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  padding: 8px 18px !important;
-  background: rgba(255, 255, 255, 0.95) !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 8px !important;
-  color: #475569 !important;
-  font-size: 13px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  transition: all 0.2s ease !important;
-}
-
-.btn-report-store:hover {
-  background: #fef2f2 !important;
-  border-color: #fca5a5 !important;
-  color: #dc2626 !important;
-}
 
 .store-action-toast-banner {
   display: inline-flex !important;
@@ -20228,21 +20128,6 @@ input.has-success {
     margin: 0 !important;
     background: none !important;
   }
-  .store-title-badge-row {
-    gap: 6px !important;
-    align-items: center !important;
-  }
-  .store-title-badge-row h1 {
-    font-size: 17px !important;
-    line-height: 1.22 !important;
-    letter-spacing: -0.01em !important;
-  }
-  .badge-official-store {
-    font-size: 10px !important;
-    padding: 2px 7px !important;
-    border-radius: 8px !important;
-    white-space: nowrap !important;
-  }
   .store-description-text {
     font-size: 12px !important;
     line-height: 1.35 !important;
@@ -20260,28 +20145,6 @@ input.has-success {
     gap: 4px !important;
   }
   .store-subtitle-meta .meta-item svg {
-    width: 13px !important;
-    height: 13px !important;
-  }
-  .store-action-buttons {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 6px !important;
-    margin-top: 4px !important;
-    width: 100% !important;
-  }
-  .btn-follow-store,
-  .btn-share-store,
-  .btn-report-store {
-    padding: 6px 11px !important;
-    font-size: 11.5px !important;
-    height: 31px !important;
-    gap: 5px !important;
-    border-radius: 7px !important;
-  }
-  .btn-follow-store svg,
-  .btn-share-store svg,
-  .btn-report-store svg {
     width: 13px !important;
     height: 13px !important;
   }

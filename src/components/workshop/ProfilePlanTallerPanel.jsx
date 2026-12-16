@@ -7,6 +7,7 @@ import {
   getReferralsSummary, getWorkshopServices, prizeProgress, referralsInCycle, referralsProgress,
 } from '../../services/workshopApi';
 import { ROUTES } from '../../routes/paths';
+import { seccionTallerPath } from '../../utils/estudioTaller';
 import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../../utils/activacionTienda';
 import { useAlVolver } from '../../hooks/useAlVolver';
 import PlanTallerBaja from './PlanTallerBaja';
@@ -273,7 +274,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
       >
         <div className="at-plan-botones">
           {sinServicios && !impaga && !pausada && (
-            <Link className="at-boton at-boton-principal" to={`${ROUTES.profile}/servicios_taller?nuevo=1`}>Agregar servicios</Link>
+            <Link className="at-boton at-boton-principal" to={seccionTallerPath('servicios', '&nuevo=1')}>Agregar servicios</Link>
           )}
           <PlanTallerCambio datos={datos} onCambiado={cargar} />
         </div>

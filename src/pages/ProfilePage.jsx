@@ -6,6 +6,8 @@ import { useDocumentTitle } from '../routes/useDocumentTitle';
 import { useSellerApproval } from '../hooks/useSellerApproval';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
 import { esConfiguracion } from '../utils/configuracionTienda';
+import { useAuth } from '../context/AuthContext';
+import { destinoTaller } from '../utils/estudioTaller';
 
 const ProfileDashboard = lazy(() => import('../components/ProfileDashboard'));
 
@@ -33,6 +35,7 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   useDocumentTitle('Mi cuenta');
   const nav = useAppNavigation();
+  const { role } = useAuth();
   // plan_retorno_flow.md Fase 3: PagoController redirige aqui con
   // ?status=failure|pending&orderId=... cuando el pago no quedo aprobado. Se pasa a
   const [searchParams, setSearchParams] = useSearchParams();
@@ -94,6 +97,10 @@ export default function ProfilePage() {
   if (tab === 'tienda_personalizar') {
     return <Navigate to={profilePath('tienda_datos')} replace />;
   }
+
+  // El taller reúne sus datos y su perfil en una sola vista: los enlaces de antes abren su sección.
+  const destino = role === 'WORKSHOP' && destinoTaller(tab, searchParams);
+  if (destino) return <Navigate to={destino} replace />;
 
   // `/perfil/pedidos/:orderId` no declara `:tab`, asi que `tab` llega vacio: sin esta guarda la
   // ruta del detalle caia en el 404 antes de renderizar nada. Su pestaña es siempre "pedidos".

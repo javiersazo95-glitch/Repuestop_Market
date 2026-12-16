@@ -1986,39 +1986,6 @@
   padding: 10px 0 40px 0;
 }
 
-.ads-mgmt-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: stretch;
-  gap: 24px;
-  margin-bottom: 20px;
-}
-
-.ads-mgmt-header-main {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.ads-mgmt-titles h2 {
-  font-size: 22px;
-  font-weight: 800;
-  color: #0f172a;
-  margin: 0 0 6px 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.ads-mgmt-titles p {
-  font-size: 13px;
-  color: #64748b;
-  margin: 0;
-  max-width: 680px;
-}
-
 .ads-mgmt-actions {
   display: flex;
   gap: 10px;
@@ -2029,18 +1996,8 @@
 
 /* La tarjeta reutiliza SIN CAMBIOS la variante del Resumen. Estas reglas solo
    reservan su columna dentro de la cabecera; no alteran su diseño interior. */
-.ads-mgmt-header > .capturer-contact-sidebar {
-  flex: 0 0 230px;
-  align-self: flex-start;
-}
-
-@media (max-width: 900px) {
-  .ads-mgmt-header { flex-wrap: wrap; }
-  .ads-mgmt-header > .capturer-contact-sidebar { flex: 1 1 100%; }
-}
 
 @media (max-width: 620px) {
-  .ads-mgmt-header { gap: 16px; }
   .ads-mgmt-actions { width: 100%; }
   .ads-mgmt-actions > button { flex: 1 1 auto; justify-content: center; }
 }
@@ -2609,38 +2566,12 @@
 /* ============================================================
    ACREDITACIÓN — pastilla de estado en la cabecera de la gestión
    ============================================================ */
-.acc-pill-wrap { position: relative; flex-shrink: 0; }
-.acc-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 11px; border: 1px solid #e2e8f0; border-radius: 999px; background: #ffffff; cursor: pointer; }
-.acc-pill-txt { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
-.acc-pill-txt strong { font-size: 12px; font-weight: 800; color: #0f172a; }
-.acc-pill-txt em { font-style: normal; font-size: 10px; color: #64748b; }
-.acc-pill.tone-ok { border-color: #a7f3d0; background: #ecfdf5; }
-.acc-pill.tone-ok > svg { color: #15803d; }
-.acc-pill.tone-ok .acc-pill-txt strong { color: #15803d; }
-.acc-pill.tone-warn { border-color: #fed7aa; background: #fff7ed; }
-.acc-pill.tone-warn > svg { color: #b45309; }
-.acc-pill.tone-info { border-color: #bfdbfe; background: #eff6ff; }
-.acc-pill.tone-info > svg { color: #0066ff; }
-.acc-pill.tone-bad { border-color: #fecaca; background: #fef2f2; }
-.acc-pill.tone-bad > svg { color: #b91c1c; }
-.acc-pill > svg:last-child { color: #94a3b8; }
-
-.acc-pill-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 40; width: 320px; max-width: 84vw; padding: 13px; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff; box-shadow: 0 24px 60px -24px rgba(15, 23, 42, .35); display: flex; flex-direction: column; gap: 11px; }
-.acc-pill-desc { margin: 0; font-size: 12px; line-height: 1.45; color: #475569; }
-.acc-pill-rows { display: flex; flex-direction: column; gap: 9px; padding: 10px; border-radius: 12px; border: 1px solid #e2e8f0; }
-.acc-pill-row { display: flex; align-items: flex-start; gap: 9px; color: #94a3b8; }
-.acc-pill-row > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.acc-pill-row span { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
-.acc-pill-row strong { font-size: 12.5px; font-weight: 600; color: #0f172a; }
-.acc-pill-cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px; border: none; border-radius: 10px; background: #0066ff; color: #ffffff; font-size: 12px; font-weight: 800; cursor: pointer; }
-.acc-pill-cta.tone-warn, .acc-pill-cta.tone-bad { background: #b45309; }
 
 /* Nota de "primera Básica gratis" bajo el selector de plan del formulario. */
 .ad-basic-free-note { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: #ecfdf5; border: 1px solid #a7f3d0; font-size: 12px; line-height: 1.4; color: #065f46; }
 .ad-basic-free-note svg { flex-shrink: 0; margin-top: 1px; }
 
 /* Modal de acreditación (antes era una pestaña del perfil). */
-.acc-modal-card { max-width: 620px; }
 
 /* Modal del Monedero global (se abre desde la moneda de la cabecera). */
 .wallet-modal-card { max-width: 560px; }
@@ -2672,14 +2603,7 @@
    ============================================================ */
 /* La cabecera sigue siendo una fila: contenido a la izquierda y la tarjeta del
    captador en su columna de 230px a la derecha, TAL CUAL estaba. */
-.ads-mgmt-header { margin-bottom: 14px; align-items: flex-start; }
-.ads-mgmt-header-main { gap: 16px; }
-.ads-mgmt-titles-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; width: 100%; flex-wrap: wrap; }
-.ads-mgmt-titles h2 { font-size: 25px; gap: 12px; margin-bottom: 6px; }
 .ads-mgmt-h2-ic { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; background: #f1f5f9; color: #475569; }
-.ads-mgmt-titles p { max-width: 470px; font-size: 13px; line-height: 1.5; color: #64748b; }
-.ads-mgmt-titles-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; flex-shrink: 0; padding-top: 4px; }
-.ads-mgmt-actions-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .ads-mgmt-tutorial { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 12px; border: 1px dashed #bfd3f5; border-radius: 10px; background: #f5f9ff; color: #0066ff; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
 .ads-mgmt-tutorial:hover { background: #eaf2ff; border-color: #0066ff; }
 .ads-mgmt-tutorial svg { flex-shrink: 0; }
@@ -2698,37 +2622,9 @@
 @media (max-width: 640px) {
   .tutorial-cols { grid-template-columns: 1fr; gap: 14px; }
 }
-.ads-mgmt-refresh { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid #e2e8f0; border-radius: 10px; background: #ffffff; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
-.ads-mgmt-refresh:hover:not(:disabled) { border-color: #0066ff; color: #0066ff; }
-.ads-mgmt-refresh:disabled { opacity: .6; cursor: not-allowed; }
-
-.ads-mgmt-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; margin-bottom: 20px; }
-.ads-tile { display: flex; align-items: center; gap: 11px; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 13px; background: #ffffff; text-align: left; cursor: pointer; transition: border-color .15s ease, transform .1s ease, box-shadow .15s ease; }
 /* Con pocos accesos (Mi taller: ver y compartir el perfil publico) van compactos, en una fila: antes cada uno
    ocupaba un cuarto del ancho y el texto se partia en varias lineas. */
-.ads-mgmt-tiles.is-compact { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-.ads-mgmt-tiles.is-compact .ads-tile { width: auto; padding: 7px 14px 7px 8px; gap: 8px; border-radius: 999px; }
-.ads-mgmt-tiles.is-compact .ads-tile { text-decoration: none; }
-.ads-mgmt-tiles.is-compact .ads-tile-ic { width: 28px; height: 28px; }
-.ads-mgmt-tiles.is-compact .ads-tile-body { flex: none; }
-.ads-mgmt-tiles.is-compact .ads-tile-body strong { white-space: nowrap; font-size: 13px; font-weight: 700; }
-.ads-mgmt-tiles.is-compact .ads-tile-body em, .ads-mgmt-tiles.is-compact .ads-tile-arrow { display: none; }
-.ads-tile:hover { border-color: #0066ff; box-shadow: 0 5px 16px -10px rgba(0, 102, 255, .5); }
-.ads-tile:active { transform: translateY(1px); }
-.ads-tile-ic { position: relative; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 999px; background: #eff6ff; color: #0066ff; }
-.ads-tile-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ads-tile-body strong { font-size: 13px; font-weight: 800; line-height: 1.2; color: #0f172a; }
-.ads-tile-body em { font-style: normal; font-size: 11px; line-height: 1.3; color: #64748b; }
-.ads-tile-arrow { flex-shrink: 0; color: #cbd5e1; }
 .ads-tile-badge { position: absolute; top: -4px; right: -4px; min-width: 15px; height: 15px; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #dc2626; color: #ffffff; font-size: 9px; font-weight: 800; font-style: normal; }
-.ads-tile.is-primary { background: #0066ff; border-color: #0066ff; }
-.ads-tile.is-primary .ads-tile-ic { background: rgba(255, 255, 255, .18); color: #ffffff; }
-.ads-tile.is-primary .ads-tile-body strong { color: #ffffff; }
-.ads-tile.is-primary .ads-tile-body em { color: rgba(255, 255, 255, .82); }
-.ads-tile.is-primary .ads-tile-arrow { color: rgba(255, 255, 255, .8); }
-.ads-tile.is-locked { background: #f8fafc; border-style: dashed; }
-.ads-tile.is-locked .ads-tile-ic { background: #e2e8f0; color: #64748b; }
-.ads-tile.is-locked .ads-tile-body strong { color: #334155; }
 
 /* Lista de pasos numerados, reutilizable (pastilla de acreditación, modales). */
 .steps-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
@@ -2779,72 +2675,15 @@
 .acc-logo-btn { align-self: flex-start; margin-top: 4px; width: auto; padding: 7px 13px; font-size: 12.5px; }
 .acc-logo-error { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: #dc2626; }
 
-.acc-agenda-hint {
-  display: flex;
-  gap: 9px;
-  margin: 12px 0 4px;
-  padding: 11px 13px;
-  border: 1px solid #fde68a;
-  border-radius: 10px;
-  background: #fffbeb;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #92400e;
-}
-.acc-agenda-hint svg { flex-shrink: 0; color: #d97706; margin-top: 1px; }
-.acc-agenda-hint strong { font-weight: 800; }
-
 /* Panel "Configuración de agenda" dentro de Historial de citas. */
-.appt-agenda-panel { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
-.appt-agenda-intro {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #eff6ff;
-  border: 1px solid #cfe0fb;
-  font-size: 12px;
-  line-height: 1.45;
-  color: #1e3a8a;
-}
 .appt-seg button svg { margin-right: 3px; vertical-align: -2px; }
 
 /* --- Sección de agendas con nombre (port de mobile AgendaConfigsSection) --- */
-.agenda-configs-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-  border: 1px solid var(--ads-border, #D9E0E7);
-  border-radius: 14px;
-  background: #fff;
-}
-.agenda-cfg-head { display: flex; align-items: center; gap: 10px; }
-.agenda-cfg-head-ic {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; border-radius: 11px;
-  background: var(--ads-primary-light, #EAF2FF); color: var(--ads-primary, #0066ff); flex-shrink: 0;
-}
-.agenda-cfg-head-txt { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.agenda-cfg-head-txt strong { font-size: 13.5px; font-weight: 800; color: #0f172a; }
-.agenda-cfg-head-txt span { font-size: 11.5px; line-height: 1.4; color: #64748b; }
 .agenda-cfg-add {
   display: inline-flex; align-items: center; justify-content: center;
   width: 38px; height: 38px; border: none; border-radius: 11px;
   background: var(--ads-primary, #0066ff); color: #fff; cursor: pointer; flex-shrink: 0;
 }
-.agenda-cfg-loading { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #64748b; padding: 10px 2px; }
-
-.agenda-cfg-empty {
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 20px 14px; border-radius: 12px;
-  border: 1px dashed rgba(0, 102, 255, 0.4);
-  background: var(--ads-primary-light, #EAF2FF);
-  color: #64748b; font-size: 12px; line-height: 1.45; text-align: center; cursor: pointer;
-}
-.agenda-cfg-empty > svg { color: var(--ads-primary, #0066ff); }
-.agenda-cfg-empty-cta { display: inline-flex; align-items: center; gap: 5px; color: var(--ads-primary, #0066ff); font-weight: 800; }
-
-.agenda-cfg-list { display: flex; flex-direction: column; gap: 8px; }
 .agenda-cfg-row {
   display: flex; align-items: center; gap: 10px;
   padding: 11px 12px; border: 1px solid var(--ads-border, #D9E0E7); border-radius: 12px; background: #F7F9FB;
@@ -2868,7 +2707,6 @@
   padding: 2px 7px; border-radius: 999px; background: #ecfdf5; color: #059669;
 }
 .agenda-cfg-row-summary { font-size: 11.5px; color: #64748b; line-height: 1.35; }
-.agenda-cfg-row-slots { font-size: 11px; font-weight: 800; color: #059669; }
 .agenda-cfg-icon {
   display: inline-flex; align-items: center; justify-content: center;
   width: 36px; height: 36px; border: none; border-radius: 10px;
@@ -2952,14 +2790,6 @@
 .mgmt-table-msg .ads-mgmt-state { border: none; box-shadow: none; border-radius: 0; padding: 46px 24px; }
 .ads-mgmt-empty-art { display: inline-flex; align-items: center; justify-content: center; width: 58px; height: 58px; border-radius: 16px; background: #eef2ff; color: #6366f1; }
 .mgmt-table-msg .ads-mgmt-state strong { font-size: 15px; font-weight: 800; color: #0f172a; }
-
-@media (max-width: 1080px) {
-  .ads-mgmt-tiles { grid-template-columns: repeat(2, 1fr); }
-}
-@media (max-width: 560px) {
-  .ads-mgmt-tiles { grid-template-columns: 1fr; }
-  .acc-pill-pop { right: auto; left: 0; }
-}
 
 /* ============================================================
    HISTORIAL DE CITAS — modal consolidado (pedidas + recibidas)
@@ -4824,31 +4654,6 @@
    como el sello queda en la mitad derecha de la fila, se salia de la pantalla y tapaba los
    accesos de abajo. Aqui el panel se ancla a la fila de acciones completa: se abre justo
    debajo y del mismo ancho, sin cortarse ni salirse de la pantalla. Solo celular. */
-@media (max-width: 768px) {
-  .ads-mgmt-actions-row { position: relative; }
-  .ads-mgmt-actions-row .acc-pill-wrap { position: static; }
-  .ads-mgmt-actions-row .acc-pill { width: 100%; justify-content: center; min-height: 44px; }
-  .ads-mgmt-actions-row .acc-pill > svg:last-child { margin-left: auto; }
-  .ads-mgmt-actions-row .acc-pill-txt strong { font-size: 13px; }
-  .ads-mgmt-actions-row .acc-pill-txt em { font-size: 11px; }
-  .ads-mgmt-actions-row .acc-pill-pop {
-    top: calc(100% + 8px);
-    left: 0;
-    right: 0;
-    width: auto;
-    max-width: none;
-    padding: 14px;
-    gap: 12px;
-    border-radius: 16px;
-    box-shadow: 0 22px 50px -18px rgba(15, 23, 42, .4);
-  }
-  .ads-mgmt-actions-row .acc-pill-rows { gap: 11px; padding: 12px; }
-  .ads-mgmt-actions-row .acc-pill-row > svg { flex-shrink: 0; margin-top: 2px; }
-  .ads-mgmt-actions-row .acc-pill-row span { font-size: 11px; }
-  .ads-mgmt-actions-row .acc-pill-row strong { font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
-  .ads-mgmt-actions-row .acc-pill-desc { font-size: 13px; }
-  .ads-mgmt-actions-row .acc-pill-cta { width: 100%; min-height: 44px; font-size: 13.5px; }
-}
 
 /* Tarjeta "Urgencias 24 horas" (rediseño del 4-oct): arriba del panel de filtros
    del Mural, como "Solo a cotizar" en repuestos, y junto a la categoria en el
@@ -5096,21 +4901,6 @@
 .workshop-hours-notice { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #a7f3d0; background: #ecfdf5; color: #047857; font-size: 12.5px; }
 
 /* "Proximos pasos" del taller recien acreditado. */
-.next-steps-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 14px; border: 1px solid #cfe0fb; background: #f5f9ff; }
-.next-steps-head { display: flex; gap: 10px; align-items: flex-start; color: #0052cc; }
-.next-steps-head strong { display: block; color: #0f172a; font-size: 14.5px; }
-.next-steps-head small { color: #64748b; font-size: 12.5px; }
-.next-steps-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #e2e8f0; background: #ffffff; text-align: left; cursor: pointer; font: inherit; }
-.next-steps-item:hover:not(.is-done) { border-color: #93c5fd; }
-.next-steps-item.is-done { background: #ecfdf5; border-color: #a7f3d0; cursor: default; }
-.next-steps-icon { flex: 0 0 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #eff6ff; color: #0066ff; }
-.next-steps-item.is-done .next-steps-icon { background: #ffffff; color: #059669; }
-.next-steps-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.next-steps-copy strong { font-size: 13.5px; color: #0f172a; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.next-steps-item.is-done .next-steps-copy strong { color: #047857; }
-.next-steps-copy small { font-size: 12.5px; color: #64748b; }
-.next-steps-optional { padding: 1px 8px; border-radius: 999px; background: #f1f5f9; color: #64748b; font-size: 11px; font-weight: 600; }
-.next-steps-action { flex-shrink: 0; display: inline-flex; align-items: center; gap: 2px; color: #0066ff; font-size: 12.5px; font-weight: 700; }
 .next-steps-warning { display: flex; gap: 8px; align-items: flex-start; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
 
 /* Mensaje de la cita con mensajes sin leer: el botón se ilumina y muestra cuántos son. */

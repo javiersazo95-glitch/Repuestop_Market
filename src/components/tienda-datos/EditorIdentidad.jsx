@@ -4,7 +4,7 @@ import { Camera, Lock, Store } from 'lucide-react';
 import { helpContactPath } from '../../routes/paths';
 
 /** Un dato verificado: se ve, pero se corrige con soporte. */
-function DatoFijo({ etiqueta, valor }) {
+export function DatoFijo({ etiqueta, valor }) {
   return (
     <>
       <div className="pt-campo">

@@ -2806,29 +2806,6 @@ export async function submitAutomotiveServiceAccreditationApi(data, files) {
 }
 
 /**
- * Cambia solo el logo de la empresa, sin reabrir el expediente. Recibe la URL ya
- * subida (con `uploadAdImagesApi`). Espejo de `/me/telefono`.
- */
-export async function updateAutomotiveServiceLogoApi(logoUrl) {
-  return fetchApi('/automotive-services/me/logo', {
-    method: 'PATCH',
-    body: JSON.stringify({ logoUrl: logoUrl || null }),
-  });
-}
-
-/**
- * Cambia solo el telefono publicado del servicio acreditado, sin reabrir el expediente. La app
- * ya lo permitia (automotive-service-accreditation.tsx); en la web, una vez aprobado, el
- * telefono quedaba fijo.
- */
-export async function updateAutomotiveServicePhoneApi(telefono) {
-  return fetchApi('/automotive-services/me/telefono', {
-    method: 'PATCH',
-    body: JSON.stringify({ telefono }),
-  });
-}
-
-/**
  * Cambia la atención 24/7 / urgencias y, si viene `horario`, el "Horario principal" del
  * taller sin reabrir el expediente. Misma vía que la app (`PATCH /me/horario`).
  */
@@ -2839,19 +2816,6 @@ export async function updateAutomotiveServiceHoursApi(payload) {
   });
 }
 
-/**
- * Pasos que le quedan al taller aprobado: registrar su agenda y completar su perfil
- * (`ServicioAutomotrizDTOs.Onboarding`). `null` si falla: el banner simplemente no se muestra.
- */
-export async function getAutomotiveServiceOnboardingApi({ signal } = {}) {
-  try {
-    return await fetchApi('/automotive-services/me/onboarding', { method: 'GET', signal });
-  } catch (err) {
-    if (err?.name === 'AbortError') throw err;
-    return null;
-  }
-}
-
 // -------------------------------------------------------------
 // AGENDAS CON NOMBRE (sincronizadas web + móvil, `/api/v1/agenda-configs`)
 // -------------------------------------------------------------
@@ -2859,23 +2823,6 @@ export async function getAutomotiveServiceOnboardingApi({ signal } = {}) {
 /** Lista las agendas con nombre de la cuenta autenticada. */
 export async function fetchAgendaConfigsApi({ signal } = {}) {
   return fetchApi('/agenda-configs', { method: 'GET', signal });
-}
-
-/**
- * Crea o actualiza una agenda (upsert por `id` del cliente). `config` es el shape
- * de `AgendaConfig` que usa la UI: { id, name, startDay, endDay, closedDays,
- * sameHoursEveryDay, defaultHours, customHours, breakEnabled, breakHours, slotMinutes }.
- */
-export async function upsertAgendaConfigApi(config) {
-  const { id, ...rest } = config || {};
-  return fetchApi(`/agenda-configs/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    body: JSON.stringify(rest),
-  });
-}
-
-export async function deleteAgendaConfigApi(id) {
-  return fetchApi(`/agenda-configs/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
 
 /**

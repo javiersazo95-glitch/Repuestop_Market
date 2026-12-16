@@ -7,7 +7,7 @@ import './ads-wall.css';
 
 /**
  * «Citas del taller»: las citas vigentes (pestaña Citas) y el Historial de citas, con buscador, filtro avanzado y orden.
- * Se cruza con Mi taller › Clientes: el historial se puede filtrar por un cliente (`?vista=historial&cliente=KEY`, desde
+ * Se cruza con «Mis clientes»: el historial se puede filtrar por un cliente (`?vista=historial&cliente=KEY`, desde
  * la flecha del cliente) y cada cita lleva «Ver perfil» hacia ese cliente. Equivale a `mobile/app/workshop-appointments.tsx`.
  */
 export default function WorkshopAppointmentsSection() {
@@ -35,7 +35,7 @@ export default function WorkshopAppointmentsSection() {
         focusAppointmentId={focusAppointmentId}
         clientKey={clientKey}
         onClearClient={() => setClientKey(null)}
-        onOpenClient={(appointment) => navigate(`${profilePath('mi_taller')}?tab=clientes&cliente=${encodeURIComponent(appointmentClientKey(appointment))}`)}
+        onOpenClient={(appointment) => navigate(`${profilePath('clientes_taller')}?cliente=${encodeURIComponent(appointmentClientKey(appointment))}`)}
       />
     </div>
   );

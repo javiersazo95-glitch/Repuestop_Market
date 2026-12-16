@@ -5,7 +5,7 @@ import { formatCLP } from '../../utils/partAssistant';
 import { desplazamiento } from '../../utils/estudioTienda';
 import { bannerPromocion, porcentajeRebaja } from '../../utils/promociones';
 
-function Zona({ id, abierta, nombre, className = '', onAbrir, children }) {
+export function Zona({ id, abierta, nombre, className = '', onAbrir, children }) {
   return (
     <div className={`tv-zona ${className} ${abierta === id ? 'is-activa' : ''}`} data-zona={id}>
       {children}
@@ -14,7 +14,7 @@ function Zona({ id, abierta, nombre, className = '', onAbrir, children }) {
   );
 }
 
-const Vacio = ({ children }) => <p className="tv-vacio">{children}</p>;
+export const Vacio = ({ children }) => <p className="tv-vacio">{children}</p>;
 
 /**
  * El perfil público en miniatura, con lo que se está editando (no lo publicado). Es una versión simplificada: tocar una

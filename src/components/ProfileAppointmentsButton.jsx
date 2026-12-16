@@ -10,7 +10,7 @@ import { profilePath } from '../routes/paths';
  * vigentes (`GET /agendamientos/resumen`: ni pasadas ni canceladas). Si hay
  * solicitudes por responder, el contador las muestra a ellas y en ámbar.
  *
- * 30-oct: las citas viven en una sola página por perfil («Mis citas» del comprador, «Mi taller > Citas» del
+ * 30-oct: las citas viven en una sola página por perfil («Mis citas» del comprador, «Citas del taller» del
  * taller); este botón lleva a ella en vez de abrir una ventana con el mismo contenido. Las notificaciones de
  * cita también aterrizan ahí (`?citas=recibidas|pedidas&cita=ID`).
  */

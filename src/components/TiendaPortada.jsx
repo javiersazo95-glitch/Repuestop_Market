@@ -2,10 +2,11 @@ import React from 'react';
 import { BadgeCheck, Calendar, ReceiptText, ShieldCheck, ShoppingBag, Star, Truck } from 'lucide-react';
 import { resumenDespacho } from '../utils/despachoTienda';
 import { formatRating } from '../services/reviews';
+import { PerfilCifras } from './PerfilPublico';
 import '../styles/tienda-perfil.css';
 
-/** La portada: a la izquierda el nombre sobre azul y a la derecha la imagen de la tienda, entera y sin texto encima. */
-export function TiendaPortada({ nombre, verificada, imagen, especialidad, children }) {
+/** La portada de una tienda o un taller: a la izquierda el nombre sobre azul y a la derecha su imagen, entera y sin texto encima. */
+export function TiendaPortada({ nombre, verificada, imagen, especialidad, rubro = 'Repuestos Automotrices', children }) {
   return (
     <div className="tp-portada">
       <img className="tp-portada-foto" src={imagen} alt="" />
@@ -15,7 +16,7 @@ export function TiendaPortada({ nombre, verificada, imagen, especialidad, childr
         {/* El nombre ya va en el <h1> de abajo: aqui es parte del diseño. */}
         <div aria-hidden="true">
           <strong className={nombre.length > 24 ? 'is-largo' : ''}>{nombre} {verificada && <BadgeCheck size={30} />}</strong>
-          <span>Repuestos Automotrices</span>
+          <span>{rubro}</span>
           <i />
           {especialidad && <p>{especialidad}</p>}
         </div>
@@ -24,15 +25,15 @@ export function TiendaPortada({ nombre, verificada, imagen, especialidad, childr
   );
 }
 
-/** Logo, nombre, nota y los botones (que llegan como hijos). */
-export function TiendaIdentidad({ logo, nombre, verificada, rating, opiniones, onOpiniones, children }) {
+/** Logo, nombre, nota y los botones (que llegan como hijos). `detalle`: una línea más bajo la nota. */
+export function TiendaIdentidad({ logo, nombre, verificada, rating, opiniones, onOpiniones, lema, detalle, children }) {
   return (
     <div className="container tp-identidad">
       {logo}
       <div className="tp-identidad-texto">
-        <h1>{nombre} {verificada && <BadgeCheck size={22} aria-label="Tienda verificada" />}</h1>
-        <p>{verificada ? 'Tienda verificada en RepuesTop' : 'Casa de repuestos en RepuesTop'}</p>
-        <button type="button" onClick={onOpiniones} title="Ver opiniones de compradores">
+        <h1>{nombre} {verificada && <BadgeCheck size={22} aria-label="Verificado por RepuesTop" />}</h1>
+        <p>{lema || (verificada ? 'Tienda verificada en RepuesTop' : 'Casa de repuestos en RepuesTop')}</p>
+        <button type="button" onClick={onOpiniones} title="Ver las opiniones">
           {opiniones > 0 ? (
             <>
               <span className="tp-estrellas" aria-label={`${formatRating(rating)} de 5 estrellas`}>
@@ -43,6 +44,7 @@ export function TiendaIdentidad({ logo, nombre, verificada, rating, opiniones, o
             </>
           ) : <span>Aún sin opiniones</span>}
         </button>
+        {detalle}
       </div>
       <div className="tp-acciones">{children}</div>
     </div>
@@ -52,27 +54,16 @@ export function TiendaIdentidad({ logo, nombre, verificada, rating, opiniones, o
 /** La franja de datos. Solo cifras reales: sin ventas todavía va el año de inicio y, sin ninguno de los dos, ese espacio no aparece. */
 export function TiendaCifras({ productos, ventas, rating, opiniones, anioInicio, metodosEnvio }) {
   const despacho = resumenDespacho(metodosEnvio);
-  const cifras = [
-    [ShoppingBag, productos.toLocaleString('es-CL'), productos === 1 ? 'Producto en tienda' : 'Productos en tienda'],
-    ventas > 0
-      ? [ReceiptText, ventas.toLocaleString('es-CL'), ventas === 1 ? 'Venta realizada' : 'Ventas realizadas']
-      : anioInicio && [Calendar, `Desde ${anioInicio}`, 'En el rubro'],
-    opiniones > 0 ? [Star, `${formatRating(rating)}/5`, 'Calificación de clientes'] : [Star, 'Sin opiniones', 'Sé el primero en opinar'],
-    [Truck, despacho.titulo, despacho.detalle],
-    [ShieldCheck, 'Compra protegida', 'Garantía y respaldo'],
-  ].filter(Boolean);
-
   return (
-    <div className="container">
-      <ul className="tp-cifras">
-        {cifras.map(([Icono, titulo, detalle]) => (
-          <li key={detalle}>
-            <Icono size={32} strokeWidth={1.7} aria-hidden="true" />
-            <span><strong>{titulo}</strong>{detalle}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <PerfilCifras cifras={[
+      [ShoppingBag, productos.toLocaleString('es-CL'), productos === 1 ? 'Producto en tienda' : 'Productos en tienda'],
+      ventas > 0
+        ? [ReceiptText, ventas.toLocaleString('es-CL'), ventas === 1 ? 'Venta realizada' : 'Ventas realizadas']
+        : anioInicio && [Calendar, `Desde ${anioInicio}`, 'En el rubro'],
+      opiniones > 0 ? [Star, `${formatRating(rating)}/5`, 'Calificación de clientes'] : [Star, 'Sin opiniones', 'Sé el primero en opinar'],
+      [Truck, despacho.titulo, despacho.detalle],
+      [ShieldCheck, 'Compra protegida', 'Garantía y respaldo'],
+    ]} />
   );
 }
 

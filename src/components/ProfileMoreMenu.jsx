@@ -100,10 +100,10 @@ const MENUS = {
       t('Mis preguntas', MessageSquare, COLORS.questions, { tab: 'mis_preguntas' }),
       t('Chats con vendedor', MessagesSquare, COLORS.questions, { tab: 'chats_vendedor' }),
       // Mi taller lleva el icono de taller (llave), distinto del de «Casas de repuestos» (tienda).
-      t('Mi taller', Wrench, COLORS.stores, { tab: 'mi_taller' }),
-      t('Personalizar mi taller', Store, COLORS.person, { tab: 'taller_personalizar' }),
+      t('Mi taller: datos y diseño', Wrench, COLORS.stores, { tab: 'mi_taller' }),
       t('Mi plan', CreditCard, COLORS.quotes, { tab: 'diagnostico' }),
       t('Citas del taller', Calendar, COLORS.calendar, { tab: 'citas_taller' }),
+      t('Mis clientes', Users, COLORS.person, { tab: 'clientes_taller' }),
       t('Invitar compradores', QrCode, COLORS.search, { tab: 'invitar_compradores' }),
       t('Favoritos', Heart, COLORS.heart, { tab: 'favoritos' }),
     ]],

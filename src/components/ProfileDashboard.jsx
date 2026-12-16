@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  Palette,
+  Palette, Users,
   ArrowLeft, LayoutGrid, Package, Heart, UserCog, Store, ShoppingBag,
   MessageSquare, LogOut, Star, TrendingUp, Truck, Check, Save, X,
   Clock, ShieldCheck, PackageCheck, Loader2, Inbox, Search,
@@ -27,7 +27,6 @@ import ActivacionTiendaAviso from './ActivacionTiendaAviso';
 import { tieneMiPlan } from '../utils/activacionTienda';
 import { getGuiaInicioTiendaApi } from '../services/api';
 import MiTiendaPersonalizar from './MiTiendaPersonalizar';
-import MiTallerPersonalizar from './talleres/MiTallerPersonalizar';
 import { getActivacionTiendaApi } from '../services/api';
 import '../styles/assistant.css';
 import '../styles/assistant-visibility.css';
@@ -90,13 +89,13 @@ import NewCatalogProductModal from './NewCatalogProductModal';
 import SellerProductQuestionsPanel from './SellerProductQuestionsPanel';
 import SellerWithdrawalsPanel, { isCompleteBankAccount } from './SellerWithdrawalsPanel';
 import MiTallerSection from './talleres/MiTallerSection';
+import WorkshopClientsSection from './talleres/WorkshopClientsSection';
 import { DEFAULT_STORE_COVER } from '../services/adapters';
 import WorkshopAppointmentsSection from './talleres/WorkshopAppointmentsSection';
 import WorkshopReferralsPanel from './workshop/WorkshopReferralsPanel';
 import ProfileFavoritesPanel from './ProfileFavoritesPanel';
 import FaultsList from './faults/FaultsList';
 import AutomotiveServiceAccreditation from './AutomotiveServiceAccreditation';
-import ProfileWorkshopServicesPanel from './workshop/ProfileWorkshopServicesPanel';
 import ProfileServicioTallerPanel from './workshop/ProfileServicioTallerPanel';
 import WorkshopBookingStatus from './workshop/WorkshopBookingStatus';
 import PlanTallerAviso from './workshop/PlanTallerAviso';
@@ -104,6 +103,7 @@ import WorkshopActiveAppointments from './workshop/WorkshopActiveAppointments';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES, productPath, storePath } from '../routes/paths';
+import { seccionTallerPath } from '../utils/estudioTaller';
 import { orderDisplayCode } from '../data/orderIdentity';
 import { deliveryTermsLabel, isConversationPaused, quoteChargeBase, quoteShippingCost } from '../utils/quoteFlow';
 import { founderDaysLeft, founderShortLabel } from '../utils/founderBenefit';
@@ -211,7 +211,7 @@ const SELLER_SIDEBAR_GROUPS = [
 // Subpantallas de la cuenta que también tienen el comprador y el taller.
 const ACCOUNT_SUBSCREENS = ['mis_direcciones', 'notificaciones', 'cambiar_clave'];
 
-const SELLER_REMOVED_TABS = ['compras', 'mis_cotizaciones', 'mis_preguntas', 'chats_vendedor', 'mi_taller', 'citas_taller', 'taller_personalizar'];
+const SELLER_REMOVED_TABS = ['compras', 'mis_cotizaciones', 'mis_preguntas', 'chats_vendedor', 'mi_taller', 'citas_taller'];
 
 // Cuenta suspendida (pruebas en dev, 2026-10-09): la tienda solo atiende lo ya vendido (sus
 // pedidos, sus chats con compradores y sus retiros) y el comprador solo sigue lo que ya pago (sus
@@ -230,7 +230,6 @@ const SELLER_BLOCKED_HIDDEN_TABS = [
   'tienda_marcas',
   'notificaciones',
   'mi_taller',
-  'taller_personalizar',
   'citas_taller',
   // Una cuenta suspendida no deja feedback (pruebas en dev, 2026-10-09).
   'feedback',
@@ -245,7 +244,6 @@ const BUYER_BLOCKED_HIDDEN_TABS = [
   'favoritos',
   'datos',
   'mi_taller',
-  'taller_personalizar',
   'consultas',
   'feedback',
 ];
@@ -302,11 +300,11 @@ const WORKSHOP_SIDEBAR_GROUPS = [
     flag: 'market.perfil.taller.mi-taller',
     items: [
       { id: 'mural_fallas', label: 'Fallas automotrices', icon: EngineIcon, href: ROUTES.faults },
-      { id: 'mi_taller', label: 'Mi taller', icon: Wrench },
-      { id: 'taller_personalizar', label: 'Personalizar mi taller', icon: Palette },
+      { id: 'mi_taller', label: 'Mi taller: datos y diseño', icon: Wrench },
       // Como en la app: solo con el plan de talleres encendido.
       { id: 'diagnostico', label: 'Mi plan', icon: CreditCard, soloPlanTaller: true },
       { id: 'citas_taller', label: 'Citas del taller', icon: CalendarClock },
+      { id: 'clientes_taller', label: 'Mis clientes', icon: Users },
       { id: 'invitar_compradores', label: 'Invitar compradores', icon: QrCode }
     ]
   },
@@ -320,13 +318,6 @@ const WORKSHOP_SIDEBAR_GROUPS = [
       { id: 'mis_preguntas', label: 'Mis preguntas', icon: MessageCircleQuestion },
       { id: 'chats_vendedor', label: 'Chats con vendedor', icon: MessageSquare },
       { id: 'favoritos', label: 'Favoritos', icon: Heart }
-    ]
-  },
-  {
-    title: 'MI CUENTA',
-    flag: 'market.perfil.taller.mi-cuenta',
-    items: [
-      { id: 'datos', label: 'Mis datos y perfil', icon: UserCog }
     ]
   },
   {
@@ -615,6 +606,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // Datos del perfil y rol
   const isSeller = role === 'SELLER';
   const isWorkshop = role === 'WORKSHOP';
+  // El comprador tiene «Mis datos y perfil»; el taller, la sección que corresponda de su vista única.
+  const abrirDatos = useCallback((seccion) => (isWorkshop ? navigate(seccionTallerPath(seccion)) : setActiveTab('datos')), [isWorkshop, navigate, setActiveTab]);
   // Declarado antes de la consulta de acreditacion, que lo usa: despues rompia todo el perfil
   // ("Cannot access ... before initialization").
   const effectiveUserId = user?.userId || user?.buyerId || user?.compradorId || user?.id;
@@ -867,7 +860,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // Publicar avisos, acreditar el taller y su agenda son del perfil Taller: un enlace guardado a
   // `/perfil/fallas_taller` (o a las pestañas del taller) de otra cuenta vuelve al resumen.
   useEffect(() => {
-    const soloTaller = ['fallas_taller', 'servicios_taller', 'diagnostico', 'invitar_compradores', 'taller_personalizar'].includes(activeTab);
+    const soloTaller = ['fallas_taller', 'diagnostico', 'invitar_compradores', 'clientes_taller'].includes(activeTab);
     const soloComprador = activeTab === 'mis_fallas';
     // «Citas del taller» es de la cuenta Taller (y de una tienda con taller): el comprador solo tiene «Mis citas».
     const citasDeTaller = activeTab === 'citas_taller' && !isWorkshop;
@@ -1361,19 +1354,19 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
           id: 'contacto',
           label: 'Completar nombre y teléfono',
           completed: Boolean((user?.userName || user?.nombre) && (user?.phone || user?.telefono)),
-          action: () => setActiveTab('datos')
+          action: () => abrirDatos('contacto')
         },
         {
           id: 'rut',
           label: 'Registrar tu RUT',
           completed: Boolean(user?.taxId),
-          action: () => setActiveTab('datos')
+          action: () => abrirDatos('compras')
         },
         {
           id: 'direccion',
           label: 'Agregar una dirección de envío',
           completed: Boolean(user?.address),
-          action: () => setActiveTab('datos')
+          action: () => abrirDatos('compras')
         },
         {
           id: 'compra',
@@ -1507,7 +1500,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         planTallerActivo
           ? { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Plan del taller', description: 'Buscador y citas', onClick: () => setActiveTab('diagnostico') }
           : { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Servicio de agendamiento', description: 'Citas en línea', onClick: () => setActiveTab('diagnostico') },
-        { id: 'mi_taller', tone: 'sky', icon: Wrench, title: 'Mi taller', description: 'Servicios y horario', onClick: () => setActiveTab('mi_taller') },
+        { id: 'mi_taller', tone: 'sky', icon: Wrench, title: 'Mi taller', description: 'Datos y diseño', onClick: () => setActiveTab('mi_taller') },
         { id: 'subastas', tone: 'blue', icon: PackageSearch, title: 'Encargar repuesto', description: 'Recibe ofertas', onClick: () => setActiveTab('subastas') },
         { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Respuestas de tiendas', onClick: () => setActiveTab('cotizaciones') },
         { id: 'soporte', tone: 'blue', icon: Headphones, title: 'Centro de ayuda', description: 'Dudas y reportes', onClick: () => navigate(ROUTES.support) },
@@ -1632,7 +1625,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
           {/* Solo movil: titulo de la seccion con el tipo de cuenta debajo, y acceso directo al
               inicio (la flecha de atras se queda dentro de la intranet; este boton si sale). */}
           <span className="profile-mobile-heading">
-            <span className="profile-mobile-title" aria-live="polite">{mobileSectionTitle}</span>
+            <span className="profile-mobile-title" aria-live="polite">{/* «Mi taller: datos y diseño» no cabe: basta lo primero. */ mobileSectionTitle.split(':')[0]}</span>
             <span className={`profile-mobile-role ${isSeller ? 'is-seller' : 'is-buyer'}`}>
               {isSeller ? <Store size={11} /> : isWorkshop ? <Wrench size={11} /> : <ShoppingBag size={11} />}
               <span>{isSeller ? 'Cuenta vendedor' : isWorkshop ? 'Cuenta taller' : 'Cuenta comprador'}</span>
@@ -1822,7 +1815,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                       <span>Cotizaciones respondidas</span>
                     </button>
                   </div>
-                  <button type="button" className="hero-delivery-line" onClick={() => setActiveTab('datos')}>
+                  <button type="button" className="hero-delivery-line" onClick={() => abrirDatos('compras')}>
                     <MapPin size={13} />
                     <span>{deliveryComuna ? `Entregas en ${deliveryComuna}` : 'Agrega tu dirección de entrega'}</span>
                     <em>{deliveryComuna ? 'Editar' : 'Completar'}</em>
@@ -2142,13 +2135,12 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   }}
                 />
               )}
-              {activeTab === 'mi_taller' && <MiTallerSection />}
-              {activeTab === 'taller_personalizar' && isWorkshop && <MiTallerPersonalizar />}
+              {activeTab === 'mi_taller' && <MiTallerSection onIr={setActiveTab} onCambiarLogo={() => handleOpenMediaModal('avatar')} />}
+              {activeTab === 'clientes_taller' && isWorkshop && <WorkshopClientsSection />}
               {activeTab === 'citas_taller' && (isWorkshop || isSeller) && <WorkshopAppointmentsSection />}
               {activeTab === 'invitar_compradores' && isWorkshop && <WorkshopReferralsPanel />}
               {(activeTab === 'mis_fallas' || activeTab === 'fallas_taller') && <FaultsList heading={false} />}
-              {activeTab === 'servicios_taller' && isWorkshop && <div className="profile-panel"><ProfileWorkshopServicesPanel onBack={() => setActiveTab('mi_taller')} /></div>}
-              {activeTab === 'diagnostico' && isWorkshop && <ProfileServicioTallerPanel onOpenAds={() => setActiveTab('mi_taller')} />}
+              {activeTab === 'diagnostico' && isWorkshop && <ProfileServicioTallerPanel onOpenAds={() => abrirDatos('horario')} />}
 
               {activeTab === 'retiros' && isSeller && (
                 <SellerWithdrawalsPanel sellerId={user?.sellerId} sellerEmail={user?.email} />
@@ -2194,11 +2186,10 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   />
                 )
               )}
-              {/* Celular + comprador o taller: «Mis datos y perfil» de la app (`profile-edit.tsx`). */}
+              {/* Celular + comprador: «Mis datos y perfil» de la app (`profile-edit.tsx`). */}
               {isMobileView && !isSeller && activeTab === 'datos' && (
                 <BuyerProfileMobile
                   user={user}
-                  isWorkshop={isWorkshop}
                   onOpenMediaModal={() => handleOpenMediaModal('avatar')}
                   onOpenTab={setActiveTab}
                   onCloseAccount={() => setShowDeleteAccountModal(true)}
@@ -2291,7 +2282,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
               onTab={setActiveTab}
               onTo={(path) => navigate(path)}
               onFeedback={openFeedback}
-              onProfile={() => setActiveTab(isSeller ? 'tienda_datos' : 'datos')}
+              onProfile={() => (isSeller ? setActiveTab('tienda_datos') : abrirDatos('cuenta'))}
               onDeleteAccount={() => setShowDeleteAccountModal(true)}
               onLogout={handleLogout}
               onClose={() => setProfileNavOpen(false)}

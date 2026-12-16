@@ -374,7 +374,7 @@
   }
   .mobile-sticky-bar__btn:active { transform: scale(.98); }
   .mobile-sticky-bar__btn.is-secondary { width: 48px; padding: 0; color: #0754c9; background: #eef4ff; border: 1px solid #bcd3fb; box-shadow: none; }
-  .mobile-sticky-bar__btn.is-whatsapp { background: #16a34a; box-shadow: 0 6px 14px rgba(22, 163, 74, .24); }
+  .mobile-sticky-bar__btn.is-whatsapp { color: #fff; background: #15803d; border-color: #15803d; box-shadow: 0 6px 14px rgba(22, 163, 74, .24); }
   .mobile-sticky-bar__btn:disabled { color: #fff; background: #cbd5e1; box-shadow: none; cursor: not-allowed; }
   .mobile-sticky-bar__btn.is-secondary:disabled { color: #94a3b8; background: #f1f5f9; border-color: #e2e8f0; }
   /* Telefonos angostos: botones mas compactos para que el precio se lea entero. */
@@ -395,13 +395,6 @@
   .product-marketplace-questions-head p { margin-left: 0; font-size: 12px; }
   .product-marketplace-questions label,
   .product-marketplace-questions form button { min-height: 46px; }
-
-  /* -------------------------------------------------------------------------
-     13. DETALLE DEL ANUNCIO
-     ------------------------------------------------------------------------- */
-  :root .ad-detail-nav { width: 44px; height: 44px; }
-  :root .ad-detail-btn { min-height: 48px; }
-  :root .ad-detail-breadcrumb a { min-height: 32px; display: inline-flex; align-items: center; }
 
   /* -------------------------------------------------------------------------
      14. CARRITO, CHECKOUT Y COMPRA EXITOSA
@@ -675,10 +668,7 @@
      18. TIENDA PUBLICA: acciones de 40px
      ------------------------------------------------------------------------- */
   .btn-back-stores,
-  .btn-edit-store-profile,
-  .btn-follow-store,
-  .btn-share-store,
-  .btn-report-store { min-height: 40px !important; }
+  .btn-edit-store-profile { min-height: 40px !important; }
   .store-share-menu button { min-height: 44px; }
   .store-header-banner .meta-item { font-size: 12px !important; }
 
@@ -892,9 +882,6 @@
   /* about.css usa !important en la etiqueta de los planes. */
   :root .rt-about .rt-pricing__tag { font-size: 11px !important; }
   :root .rt-about-header__logo { min-height: 44px; }
-  :root .ad-detail-mapslink { min-height: 40px; display: inline-flex; align-items: center; }
-  :root .ad-detail-facts dd span,
-  :root .ad-detail-facts span,
   :root .ad-card-specialist-row span { font-size: 11px; }
   :root .ad-detail-trust span { font-size: 11px; }
   :root .ads-wall-page .ad-meta-item { min-height: 32px; }
@@ -1490,43 +1477,10 @@
     min-width: 60px !important;
     border-radius: 14px !important;
   }
-  .store-public-profile-wrapper .store-title-badge-row,
   .store-public-profile-wrapper .store-description-text,
   .store-public-profile-wrapper .store-subtitle-meta { grid-column: 2 !important; margin: 0 !important; min-width: 0 !important; }
-  .store-public-profile-wrapper .store-title-badge-row h1 { font-size: 18px !important; text-shadow: 0 1px 8px rgba(0, 0, 0, .45) !important; }
   .store-public-profile-wrapper .store-description-text,
   .store-public-profile-wrapper .store-subtitle-meta { text-shadow: 0 1px 6px rgba(0, 0, 0, .5) !important; }
-
-  .store-public-profile-wrapper .store-action-buttons {
-    grid-column: 1 / -1 !important;
-    display: grid !important;
-    /* "Guardar tienda" un poco mas ancha; Compartir y Reportar (solo con sesion) iguales. */
-    grid-template-columns: minmax(0, 1.3fr) !important;
-    grid-auto-flow: column !important;
-    grid-auto-columns: minmax(0, 1fr) !important;
-    gap: 8px !important;
-    margin-top: 12px !important;
-  }
-  .store-public-profile-wrapper .store-action-buttons > * { min-width: 0 !important; width: 100% !important; }
-  .store-public-profile-wrapper .store-share-wrap .btn-share-store { width: 100% !important; }
-  .store-public-profile-wrapper .btn-follow-store,
-  .store-public-profile-wrapper .btn-share-store,
-  .store-public-profile-wrapper .btn-report-store {
-    height: 36px !important;
-    min-height: 36px !important;
-    padding: 0 8px !important;
-    justify-content: center !important;
-    gap: 5px !important;
-    border-radius: 10px !important;
-    font-size: 12px !important;
-    white-space: nowrap !important;
-  }
-  .store-public-profile-wrapper .btn-follow-store span,
-  .store-public-profile-wrapper .btn-share-store span,
-  .store-public-profile-wrapper .btn-report-store span { overflow: hidden; text-overflow: ellipsis; }
-  .store-public-profile-wrapper .btn-follow-store svg,
-  .store-public-profile-wrapper .btn-share-store svg,
-  .store-public-profile-wrapper .btn-report-store svg { flex: 0 0 auto; width: 14px !important; height: 14px !important; }
   .store-public-profile-wrapper .store-action-toast-banner { grid-column: 1 / -1 !important; justify-self: start; }
   .store-public-profile-wrapper .store-rating-card { padding: 9px 14px !important; border-radius: 12px !important; }
 }

@@ -17,7 +17,7 @@ function sanitizePhoneInput(rawValue) {
   return (hasLeadingPlus ? '+' : '') + digits;
 }
 
-/** «Mis Datos y Perfil» del comprador y del taller en escritorio. La tienda usa `MiTiendaPersonalizar`. */
+/** «Mis Datos y Perfil» del comprador en escritorio. La tienda usa `MiTiendaPersonalizar` y el taller, `MiTallerEstudio`. */
 export default function ProfileAccountDataPanel({ user }) {
   const { updateProfile } = useAuth();
 

@@ -8,7 +8,8 @@ import ReviewStars from './reviews/ReviewStars';
 import '../styles/reviews.css';
 import '../styles/tienda-perfil.css';
 
-function Dato({ Icono, titulo, children }) {
+/** Una fila de la columna de datos. */
+export function Dato({ Icono, titulo, children }) {
   return (
     <section className="tp-dato">
       <Icono size={26} strokeWidth={1.8} aria-hidden="true" />
@@ -25,19 +26,19 @@ const porcentaje = (cantidad, total) => {
   return valor > 0 && valor < 1 ? '<1 %' : `${Math.round(valor)} %`;
 };
 
-/** La nota de la tienda y cuantas opiniones hay de cada una. */
-function Calificacion({ storeId, onOpiniones }) {
+/** La nota y cuantas opiniones hay de cada una. `kind`: 'store' o 'workshop'. */
+export function Calificacion({ kind = 'store', id, titulo = 'Calificación de la tienda', vacio = 'Las escriben los compradores al recibir su pedido.', onOpiniones }) {
   const { data = EMPTY_REVIEWS } = useQuery({
-    queryKey: qk.reviews('store', storeId, 1),
-    queryFn: ({ signal }) => getReviewsApi('store', storeId, { size: 1, signal }),
-    enabled: Boolean(storeId),
+    queryKey: qk.reviews(kind, id, 1),
+    queryFn: ({ signal }) => getReviewsApi(kind, id, { size: 1, signal }),
+    enabled: Boolean(id),
     staleTime: 60000,
   });
 
   return (
-    <section className="tp-tarjeta tp-calificacion" aria-label="Calificación de la tienda">
-      <h2><Star size={22} aria-hidden="true" /> Calificación de la tienda</h2>
-      {data.total === 0 ? <p>Aún no hay opiniones. Las escriben los compradores al recibir su pedido.</p> : (
+    <section className="tp-tarjeta tp-calificacion" aria-label={titulo}>
+      <h2><Star size={22} aria-hidden="true" /> {titulo}</h2>
+      {data.total === 0 ? <p>Aún no hay opiniones. {vacio}</p> : (
         <div>
           <button type="button" onClick={onOpiniones} title="Ver las opiniones">
             <ReviewStars value={data.average} size={18} />
@@ -111,7 +112,7 @@ export default function TiendaLateral({ tienda, sobre, vistas, patente, redes, r
         </Dato>
         {redes && <Dato Icono={Share2} titulo="Redes sociales">{redes}</Dato>}
       </div>
-      <Calificacion storeId={tienda.id} onOpiniones={() => vistas.abrir('opiniones')} />
+      <Calificacion id={tienda.id} onOpiniones={() => vistas.abrir('opiniones')} />
       {reportar}
     </aside>
   );
