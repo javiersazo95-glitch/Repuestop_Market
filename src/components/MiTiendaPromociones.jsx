@@ -2,11 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CalendarClock, Check, ChevronLeft, ChevronRight, Loader2, Package, Percent, Plus, Rocket, Sparkles, Tag, Trash2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  getDestacadosTiendaApi, getPromocionesPropiasApi, getPromocionesTiendaApi, guardarPromocionApi, quitarPromocionApi, resolveMediaUrl,
+  getDestacadosTiendaApi, getProductosPromocionApi, getPromocionesPropiasApi, getPromocionesTiendaApi, guardarPromocionApi, quitarPromocionApi, resolveMediaUrl,
 } from '../services/api';
 import { adaptProduct } from '../services/adapters';
 import { fechaLarga } from '../utils/activacionTienda';
-import { formatCLP } from '../utils/partAssistant';
 import {
   bannerPromocion, fechaEnDias, GRUPOS_PLANTILLA, grupoPlantilla, plantillasDeLaFecha, porcentajeRebaja, precioConRebaja, REBAJAS, textoTermino,
 } from '../utils/promociones';
@@ -130,7 +129,6 @@ function Formulario({ sellerId, panel, inicial, plantillaInicial, onBorrador, on
                 <div className="te-oferta-datos">
                   <small className="pt-etiqueta">{elegida?.etiqueta}</small>
                   <strong className="pt-nombre">{r.nombre}</strong>
-                  <s>{formatCLP(r.precio)}</s>
                   <PrecioOfertaCampo precio={r.precio} valor={r.oferta} etiqueta={`Precio con oferta de ${r.nombre}`}
                     onCambio={(oferta) => poner(r.id, oferta)} />
                 </div>
@@ -234,7 +232,8 @@ export default function MiTiendaPromociones({ sellerId, pedido, onPanel, onBorra
     // Cambian los precios publicados en toda la tienda.
     getPromocionesTiendaApi(sellerId, { fresco: true }).catch(() => undefined);
     getDestacadosTiendaApi(sellerId, { fresco: true }).catch(() => undefined);
-    ['tienda-promociones', 'tienda-promocion', 'tienda-destacados', 'tienda-mas-vendidos', 'tienda-recomendados']
+    respuesta.promociones.filter((p) => p.vigente).forEach((p) => getProductosPromocionApi(sellerId, p.id, { fresco: true }).catch(() => undefined));
+    ['tienda-promociones', 'tienda-promocion', 'tienda-destacados', 'tienda-recomendados']
       .forEach((clave) => queryClient.invalidateQueries({ queryKey: [clave] }));
   };
 

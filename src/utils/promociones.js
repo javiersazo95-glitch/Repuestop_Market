@@ -1,3 +1,5 @@
+import { fechaLarga } from './activacionTienda';
+
 /** La imagen de una plantilla de promoción: el backend manda el código y el archivo vive en public/promociones. */
 export function bannerPromocion(codigo) {
   return `/promociones/${encodeURIComponent(codigo)}.webp`;
@@ -79,6 +81,13 @@ export function plantillasDeLaFecha(hoy = fechaEnDias(0)) {
 export function diasRestantes(hasta) {
   return Math.round((new Date(`${hasta}T00:00`) - new Date(`${fechaEnDias(0)}T00:00`)) / 86400000);
 }
+
+/** El servidor manda el instante en que termina (las 00:00 del día siguiente): se muestra el último día incluido. */
+export const ultimoDia = (hasta) => fechaLarga(new Date(new Date(hasta).getTime() - 1000).toISOString());
+
+/** «Repuestos de temporada» si todas las promociones son de una temporada (verano, lluvias…); si no, «en promoción». */
+export const tituloPromociones = (plantillas) => (plantillas.length > 0 && plantillas.every((codigo) => grupoPlantilla(codigo) === 'temporada')
+  ? 'Repuestos de temporada' : 'Repuestos en promoción');
 
 export function textoTermino(hasta) {
   const dias = diasRestantes(hasta);

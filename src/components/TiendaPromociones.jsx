@@ -1,26 +1,15 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, Loader2, Star } from 'lucide-react';
-import { getDestacadosTiendaApi, getProductosPromocionApi, getPromocionesTiendaApi } from '../services/api';
+import { getDestacadosTiendaApi } from '../services/api';
 import { adaptProduct } from '../services/adapters';
-import { fechaLarga } from '../utils/activacionTienda';
-import { bannerPromocion } from '../utils/promociones';
+import { bannerPromocion, ultimoDia } from '../utils/promociones';
 import { useAgregarRepuesto } from '../hooks/useAgregarRepuesto';
+import { consultaPromocion, usePromocionesTienda } from '../hooks/usePromocionesTienda';
 import TiendaRepuesto from './TiendaRepuesto';
 import '../styles/tienda-perfil.css';
 
-/** El backend manda el instante en que termina (las 00:00 del día siguiente): se muestra el último día incluido. */
-const ultimoDia = (hasta) => fechaLarga(new Date(new Date(hasta).getTime() - 1000).toISOString());
 const cuantos = (n) => `${n} ${n === 1 ? 'repuesto' : 'repuestos'} en oferta`;
-
-function usePromocionesTienda(storeId) {
-  return useQuery({
-    queryKey: ['tienda-promociones', storeId],
-    queryFn: () => getPromocionesTiendaApi(storeId),
-    enabled: Boolean(storeId),
-    staleTime: 60 * 1000,
-  });
-}
 
 /** Los banners vigentes al pie de «Inicio». Sin promociones muestra lo que llega como hijo. */
 export function TiendaBanners({ storeId, onAbrir, children }) {
@@ -58,22 +47,14 @@ const Volver = ({ onVolver }) => (
   <button type="button" className="tp-enlace" onClick={onVolver}><ChevronLeft size={16} aria-hidden="true" /> Volver al inicio de la tienda</button>
 );
 
-/** Lo que se abre al tocar un banner: todos sus repuestos con la rebaja. */
-export function TiendaPromocion({ storeId, promocionId, onView, onVolver }) {
-  const promocion = usePromocionesTienda(storeId).data?.find((p) => String(p.id) === String(promocionId));
-  const consulta = useQuery({
-    queryKey: ['tienda-promocion', storeId, promocionId],
-    queryFn: () => getProductosPromocionApi(storeId, promocionId),
-    enabled: Boolean(storeId && promocionId),
-    staleTime: 60 * 1000,
-    // Quitada o terminada: no sirve insistir.
-    retry: (veces, error) => error?.status !== 404 && veces < 2,
-  });
+/** Todos los repuestos de una promoción, con su banner y la rebaja. */
+function Promocion({ storeId, promocionId, promocion, onView, onVolver }) {
+  const consulta = useQuery(consultaPromocion(storeId, promocionId));
   const terminada = consulta.error?.status === 404;
 
   return (
     <section className="tp-tarjeta tp-promocion">
-      <Volver onVolver={onVolver} />
+      {onVolver && <Volver onVolver={onVolver} />}
       {promocion && <img src={bannerPromocion(promocion.plantilla)} alt={promocion.nombre} width="869" height="160" />}
       <h2>{promocion?.etiqueta || 'Promoción'}</h2>
       {promocion && <p>{cuantos(promocion.productos)} hasta el {ultimoDia(promocion.hasta)}.</p>}
@@ -81,6 +62,25 @@ export function TiendaPromocion({ storeId, promocionId, onView, onVolver }) {
         : <Grilla consulta={consulta} onView={onView} vacio="Esta promoción ya terminó." />}
     </section>
   );
+}
+
+/** Lo que se abre al tocar un banner. Sin una promoción elegida («Ver todos») muestra todas, una bajo la otra. */
+export function TiendaPromocion({ storeId, promocionId, onView, onVolver }) {
+  const { data, isPending } = usePromocionesTienda(storeId);
+  if (promocionId) {
+    return <Promocion storeId={storeId} promocionId={promocionId} promocion={data?.find((p) => String(p.id) === String(promocionId))} onView={onView} onVolver={onVolver} />;
+  }
+  if (!data?.length) {
+    return (
+      <section className="tp-tarjeta tp-promocion">
+        <Volver onVolver={onVolver} />
+        <p className="tp-estado">{isPending ? <><Loader2 size={18} className="spin" /> Cargando…</> : 'La tienda no tiene promociones por ahora.'}</p>
+      </section>
+    );
+  }
+  return data.map((p, i) => (
+    <Promocion key={p.id} storeId={storeId} promocionId={p.id} promocion={p} onView={onView} onVolver={i === 0 ? onVolver : undefined} />
+  ));
 }
 
 /** Todos los repuestos que la tienda eligió destacar. */

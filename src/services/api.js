@@ -643,8 +643,8 @@ export async function getPromocionesTiendaApi(storeId, { fresco = false } = {}) 
   return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/promociones`, { method: 'GET', ...(fresco && { cache: 'reload' }) });
 }
 
-export async function getProductosPromocionApi(storeId, promocionId) {
-  return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/promociones/${encodeURIComponent(promocionId)}/productos`, { method: 'GET' });
+export async function getProductosPromocionApi(storeId, promocionId, { fresco = false } = {}) {
+  return fetchApi(`/tiendas/${encodeURIComponent(storeId)}/promociones/${encodeURIComponent(promocionId)}/productos`, { method: 'GET', ...(fresco && { cache: 'reload' }) });
 }
 
 export async function getStoreCoverTemplatesApi() {

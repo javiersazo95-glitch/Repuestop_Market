@@ -1,0 +1,67 @@
+/* Cartel con código QR para imprimir. Todo va en `cqw` (1 % del ancho de la hoja): la miniatura y la hoja son el mismo diseño. */
+.cq { container-type: inline-size; overflow: hidden; background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.cq-hoja { display: flex; flex-direction: column; height: 100%; color: #0b1736; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; line-height: 1.2; text-align: left; }
+.cq p, .cq h1, .cq h2, .cq ul { margin: 0; padding: 0; list-style: none; }
+
+/* La portada de la tienda, con el mismo corte diagonal de su perfil. */
+.cq-portada { position: relative; flex: 0 0 40cqw; overflow: hidden; background: #0b1736; color: #fff; }
+.cq-portada::before, .cq-portada::after { content: ''; position: absolute; inset: 0; z-index: 1; background: #0f5be8; clip-path: polygon(0 0, 66% 0, 51% 100%, 0 100%); }
+.cq-portada::after { background: linear-gradient(120deg, #0b1736, #123a86); clip-path: polygon(0 0, 63% 0, 48% 100%, 0 100%); }
+/* Algunas portadas traen franjas claras arriba y abajo: se acerca la foto para dejarlas fuera. */
+.cq-foto { position: absolute; top: -20%; right: 0; width: 54%; height: 140%; object-fit: cover; }
+.cq-portada > div { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; box-sizing: border-box; width: 53%; height: 100%; padding: 3cqw 2cqw 3cqw 6cqw; }
+.cq-portada div img { box-sizing: border-box; width: 11cqw; height: 11cqw; margin-bottom: 1.4cqw; padding: .8cqw; border-radius: 50%; background: #fff; object-fit: contain; }
+.cq-portada h1 { max-width: 100%; color: #fff; font-family: inherit; font-weight: 800; line-height: 1.06; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.cq-portada p { margin-top: 1.6cqw; padding-top: 1.4cqw; border-top: .6cqw solid #fdc500; font-size: 2.9cqw; font-weight: 600; }
+
+.cq-cuerpo { display: grid; flex: 1; grid-template-columns: minmax(0, 1fr) 44cqw; align-items: center; gap: 4cqw; min-height: 0; padding: 0 6cqw; }
+.cq-texto h2 { color: #0b1736; font-family: inherit; font-size: 5.6cqw; font-weight: 800; line-height: 1.12; letter-spacing: -.02em; }
+.cq-texto h2 span { display: block; color: #0f4ec2; }
+.cq-texto ul { display: grid; gap: 2.2cqw; margin-top: 4.4cqw; }
+.cq-texto li { display: flex; align-items: center; gap: 1.8cqw; font-size: 2.7cqw; font-weight: 600; }
+.cq-texto svg { flex: 0 0 auto; width: 4cqw; height: 4cqw; color: #0f4ec2; }
+.cq-codigo { display: grid; justify-items: center; box-sizing: border-box; padding: 2cqw 2cqw 0; overflow: hidden; border: .5cqw solid #0f4ec2; border-radius: 2.4cqw; background: #fff; text-align: center; }
+.cq-codigo svg { display: block; width: 100%; height: auto; }
+.cq .cq-codigo p { justify-self: stretch; margin: 1.4cqw -2cqw 0; padding: 1.5cqw 2cqw 1.8cqw; background: #0f4ec2; color: #fff; font-size: 2.2cqw; font-weight: 500; }
+.cq-codigo strong { display: block; font-size: 4.2cqw; font-weight: 800; }
+
+.cq .cq-sello { display: flex; align-items: center; gap: 2.6cqw; margin: 0 6cqw 3.4cqw; padding: 1.4cqw 3cqw; border-radius: 2.4cqw; background: #eaf1fd; }
+.cq-sello img { flex: 0 0 auto; width: 12cqw; height: 12cqw; }
+.cq-sello span { font-size: 2.35cqw; font-weight: 500; line-height: 1.4; }
+.cq-sello b { display: block; font-size: 3.5cqw; font-weight: 800; line-height: 1.25; }
+
+.cq-pie { display: flex; align-items: center; gap: 3cqw; padding: 2.6cqw 6cqw 3.6cqw; background: #0b1736; color: #fff; }
+/* El archivo del logo trae aire alrededor: se recorta para que se lea. */
+.cq-pie span { position: relative; flex: 0 0 auto; width: 28cqw; height: 8cqw; overflow: hidden; border-radius: 1.4cqw; background: #fff; }
+.cq-pie img { position: absolute; top: -1.5cqw; left: -5.9cqw; width: 40cqw; max-width: none; height: auto; }
+.cq-pie p { flex: 1; min-width: 0; font-size: 2.5cqw; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+
+/* El del taller: la foto a todo el ancho y, bajo el llamado, el código junto a sus servicios y su horario. */
+.es-taller .cq-portada { flex-basis: 30cqw; border-bottom: 1cqw solid #fdc500; }
+.es-taller .cq-portada::before { display: none; }
+.es-taller .cq-portada::after { background: linear-gradient(90deg, #0b1736 22%, rgba(11, 23, 54, .84) 42%, rgba(11, 23, 54, 0) 76%); clip-path: none; }
+.es-taller .cq-foto { top: 0; width: 100%; height: 100%; object-position: center 30%; }
+.es-taller .cq-portada > div { width: 66%; }
+.es-taller .cq-portada > div:has(> img) { display: grid; grid-template-columns: 15cqw minmax(0, 1fr); align-content: center; column-gap: 2.6cqw; }
+.es-taller .cq-portada div img { grid-row: 1 / span 3; align-self: center; width: 15cqw; height: 15cqw; margin: 0; }
+.es-taller .cq-portada img + h1 { align-self: end; }
+.es-taller .cq-codigo strong { font-size: 3.9cqw; white-space: nowrap; }
+.es-taller .cq-portada p { margin-top: 1cqw; padding: 0; border: 0; }
+.es-taller .cq-sello { margin-bottom: 2.4cqw; padding-block: 1cqw; }
+.es-taller .cq-sello img { width: 10cqw; height: 10cqw; }
+.es-taller .cq-pie { padding-block: 1.8cqw 2.2cqw; }
+.cq-portada small { margin-top: .8cqw; color: #ffd43b; font-size: 2.3cqw; font-weight: 600; }
+
+.cq-medio { display: flex; flex: 1; flex-direction: column; justify-content: space-evenly; min-height: 0; padding: 1.4cqw 6cqw; }
+.cq-medio h2 { color: #0b1736; font-family: inherit; font-size: 5.4cqw; font-weight: 800; line-height: 1.06; letter-spacing: -.02em; text-align: center; }
+.cq-medio h2 span { display: block; color: #0f4ec2; }
+.cq-medio > div { display: grid; grid-template-columns: 42cqw minmax(0, 1fr); align-items: center; gap: 4.5cqw; }
+.cq-servicios h3 { margin: 0; padding-bottom: 1.2cqw; border-bottom: .5cqw solid #fdc500; color: #0b1736; font-family: inherit; font-size: 3.5cqw; font-weight: 800; }
+.cq-servicios ul { display: grid; gap: 1.5cqw; margin-top: 1.8cqw; }
+.cq-servicios li { display: flex; align-items: flex-start; gap: 1.3cqw; font-size: 2.6cqw; font-weight: 600; }
+.cq-servicios li span { display: -webkit-box; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.cq-servicios svg { flex: 0 0 auto; width: 3.2cqw; height: 3.2cqw; color: #0f4ec2; }
+.cq-servicios > p { margin-top: 1.4cqw; padding-left: 4.5cqw; color: #0f4ec2; font-size: 2.4cqw; font-weight: 700; }
+.cq-horario { display: flex; align-items: center; justify-content: center; gap: 1cqw; font-size: 2.2cqw; font-weight: 600; }
+.cq-horario span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.cq-horario svg { flex: 0 0 auto; width: 2.9cqw; height: 2.9cqw; color: #0f4ec2; }

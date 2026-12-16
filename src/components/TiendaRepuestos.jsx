@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronLeft, ChevronRight, Flame, Pause, Play, ShoppingCart, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, ShoppingCart, Star, Tag } from 'lucide-react';
 import { getDestacadosTiendaApi, getStoreProductsApi } from '../services/api';
 import { adaptProduct } from '../services/adapters';
 import { useAgregarRepuesto } from '../hooks/useAgregarRepuesto';
+import { useRepuestosEnPromocion } from '../hooks/usePromocionesTienda';
+import { tituloPromociones, ultimoDia } from '../utils/promociones';
 import TiendaRepuesto from './TiendaRepuesto';
 import '../styles/tienda-perfil.css';
 
 const EN_LA_FILA = 12;
-/** Para la fila sin ventas: alcanza a llenarla aunque algunos ya salgan en «Repuestos destacados». */
+/** Para la fila sin promociones: alcanza a llenarla aunque algunos ya salgan en «Repuestos destacados». */
 const A_PEDIR = 24;
 
 const CADA_MS = 3500;
@@ -33,7 +35,7 @@ function useAvanceSolo(lista, activo) {
   return { onMouseEnter: parar, onMouseLeave: seguir, onFocus: parar, onBlur: seguir, onTouchStart: parar };
 }
 
-function Fila({ titulo, Icono, productos, onView, onAgregar, verMas, onVerMas, enMovimiento = false }) {
+function Fila({ titulo, Icono, productos, onView, onAgregar, verMas, onVerMas, enMovimiento = false, children }) {
   const lista = useRef(null);
   const [pausada, setPausada] = useState(false);
   const mover = (sentido) => lista.current?.scrollBy({ left: sentido * lista.current.clientWidth * 0.8, behavior: 'smooth' });
@@ -52,6 +54,7 @@ function Fila({ titulo, Icono, productos, onView, onAgregar, verMas, onVerMas, e
           <button type="button" onClick={onVerMas}>{verMas} <ChevronRight size={16} aria-hidden="true" /></button>
         </span>
       </header>
+      {children}
       <ul ref={lista}>
         {productos.map((producto) => <TiendaRepuesto key={producto.id} producto={producto} onView={onView} onAgregar={onAgregar} />)}
       </ul>
@@ -66,10 +69,10 @@ function Fila({ titulo, Icono, productos, onView, onAgregar, verMas, onVerMas, e
 }
 
 /**
- * Los repuestos de «Inicio»: los que la tienda eligio destacar y, despues, los mas vendidos. Sin ventas todavia se
- * muestran los publicados, con un titulo que no diga otra cosa.
+ * Los repuestos de «Inicio»: los que la tienda eligio destacar y, despues, los de sus promociones, que tambien se abren
+ * desde cada banner. Sin promociones se muestran los publicados, con un titulo que no diga otra cosa.
  */
-export default function TiendaRepuestos({ storeId, onView, onVerTodos, onVerDestacados }) {
+export default function TiendaRepuestos({ storeId, onView, onVerTodos, onVerDestacados, onVerPromocion }) {
   const { agregar, dialogo } = useAgregarRepuesto();
   const destacados = useQuery({
     queryKey: ['tienda-destacados', storeId],
@@ -77,24 +80,17 @@ export default function TiendaRepuestos({ storeId, onView, onVerTodos, onVerDest
     enabled: Boolean(storeId),
     staleTime: 60 * 1000,
   });
-  const masVendidos = useQuery({
-    queryKey: ['tienda-mas-vendidos', storeId],
-    queryFn: ({ signal }) => getStoreProductsApi(storeId, { size: EN_LA_FILA, sort: 'ventas,desc', signal }),
-    enabled: Boolean(storeId),
-    staleTime: 60 * 1000,
-  });
+  const { promociones, repuestos, cargando } = useRepuestosEnPromocion(storeId);
 
   const elegidos = (destacados.data || []).map(adaptProduct).filter(Boolean);
-  const vendidos = (masVendidos.data?.content || []).map(adaptProduct).filter((p) => p?.ventas > 0);
-  // Sin ventas, los recomendados: ese orden respeta los Top de la tienda.
+  // Sin promociones, los recomendados: ese orden respeta los Top de la tienda.
   const publicados = useQuery({
     queryKey: ['tienda-recomendados', storeId],
     queryFn: ({ signal }) => getStoreProductsApi(storeId, { size: A_PEDIR, sort: 'stock,desc', signal }),
-    enabled: Boolean(storeId) && !masVendidos.isPending && !vendidos.length,
+    enabled: Boolean(storeId) && !cargando && !repuestos.length,
     staleTime: 60 * 1000,
   });
-  const todos = (publicados.data?.content || []).map(adaptProduct).filter(Boolean);
-  const segunda = vendidos.length ? vendidos : todos.filter((p) => !elegidos.some((e) => e.id === p.id));
+  const otros = (publicados.data?.content || []).map(adaptProduct).filter((p) => p && !elegidos.some((e) => e.id === p.id));
 
   const comun = { onView, onAgregar: agregar, onVerMas: onVerTodos };
 
@@ -104,10 +100,17 @@ export default function TiendaRepuestos({ storeId, onView, onVerTodos, onVerDest
         <Fila {...comun} titulo="Repuestos destacados" Icono={Star} productos={elegidos.slice(0, EN_LA_FILA)} enMovimiento
           verMas="Ver más" onVerMas={onVerDestacados} />
       )}
-      {segunda.length > 0 && (
-        <Fila {...comun} titulo={vendidos.length ? 'Más vendidos de la tienda' : 'Repuestos de la tienda'}
-          Icono={vendidos.length ? Flame : ShoppingCart} productos={segunda.slice(0, EN_LA_FILA)}
-          verMas="Ver todos" />
+      {repuestos.length > 0 ? (
+        <Fila {...comun} titulo={tituloPromociones(promociones.map((p) => p.plantilla))} Icono={Tag} productos={repuestos.slice(0, EN_LA_FILA)}
+          verMas="Ver todos" onVerMas={() => onVerPromocion(promociones.length === 1 ? promociones[0].id : null)}>
+          <div className="tp-vigentes">
+            {promociones.map((p) => (
+              <button key={p.id} type="button" onClick={() => onVerPromocion(p.id)}><b>{p.etiqueta}</b> hasta el {ultimoDia(p.hasta).replace(/ de \d{4}$/, '')}</button>
+            ))}
+          </div>
+        </Fila>
+      ) : !cargando && otros.length > 0 && (
+        <Fila {...comun} titulo="Repuestos de la tienda" Icono={ShoppingCart} productos={otros.slice(0, EN_LA_FILA)} verMas="Ver todos" />
       )}
       {dialogo}
     </>

@@ -15,7 +15,7 @@ export const SECCIONES = [
   { id: 'horario', grupo: 'datos', titulo: 'Horario', Icono: Clock, tono: '#0e7a4b', campos: ['horario'], detalle: 'Los días y horas en que atiendes.' },
   { id: 'representante', grupo: 'datos', titulo: 'Representante', Icono: User, tono: '#7c3aed', campos: ['representante', 'telefono'], detalle: 'Quién responde por la tienda ante RepuesTop. Su teléfono y correo no salen en tu perfil público.' },
   { id: 'portada', grupo: 'diseno', titulo: 'Portada', Icono: Image, tono: '#0F4EC2', alMomento: true, detalle: 'Lo primero que ve el comprador al entrar.' },
-  { id: 'promociones', grupo: 'diseno', titulo: 'Promociones', Icono: Tag, tono: '#d6161d', alMomento: true, detalle: 'Un banner con tus repuestos rebajados, al pie de tu tienda.' },
+  { id: 'promociones', grupo: 'diseno', titulo: 'Promociones', Icono: Tag, tono: '#d6161d', alMomento: true, detalle: 'Un banner y una fila con tus repuestos rebajados, en el inicio de tu tienda.' },
   { id: 'destacados', grupo: 'diseno', titulo: 'Destacados', Icono: Star, tono: '#c27803', campos: ['destacados'], detalle: 'Pasan en una fila en movimiento al inicio de tu tienda; «Ver más» los muestra todos.' },
   { id: 'aviso', grupo: 'diseno', titulo: 'Aviso', Icono: Megaphone, tono: '#c2410c', campos: ['aviso'], detalle: 'Una cinta en movimiento sobre tu portada. Déjalo vacío para quitarlo.' },
   { id: 'historia', grupo: 'diseno', titulo: 'Tu historia', Icono: BookOpen, tono: '#7c3aed', campos: ['descripcion', 'anioInicio'], detalle: 'Cuéntale al comprador quién eres. Sin teléfonos, correos ni direcciones web.' },

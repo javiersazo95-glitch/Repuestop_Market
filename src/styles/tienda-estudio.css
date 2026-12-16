@@ -123,8 +123,11 @@
 .te-oferta-foto img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 12px; object-fit: contain; background: #fff; }
 .te-oferta-foto b { position: absolute; bottom: -8px; left: 50%; padding: .12rem .55rem; border-radius: 999px; background: #d6161d; color: #fff; font-size: .82rem; transform: translateX(-50%); animation: te-sello .35s var(--suave); }
 .te-oferta-datos { display: grid; flex: 1; justify-items: start; gap: .25rem; min-width: 0; padding-right: 30px; }
-.te-oferta-datos s { color: #64748b; font-size: .84rem; }
-.te-oferta-datos .pt-rebaja { display: none; }
+.te-oferta-datos .pt-rebaja, .te-oferta-datos .pt-oferta-flecha { display: none; }
+.te-oferta-datos .pt-oferta-precio:first-child > b { min-height: 0; }
+.pt-pregunta .pt-atajos { flex: 1 0 100%; }
+.pt-atajos button b { color: #c8141b; }
+.pt-atajos button[aria-pressed='true'] b { color: inherit; }
 .te-ofertas .pt-cerrar { position: absolute; top: 8px; right: 8px; border-color: transparent; color: #b91c1c; }
 .te-resumen { display: grid; overflow: hidden; border-radius: 16px; background: #eef5ff; }
 .te-resumen img { display: block; width: 100%; height: auto; }
@@ -213,6 +216,8 @@
 .tv-promos .is-nuevo { animation: te-entrar .4s var(--suave); }
 .tv-promos small { display: block; padding: .3rem .45rem; color: #475569; font-size: .64rem; }
 .tv-promos small b { color: #c8141b; }
+.tv-promos h5 { padding: .45rem .45rem 0; }
+.tv-promos h5 svg { color: #d6161d; }
 .tv-promos .tv-fila { padding: 0 .45rem .45rem; }
 .tv-promos > .tv-vacio { background: #fff; }
 .tv-datos { display: grid; gap: .4rem; }

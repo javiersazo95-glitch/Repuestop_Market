@@ -65,7 +65,14 @@
 /* Promociones: etiqueta, precio de oferta y fecha. */
 .pt-bloque h3 svg { vertical-align: -0.15em; color: #0F4EC2; }
 .pt-etiqueta { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 6px; background: #d6161d; color: #fff; font-size: 0.8rem; }
-.pt-oferta-campo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.pt-oferta-campo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.7rem; }
+.pt-oferta-precio { display: grid; gap: 0.15rem; }
+.pt-oferta-precio small { color: #475569; font-size: 0.76rem; font-weight: 600; }
+.pt-oferta-precio > b { display: flex; align-items: center; min-height: 40px; font-size: 1.05rem; }
+.pt-oferta-precio > b.is-antes { color: #64748b; text-decoration: line-through; }
+.pt-oferta-flecha { align-self: end; margin-bottom: 11px; color: #0F4EC2; }
+.pt-oferta-ahorro { flex: 1 0 100%; color: #0b6a40; font-size: 0.86rem; font-weight: 700; }
+.pt-oferta-monto.is-valida { border-color: #0e7a4b; background: #f0fdf6; color: #0b6a40; }
 .pt-oferta-monto { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0 0.7rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font-weight: 700; }
 .pt-oferta-monto:focus-within { border-color: #0F4EC2; }
 .pt-oferta-monto input { width: 96px; min-height: 38px; padding: 0; border: 0; outline: none; background: none; font: inherit; }

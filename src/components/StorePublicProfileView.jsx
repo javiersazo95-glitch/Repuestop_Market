@@ -383,7 +383,7 @@ export default function StorePublicProfileView({
                 <TiendaSobre key={storeId} nombre={currentStore.nombre} ciudad={currentStore.ciudad} descripcion={currentStore.descripcion} foto={fotos[0]} />
                 <TiendaCategorias categorias={vistas.categorias} onElegir={vistas.abrirCategoria} onVerTodas={() => vistas.abrir('categorias')} />
                 <TiendaRepuestos storeId={storeId} onView={onQuickView} onVerTodos={vistas.abrirTodos}
-                  onVerDestacados={() => vistas.abrir('destacados')} />
+                  onVerDestacados={() => vistas.abrir('destacados')} onVerPromocion={vistas.abrirPromocion} />
                 {sobreTienda?.bannerUrl && (
                   <img className="tp-banner" src={resolveMediaUrl(sobreTienda.bannerUrl)} alt={`Ofertas de ${currentStore.nombre}`} loading="lazy" />
                 )}

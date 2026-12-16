@@ -364,7 +364,7 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
                 <MiTiendaFotos sellerId={sellerId} fotos={datos.fotos} maximo={datos.maximoFotos}
                   onFotos={(respuesta) => { setDatos(respuesta); refrescarPublica(); }} />
               )}
-              {seccion === 'compartir' && <MiTiendaCompartir sellerId={sellerId} storeName={guardados.nombre} />}
+              {seccion === 'compartir' && <MiTiendaCompartir sellerId={sellerId} storeName={guardados.nombre} logo={logo} portada={resolveMediaUrl(datos.portadaUrl)} />}
             </div>
           )}
         </section>

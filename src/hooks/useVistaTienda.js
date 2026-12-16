@@ -83,7 +83,8 @@ export function useVistaTienda(storeId) {
     marcas: porCantidad(vehiculos.data?.marcas),
     categorias: porCantidad(publicado.data?.categorias),
     abrir,
-    abrirPromocion: (id) => abrir('promocion', { promo: id }),
+    // Sin id, todas las promociones.
+    abrirPromocion: (id) => abrir('promocion', id ? { promo: id } : {}),
     abrirTodos: () => abrir('todos', { todos: 1 }),
     abrirPorPrecio: () => abrir('precios', { todos: 1, [CATALOG_ADVANCED_PARAMS.sort]: 'precio-asc' }),
     abrirMarca: (marca) => abrir(`marca-${marca.id}`, {

@@ -1,8 +1,8 @@
 import React from 'react';
-import { Calendar, Clock, Lock, MapPin, Package, RefreshCcw, ShieldCheck, Star, Store } from 'lucide-react';
+import { Calendar, Clock, Lock, MapPin, Package, RefreshCcw, ShieldCheck, Star, Store, Tag } from 'lucide-react';
 import { resolveMediaUrl } from '../../services/api';
 import { formatCLP } from '../../utils/partAssistant';
-import { bannerPromocion, porcentajeRebaja } from '../../utils/promociones';
+import { bannerPromocion, porcentajeRebaja, tituloPromociones } from '../../utils/promociones';
 import { Vacio, VistaMarco, Zona } from '../estudio/VistaZona';
 
 /**
@@ -16,10 +16,15 @@ export default function EstudioVistaPrevia({ tienda, logo, datos, borrador, deta
   const zona = { abierta, onAbrir };
 
   const banners = promociones.filter((p) => p.vigente && p.id !== borradorPromocion?.id)
-    .map((p) => ({ id: p.id, plantilla: p.plantilla, cuantos: p.productos.length }));
+    .map((p) => ({
+      id: p.id,
+      plantilla: p.plantilla,
+      productos: p.productos.filter((x) => x.enOferta).map((x) => ({ id: x.id, nombre: x.nombre, imagen: resolveMediaUrl(x.imagenUrl), precio: Number(x.precio), oferta: Number(x.precioOferta) })),
+    }));
   if (borradorPromocion?.plantilla) {
-    banners.unshift({ id: 'borrador', plantilla: borradorPromocion.plantilla, cuantos: borradorPromocion.repuestos.length, productos: borradorPromocion.repuestos });
+    banners.unshift({ id: 'borrador', plantilla: borradorPromocion.plantilla, productos: borradorPromocion.repuestos });
   }
+  const enPromocion = banners.flatMap((b) => b.productos);
 
   return (
     <VistaMarco abierta={abierta} seguir={borradorPromocion?.plantilla}>
@@ -60,24 +65,27 @@ export default function EstudioVistaPrevia({ tienda, logo, datos, borrador, deta
           </Zona>
 
           <Zona {...zona} id="promociones" nombre="promociones" className="tv-promos">
+            {enPromocion.length > 0 && (
+              <div>
+                <h5><Tag size={12} aria-hidden="true" /> {tituloPromociones(banners.map((b) => b.plantilla))}</h5>
+                <ul className="tv-fila">
+                  {enPromocion.slice(0, 12).map((p) => {
+                    const rebaja = porcentajeRebaja(p.precio, p.oferta);
+                    return (
+                      <li key={p.id}>
+                        <span>{p.imagen ? <img src={p.imagen} alt="" loading="lazy" /> : <Package size={16} aria-hidden="true" />}{rebaja > 0 && <i>−{rebaja}%</i>}</span>
+                        <em>{p.nombre}</em>
+                        {rebaja > 0 ? <><s>{formatCLP(p.precio)}</s><b>{formatCLP(p.oferta)}</b></> : <b>{formatCLP(p.precio)}</b>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
             {banners.length > 0 ? banners.map((b) => (
               <div key={`${b.id}-${b.plantilla}`} className={b.id === 'borrador' ? 'is-nuevo' : ''}>
                 <img src={bannerPromocion(b.plantilla)} alt="" />
-                <small><b>{plantillas.find((p) => p.codigo === b.plantilla)?.etiqueta}</b> {b.cuantos} {b.cuantos === 1 ? 'repuesto' : 'repuestos'} en oferta</small>
-                {b.productos?.length > 0 && (
-                  <ul className="tv-fila">
-                    {b.productos.slice(0, 12).map((p) => {
-                      const rebaja = porcentajeRebaja(p.precio, p.oferta);
-                      return (
-                        <li key={p.id}>
-                          <span>{p.imagen ? <img src={p.imagen} alt="" loading="lazy" /> : <Package size={16} aria-hidden="true" />}{rebaja > 0 && <i>−{rebaja}%</i>}</span>
-                          <em>{p.nombre}</em>
-                          {rebaja > 0 ? <><s>{formatCLP(p.precio)}</s><b>{formatCLP(p.oferta)}</b></> : <b>{formatCLP(p.precio)}</b>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+                <small><b>{plantillas.find((p) => p.codigo === b.plantilla)?.etiqueta}</b> {b.productos.length} {b.productos.length === 1 ? 'repuesto' : 'repuestos'} en oferta</small>
               </div>
             )) : <Vacio>Aquí va el banner de tu promoción</Vacio>}
             {datos.bannerUrl && <div><img src={resolveMediaUrl(datos.bannerUrl)} alt="" /></div>}
