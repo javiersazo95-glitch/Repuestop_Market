@@ -214,7 +214,7 @@ export default function AuctionCheckoutPage() {
                 {purchase.direccionId ? (
                   <p className="apc-option is-selected"><span><strong>{purchase.direccionTexto}</strong></span></p>
                 ) : (
-                  <p className="apc-note apc-note-warn">No tienes una dirección en {purchase.comuna || 'la comuna de tu encargo'}. <Link to={profilePath('datos')}>Agrégala en tu perfil</Link> y vuelve para pagar.</p>
+                  <p className="apc-note apc-note-warn">No tienes una dirección en {purchase.comuna || 'la comuna de tu encargo'}. <Link to={profilePath('mis_direcciones')}>Agrégala en tu perfil</Link> y vuelve para pagar.</p>
                 )}
               </section>
             )}

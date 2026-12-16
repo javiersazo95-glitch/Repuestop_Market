@@ -1,27 +1,15 @@
-import React, { useEffect, useRef } from 'react';
-import { Calendar, Clock, Lock, MapPin, Package, Pencil, RefreshCcw, ShieldCheck, Star, Store } from 'lucide-react';
+import React from 'react';
+import { Calendar, Clock, Lock, MapPin, Package, RefreshCcw, ShieldCheck, Star, Store } from 'lucide-react';
 import { resolveMediaUrl } from '../../services/api';
 import { formatCLP } from '../../utils/partAssistant';
-import { desplazamiento } from '../../utils/estudioTienda';
 import { bannerPromocion, porcentajeRebaja } from '../../utils/promociones';
-
-export function Zona({ id, abierta, nombre, className = '', onAbrir, children }) {
-  return (
-    <div className={`tv-zona ${className} ${abierta === id ? 'is-activa' : ''}`} data-zona={id}>
-      {children}
-      <button type="button" aria-label={`Editar ${nombre}`} onClick={() => onAbrir(id)}><span><Pencil size={12} aria-hidden="true" /> {nombre}</span></button>
-    </div>
-  );
-}
-
-export const Vacio = ({ children }) => <p className="tv-vacio">{children}</p>;
+import { Vacio, VistaMarco, Zona } from '../estudio/VistaZona';
 
 /**
  * El perfil público en miniatura, con lo que se está editando (no lo publicado). Es una versión simplificada: tocar una
  * zona abre su sección.
  */
 export default function EstudioVistaPrevia({ tienda, logo, datos, borrador, detalles, promociones, plantillas, borradorPromocion, abierta, onAbrir }) {
-  const marcoRef = useRef(null);
   const nombre = tienda.nombre.trim();
   const etiquetaDe = (lista, valor) => lista?.find((x) => x.valor === valor)?.etiqueta;
   const destacados = borrador.destacados.map((id) => detalles[id]).filter((p) => p && p.activo !== false);
@@ -33,16 +21,8 @@ export default function EstudioVistaPrevia({ tienda, logo, datos, borrador, deta
     banners.unshift({ id: 'borrador', plantilla: borradorPromocion.plantilla, cuantos: borradorPromocion.repuestos.length, productos: borradorPromocion.repuestos });
   }
 
-  // La miniatura se desplaza sola (sin mover la página) hasta lo que se está editando.
-  const plantillaEnCurso = borradorPromocion?.plantilla;
-  useEffect(() => {
-    const marco = marcoRef.current;
-    const destino = marco?.querySelector(`[data-zona="${abierta}"]`);
-    if (destino) marco.scrollTo?.({ top: Math.max(0, destino.offsetTop - marco.clientHeight / 3), behavior: desplazamiento() });
-  }, [abierta, plantillaEnCurso]);
-
   return (
-    <div className="tv" ref={marcoRef}>
+    <VistaMarco abierta={abierta} seguir={borradorPromocion?.plantilla}>
       {borrador.aviso.trim() ? (
         <Zona {...zona} id="aviso" nombre="aviso" className="tv-aviso"><p><span>{borrador.aviso}</span><span aria-hidden="true">{borrador.aviso}</span></p></Zona>
       ) : abierta === 'aviso' && <Zona {...zona} id="aviso" nombre="aviso" className="tv-aviso"><Vacio>Aquí pasará tu aviso</Vacio></Zona>}
@@ -128,6 +108,6 @@ export default function EstudioVistaPrevia({ tienda, logo, datos, borrador, deta
       <Zona {...zona} id="representante" nombre="representante" className="tv-privado">
         <p><Lock size={13} aria-hidden="true" /> <span><b>{tienda.representante.trim() || 'Representante'}</b> {tienda.telefono || 'Sin teléfono'}<br />Solo lo ve RepuesTop, no tus compradores.</span></p>
       </Zona>
-    </div>
+    </VistaMarco>
   );
 }

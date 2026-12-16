@@ -3474,9 +3474,7 @@ button.role-option-card {
 .auth-modal-body input[type="text"],
 .auth-modal-body input[type="email"],
 .auth-modal-body input[type="tel"],
-.auth-modal-body input[type="password"],
-.profile-data-form input[type="text"],
-.profile-data-form input[type="tel"] {
+.auth-modal-body input[type="password"] {
   width: 100%;
   font-family: inherit;
   font-size: 14px;
@@ -3491,9 +3489,7 @@ button.role-option-card {
 .auth-modal-body input[type="text"]::placeholder,
 .auth-modal-body input[type="email"]::placeholder,
 .auth-modal-body input[type="tel"]::placeholder,
-.auth-modal-body input[type="password"]::placeholder,
-.profile-data-form input[type="text"]::placeholder,
-.profile-data-form input[type="tel"]::placeholder {
+.auth-modal-body input[type="password"]::placeholder {
   /* Itálica + gris marcado: sin esto, un placeholder como "+56 9 1234 5678"
      se confunde a simple vista con un dato realmente guardado. */
   color: #a3aebd;
@@ -3504,9 +3500,7 @@ button.role-option-card {
 .auth-modal-body input[type="text"]:focus,
 .auth-modal-body input[type="email"]:focus,
 .auth-modal-body input[type="tel"]:focus,
-.auth-modal-body input[type="password"]:focus,
-.profile-data-form input[type="text"]:focus,
-.profile-data-form input[type="tel"]:focus {
+.auth-modal-body input[type="password"]:focus {
   outline: none;
   border-color: #0066ff;
   background: #ffffff;
@@ -4098,8 +4092,6 @@ button.role-option-card {
 .notif-prefs-error { margin: 0; color: #b91c1c; font-size: 12px; }
 .notif-prefs-note { margin: 0; color: #94a3b8; font-size: 11px; line-height: 1.4; }
 .notif-prefs--compact .notif-prefs-note { padding-bottom: 6px; }
-.notif-prefs-card { display: grid; gap: 10px; }
-.notif-prefs-intro { margin: 0; color: #64748b; font-size: 12.5px; line-height: 1.5; }
 
 .profile-support-subtitle { margin: 4px 0 0; color: #64748b; font-size: 12px; }
 .profile-support-form { margin: 18px 0; padding: 18px; display: grid; gap: 13px; border: 1px solid #dbe7f6; border-radius: 12px; background: #f8fbff; }
@@ -4955,26 +4947,6 @@ button.role-option-card {
   margin-bottom: 0;
 }
 
-.btn-edit-profile {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: linear-gradient(120deg, #eff6ff, #e0f2fe);
-  color: var(--color-brand-blue);
-  font-size: 12.5px;
-  font-weight: 800;
-  padding: 9px 15px;
-  border-radius: 20px;
-  border: none;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.btn-edit-profile:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 102, 255, 0.2);
-}
-
 /* Activity list */
 .profile-activity-list {
   display: flex;
@@ -5373,19 +5345,9 @@ button.role-option-card {
   color: #0f172a;
 }
 
-.profile-data-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 420px;
-}
-
 /* El formulario unificado de tienda/perfil usa grids de 2 columnas: el
    max-width de 420px (pensado para un form simple de una sola columna) lo
    dejaba comprimido a un tercio del ancho real del panel. */
-.profile-data-form.unified-profile-form {
-  max-width: 760px;
-}
 
 .profile-data-form-actions {
   display: flex;
@@ -6943,25 +6905,6 @@ button.role-option-card {
   gap: 8px;
 }
 
-.details-info-row {
-  display: flex;
-  flex-direction: column;
-  font-size: 12.5px;
-}
-
-.info-label {
-  color: var(--text-muted);
-  font-size: 11px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.info-value {
-  color: var(--text-primary);
-  font-weight: 700;
-}
-
 /* Tarjeta destacada del comprador/vendedor: es el dato más relevante del
    pedido, por eso lleva su propio acento de color y va a todo el ancho en
    vez de compartir una lista genérica de filas con el resto de los datos. */
@@ -7928,11 +7871,6 @@ button.role-option-card {
 }
 
 /* Unified Store Identity Banner */
-.store-unified-container {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
 
 .store-status-chip {
   display: inline-flex;
@@ -7969,11 +7907,6 @@ button.role-option-card {
    vacías reservadas (hueco en blanco al lado de la primera tarjeta). Cada
    sección aprovecha el ancho completo por dentro en vez de partir la página
    en columnas que no tienen con qué llenarse. */
-.store-profile-unified-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 
 .store-section-card {
   border: 1px solid var(--border-subtle);
@@ -7985,11 +7918,6 @@ button.role-option-card {
 /* Campos de "Identidad y Contacto" en 2-3 columnas: al ser la tarjeta ancho
    completo, una lista de una fila por dato dejaría el mismo hueco en blanco
    que tenía la tarjeta angosta, solo que ahora adentro. */
-.details-info-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px 24px;
-}
 
 .details-info-row-wide {
   grid-column: 1 / -1;
@@ -8011,7 +7939,6 @@ button.role-option-card {
 }
 
 .section-subtitle-icon.icon-emerald { background: #ecfdf5; color: #059669; }
-.section-subtitle-icon.icon-amber { background: #fffbeb; color: #d97706; }
 
 /* Cabecera de la tarjeta "Identidad y Contacto": único punto de entrada para
    cambiar logo/portada ahora que el botón flotante del hero está oculto. */
@@ -8073,11 +8000,6 @@ button.role-option-card {
 }
 
 /* Form Styles for Unified Edit */
-.unified-profile-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
 
 .form-section-title {
   font-size: 14px;
@@ -14562,12 +14484,6 @@ button.role-option-card {
   color: #b42318;
   font-size: 11px;
   font-weight: 650;
-}
-
-.form-group input.input-invalid,
-.form-group select.input-invalid {
-  border-color: #b42318;
-  background: #fef4f3;
 }
 
 /* Nombre/RUT de tienda: se muestran como un input deshabilitado (mismo alto y
@@ -21315,6 +21231,9 @@ input.has-success {
 .taller-reg-card-header p { margin: 0; color: var(--text-muted); font-size: 13.5px; line-height: 1.5; }
 .taller-reg-card .auth-modal-body { padding: 20px 28px 28px; }
 
+.taller-reg-cuenta { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 4px; padding: 11px 14px; border-radius: 12px; background: #e8f0ff; color: #0b1736; font-size: 14px; line-height: 1.45; }
+.taller-reg-cuenta svg { flex: none; margin-top: 2px; color: #0f4ec2; }
+.taller-reg-cuenta b { overflow-wrap: anywhere; }
 .taller-reg-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin-bottom: 4px; }
 .taller-reg-progress span { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
 .taller-reg-progress span.is-done { color: var(--color-emerald-green); }

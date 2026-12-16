@@ -12,7 +12,8 @@ export const PERFILES = {
   tiendas: {
     clave: 'tiendas',
     etiqueta: 'Para casas de repuestos',
-    titulo: 'El comprador escribe su patente. Tú vendes el repuesto.',
+    titulo: 'El comprador escribe su patente.',
+    tituloFuerte: 'Tú vendes el repuesto.',
     subtitulo: 'Crea tu tienda, publica tu catálogo y llega a compradores de todo Chile.',
     cta: 'Crear mi tienda',
     pasosTitulo: 'Así llegas a vender',
@@ -42,7 +43,8 @@ export const PERFILES = {
   talleres: {
     clave: 'talleres',
     etiqueta: 'Para talleres y servicios automotrices',
-    titulo: 'Que te encuentre quien busca un taller cerca de él.',
+    titulo: 'Que te encuentre quien busca',
+    tituloFuerte: 'un taller cerca de él.',
     subtitulo: 'Perfil público, reservas de hora en línea y fallas de compradores listas para diagnosticar.',
     cta: 'Registrar mi taller',
     pasosTitulo: 'Así llegan los clientes',

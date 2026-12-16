@@ -38,12 +38,11 @@ import BlockedAccountReviewModal from './BlockedAccountReviewModal';
 import SuspensionPanel from './account-suspension/SuspensionPanel';
 import SuspensionBanner from './account-suspension/SuspensionBanner';
 import AccountClosureModal from './AccountClosureModal';
-import ProfileAccountDataPanel from './ProfileAccountDataPanel';
+import MisDatosPerfil from './mis-datos/MisDatosPerfil';
 import ProfileSummaryPanel from './ProfileSummaryPanel';
 import WorkshopHomeSummary from './workshop/WorkshopHomeSummary';
 import SellerHomeSummary from './seller/SellerHomeSummary';
 import SellerSettingsScreen from './seller/SellerSettingsScreen';
-import BuyerProfileMobile from './profile/BuyerProfileMobile';
 import { SELLER_SETTINGS } from '../data/sellerSettings';
 import ProfileFeedbackPanel from './ProfileFeedbackPanel';
 import ProfileOrdersPanel from './ProfileOrdersPanel';
@@ -208,8 +207,8 @@ const SELLER_SIDEBAR_GROUPS = [
 
 // Secciones que ya no existen para la cuenta vendedora (compras y talleres): un enlace guardado vuelve al resumen.
 // Favoritos sí está para la tienda: la app lo ofrece en «Explorar» del menú Más del vendedor.
-// Subpantallas de la cuenta que también tienen el comprador y el taller.
-const ACCOUNT_SUBSCREENS = ['mis_direcciones', 'notificaciones', 'cambiar_clave'];
+// «Mis datos y perfil» del comprador, y las secciones que además tienen dirección propia.
+const DATOS_TABS = { datos: null, mis_direcciones: 'direcciones', notificaciones: 'notificaciones', cambiar_clave: 'clave' };
 
 const SELLER_REMOVED_TABS = ['compras', 'mis_cotizaciones', 'mis_preguntas', 'chats_vendedor', 'mi_taller', 'citas_taller'];
 
@@ -436,7 +435,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
   // Cada pestaña es una URL propia (`/perfil/pedidos`), así el panel se puede
   // compartir, refrescar y recorrer con los botones atrás/adelante del navegador.
-  // Sección con que parte «Mi tienda: datos y diseño» cuando la abren la guía de inicio, Repuestín o el asistente.
+  // Sección con que parte «Mi tienda: datos y diseño» o «Mis datos y perfil» cuando las abren la guía de inicio, Repuestín o el asistente.
   const [seccionTienda, setSeccionTienda] = useState(null);
   const setActiveTab = useCallback((tab) => {
     setActiveTabState(tab);
@@ -607,7 +606,11 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   const isSeller = role === 'SELLER';
   const isWorkshop = role === 'WORKSHOP';
   // El comprador tiene «Mis datos y perfil»; el taller, la sección que corresponda de su vista única.
-  const abrirDatos = useCallback((seccion) => (isWorkshop ? navigate(seccionTallerPath(seccion)) : setActiveTab('datos')), [isWorkshop, navigate, setActiveTab]);
+  const abrirDatos = (enTaller, enComprador = null) => {
+    if (isWorkshop) { navigate(seccionTallerPath(enTaller)); return; }
+    setActiveTab('datos');
+    setSeccionTienda(enComprador);
+  };
   // Declarado antes de la consulta de acreditacion, que lo usa: despues rompia todo el perfil
   // ("Cannot access ... before initialization").
   const effectiveUserId = user?.userId || user?.buyerId || user?.compradorId || user?.id;
@@ -1354,19 +1357,19 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
           id: 'contacto',
           label: 'Completar nombre y teléfono',
           completed: Boolean((user?.userName || user?.nombre) && (user?.phone || user?.telefono)),
-          action: () => abrirDatos('contacto')
+          action: () => abrirDatos('contacto', user?.userName || user?.nombre ? 'contacto' : 'identidad')
         },
         {
           id: 'rut',
           label: 'Registrar tu RUT',
           completed: Boolean(user?.taxId),
-          action: () => abrirDatos('compras')
+          action: () => abrirDatos('compras', 'factura')
         },
         {
           id: 'direccion',
           label: 'Agregar una dirección de envío',
           completed: Boolean(user?.address),
-          action: () => abrirDatos('compras')
+          action: () => abrirDatos('compras', 'direcciones')
         },
         {
           id: 'compra',
@@ -1815,7 +1818,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                       <span>Cotizaciones respondidas</span>
                     </button>
                   </div>
-                  <button type="button" className="hero-delivery-line" onClick={() => abrirDatos('compras')}>
+                  <button type="button" className="hero-delivery-line" onClick={() => abrirDatos('compras', 'direcciones')}>
                     <MapPin size={13} />
                     <span>{deliveryComuna ? `Entregas en ${deliveryComuna}` : 'Agrega tu dirección de entrega'}</span>
                     <em>{deliveryComuna ? 'Editar' : 'Completar'}</em>
@@ -2162,7 +2165,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
               {activeTab === 'feedback' && !isSellerBlocked && !isBuyerBlocked && <ProfileFeedbackPanel />}
 
-              {SELLER_SETTINGS[activeTab] && !enConfiguracion && (isSeller || ACCOUNT_SUBSCREENS.includes(activeTab)) && (
+              {SELLER_SETTINGS[activeTab] && !enConfiguracion && (isSeller || (isBuyerBlocked && activeTab in DATOS_TABS)) && (
                 <SellerSettingsScreen section={activeTab} user={user} storeInfo={storeInfo} sellerId={effectiveSellerId} />
               )}
 
@@ -2186,16 +2189,17 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   />
                 )
               )}
-              {/* Celular + comprador: «Mis datos y perfil» de la app (`profile-edit.tsx`). */}
-              {isMobileView && !isSeller && activeTab === 'datos' && (
-                <BuyerProfileMobile
+              {!isSeller && !isWorkshop && !isBuyerBlocked && activeTab in DATOS_TABS && (
+                <MisDatosPerfil
+                  key={activeTab}
                   user={user}
-                  onOpenMediaModal={() => handleOpenMediaModal('avatar')}
-                  onOpenTab={setActiveTab}
-                  onCloseAccount={() => setShowDeleteAccountModal(true)}
+                  seccionInicial={seccionTienda || DATOS_TABS[activeTab]}
+                  disponibles={pestanasDisponibles}
+                  onIr={setActiveTab}
+                  onCambiarFoto={() => handleOpenMediaModal('avatar')}
+                  onCerrarCuenta={() => setShowDeleteAccountModal(true)}
                 />
               )}
-              {activeTab === 'datos' && !isSeller && !isMobileView && <ProfileAccountDataPanel user={user} />}
             </>
           )}
         </main>

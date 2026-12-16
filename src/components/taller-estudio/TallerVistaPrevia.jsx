@@ -1,27 +1,18 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { CalendarCheck, Clock, Home, Lock, MapPin, MessageCircle, Phone, ShieldCheck, Star, Store, Wrench, Zap } from 'lucide-react';
 import { tallerCoverPosition } from '../../services/adapters';
-import { desplazamiento } from '../../utils/estudioTienda';
 import { solo24Horas, telefonoLegible, textoHorario } from '../../utils/estudioTaller';
 import { resolveMediaUrl } from '../../services/api';
-import { Vacio, Zona } from '../tienda-estudio/EstudioVistaPrevia';
+import { Vacio, VistaMarco, Zona } from '../estudio/VistaZona';
 
 /** El perfil público del taller en miniatura, en su mismo orden, con lo que se está editando (no lo publicado). Tocar una zona abre su sección. */
 export default function TallerVistaPrevia({ taller, vitrina, valores, activo, conPlan, maximoFotos, abierta, onAbrir }) {
-  const marcoRef = useRef(null);
   const zona = { abierta, onAbrir };
   const solo24 = solo24Horas(valores);
   const horario = textoHorario(valores);
 
-  // La miniatura se desplaza sola (sin mover la página) hasta lo que se está editando.
-  useEffect(() => {
-    const marco = marcoRef.current;
-    const destino = marco?.querySelector(`[data-zona="${abierta}"]`);
-    if (destino) marco.scrollTo?.({ top: Math.max(0, destino.offsetTop - marco.clientHeight / 3), behavior: desplazamiento() });
-  }, [abierta]);
-
   return (
-    <div className="tv" ref={marcoRef}>
+    <VistaMarco abierta={abierta}>
       {(valores.aviso.trim() || abierta === 'aviso') && (
         <Zona {...zona} id="aviso" nombre="aviso" className="tv-aviso">
           {valores.aviso.trim() ? <p><span>{valores.aviso}</span><span aria-hidden="true">{valores.aviso}</span></p> : <Vacio>Aquí pasará tu aviso</Vacio>}
@@ -90,6 +81,6 @@ export default function TallerVistaPrevia({ taller, vitrina, valores, activo, co
       <Zona {...zona} id="compras" nombre="entrega y factura" className="tv-privado">
         <p><Lock size={13} aria-hidden="true" /> <span><b>Tu cuenta y tus compras</b><br />Solo lo ves tú, no tus clientes.</span></p>
       </Zona>
-    </div>
+    </VistaMarco>
   );
 }

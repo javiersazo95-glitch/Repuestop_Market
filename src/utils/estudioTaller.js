@@ -169,8 +169,9 @@ export const seccionTallerPath = (seccion, extra = '') => `${profilePath('mi_tal
 /** Adónde va ahora un enlace de antes: cada vista que se juntó en «Mi taller», las citas y los clientes. `null` si sigue igual. */
 export function destinoTaller(tab, params) {
   const nuevo = params.get('nuevo') === '1' ? '&nuevo=1' : '';
-  // Los enlaces a «Mis datos» son del pago: buscan las direcciones de entrega.
-  const seccion = { taller_personalizar: 'aviso', servicios_taller: 'servicios', datos: 'compras' }[tab];
+  const seccion = {
+    taller_personalizar: 'aviso', servicios_taller: 'servicios', datos: 'compras', mis_direcciones: 'compras', notificaciones: 'cuenta', cambiar_clave: 'cuenta',
+  }[tab];
   if (seccion) return seccionTallerPath(seccion, nuevo);
   if (tab !== 'mi_taller') return null;
   const con = (pestana, clave) => `${profilePath(pestana)}${params.get(clave) ? `?${clave}=${encodeURIComponent(params.get(clave))}` : ''}`;

@@ -1,0 +1,74 @@
+/* Popup del inicio: Repuestín invita a ver los planes. Va sobre el aviso de cookies (10050). */
+.pp-fondo { position: fixed; inset: 0; z-index: 10070; display: grid; place-items: center; padding: 178px 16px 16px; overflow-y: auto; background: rgba(4, 16, 45, .66); font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif); animation: pp-aparecer .25s ease; }
+.pp-fondo.is-saliendo { opacity: 0; transition: opacity .2s; }
+.pp-fondo.is-saliendo .pp { transform: translateY(16px) scale(.96); transition: transform .2s; }
+.pp, .pp * { box-sizing: border-box; }
+.pp { position: relative; width: min(520px, 100%); border-radius: 30px; color: #fff; box-shadow: 0 30px 70px rgba(2, 12, 40, .55); outline: none; animation: pp-entrar .55s cubic-bezier(.2, 1.25, .35, 1) backwards; }
+.pp button { font: inherit; cursor: pointer; }
+.pp button:focus-visible { outline: 3px solid #ff922b; outline-offset: 3px; }
+/* Se asoma por detrás de la tarjeta, que le tapa la base. */
+.pp-repuestin { position: absolute; top: -166px; left: 50%; width: auto; height: 232px; margin-left: -112px; transform-origin: 50% 100%; animation: pp-asomar .6s cubic-bezier(.2, 1.3, .4, 1) .3s backwards, pp-saludar 5s ease-in-out 1.2s infinite; }
+.pp-cerrar { position: absolute; z-index: 1; top: 16px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .2); color: #fff; transition: background .18s, transform .18s; }
+.pp-cerrar:hover { background: rgba(255, 255, 255, .36); transform: rotate(90deg); }
+.pp-cuerpo { position: relative; display: grid; gap: 1.05rem; padding: 1.9rem 2rem 1.1rem; border-radius: inherit; border-top: 6px solid #ffd43b; background: linear-gradient(115deg, rgba(42, 163, 255, 0) 62%, rgba(42, 163, 255, .3) 62% 69%, rgba(255, 255, 255, .07) 69%), linear-gradient(115deg, #06307A 0%, #0F4EC2 58%, #2f74ee 100%); text-align: center; }
+.pp h2, .pp p, .pp ul { margin: 0; padding: 0; }
+.pp-mensaje { padding-inline: 2.5rem; animation: pp-decir .3s ease; }
+.pp h2 { color: #fff; font-size: 1.85rem; font-style: italic; font-weight: 800; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+.pp-mensaje p { max-width: 25rem; margin: .6rem auto 0; color: #e3edff; font-size: 1.02rem; line-height: 1.45; }
+.pp-perfiles { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; padding: .3rem; border-radius: 999px; background: rgba(4, 20, 60, .45); }
+.pp-perfiles button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .4rem .6rem; border: 0; border-radius: 999px; background: none; color: #fff; font-size: .95rem; font-weight: 700; transition: background .2s, color .2s; }
+.pp-perfiles button[aria-pressed='true'] { background: #fff; color: #06307A; }
+.pp ul { display: grid; gap: .55rem; padding: 1rem 1.2rem; border-radius: 20px; background: #fff; color: #0b1736; font-size: 1rem; font-weight: 700; text-align: left; list-style: none; }
+.pp li { display: flex; align-items: center; gap: .75rem; animation: pp-decir .35s ease calc(.1s + var(--i) * 70ms) backwards; }
+.pp li i { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: #0e8a52; color: #fff; }
+.pp-oferta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem .7rem; font-size: .98rem; }
+.pp-oferta small { padding: .15rem .75rem; border-radius: 999px; background: #c8141b; color: #fff; font-size: .8rem; font-weight: 800; }
+.pp-oferta b { color: #ffd43b; font-weight: 800; }
+.pp .pp-ver { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 58px; border: 0; border-radius: 999px; background: #ffd43b; color: #1c1600; font-size: 1.15rem; font-weight: 800; transition: transform .18s, background .18s; animation: pp-llamar 2.4s ease-out 1.4s infinite; }
+.pp .pp-ver:hover { background: #ffe07a; transform: translateY(-2px); }
+.pp-ver svg { transition: transform .18s; }
+.pp-ver:hover svg { transform: translateX(5px); }
+.pp .pp-luego { justify-self: center; min-height: 44px; margin-top: -.5rem; padding: 0 1.2rem; border: 0; background: none; color: #e3edff; font-size: .95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.pp .pp-luego:hover { color: #fff; }
+
+/* Con poca altura Repuestín se achica para que la tarjeta quepa entera. */
+@media (max-height: 760px) {
+  .pp-fondo { padding: 112px 16px 10px; }
+  .pp-repuestin { top: -108px; height: 154px; margin-left: -75px; }
+  .pp-cuerpo { gap: .7rem; padding-block: 1rem .8rem; }
+}
+/* En el teléfono sube como hoja desde abajo. */
+@media (max-width: 640px) {
+  .pp-fondo { place-items: end center; padding: 150px 0 0; }
+  .pp { width: 100%; border-radius: 26px 26px 0 0; animation-name: pp-subir; }
+  .pp-repuestin { top: -138px; height: 192px; margin-left: -93px; }
+  .pp-cuerpo { gap: .8rem; padding: 1.4rem 1.1rem calc(.4rem + env(safe-area-inset-bottom, 0px)); }
+  .pp h2 { font-size: 1.5rem; }
+  .pp-mensaje p { margin-top: .4rem; font-size: .94rem; }
+  .pp ul { gap: .45rem; padding: .8rem .9rem; font-size: .93rem; }
+  .pp-perfiles button { font-size: .88rem; }
+  .pp .pp-ver { min-height: 54px; }
+}
+
+@keyframes pp-aparecer { from { opacity: 0; } }
+@keyframes pp-entrar { from { opacity: 0; transform: translateY(40px) scale(.9); } }
+@keyframes pp-subir { from { transform: translateY(100%); } }
+@keyframes pp-decir { from { opacity: 0; transform: translateX(10px); } }
+@keyframes pp-asomar { from { transform: translateY(170px); } }
+@keyframes pp-saludar { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-3deg) translateY(-3px); } 65% { transform: rotate(2deg); } }
+@keyframes pp-llamar { from { box-shadow: 0 0 0 0 rgba(255, 212, 59, .75); } 60%, to { box-shadow: 0 0 0 16px rgba(255, 212, 59, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-fondo, .pp, .pp * { animation: none !important; transition: none !important; }
+}
+/* Teléfono bajo: «Ver los planes» tiene que verse sin desplazar. */
+@media (max-width: 640px) and (max-height: 760px) {
+  .pp-fondo { padding-top: 84px; }
+  .pp-repuestin { top: -78px; height: 112px; margin-left: -54px; }
+  .pp-cuerpo { gap: .55rem; padding-top: .9rem; }
+  .pp-mensaje { padding-inline: 1.9rem; }
+  .pp-mensaje h2 { font-size: 1.4rem; }
+  .pp-mensaje p { margin-top: .25rem; font-size: .88rem; line-height: 1.35; }
+  .pp-cuerpo ul { gap: .4rem; padding-block: .65rem; }
+  .pp-oferta { font-size: .88rem; }
+}
