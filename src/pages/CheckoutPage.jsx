@@ -483,7 +483,7 @@ export default function CheckoutPage() {
   })();
   // Las direcciones se agregan y editan en "Mis datos y perfil", no en el carrito (igual que la
   // app, que lleva a Mis direcciones). Al volver, el carrito las vuelve a cargar.
-  const openAddressBook = () => navigate('/perfil/datos');
+  const openAddressBook = () => navigate('/perfil/mis_direcciones');
 
   // Vehiculo del comprador. Si llego al checkout desde una busqueda por patente, el
   // vehiculo ya esta en el contexto y solo se confirma; si no, lo declara a mano. Es lo

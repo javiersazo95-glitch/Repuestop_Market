@@ -5,6 +5,7 @@ import HomeEncargarBanner from '../components/home/HomeEncargarBanner';
 import HomeFeaturedWorkshops from '../components/home/HomeFeaturedWorkshops';
 import HomeFeaturedStores from '../components/home/HomeFeaturedStores';
 import HomeServiceBanners from '../components/home/HomeServiceBanners';
+import PopupPlanes from '../components/planes/PopupPlanes';
 import SocialProofTestimonials from '../components/SocialProofTestimonials';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useAuth } from '../context/AuthContext';
@@ -72,6 +73,11 @@ export default function HomePage() {
       {/* 6. Comentarios de usuarios */}
       <Feature flag="market.home.testimonios">
         <SocialProofTestimonials />
+      </Feature>
+
+      {/* Repuestín invita a ver los planes: una vez cada 24 horas. */}
+      <Feature flag="market.home.popup-planes">
+        <PopupPlanes />
       </Feature>
     </>
   );

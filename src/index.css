@@ -21452,6 +21452,9 @@ input.has-success {
 .taller-reg-card-header p { margin: 0; color: var(--text-muted); font-size: 13.5px; line-height: 1.5; }
 .taller-reg-card .auth-modal-body { padding: 20px 28px 28px; }
 
+.taller-reg-cuenta { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 4px; padding: 11px 14px; border-radius: 12px; background: #e8f0ff; color: #0b1736; font-size: 14px; line-height: 1.45; }
+.taller-reg-cuenta svg { flex: none; margin-top: 2px; color: #0f4ec2; }
+.taller-reg-cuenta b { overflow-wrap: anywhere; }
 .taller-reg-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 10px; margin-bottom: 4px; }
 .taller-reg-progress span { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
 .taller-reg-progress span.is-done { color: var(--color-emerald-green); }

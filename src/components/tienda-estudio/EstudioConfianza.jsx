@@ -10,7 +10,8 @@ const ICONOS = {
   FABRICANTE: Factory, CAMBIO_INCOMPATIBLE: RefreshCcw, CAMBIO_15_DIAS: CalendarCheck, CAMBIO_30_DIAS: CalendarCheck,
 };
 
-function Opciones({ titulo, ayuda, opciones, elegidas, maximo, Icono, onCambio }) {
+/** Opciones en tarjetas de un toque, hasta `maximo`. */
+export function Opciones({ titulo, ayuda, opciones, elegidas, maximo, Icono, onCambio }) {
   const alternar = (valor) => {
     if (elegidas.includes(valor)) onCambio(elegidas.filter((x) => x !== valor));
     // Con un solo espacio, elegir otra la reemplaza.

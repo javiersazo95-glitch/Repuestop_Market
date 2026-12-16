@@ -10,8 +10,10 @@ import { origenParaRegistro } from '../utils/origenVisita';
 
 /** Registro de un taller como cuenta propia (crea la identidad, su ficha y su cuenta de comprador). */
 export async function registerWorkshopApi(data) {
+  // Sin la sesión abierta: quien registra su taller puede estar dentro de su cuenta de comprador.
   return fetchApi('/auth/register/workshop', {
     method: 'POST',
+    anonymous: true,
     body: JSON.stringify({
       ...origenParaRegistro(),
       responsibleName: String(data.responsibleName || '').trim(),

@@ -87,7 +87,7 @@ export default function WorkshopRegisterPage() {
   useDocumentTitle('Registra tu taller');
   const navigate = useNavigate();
   const location = useLocation();
-  const { isLoggedIn, registerWorkshop, verifyRegisterEmail, resendRegisterCode } = useAuth();
+  const { isLoggedIn, user, role, registerWorkshop, verifyRegisterEmail, resendRegisterCode } = useAuth();
   const [form, setForm] = useState({ responsibleName: '', workshopName: '', taxId: '', giro: '', giroOtro: '', email: location.state?.email || '', phone: '', password: '', address: '' });
   // Region y comuna antes de la direccion, como el comprador y la app: sin comuna las sugerencias se equivocaban
   // ("Irarrázaval 2401" salia en Santiago y no en Ñuñoa) y el taller quedaba mal ubicado en el buscador.
@@ -168,7 +168,9 @@ export default function WorkshopRegisterPage() {
     }
   };
 
-  if (isLoggedIn && !done) return <Navigate to={`${ROUTES.profile}/resumen`} replace />;
+  // Un comprador con sesión puede abrir su taller: se crea una cuenta aparte, como en el registro de tiendas.
+  const esComprador = isLoggedIn && !['SELLER', 'WORKSHOP'].includes(String(role || user?.role || '').toUpperCase());
+  if (isLoggedIn && !esComprador && !done) return <Navigate to={`${ROUTES.profile}/resumen`} replace />;
 
   const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
 
@@ -368,6 +370,12 @@ export default function WorkshopRegisterPage() {
         ))}
         <div className="taller-reg-progress-bar"><i style={{ width: `${(doneSections / sections.length) * 100}%` }} /></div>
       </div>
+      {esComprador && (
+        <p className="taller-reg-cuenta">
+          <UserRound size={18} aria-hidden="true" />
+          <span>Estás en tu cuenta de comprador{user?.email ? <> (<b>{user.email}</b>)</> : null}. Tu taller lleva una cuenta aparte: usa otro correo. Al crearla, seguirás en la del taller.</span>
+        </p>
+      )}
       {errorBox}
       {google && (
         <div className="google-account-card">

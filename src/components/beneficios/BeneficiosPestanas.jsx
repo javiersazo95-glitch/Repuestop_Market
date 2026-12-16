@@ -1,10 +1,11 @@
 import React from 'react';
+import { Store, Wrench } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../routes/paths';
 
 const PESTANAS = [
-  { clave: 'tiendas', texto: 'Casas de repuestos', ruta: ROUTES.benefitsStores },
-  { clave: 'talleres', texto: 'Talleres', ruta: ROUTES.benefitsWorkshops },
+  { clave: 'tiendas', texto: 'Casas de repuestos', detalle: 'Vendo repuestos', Icono: Store, ruta: ROUTES.benefitsStores },
+  { clave: 'talleres', texto: 'Talleres', detalle: 'Atiendo vehículos', Icono: Wrench, ruta: ROUTES.benefitsWorkshops },
 ];
 
 /**
@@ -15,15 +16,16 @@ export default function BeneficiosPestanas({ activa }) {
   const navigate = useNavigate();
   const { search } = useLocation();
   return (
-    <nav className="bp-pestanas" aria-label="Tipo de negocio">
-      {PESTANAS.map((p) => (
+    <nav className="pl-pestanas" aria-label="Tipo de negocio">
+      {PESTANAS.map(({ clave, texto, detalle, Icono, ruta }) => (
         <button
-          key={p.clave}
+          key={clave}
           type="button"
-          aria-current={p.clave === activa ? 'page' : undefined}
-          onClick={() => p.clave !== activa && navigate(p.ruta + search, { replace: true })}
+          aria-current={clave === activa ? 'page' : undefined}
+          onClick={() => clave !== activa && navigate(ruta + search, { replace: true })}
         >
-          {p.texto}
+          <i><Icono size={22} aria-hidden="true" /></i>
+          <span><strong>{texto}</strong><small>{detalle}</small></span>
         </button>
       ))}
     </nav>

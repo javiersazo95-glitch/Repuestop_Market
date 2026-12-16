@@ -49,7 +49,7 @@ export default function PurchaseShippingModal({ product, intent, initialMethod =
       <section className="purchase-shipping-modal" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}>
         <header><span><Truck /></span><div><h2>Registra tu dirección para continuar</h2><p>Necesitamos tu comuna para mostrarte métodos de despacho válidos.</p></div></header>
         <div className="purchase-shipping-product"><strong>Sin comuna registrada</strong><span>La disponibilidad depende de tu ubicación.</span></div>
-        <footer><button type="button" onClick={onClose}>Cancelar</button><button type="button" className="purchase-shipping-confirm" onClick={() => navigate(profilePath('datos'))}>Registrar dirección</button></footer>
+        <footer><button type="button" onClick={onClose}>Cancelar</button><button type="button" className="purchase-shipping-confirm" onClick={() => navigate(profilePath('mis_direcciones'))}>Registrar dirección</button></footer>
       </section>
     </div>
   );

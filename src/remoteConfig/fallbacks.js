@@ -59,6 +59,7 @@ export const MARKET_FLAGS = Object.freeze([
   'market.home.fallas',
   'market.home.talleres',
   'market.home.testimonios',
+  'market.home.popup-planes',
   'market.global.aviso-app-movil',
   'market.global.cookie-banner',
   'market.global.modal-reaceptacion-terminos',

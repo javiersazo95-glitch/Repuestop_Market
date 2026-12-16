@@ -334,9 +334,11 @@ export async function registerSellerApi(sellerData) {
   });
 }
 
+// Anónimos: es el código de una cuenta nueva, y un 401 con otra sesión abierta la cerraría.
 export async function verifyRegisterEmailApi(email, code) {
   return fetchApi('/auth/register/verify-email', {
     method: 'POST',
+    anonymous: true,
     body: JSON.stringify({
       email: String(email || '').trim().toLowerCase(),
       code: String(code || '').trim(),
@@ -347,6 +349,7 @@ export async function verifyRegisterEmailApi(email, code) {
 export async function resendRegisterCodeApi(email) {
   return fetchApi('/auth/register/resend-code', {
     method: 'POST',
+    anonymous: true,
     body: JSON.stringify({
       email: String(email || '').trim().toLowerCase(),
     }),
