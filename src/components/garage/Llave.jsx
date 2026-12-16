@@ -118,6 +118,7 @@ function Control({ id }) {
           <button type="button" onClick={() => setHoja('pin')}><Hash size={26} aria-hidden="true" /><strong>{llave.data.tienePin ? 'Cambiar el PIN' : 'Crear un PIN'}</strong><span>{llave.data.tienePin ? 'Ya tienes uno puesto.' : 'Para decirlo por teléfono.'}</span></button>
         </div>
       </section>
+      <div className="ga-dos">
       <section className="vp-caja">
         <h3>Quién tiene acceso ahora</h3>
         {permisos.isPending ? <Cargando filas={1} /> : permisos.error ? <p className="ga-error">{mensajeDe(permisos.error)}</p> : permisos.data.length === 0 ? <p className="ga-apoyo">Nadie más que tú.</p> : (
@@ -131,6 +132,7 @@ function Control({ id }) {
         )}
         {vistas.hasNextPage && <button type="button" className="vp-enlace" disabled={vistas.isFetchingNextPage} onClick={() => vistas.fetchNextPage()}>Ver más</button>}
       </section>
+      </div>
       {preferencias.data && (
         <label className="vp-caja ga-interruptor">
           <span><strong>Aparecer en búsquedas por nombre</strong><small>Si está apagado, solo te encuentran con la patente. Vale para todos tus autos.</small></span>

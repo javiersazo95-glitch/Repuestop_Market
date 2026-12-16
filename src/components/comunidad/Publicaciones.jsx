@@ -1,12 +1,15 @@
 import React, { useDeferredValue, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Bookmark, Clock3, Flame, MessageCircle, MessagesSquare, PenLine, Sparkles, UserRound } from 'lucide-react';
-import { contestPath, postPath, ROUTES } from '../../routes/paths';
+import { ArrowRight, Bookmark, CarFront, Clock3, Flame, MessageCircle, MessagesSquare, PenLine, Sparkles, UserRound } from 'lucide-react';
+import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
+import { contestPath, postPath, ROUTES, vehicleSalePath } from '../../routes/paths';
 import { resolveMediaUrl } from '../../services/api';
 import { listarConcursos, listarPublicaciones, obtenerTemasMasComentados } from '../../services/comunidadApi';
+import { listarVentas } from '../../services/ventasApi';
 import { ETIQUETA_TEMA, perfilPorDefecto } from '../../utils/comunidad';
-import { BarraBuscar, FiltroOpciones, Vacio, VistaPerfil } from '../vista';
+import { precioAvisoTexto } from '../../utils/ventas';
+import { BarraBuscar, FiltroOpciones, FotoVista, Vacio, VistaPerfil } from '../vista';
 import CuentaRegresiva from './CuentaRegresiva';
 import HojaPublicar, { TIPOS } from './HojaPublicar';
 import Muro from './Muro';
@@ -38,6 +41,36 @@ function BannerConcurso({ concurso, puede }) {
       <CuentaRegresiva iso={concurso.terminaEn} etiqueta="Cierra en" compacta />
       <span className="co-banner-ir">{concurso.miParticipacionId || !puede ? 'Ver concurso' : 'Participar'} <ArrowRight size={18} aria-hidden="true" /></span>
     </Link>
+  );
+}
+
+/** El mismo concurso, en la columna derecha de escritorio: no empuja las publicaciones hacia abajo. */
+function ConcursoAlLado({ concurso, puede }) {
+  return (
+    <Link className="co-lado-concurso" to={contestPath(concurso.id)}>
+      <span className="co-lado-premio"><FotoPremio src={concurso.imagenUrl} /></span>
+      <small>Concurso abierto</small>
+      <b>{concurso.titulo}</b>
+      <span>Premio: {concurso.premio}</span>
+      <CuentaRegresiva iso={concurso.terminaEn} etiqueta="Cierra en" compacta />
+      <span className="co-banner-ir">{concurso.miParticipacionId || !puede ? 'Ver concurso' : 'Participar gratis'} <ArrowRight size={18} aria-hidden="true" /></span>
+    </Link>
+  );
+}
+
+/** Los últimos autos en venta, para entrar a la vitrina desde las publicaciones. */
+function AutosAlLado() {
+  const cuenta = useCuentaId();
+  const escritorio = useAnchoMinimo(1001);
+  const { data } = useQuery({ queryKey: ['comunidad', cuenta, 'autos-al-lado'], queryFn: () => listarVentas({ tipo: 'TODOS' }), staleTime: 60_000, enabled: escritorio });
+  const autos = (data?.items || []).slice(0, 3);
+  if (!escritorio || !autos.length) return null;
+  return (
+    <section className="vp-caja co-lado-autos">
+      <h3><CarFront size={20} aria-hidden="true" /> Autos en venta</h3>
+      <ul>{autos.map((v) => <li key={v.id}><Link to={vehicleSalePath(v.id)}><span><FotoVista src={resolveMediaUrl(v.imagenUrl)} icono={CarFront} /></span><span><b>{v.titulo}</b><small>{precioAvisoTexto(v.precio)}</small></span></Link></li>)}</ul>
+      <Link className="vp-enlace" to={ROUTES.vehicles}>Ver todos <ArrowRight size={16} aria-hidden="true" /></Link>
+    </section>
   );
 }
 
@@ -76,6 +109,7 @@ export default function Publicaciones() {
   const concurso = concursos.data?.filter((c) => c.estado === 'VIGENTE').sort((a, b) => a.terminaEn.localeCompare(b.terminaEn))[0];
   const sinRespuesta = preguntas.data?.items.find((p) => !p.propia && p.comentarios === 0);
   const perfil = yo && perfilPorDefecto(yo.perfiles);
+  const puedeParticipar = Boolean(yo && !yo.suspendido && !(concurso?.soloCompradores && perfil?.perfil !== 'COMPRADOR'));
   const publicar = (id) => exigir(() => setEscribir(id));
 
   const consejo = !yo || concursos.isPending || preguntas.isPending ? null
@@ -98,8 +132,14 @@ export default function Publicaciones() {
       accion={<button type="button" className="vp-boton" disabled={!yo || yo.suspendido} onClick={() => publicar('CONSULTA')}><PenLine size={18} aria-hidden="true" /> Publicar</button>}
     >
       <AvisoSuspendido yo={yo} />
-      {concurso && <BannerConcurso concurso={concurso} puede={Boolean(yo && !yo.suspendido && !(concurso.soloCompradores && perfil?.perfil !== 'COMPRADOR'))} />}
+      {concurso && <BannerConcurso concurso={concurso} puede={puedeParticipar} />}
       <div className="co-muro">
+        {/* En escritorio, las listas y los temas quedan a la izquierda y reemplazan a las pestañas. */}
+        <nav className="co-indice" aria-label="Qué publicaciones ver">
+          <ul>{LISTAS.map(({ id, texto: nombre, icono: Icono }) => <li key={id}><button type="button" aria-pressed={lista === id} onClick={() => setLista(id)}><Icono size={20} aria-hidden="true" /> {nombre}</button></li>)}</ul>
+          <h3>Temas</h3>
+          <ul>{[['', 'Todos'], ...Object.entries(ETIQUETA_TEMA)].map(([id, nombre]) => <li key={id}><button type="button" className="es-tema" aria-pressed={tema === id} onClick={() => setTema(id)}>{nombre}</button></li>)}</ul>
+        </nav>
         <div className="co-columna">
           {yo && !yo.suspendido && (
             <section className="co-invita" aria-label="Escribir en la Comunidad">
@@ -108,7 +148,7 @@ export default function Publicaciones() {
               <div>{TIPOS.map(({ id, icono: Icono, texto: nombre }) => <button key={id} type="button" className={`is-${id.toLowerCase()}`} onClick={() => publicar(id)}><Icono size={19} aria-hidden="true" /> {nombre}</button>)}</div>
             </section>
           )}
-          <div className="vp-pestanas" role="group" aria-label="Qué publicaciones ver">
+          <div className="vp-pestanas co-pestanas" role="group" aria-label="Qué publicaciones ver">
             {LISTAS.map(({ id, texto: nombre, icono: Icono }) => <button key={id} type="button" aria-pressed={lista === id} onClick={() => setLista(id)}><Icono size={17} aria-hidden="true" /> {nombre}</button>)}
           </div>
           <BarraBuscar
@@ -126,7 +166,9 @@ export default function Publicaciones() {
           />
         </div>
         <aside className="co-lado">
+          {concurso && <ConcursoAlLado concurso={concurso} puede={puedeParticipar} />}
           <MasComentados temas={temas.data} />
+          <AutosAlLado />
           <section className="vp-caja co-trato">
             <h3>Un lugar para ayudarse</h3>
             <p>Con respeto y sin compartir teléfonos ni patentes.</p>

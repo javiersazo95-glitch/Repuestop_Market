@@ -1,5 +1,6 @@
 import React from 'react';
 import OfficialPatentHero from '../components/OfficialPatentHero';
+import HomeComunidad, { TiraComunidad } from '../components/home/HomeComunidad';
 import HomeFeaturedParts from '../components/home/HomeFeaturedParts';
 import HomeEncargarBanner from '../components/home/HomeEncargarBanner';
 import HomeFeaturedWorkshops from '../components/home/HomeFeaturedWorkshops';
@@ -7,6 +8,7 @@ import HomeFeaturedStores from '../components/home/HomeFeaturedStores';
 import HomeServiceBanners from '../components/home/HomeServiceBanners';
 import PopupPlanes from '../components/planes/PopupPlanes';
 import SocialProofTestimonials from '../components/SocialProofTestimonials';
+import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useAuth } from '../context/AuthContext';
 import { useAppNavigation } from '../routes/useAppNavigation';
@@ -41,8 +43,12 @@ export default function HomePage() {
           onOpenHelp={nav.goHelp}
           selectedCategory={null}
           onSelectCategory={(filter) => nav.goCatalog(filter)}
+          introExtra={COMUNIDAD_ACTIVA && <TiraComunidad />}
         />
       </Feature>
+
+      {/* Comunidad, concursos, autos en venta y Garage */}
+      {COMUNIDAD_ACTIVA && <Feature flag="market.home.comunidad"><HomeComunidad /></Feature>}
 
       {/* 1b. Ultimos repuestos agregados */}
       <Feature flag="market.home.ultimos-agregados">

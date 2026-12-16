@@ -243,3 +243,60 @@ button.ga-pieza { cursor: pointer; transition: border-color .2s, transform .2s; 
 @media (max-width: 900px) { .ga-puntos > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (max-width: 620px) { .ga-3d-vistas { gap: .25rem; padding: .6rem .5rem; } .ga-3d-vistas button { flex: 1 1 auto; justify-content: center; padding: 0 .5rem; } .ga-3d-vistas svg { display: none; } .ga-punto:last-child:nth-child(odd) { flex-direction: row; } }
 .zc .ga .vp-cabeza h2 { display: block; }
+
+/* Los accesos: imagen al lado del texto, para que quepan más y no se vean vacíos. En el celular siguen como tarjetas. */
+.ga-atajos { display: flex; flex-wrap: wrap; gap: .5rem; width: 100%; padding-top: .8rem; border-top: 1px solid #e2eaf5; }
+.ga-atajos a { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .2rem .9rem .2rem .4rem; border: 1px solid #d7e2f2; border-radius: 12px; background: #f6f9fe; color: #06307A; font-size: var(--l-apoyo); font-weight: 700; text-decoration: none; transition: border-color .2s, transform .2s; }
+.ga-atajos a:hover { border-color: #0F4EC2; transform: translateY(-2px); }
+.ga-atajos img { width: 34px; height: 32px; object-fit: contain; }
+@media (min-width: 621px) {
+  .ga-funciones { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .7rem; }
+  .ga-funciones button { grid-template-columns: 58px minmax(0, 1fr); align-content: center; align-items: center; gap: 0 .8rem; padding: .55rem .8rem; border-radius: 16px; background: linear-gradient(90deg, #eaf2ff, #fff 45%); }
+  .ga-funciones button:hover { transform: translateY(-2px); }
+  .ga-funciones img { grid-row: span 2; width: 58px; height: 50px; margin: 0; } .ga-funciones strong { align-self: end; } .ga-funciones span { align-self: start; }
+  .ga-caminos > * { grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; gap: 0 .9rem; padding: .85rem 1rem; }
+  .ga-caminos svg { grid-row: span 2; margin: 0; } .ga-caminos strong { align-self: end; } .ga-caminos span { align-self: start; }
+}
+
+/* Escritorio: el auto y sus funciones quedan fijos a la izquierda */
+.ga-panel-auto { display: none; } .ga-marco, .ga-marco-vista { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ga-con-lado, .ga-dos { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1.1rem; }
+@media (min-width: 1100px) {
+  .zc-ancho.is-panel { width: min(1440px, 100% - 2.5rem); }
+  .ga-marco { grid-template-columns: 276px minmax(0, 1fr); align-items: start; gap: 1.5rem; }
+  .ga-panel-auto { position: sticky; top: var(--zc-arriba, 1rem); display: block; overflow: hidden auto; max-height: calc(100vh - var(--zc-arriba, 1rem) - 1rem); border: 1px solid #d7e2f2; border-radius: 24px; background: #fff; box-shadow: 0 10px 26px rgba(10, 42, 99, .09); scrollbar-width: thin; scrollbar-color: #c3d3ec transparent; }
+  .ga-panel-volver { position: absolute; z-index: 1; top: .6rem; left: .6rem; display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .9rem 0 .6rem; border-radius: 99px; background: rgba(255, 255, 255, .82); color: #06307A; font-size: var(--l-apoyo); font-weight: 700; text-decoration: none; } .ga-panel-volver:hover { background: #fff; }
+  .ga-panel-foto { display: grid; place-items: end center; height: 162px; padding: 3rem 1.2rem .2rem; background: radial-gradient(ellipse at 50% 88%, #fff, transparent 60%), linear-gradient(155deg, #a9c8fb, #e6f0ff 60%, #ffeeb0); }
+  .ga-panel-foto .foto-auto { max-height: 108px; background: none; transition: transform .35s cubic-bezier(.2, .8, .3, 1); } .ga-panel-foto:hover .foto-auto { transform: translateX(6px); }
+  .ga-panel-datos { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .7rem 1rem; } .ga-panel-datos strong, .ga-panel-datos small { display: block; } .ga-panel-datos strong { color: #0b1736; font-size: var(--l-ficha); line-height: 1.25; overflow-wrap: anywhere; } .ga-panel-datos small { color: #475569; font-size: var(--l-mini); }
+  .ga-panel-datos .ga-placa { display: none; }
+  .ga-panel-auto nav { padding: .2rem .6rem .8rem; border-top: 1px solid #e2eaf5; }
+  .ga-panel-auto ul { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; } .ga-panel-auto nav > ul:first-child { padding-top: .4rem; }
+  .ga-panel-auto h2 { margin: .7rem .6rem .15rem; color: #64748b; font-size: var(--l-mini); font-weight: 750; }
+  .ga-panel-auto li > * { display: flex; align-items: center; gap: .65rem; width: 100%; min-height: 44px; padding: .2rem .6rem; border: 0; border-radius: 12px; background: none; color: #1e293b; font: inherit; font-size: var(--l-apoyo); font-weight: 650; text-align: left; text-decoration: none; cursor: pointer; transition: background .18s, color .18s; }
+  .ga-panel-auto li > *:hover { background: #eef5ff; color: #0F4EC2; } .ga-panel-auto li > [aria-current] { background: #0F4EC2; color: #fff; }
+  .ga-panel-auto :is(a, button):focus-visible { outline: 3px solid #7fb0ff; outline-offset: -3px; }
+  .ga-panel-auto li img { flex: 0 0 auto; width: 34px; height: 32px; object-fit: contain; transition: transform .25s cubic-bezier(.2, .8, .3, 1); } .ga-panel-auto li > *:hover img { transform: scale(1.14); } .ga-panel-auto li > [aria-current] img { padding: 2px; border-radius: 9px; background: #fff; }
+  .ga-panel-auto li svg { flex: 0 0 auto; width: 34px; color: #0F4EC2; } .ga-panel-auto li > [aria-current] svg { color: #ffd43b; }
+  .ga-panel-auto li span { flex: 1; min-width: 0; }
+  .ga-panel-auto li b { min-width: 24px; padding: 0 .4rem; border-radius: 99px; background: #d6161d; color: #fff; font-size: var(--l-mini); line-height: 24px; text-align: center; } .ga-panel-auto li em { padding: .05rem .5rem; border-radius: 99px; background: #fff3c9; color: #6b4a00; font-size: var(--l-mini); font-style: normal; }
+  /* Lo que el panel ya muestra no se repite al lado. */
+  .ga-marco-vista :is(.ga-volver, .ga-accesos) { display: none; }
+  .ga-marco-vista .ga-ficha-foto { min-height: 250px; } .ga-marco-vista .ga-ficha-foto .foto-auto { max-height: 225px; }
+  .ga-marco-vista .ga-piezas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ga-con-lado { grid-template-columns: minmax(0, 1fr) 300px; } .ga-con-lado > .vp-caja { order: 2; position: sticky; top: var(--zc-arriba, 1rem); } .ga-con-lado .ga-declarado { grid-template-columns: minmax(0, 1fr); }
+  .ga-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } .ga-dos > .vp-caja { align-content: start; }
+  .ga-marco-vista .ga-archivos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ga-marco-vista .ga-chat-lista { height: clamp(340px, 100vh - 520px, 620px); } .ga-marco-vista .ga-vender { min-height: 340px; }
+  .ga-inspeccion-auto { top: var(--zc-arriba, 1rem); }
+}
+@media (min-width: 1100px) {
+  .ga-marco-vista .ga-ficha { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .ga-ficha .ga-3d { display: grid; grid-template-rows: 1fr auto; min-height: 380px; border-radius: 0; box-shadow: none; } .ga-ficha .ga-3d-escena { height: 100%; min-height: 320px; } .ga-marco-vista .ga-ficha { height: 440px; } .ga-marco-vista .ga-ficha-datos { overflow: auto; }
+  .ga-ficha .ga-3d-vistas { padding: .4rem; } .ga-pieza { align-content: start; }
+}
+/* Consultar: el buscador y, al lado, lo que se podrá ver */
+.ga-consulta { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 1.1rem; }
+.ga-veras { display: grid; align-content: center; gap: .9rem; padding: 1.3rem; border-radius: 22px; background: radial-gradient(circle at 100% 0, rgba(255, 212, 59, .3), transparent 45%), linear-gradient(125deg, #06307A, #0F4EC2); color: #fff; } .ga-veras h3 { color: #fff; font-size: var(--l-seccion); font-weight: 800; }
+.ga-veras ul { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; } .ga-veras li { display: flex; align-items: center; gap: .9rem; padding: .5rem .8rem; border-radius: 16px; background: rgba(255, 255, 255, .12); } .ga-veras img { flex: 0 0 auto; width: 62px; height: 48px; object-fit: contain; } .ga-veras span { display: grid; } .ga-veras small { color: #dbe8ff; font-size: var(--l-apoyo); line-height: 1.3; }
+@media (min-width: 1000px) { .ga-consulta { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .ga-consulta .ga-consultar { align-content: start; } }

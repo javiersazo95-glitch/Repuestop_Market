@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, CarFront, Eye, Gauge, HandCoins, Heart, ImageOff, Inbox, Megaphone, MessageCircleQuestion, MessagesSquare, Plus, ShoppingBag, Store, TrendingUp, Trophy } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import AccesosComunidad from '../comunidad/AccesosComunidad';
 import { personPath, profilePath, ROUTES, vehicleSalePath } from '../../routes/paths';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import { cifraCorta } from '../../utils/automotora';
@@ -49,6 +50,7 @@ export default function PanelAutomotora({ onIr }) {
 
   return (
     <VistaPerfil vista="resumen" icono={Gauge} consejo={consejo} accion={<button type="button" className="vp-boton" onClick={() => setVentana(puede && conteos.sinPublicar ? {} : 'agregar')}><Plus size={18} aria-hidden="true" /> {puede && conteos.sinPublicar ? 'Publicar un auto' : 'Agregar un auto'}</button>}>
+      <AccesosComunidad enFila />
       <Bloqueo cuenta={cuenta} />
       <Contadores etiqueta="Tu automotora en números" items={[
         { id: 'venta', valor: <CifraViva valor={conteos.publicados} />, texto: 'en venta', icono: CarFront, tono: 'azul', alTocar: () => irFlota('PUBLICADOS') },

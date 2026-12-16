@@ -74,6 +74,7 @@ export default function Concurso({ id }) {
         </section>
       )}
 
+      <div className="co-dos">
       <div className="co-info">
         <section className="vp-caja"><h3>De qué se trata</h3><p className="co-hoja-texto">{c.descripcion}</p></section>
         <section className="vp-caja"><h3>Cómo participar</h3><ol className="co-pasos">{PASOS.map((p, i) => <li key={p}><b>{i + 1}</b> {p}</li>)}</ol></section>
@@ -91,6 +92,7 @@ export default function Concurso({ id }) {
           <Muro clave={`concurso-${c.id}`} filtro={{ concurso: c.id }} decir={decir} vacio={<Vacio icono={Trophy} titulo="Aún no participa nadie" accion={puede && <button type="button" className="vp-boton" onClick={() => exigir(() => setHoja('participar'))}>Participar</button>}>{c.estado === 'VIGENTE' ? 'La primera puede ser la tuya.' : 'Este concurso no recibió participaciones.'}</Vacio>} />
         </section>
       )}
+      </div>
 
       {hoja === 'bases' && <HojaVista titulo="Bases del concurso" bajada={c.titulo} icono={<FileText size={24} aria-hidden="true" />} onCerrar={() => setHoja(null)} pie={<button type="button" className="vp-boton" onClick={() => setHoja(null)}>Entendido</button>}>{parrafosBases(c.bases).map((p) => <p key={p} className="co-hoja-texto">{p}</p>)}</HojaVista>}
       {hoja === 'participar' && <HojaPublicar yo={yo} concurso={c} onCerrar={() => setHoja(null)} onPublicada={() => { setHoja(null); setFiesta(Date.now()); window.scrollTo({ top: 0, behavior: 'smooth' }); decir('¡Ya estás participando! Mucha suerte.'); }} />}

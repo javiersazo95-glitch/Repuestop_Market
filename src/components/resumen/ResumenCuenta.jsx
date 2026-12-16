@@ -4,6 +4,7 @@ import {
   Banknote, Box, CalendarClock, Car, CheckCircle2, ChevronRight, Circle, CreditCard, Headphones, Heart, KeyRound, MessageCircleQuestion, MessageSquare,
   Package, PackageSearch, PlayCircle, Plus, ReceiptText, ShieldAlert, ShoppingBag, Star, Store, TrendingUp, Truck, UserCog, CarFront, MessagesSquare, Tags, Wallet, Wrench,
 } from 'lucide-react';
+import AccesosComunidad from '../comunidad/AccesosComunidad';
 import { COMUNIDAD_ACTIVA } from '../../config/comunidad';
 import EngineIcon from '../EngineIcon';
 import CapturerContactCard from '../CapturerContactCard';
@@ -133,6 +134,7 @@ export default function ResumenCuenta({
         <span className="rc-foto">{foto ? <img src={foto} alt="" referrerPolicy="no-referrer" /> : iniciales}</span>
         <div><strong>{nombre}</strong>{etiquetas}</div>
       </div>
+      <AccesosComunidad enFila />
 
       {antes}
 

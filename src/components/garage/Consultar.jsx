@@ -97,6 +97,8 @@ function MiradosAntes({ onRepetir }) {
   );
 }
 
+const VERAS = [['inspeccion', 'Su estado', 'Cuánta vida le queda a cada pieza'], ['historial', 'Su historia', 'Mantenciones y boletas anotadas'], ['documentos', 'Sus papeles', 'Qué está vigente y qué vence pronto']];
+
 /** Mirar el Garage de otro auto: por patente, por persona o con un código. La patente que llega (en la dirección o desde un perfil) solo se precarga. */
 export default function Consultar() {
   const ir = useNavigate();
@@ -148,6 +150,7 @@ export default function Consultar() {
       <Volver a={profilePath(esAutomotora ? 'flota' : 'garage')}>{esAutomotora ? 'Mi flota' : 'Mi Garage'}</Volver>
       {ficha ? <FichaInvitado ficha={ficha} onVolver={() => { setFicha(null); setObjetivo(null); }} /> : (
         <>
+          <div className="ga-consulta">
           <section className="vp-caja ga-consultar">
             <Pestanas etiqueta="Cómo buscarlo" activa={modo} onElegir={(m) => { setModo(m); setObjetivo(null); setError(''); }} items={[{ id: 'patente', texto: 'Por patente' }, { id: 'persona', texto: 'Por persona' }, { id: 'codigo', texto: 'Con código' }]} />
             {modo === 'patente' && <form className="ga-buscar-persona" onSubmit={(e) => { e.preventDefault(); porPatente(); }}><CampoPatente valor={patente} error={error} onCambiar={(v) => { setPatente(v); setError(''); }} /><button type="submit" className="vp-boton" disabled={ocupado || !patente}><Search size={18} aria-hidden="true" /> {ocupado ? 'Buscando…' : 'Consultar'}</button></form>}
@@ -155,6 +158,11 @@ export default function Consultar() {
             {modo === 'codigo' && <ConCodigo />}
             {error && modo !== 'patente' && <Aviso tono="rojo">{error}</Aviso>}
           </section>
+          <aside className="ga-veras" aria-label="Lo que podrás ver">
+            <h3>Lo que podrás ver</h3>
+            <ul>{VERAS.map(([imagen, titulo, texto]) => <li key={titulo}><img src={`/garage/funciones/${imagen}.png`} alt="" loading="lazy" /><span><b>{titulo}</b><small>{texto}</small></span></li>)}</ul>
+          </aside>
+          </div>
           <div ref={abajo}>{objetivo && <Cerrado key={objetivo.auto.vehiculoId ?? objetivo.auto.patente} objetivo={objetivo} onAbierto={abierto} onCambio={setObjetivo} />}</div>
           <MiradosAntes onRepetir={(p) => { setModo('patente'); porPatente(p); }} />
           <ul className="ga-promesas"><li><CheckCircle2 size={18} aria-hidden="true" /> El dueño decide quién entra y por cuánto tiempo.</li><li><CheckCircle2 size={18} aria-hidden="true" /> Cuando miras un auto, su dueño lo sabe.</li></ul>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Building2, CarFront, Loader2, Tag, Tags, UserRound, UsersRound } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import { profilePath } from '../../routes/paths';
 import { chatsDeVentaPendientes, listarVentas, opcionesVentas } from '../../services/ventasApi';
@@ -73,6 +74,7 @@ export default function Vitrina() {
   const [q, setQ] = useState(busqueda);
   const [orden, setOrden] = useState('recientes');
   const [filtro, setFiltro] = useState(FILTRO_VACIO);
+  const escritorio = useAnchoMinimo(1180);
   const vendiendo = params.has('vender');
   const abrirVender = (abrir) => setParams((p) => { if (abrir) p.set('vender', '1'); else p.delete('vender'); return p; }, { replace: !abrir });
 
@@ -99,6 +101,7 @@ export default function Vitrina() {
   const activos = contarFiltros({ ...filtro, vendedor: 'TODOS' });
   const buscando = Boolean(q || activos || filtro.vendedor !== 'TODOS');
   const limpiar = () => { setFiltro(FILTRO_VACIO); setBusqueda(''); };
+  const quitarFiltros = () => setFiltro({ ...FILTRO_VACIO, vendedor: filtro.vendedor });
   const oferta = autos.find((v) => !v.propio && v.sello?.posicion === 'BAJO');
   const misVentas = profilePath(esAutomotora ? 'bandeja' : 'mis_ventas');
 
@@ -119,22 +122,32 @@ export default function Vitrina() {
         </div>
       </section>
 
-      <BarraBuscar valor={busqueda} onCambio={setBusqueda} placeholder="Busca por marca, modelo o año" activos={activos} onLimpiar={() => setFiltro({ ...FILTRO_VACIO, vendedor: filtro.vendedor })} filtros={<Filtros filtro={filtro} cambiar={cambiar} />}>
-        <Elegir etiqueta="Orden" valor={orden} opciones={ORDENES} onCambio={setOrden} />
-      </BarraBuscar>
+      <div className="ve-vitrina">
+        {escritorio && (
+          <aside className="ve-filtros" aria-label="Filtrar los autos">
+            <header><h3>Filtros</h3>{activos > 0 && <button type="button" className="vp-enlace" onClick={quitarFiltros}>Quitar ({activos})</button>}</header>
+            <Filtros filtro={filtro} cambiar={cambiar} />
+          </aside>
+        )}
+        <div className="ve-resultados">
+          <BarraBuscar valor={busqueda} onCambio={setBusqueda} placeholder="Busca por marca, modelo o año" activos={activos} onLimpiar={quitarFiltros} filtros={!escritorio && <Filtros filtro={filtro} cambiar={cambiar} />}>
+            <Elegir etiqueta="Orden" valor={orden} opciones={ORDENES} onCambio={setOrden} />
+          </BarraBuscar>
 
-      {lista.isPending ? <Cargando texto="Buscando autos…" /> : lista.isError ? <ErrorVista onReintentar={lista.refetch}>{lista.error.message}</ErrorVista> : !autos.length ? (
-        buscando ? <SinResultados que="autos así" onLimpiar={limpiar} /> : (
-          <Vacio icono={CarFront} titulo="Aún no hay autos a la venta" accion={<button type="button" className="vp-boton" onClick={() => abrirVender(true)}>Vender mi auto</button>}>Sé la primera persona en publicar el suyo.</Vacio>
-        )
-      ) : (
-        <>
-          <div className={`ve-grilla ${lista.isPlaceholderData ? 'is-esperando' : ''}`} aria-live="polite" aria-busy={lista.isPlaceholderData}>
-            {autos.map((venta, i) => <TarjetaVehiculo key={venta.id} venta={venta} orden={i} />)}
-          </div>
-          {lista.hasNextPage && <button type="button" className="vp-boton is-suave ve-ver-mas" disabled={lista.isFetchingNextPage} onClick={() => lista.fetchNextPage()}>{lista.isFetchingNextPage && <Loader2 className="spin" size={18} aria-hidden="true" />} Ver más autos</button>}
-        </>
-      )}
+          {lista.isPending ? <Cargando texto="Buscando autos…" /> : lista.isError ? <ErrorVista onReintentar={lista.refetch}>{lista.error.message}</ErrorVista> : !autos.length ? (
+            buscando ? <SinResultados que="autos así" onLimpiar={limpiar} /> : (
+              <Vacio icono={CarFront} titulo="Aún no hay autos a la venta" accion={<button type="button" className="vp-boton" onClick={() => abrirVender(true)}>Vender mi auto</button>}>Sé la primera persona en publicar el suyo.</Vacio>
+            )
+          ) : (
+            <>
+              <div className={`ve-grilla ${lista.isPlaceholderData ? 'is-esperando' : ''}`} aria-live="polite" aria-busy={lista.isPlaceholderData}>
+                {autos.map((venta, i) => <TarjetaVehiculo key={venta.id} venta={venta} orden={i} />)}
+              </div>
+              {lista.hasNextPage && <button type="button" className="vp-boton is-suave ve-ver-mas" disabled={lista.isFetchingNextPage} onClick={() => lista.fetchNextPage()}>{lista.isFetchingNextPage && <Loader2 className="spin" size={18} aria-hidden="true" />} Ver más autos</button>}
+            </>
+          )}
+        </div>
+      </div>
       {vendiendo && <PublicarVehiculo onCerrar={() => abrirVender(false)} />}
     </VistaPerfil>
   );

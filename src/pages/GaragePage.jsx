@@ -3,6 +3,7 @@ import { matchPath, Navigate, useLocation, useParams } from 'react-router-dom';
 import { FUNCIONES } from '../components/garage/funciones';
 import { profilePath, ROUTES } from '../routes/paths';
 import { useDocumentTitle, useNoIndex } from '../routes/useDocumentTitle';
+import PanelAuto from '../components/garage/PanelAuto';
 import { Cargando } from '../components/vista';
 import '../styles/zona-comunidad.css';
 
@@ -27,9 +28,11 @@ export default function GaragePage() {
   if (!aparte && !/^\d+$/.test(id)) return <Navigate to={profilePath('garage')} replace />;
   if (!aparte && funcion && !Funcion) return <Navigate to={`/garage/${id}`} replace />;
   const Vista = aparte?.[2] || Funcion?.Vista || Ficha;
+  const vista = <Suspense fallback={<div className="vp"><Cargando /></div>}><Vista key={`${id}-${funcion || ''}`} id={id ? Number(id) : undefined} token={token} /></Suspense>;
+  const conPanel = !aparte && funcion !== 'bienvenida';
   return (
     <main className="zc">
-      <div className="zc-ancho zc-vista"><Suspense fallback={<div className="vp"><Cargando /></div>}><Vista key={`${id}-${funcion || ''}`} id={id ? Number(id) : undefined} token={token} /></Suspense></div>
+      <div className={`zc-ancho zc-vista ${conPanel ? 'is-panel' : ''}`}>{conPanel ? <PanelAuto id={Number(id)} activa={funcion}>{vista}</PanelAuto> : vista}</div>
     </main>
   );
 }

@@ -100,7 +100,7 @@ function Linea({ id, mantenciones, anotando, setAnotando }) {
   const anios = [...new Set(lista.map((r) => r.fecha.slice(0, 4)))];
   const contadas = respondidas(declaracion.data);
   return (
-    <>
+    <div className="ga-con-lado">
       <section className="vp-caja">
         <header><h3>Lo que tú cuentas de él</h3><button type="button" className="vp-enlace" disabled={!declaracion.data} onClick={() => setContando(true)}><PenLine size={17} aria-hidden="true" /> {contadas ? 'Cambiar' : 'Contar'}</button></header>
         {hayDeclaracion(declaracion.data) ? <LoDeclarado declaracion={declaracion.data} /> : <p className="ga-apoyo">Dueños, choques, dónde duerme… {plural(PREGUNTAS_DECLARACION.length, 'pregunta corta', 'preguntas cortas')} que le dan confianza a quien lo mire.</p>}
@@ -116,7 +116,7 @@ function Linea({ id, mantenciones, anotando, setAnotando }) {
       </section>
       {anotando && <HojaRegistro id={id} mantenciones={mantenciones} onCerrar={() => setAnotando(false)} />}
       {contando && <HojaDeclaracion id={id} declaracion={declaracion.data} onCerrar={() => setContando(false)} />}
-    </>
+    </div>
   );
 }
 

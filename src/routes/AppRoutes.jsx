@@ -27,6 +27,7 @@ const AboutPage = lazy(() => import('../pages/AboutPage'));
 const BeneficiosPage = lazy(() => import('../pages/BeneficiosPage'));
 const DesarrolladoresPage = lazy(() => import('../pages/DesarrolladoresPage'));
 const BeneficiosTiendasPage = lazy(() => import('../pages/BeneficiosTiendasPage'));
+const PlanesProximos = lazy(() => import('../components/beneficios/PlanesProximos'));
 const BeneficiosTalleresPage = lazy(() => import('../pages/BeneficiosTalleresPage'));
 const PlateSearchPage = lazy(() => import('../pages/PlateSearchPage'));
 const TalleresPage = lazy(() => import('../pages/TalleresPage'));
@@ -91,6 +92,8 @@ export default function AppRoutes() {
               <Route path={ROUTES.developers} element={<DesarrolladoresPage />} />
               <Route path={ROUTES.benefitsStores} element={<BeneficiosTiendasPage />} />
               <Route path={ROUTES.benefitsWorkshops} element={<BeneficiosTalleresPage />} />
+              {COMUNIDAD_ACTIVA && <Route path={ROUTES.benefitsDealers} element={<PlanesProximos clave="automotora" />} />}
+              {COMUNIDAD_ACTIVA && <Route path={ROUTES.benefitsGarage} element={<PlanesProximos clave="garage" />} />}
               {/* El carrito es público: un invitado tiene que poder revisarlo antes de
                   iniciar sesión. El checkout sí exige sesión. */}
               <Route path={ROUTES.cart} element={<CartPage />} />

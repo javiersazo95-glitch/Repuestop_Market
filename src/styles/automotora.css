@@ -40,7 +40,7 @@
 .au-atajos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: .8rem; }
 .au-atajos button { display: flex; align-items: center; gap: .9rem; min-height: 76px; padding: .9rem 1.1rem; border: 0; border-radius: 18px; background: linear-gradient(120deg, #8f1d35, #4a0d1f); color: #fff; font: inherit; text-align: left; cursor: pointer; transition: transform .25s cubic-bezier(.2, .8, .3, 1), box-shadow .25s; } .au-atajos button:hover { transform: translateY(-3px); box-shadow: 0 16px 28px -16px rgba(74, 13, 31, .9); } .au-atajos svg { flex: 0 0 auto; color: #ffd43b; } .au-atajos span { display: grid; } .au-atajos small { color: #fbe3e8; font-size: var(--l-apoyo); line-height: 1.35; }
 /* Flota */
-.au-flota { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 1rem; align-items: start; }
+.au-flota { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 345px), 1fr)); gap: 1rem; align-items: start; }
 .au-auto { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; padding: 1rem; border: 1.5px solid #dfe7f2; border-radius: 20px; background: #fff; animation: ve-entra .4s cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--i, 0) * 45ms); transition: transform .25s, box-shadow .25s, border-color .2s; }
 .au-auto:hover { border-color: #e2b4c0; box-shadow: 0 16px 30px -20px rgba(74, 13, 31, .55); } .au-auto.is-espera { border-left: 5px solid #d98a00; } .au-auto.is-vendido .foto-auto { filter: grayscale(1) opacity(.7); }
 .au-auto-arriba { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 1rem; align-items: center; } .au-auto-arriba > div { display: grid; gap: .2rem; min-width: 0; } .au-auto-foto { padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; }
@@ -59,3 +59,5 @@
 @media (prefers-reduced-motion: reduce) { .au-auto, .au-hacer *, .au-atajos *, .au-lados * { animation: none !important; transition: none !important; } }
 @media (max-width: 640px) { .au-enviar { justify-self: stretch; } .au-marca label { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .au-documento { transition: none; } .au-documento:hover { transform: none; } }
+/* Tarjetas angostas: las cifras en tres columnas, sin que se monten los nombres */
+@media (min-width: 641px) { .au-flota .au-auto-cifras { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem 0; } .au-flota .au-auto-cifras li:nth-child(4) { border-left: 0; } .au-flota .au-auto-arriba { grid-template-columns: 124px minmax(0, 1fr); } }

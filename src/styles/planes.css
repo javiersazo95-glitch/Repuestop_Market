@@ -289,3 +289,20 @@
 @media (prefers-reduced-motion: reduce) {
   .pl *, .pl *::before { animation: none !important; transition: none !important; }
 }
+
+/* Cuatro perfiles: tiendas, talleres, automotoras y Garage */
+.pl-pestanas.son-cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1130px; }
+@media (max-width: 1000px) { .pl-pestanas.son-cuatro { grid-template-columns: 1fr 1fr; max-width: 640px; } }
+/* Portada con foto en vez de escena dibujada */
+.pl-escena-capa.es-foto { object-position: 100% 60%; } .pl-escena:has(.es-foto) .pl-escena-repuestin { bottom: -4%; height: 78%; } .pl-portada.is-automotora { background: linear-gradient(115deg, #2d0812 0%, #4a0d1f 40%, #8f1d35 100%); } .pl-portada.is-automotora .pl-portada-franja { background: linear-gradient(90deg, #c52f4e, #ff6b84); }
+/* Planes que vienen: las funciones a la izquierda y la tarjeta del plan al lado */
+.pl-pronto { display: grid; grid-template-columns: minmax(0, 1fr) 350px; align-items: center; gap: 1.6rem; margin-top: 3.6rem; } .pl-pronto.son-varios { grid-template-columns: minmax(0, 1fr); gap: 4.4rem; }
+.pl-pronto-planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1.2rem; }
+.pl-funciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } .son-varios .pl-funciones { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pl-funciones li { display: flex; align-items: center; gap: 1rem; padding: 1.15rem; border-radius: 22px; background: #fff; box-shadow: 0 8px 22px rgba(6, 26, 69, .07); transition: transform .25s var(--suave), box-shadow .25s; } .pl-funciones li:hover { box-shadow: 0 0 0 2px var(--tono), 0 16px 30px rgba(6, 26, 69, .13); transform: translateY(-4px); }
+.pl-funciones i { display: grid; flex: none; place-items: center; width: 58px; height: 58px; border-radius: 18px; background: var(--tono); color: #fff; transition: transform .25s var(--suave); } .pl-funciones li:hover i { transform: rotate(-8deg) scale(1.07); }
+.pl-funciones p { font-size: var(--l-apoyo); line-height: 1.4; } .pl-funciones b { display: block; color: var(--tinta); font-size: var(--l-ficha); font-weight: 800; line-height: 1.25; }
+.pl-plan.is-automotora { --tono: #8f1d35; --claro: #fbeaee; } .pl-plan.is-garage { --tono: #0F4EC2; --claro: #e6eeff; }
+.pl-precio.es-pronto { padding: .8rem 1rem; border-radius: 16px; background: var(--claro); } .pl-precio.es-pronto strong { color: var(--tono); font-size: var(--l-titulo); letter-spacing: -.02em; } .pl-nota svg { vertical-align: -3px; }
+@media (max-width: 1000px) { .pl-pronto { grid-template-columns: minmax(0, 1fr); gap: 4.4rem; } }
+@media (max-width: 640px) { .pl .pl-funciones { grid-template-columns: minmax(0, 1fr); gap: .7rem; } .pl-funciones li { padding: .9rem; } .pl-pronto { margin-top: 1rem; } }

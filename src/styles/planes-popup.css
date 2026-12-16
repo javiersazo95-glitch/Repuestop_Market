@@ -72,3 +72,13 @@
   .pp-cuerpo ul { gap: .4rem; padding-block: .65rem; }
   .pp-oferta { font-size: var(--l-mini); }
 }
+
+/* Cuatro perfiles: en pantallas anchas, uno al lado del otro y con su ícono grande. */
+.pp.is-automotora .pp-cuerpo { background: linear-gradient(115deg, rgba(255, 107, 132, 0) 62%, rgba(255, 107, 132, .28) 62% 69%, rgba(255, 255, 255, .07) 69%), linear-gradient(115deg, #4a0d1f 0%, #8f1d35 62%, #b52c49 100%); }
+.pp-perfiles.son-cuatro { border-radius: 24px; } .pp-perfiles.son-cuatro button { border-radius: 20px; } .pp-perfiles button:not([aria-pressed='true']):hover { background: rgba(255, 255, 255, .14); }
+.pp-oferta svg { flex: none; color: #ffd43b; }
+@media (min-width: 720px) {
+  .pp:has(.son-cuatro) { width: 660px; } .pp-perfiles.son-cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+  .pp-perfiles.son-cuatro button { flex-direction: column; gap: .3rem; min-height: 72px; padding-inline: .2rem; font-size: var(--l-mini); white-space: nowrap; } .pp-perfiles.son-cuatro svg { width: 25px; height: 25px; } .pp-perfiles.son-cuatro [aria-pressed='true'] svg { animation: pp-saludar 1.2s ease 1; }
+  .pp:has(.son-cuatro) ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; } .pp:has(.son-cuatro) li { flex-direction: column; gap: .45rem; text-align: center; font-size: var(--l-apoyo); line-height: 1.35; }
+}

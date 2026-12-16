@@ -180,3 +180,47 @@
   .co-dicho { bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) { [class^='co-'], [class*=' co-'], [class^='co-'] * { animation: none !important; transition: none !important; } }
+
+/* El concurso que cierra antes, en grande, con los pasos al lado */
+.co-destacado { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.1rem; }
+.co-estrella { position: relative; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); align-items: center; overflow: hidden; border-radius: 26px; background: linear-gradient(115deg, #06307A, #0F4EC2 62%, #2f74ee); color: #fff; text-decoration: none; transition: transform .25s cubic-bezier(.2, .8, .3, 1), box-shadow .25s; }
+.co-estrella::after { content: ''; position: absolute; inset: 0 auto 0 -45%; width: 34%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16), transparent); transform: skewX(-18deg); animation: co-brilla 6s ease-in-out 1s infinite; pointer-events: none; }
+.co-estrella:hover { box-shadow: 0 22px 44px -18px rgba(6, 48, 122, .75); transform: translateY(-3px); }
+.co-estrella-foto { display: grid; place-items: center; align-self: stretch; min-height: 300px; background: radial-gradient(circle, rgba(255, 212, 59, .5), transparent 60%); }
+.co-estrella-foto img { position: absolute; inset: 0 auto 0 0; width: 46%; height: 100%; object-fit: cover; } .co-estrella-foto img.es-icono { position: static; width: min(230px, 68%); height: auto; padding: 18px; border-radius: 26px; background: #fff; box-shadow: 0 20px 40px rgba(3, 20, 60, .4); object-fit: contain; animation: co-flota 5s ease-in-out infinite; }
+.co-estrella-texto { display: grid; justify-items: start; gap: .85rem; padding: 1.8rem; } .co-estrella-texto > b { font-size: var(--l-titulo); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; } .co-estrella .co-premio { font-size: var(--l-ficha); } .co-estrella .co-premio svg { color: #ffd43b; }
+.co-estrella:hover .co-banner-ir svg:last-child { transform: translateX(4px); } .co-banner-ir svg { transition: transform .2s; }
+.co-como { display: grid; align-content: center; gap: 1rem; padding: 1.4rem; border: 1.5px solid #dfe7f2; border-radius: 26px; background: #fff; } .co-como h3 { color: #0b1736; font-size: var(--l-seccion); font-weight: 800; }
+.co-como ol { display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; } .co-como li { position: relative; display: flex; align-items: center; gap: .9rem; } .co-como li + li::before { content: ''; position: absolute; top: -1rem; left: 22px; width: 3px; height: .9rem; border-radius: 3px; background: #ffd43b; }
+.co-como i { display: grid; flex: 0 0 auto; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: #e9f1ff; color: #0F4EC2; } .co-como span { display: grid; } .co-como small { color: #475569; font-size: var(--l-apoyo); line-height: 1.35; }
+.co-dos { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 1.2rem; }
+.co-indice, .co-lado-concurso { display: none; }
+.co-lado-autos ul { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; } .co-lado-autos h3 { display: flex; align-items: center; gap: .45rem; } .co-lado-autos h3 svg { color: #0F4EC2; }
+.co-lado-autos li a { display: flex; align-items: center; gap: .75rem; min-height: 60px; padding: .35rem; border-radius: 12px; color: inherit; text-decoration: none; } .co-lado-autos li a:hover { background: #f0f5fd; }
+.co-lado-autos li a > span:first-child { display: grid; flex: 0 0 auto; place-items: center; overflow: hidden; width: 72px; height: 50px; border-radius: 10px; background: #eaf1fc; color: #0F4EC2; } .co-lado-autos img { width: 100%; height: 100%; object-fit: cover; } .co-lado-autos li a > span:last-child { display: grid; min-width: 0; } .co-lado-autos b { line-height: 1.25; } .co-lado-autos small { color: #06307A; font-size: var(--l-apoyo); font-weight: 750; }
+@keyframes co-brilla { 0%, 45% { left: -45%; } 75%, 100% { left: 120%; } }
+
+/* Escritorio: índice a la izquierda, publicaciones al centro y lo que está pasando a la derecha */
+@media (min-width: 1180px) {
+  .co-muro { grid-template-columns: 216px minmax(0, 1fr) 320px; gap: 1.5rem; }
+  .co-indice { position: sticky; top: 1rem; display: grid; gap: .3rem; } .co-indice ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; } .co-indice h3 { margin: 1rem .9rem .2rem; color: #64748b; font-size: var(--l-apoyo); font-weight: 750; }
+  .co-indice button { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 48px; padding: .3rem .9rem; border: 0; border-radius: 14px; background: none; color: #1e293b; font: inherit; font-weight: 700; text-align: left; cursor: pointer; transition: background .18s, color .18s, transform .18s; } .co-indice button.es-tema { min-height: 44px; font-size: var(--l-apoyo); font-weight: 650; }
+  .co-indice button:hover { background: #dfeafb; color: #0F4EC2; transform: translateX(3px); } .co-indice button[aria-pressed='true'] { background: #0F4EC2; color: #fff; } .co-indice button.es-tema[aria-pressed='true'] { background: #d3e3fc; color: #06307A; } .co-indice button[aria-pressed='true'] svg { color: #ffd43b; } .co-indice button:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+  .co-pestanas, .co-banner { display: none; }
+  .co-lado-concurso { position: relative; display: grid; justify-items: center; gap: .45rem; overflow: hidden; padding: 1.2rem; border-radius: 22px; background: radial-gradient(circle at 50% 12%, rgba(255, 212, 59, .42), transparent 46%), linear-gradient(160deg, #06307A, #0F4EC2 75%); color: #fff; text-align: center; text-decoration: none; transition: transform .25s cubic-bezier(.2, .8, .3, 1), box-shadow .25s; } .co-lado-concurso:hover { box-shadow: 0 18px 36px -16px rgba(6, 48, 122, .8); transform: translateY(-3px); } .co-lado-concurso:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+  .co-lado-premio img { display: block; width: 150px; height: 112px; border-radius: 18px; object-fit: cover; box-shadow: 0 12px 24px rgba(3, 20, 60, .35); } .co-lado-premio img.es-icono { padding: 10px; background: #fff; object-fit: contain; }
+  .co-lado-concurso > small { margin-top: .3rem; color: #ffd43b; font-size: var(--l-apoyo); font-weight: 750; } .co-lado-concurso > b { font-size: var(--l-seccion); font-weight: 800; line-height: 1.2; } .co-lado-concurso .co-banner-ir { width: 100%; justify-content: center; margin-top: .3rem; } .co-lado-concurso .co-cuenta > span { justify-content: center; }
+  /* Concurso: las participaciones al centro y lo que hay que saber fijo al lado */
+  .co-dos:has(> .co-conversa) { grid-template-columns: minmax(0, 1fr) 340px; } .co-dos:has(> .co-conversa) .co-info { position: sticky; top: 1rem; order: 2; grid-template-columns: minmax(0, 1fr); }
+  .co-portada { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); } .co-portada-foto { min-height: 290px; }
+  .co-portada-texto { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 2rem; } .co-portada-texto > * { grid-column: 1; } .co-portada-texto > .co-cuenta { grid-row: 1 / span 3; grid-column: 2; padding: 1rem; border-radius: 20px; background: rgba(3, 20, 60, .3); } .co-portada-texto > .co-portada-acciones { grid-column: 1 / -1; }
+}
+@media (max-width: 1179px) { .co-muro { grid-template-columns: minmax(0, 1fr) 320px; } .co-destacado { grid-template-columns: minmax(0, 1fr); } .co-como { padding: 1.1rem; } .co-como ol { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); } .co-como li + li::before { display: none; } }
+@media (max-width: 1000px) { .co-muro { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .co-estrella { grid-template-columns: minmax(0, 1fr); border-radius: 20px; } .co-estrella-foto { position: relative; min-height: 170px; } .co-estrella-foto img { width: 100%; } .co-estrella-foto img.es-icono { width: 130px; padding: 10px; } .co-estrella-texto { justify-items: stretch; padding: 1.2rem; } .co-estrella-texto .vp-estado { justify-self: start; } .co-estrella .co-cuenta i { flex: 1 1 0; min-width: 0; } .co-estrella .co-banner-ir { justify-content: center; } }
+@media (min-width: 1180px) {
+  .co-portada-foto img.es-icono { width: min(210px, 64%); padding: 16px; }
+  .co-concursos { grid-template-columns: repeat(2, minmax(0, 1fr)); } .co-concursos > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .co-concurso { grid-template-rows: auto; grid-template-columns: 220px minmax(0, 1fr); } .co-concurso-foto { height: auto; min-height: 250px; } .co-concurso-foto img { position: absolute; inset: 0; } .co-concurso-foto img.es-icono { position: static; width: 140px; height: 112px; }
+  .co-concurso-texto { align-content: center; }
+}

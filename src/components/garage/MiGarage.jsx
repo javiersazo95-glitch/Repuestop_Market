@@ -19,6 +19,8 @@ import { HojaAgregar } from './Hojas';
 import Solicitudes, { useSolicitudes } from './Solicitudes';
 import { usePermisos } from './useAcciones';
 
+const ATAJOS = [['repuestin', 'Repuestín', 'repuestin'], ['documentos', 'Papeles', 'documentos'], ['historial', 'Historial', 'historial'], ['llave', 'Llave', 'llave']];
+
 function TarjetaAuto({ auto, principal, unico, onPrincipal, ocupado }) {
   const inclinar = useInclinar(3);
   const estado = estadoVehiculo(auto.proxima);
@@ -31,6 +33,7 @@ function TarjetaAuto({ auto, principal, unico, onPrincipal, ocupado }) {
         <Estado tono={TONO[estado.tone]}>{estado.label}</Estado>
         <p className="ga-auto-sigue">{auto.proxima ? <><strong>{auto.proxima.nombre}</strong> {proximaCorta(auto.proxima)}</> : 'Cuéntanos qué le han cambiado y te avisamos a tiempo.'}</p>
         <div className="ga-botones"><Link className="vp-boton" to={garagePath(auto.id)}>Abrir <ArrowRight size={18} aria-hidden="true" /></Link><Link className="vp-boton is-suave" to={garagePath(auto.id, 'inspeccion')}><ScanSearch size={18} aria-hidden="true" /> Verlo en 3D</Link></div>
+        {unico && <nav className="ga-atajos" aria-label="Accesos rápidos">{ATAJOS.map(([f, texto, imagen]) => <Link key={f} to={garagePath(auto.id, f)}><img src={`/garage/funciones/${imagen}.png`} alt="" loading="lazy" />{texto}</Link>)}</nav>}
         {!unico && <button type="button" className="ga-principal" aria-pressed={principal} disabled={ocupado} onClick={() => !principal && onPrincipal(auto.id)}><Star size={18} aria-hidden="true" fill={principal ? 'currentColor' : 'none'} /> {principal ? 'Tu auto principal' : 'Hacerlo principal'}</button>}
       </div>
     </article>
@@ -83,7 +86,7 @@ export default function MiGarage() {
           )}
           {marcar.error && <Aviso tono="rojo">{marcar.error}</Aviso>}
           {gestiones.length > 0 && <section className="ga-grupo"><h3>Lo que está andando</h3><Gestiones items={gestiones} /></section>}
-          <section className="ga-grupo">
+          <section className="ga-grupo ga-tambien">
             <h3>También puedes</h3>
             <div className="ga-caminos">
               <Link to={ROUTES.garageReceive}><KeyRound size={26} aria-hidden="true" /><strong>Recibir un auto</strong><span>Con el código que te dio quien te lo vendió.</span></Link>

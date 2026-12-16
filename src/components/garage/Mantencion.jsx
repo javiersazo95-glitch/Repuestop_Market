@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCheck, Eye, ListChecks, Search } from 'lucide-react';
+import { AlertTriangle, CheckCheck, Clock3, Eye, HelpCircle, ListChecks, Search } from 'lucide-react';
 import { garagePath } from '../../routes/paths';
 import { ordenarPorUrgencia } from '../../utils/garage/garage';
 import { piezasConDesgaste } from '../../utils/garage/desgaste';
@@ -26,8 +26,8 @@ function Lista({ id, detalle }) {
   return (
     <>
       <Contadores activo={filtro} onElegir={(g) => setFiltro(filtro === g ? null : g)} items={[
-        { id: 'toca', valor: cuantas('toca'), texto: 'Toca cambiar', tono: 'rojo' }, { id: 'pronto', valor: cuantas('pronto'), texto: 'Les toca pronto', tono: 'ambar' },
-        { id: 'bien', valor: cuantas('bien'), texto: 'Al día', tono: 'verde' }, { id: 'falta', valor: cuantas('falta'), texto: 'Nos falta saber', tono: 'gris' },
+        { id: 'toca', valor: cuantas('toca'), texto: 'Toca cambiar', icono: AlertTriangle, tono: 'rojo' }, { id: 'pronto', valor: cuantas('pronto'), texto: 'Les toca pronto', icono: Clock3, tono: 'ambar' },
+        { id: 'bien', valor: cuantas('bien'), texto: 'Al día', icono: CheckCheck, tono: 'verde' }, { id: 'falta', valor: cuantas('falta'), texto: 'Nos falta saber', icono: HelpCircle, tono: 'gris' },
       ]} />
       {lista.length === 0 ? <SinResultados que="piezas así" onLimpiar={() => setFiltro(null)} /> : (
         <div className="ga-piezas">

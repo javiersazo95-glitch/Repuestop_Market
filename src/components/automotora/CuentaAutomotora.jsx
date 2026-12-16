@@ -10,6 +10,7 @@ import { ESTADO_SOLICITUD, useAutomotora } from '../../hooks/useAutomotora';
 import { useBuyerBlocked } from '../../hooks/useBuyerBlocked';
 import { personPath, ROUTES } from '../../routes/paths';
 import { resolveMediaUrl } from '../../services/api';
+import AccesosComunidad from '../comunidad/AccesosComunidad';
 import AccountClosureModal from '../AccountClosureModal';
 import BlockedAccountReviewModal from '../BlockedAccountReviewModal';
 import SuspensionBanner from '../account-suspension/SuspensionBanner';
@@ -118,6 +119,7 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
             </div>
             <p className="facebook-hero-email">{user?.email}</p>
           </div>
+          {!isBlocked && <AccesosComunidad />}
           {activa === 'resumen' && <button type="button" className="btn-hero-cta" onClick={() => onTabChange('flota')}><CarFront size={16} /><span>Ver mi flota</span></button>}
         </div>
       </div>

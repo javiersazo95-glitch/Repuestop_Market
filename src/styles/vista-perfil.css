@@ -71,8 +71,8 @@ button.vp-contador:hover { border-color: var(--t); transform: translateY(-2px); 
 .vp-contador strong span { font: inherit; }
 .vp-contador.is-activo i { background: #fff; }
 .vp-contador strong { grid-column: 2; overflow-wrap: anywhere; font-size: var(--l-cifra); font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.vp-contador:not(:has(i)) { grid-template-columns: minmax(0, 1fr); }
-.vp-contador:not(:has(i)) > * { grid-column: 1; }
+.vp-contador:not(:has(> i)) { grid-template-columns: minmax(0, 1fr); }
+.vp-contador:not(:has(> i)) > :is(strong, span) { grid-column: 1; }
 .vp-contador span { grid-column: 2; font-size: var(--l-apoyo); font-weight: 600; line-height: 1.25; }
 .vp-contador small { grid-column: 1 / -1; margin-top: .3rem; color: var(--gris); font-size: var(--l-mini); line-height: 1.35; }
 

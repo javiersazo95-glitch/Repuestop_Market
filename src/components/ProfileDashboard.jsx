@@ -108,6 +108,7 @@ import { useParametro, useRemoteData } from '../remoteConfig/hooks';
 import { readFlag } from '../remoteConfig/remoteConfig';
 
 import { COMUNIDAD_ACTIVA } from '../config/comunidad';
+import AccesosComunidad from './comunidad/AccesosComunidad';
 
 // El Garage y las ventas van aparte: solo se descargan al abrirlos.
 const MiGarage = lazy(() => import('./garage/MiGarage'));
@@ -1516,6 +1517,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
               })()}
             </div>
           </div>
+
+          {!isSellerBlocked && !isBuyerBlocked && <AccesosComunidad />}
 
           {/* El hero es compartido por todas las pestañas: este CTA solo va en
               Resumen para no repetirse en cada pantalla (ya está en el sidebar
