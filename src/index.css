@@ -3150,6 +3150,16 @@ button.role-option-card {
   background: linear-gradient(165deg, #eff6ff 0%, #ffffff 58%);
 }
 
+.role-option-card.dealer-card { background: linear-gradient(165deg, #fdeef1 0%, #ffffff 58%); }
+.role-option-card.dealer-card:hover { border-color: #d98a9b; }
+.dealer-icon { background: linear-gradient(135deg, #4a0d1f 0%, #8f1d35 100%); color: #ffffff; box-shadow: 0 6px 14px rgba(143, 29, 53, 0.28); }
+.role-badge-tag.dealer-tag { color: #8f1d35; background: #fbe1e7; }
+
+/* Con la automotora son cuatro tipos de cuenta: dos por fila. */
+@media (min-width: 901px) {
+  .role-selection-grid:has(.dealer-card) { grid-template-columns: repeat(2, 1fr); }
+}
+
 .role-option-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.18);
@@ -17713,3 +17723,13 @@ input.has-success {
 .light-market-header .primary-nav-inner > button.nav-item-plans svg,
 .primary-nav-inner > button.nav-item-plans svg { color: #fff; }
 .light-market-header .primary-nav-inner > button.nav-item-plans::after { display: none; }
+
+/* Con «Comunidad» el menú tiene un enlace más: en pantallas medianas van sin icono para caber en una línea. */
+@media (min-width: 1201px) and (max-width: 1580px) {
+  .light-market-header .primary-nav-inner:has(> .nav-item-community) > button:not(.nav-item-plans) { padding: 0 10px; }
+  .light-market-header .primary-nav-inner:has(> .nav-item-community) > button:not(.nav-item-plans) > svg { display: none; }
+  .light-market-header .primary-nav-inner:has(> .nav-item-community) .categories-nav-wrap { margin-right: 4px; padding-right: 10px; }
+}
+@media (min-width: 1201px) and (max-width: 1290px) {
+  .light-market-header .primary-nav-inner:has(> .nav-item-community) > button:not(.nav-item-plans) { padding: 0 6px; font-size: .9rem; }
+}

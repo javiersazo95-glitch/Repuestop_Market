@@ -7,3 +7,4 @@ export { default as Etapas } from './Etapas';
 export { default as Ficha, Aviso, Estado, FotoVista } from './Ficha';
 export { default as Vacio, Cargando, ErrorVista, SinResultados } from './Vacio';
 export { default as Palabra } from './Palabra';
+export { Anillo, BarraVida, CifraViva, Confeti, sinMovimiento, useInclinar } from './Vivo';

@@ -1,0 +1,13 @@
+.fs-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: .6rem; }
+.fs-foto { position: relative; display: grid; place-items: center; margin: 0; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 14px; background: #eaf1fa; }
+.fs-foto img { width: 100%; height: 100%; object-fit: cover; }
+.fs-foto figcaption { position: absolute; top: 6px; left: 6px; padding: 1px 8px; border-radius: 99px; background: #ffd43b; color: #3d2c00; font-size: var(--l-mini); font-weight: 800; }
+.fs-foto button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: rgba(15, 23, 42, .78); color: #fff; cursor: pointer; }
+.fs-foto button:disabled { opacity: .35; cursor: default; }
+.fs-foto .fs-quitar { position: absolute; top: 6px; right: 6px; }
+.fs-mover { position: absolute; right: 6px; bottom: 6px; left: 6px; display: flex; justify-content: space-between; }
+.fs-agregar { display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 96px; border: 2px dashed #9dbdf0; border-radius: 14px; background: #f4f8ff; color: #0F4EC2; font: inherit; font-size: var(--l-apoyo); cursor: pointer; transition: background .2s, border-color .2s; }
+.fs-agregar:hover { border-color: #0F4EC2; background: #e9f1ff; }
+.fs-agregar small, .fs-ayuda { color: #475569; font-size: var(--l-mini); }
+.fs-ayuda { display: block; margin-top: .4rem; }
+.fs-error { margin: .4rem 0 0; color: #b3261e; font-size: var(--l-apoyo); font-weight: 600; }

@@ -144,6 +144,10 @@ export function AuthProvider({ children }) {
       // Cuenta Taller: id del expediente (ficha publica) y nombre del taller.
       workshopId: authResponse.workshopId ?? baseUser.workshopId,
       workshopName: authResponse.workshopName ?? baseUser.workshopName,
+      // Cuenta de automotora: es de comprador, con su expediente (`utils/automotora.ts`).
+      dealerId: authResponse.dealerId ?? baseUser.dealerId ?? null,
+      dealerName: authResponse.dealerName ?? baseUser.dealerName ?? null,
+      dealerStatus: authResponse.dealerStatus ?? baseUser.dealerStatus ?? null,
       region: authResponse.region ?? baseUser.region,
       comuna: authResponse.comuna ?? baseUser.comuna,
       address: authResponse.address ?? baseUser.address,

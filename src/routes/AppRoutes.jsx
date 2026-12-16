@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import AppLayout from './AppLayout';
 import RequireAuth from './RequireAuth';
 import ScrollToTop from './ScrollToTop';
+import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import { ROUTES } from './paths';
 import RouteErrorBoundary from '../components/RouteErrorBoundary';
 import PageLoadingSkeleton from '../components/skeletons/PageLoadingSkeleton';
@@ -45,6 +46,8 @@ const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 const PurchaseSuccessPage = lazy(() => import('../pages/PurchaseSuccessPage'));
 const ActivarTiendaPage = lazy(() => import('../pages/ActivarTiendaPage'));
 const BajaProgramadaPage = lazy(() => import('../pages/BajaProgramadaPage'));
+const ComunidadPage = lazy(() => import('../pages/ComunidadPage'));
+const GaragePage = lazy(() => import('../pages/GaragePage'));
 
 export default function AppRoutes() {
   return (
@@ -99,6 +102,13 @@ export default function AppRoutes() {
                 path={ROUTES.purchaseSuccess}
                 element={<RequireAuth><PurchaseSuccessPage /></RequireAuth>}
               />
+              {/* Comunidad y Garage: con el interruptor apagado no existen (caen en el 404). */}
+              {COMUNIDAD_ACTIVA && [ROUTES.community, ROUTES.communityPost, ROUTES.contests, ROUTES.contest, ROUTES.vehicles, ROUTES.vehicleSale, ROUTES.people, ROUTES.person].map((path) => (
+                <Route key={path} path={path} element={<ComunidadPage />} />
+              ))}
+              {COMUNIDAD_ACTIVA && [ROUTES.garageConsult, ROUTES.garageTips, ROUTES.garageReceive, ROUTES.garageShared, ROUTES.garageDiagnosis, ROUTES.garageVehicle].map((path) => (
+                <Route key={path} path={path} element={<RequireAuth><GaragePage /></RequireAuth>} />
+              ))}
               <Route path={ROUTES.notFound} element={<NotFoundPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>

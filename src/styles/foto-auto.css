@@ -1,0 +1,4 @@
+.foto-auto { display: grid; place-items: center; overflow: hidden; width: 100%; aspect-ratio: 16 / 10; border-radius: 16px; background: linear-gradient(180deg, #eef4fc, #dfe9f6); }
+.foto-auto img { width: 100%; height: 100%; object-fit: contain; }
+.foto-auto.is-cubrir img { object-fit: cover; }
+.foto-auto svg { width: 84%; height: auto; }

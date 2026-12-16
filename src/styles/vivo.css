@@ -1,0 +1,16 @@
+/* Lo que se mueve en las vistas nuevas: anillo de salud, barras, celebración. Piezas en components/vista/Vivo.jsx. */
+.vivo-anillo { position: relative; display: grid; flex: 0 0 auto; place-content: center; text-align: center; }
+.vivo-anillo svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.vivo-anillo circle { fill: none; stroke: #e3eaf3; stroke-width: 9; }
+.vivo-anillo .es-valor { stroke: var(--c); stroke-linecap: round; animation: vivo-llenar 1.1s cubic-bezier(.2, .8, .3, 1); transition: stroke-dasharray .7s ease, stroke .4s; }
+.vivo-anillo b { color: #0f172a; font-size: var(--l-seccion); font-weight: 800; line-height: 1; }
+.vivo-anillo small { color: #475569; font-size: var(--l-mini); line-height: 1.2; }
+.vivo-barra { position: relative; display: block; width: 100%; height: 9px; overflow: hidden; border-radius: 99px; background: #e6edf6; }
+.vivo-barra i { display: block; height: 100%; border-radius: inherit; transform-origin: 0 0; animation: vivo-crecer .9s cubic-bezier(.2, .8, .3, 1); transition: width .6s ease, background .4s; }
+.vivo-barra.sin-dato { background: repeating-linear-gradient(115deg, #e6edf6 0 7px, #f5f8fc 7px 14px); }
+.vivo-confeti { position: fixed; z-index: 12000; inset: 0; overflow: hidden; pointer-events: none; }
+.vivo-confeti i { position: absolute; top: -20px; width: 9px; height: 15px; border-radius: 2px; animation: vivo-caer var(--caida) cubic-bezier(.3, .2, .7, 1) both; }
+@keyframes vivo-llenar { from { stroke-dasharray: 0 var(--largo); } }
+@keyframes vivo-crecer { from { transform: scaleX(0); } }
+@keyframes vivo-caer { to { transform: translate(var(--lado), 105vh) rotate(var(--giro)); opacity: .2; } }
+@media (prefers-reduced-motion: reduce) { .vivo-anillo *, .vivo-barra *, .vivo-confeti * { animation: none !important; transition: none !important; } }

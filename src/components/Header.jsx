@@ -3,12 +3,14 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Crown,
   Truck, ShieldCheck, Store, HelpCircle, Search, ShoppingCart, User,
   ChevronDown, ChevronRight, ArrowLeft, X, LogOut, LayoutDashboard, MessageSquare, Menu,
-  Package, Info, Wrench, Heart, PackageSearch, Cog, CarFront, CalendarClock } from 'lucide-react';
+  Package, Info, Wrench, Heart, PackageSearch, Cog, CarFront, CalendarClock, MessagesSquare, Gauge, Inbox, Tags, Trophy } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { qk } from '../services/queryKeys';
 import { matchesBackendCategory, useCategories } from '../data/categories';
 import { useFlag } from '../remoteConfig/hooks';
 import RepuesTopLogo from './RepuesTopLogo';
+import { COMUNIDAD_ACTIVA } from '../config/comunidad';
+import { useAutomotora } from '../hooks/useAutomotora';
 import EngineIcon from './EngineIcon';
 import { useAuth } from '../context/AuthContext';
 import { INVENTORY_PANEL_URL } from '../config/inventoryPanel';
@@ -19,7 +21,7 @@ import { useSellerBlocked } from '../hooks/useSellerBlocked';
 import { useBuyerBlocked } from '../hooks/useBuyerBlocked';
 import { typedYear, useVehicleSuggestions } from '../hooks/useVehicleSuggestions';
 import { getPartCategoriesApi, getPartSubcategoriesApi, getPublicProductsApi, resolveMediaUrl } from '../services/api';
-import { ROUTES, buyerProfilePath, productPath } from '../routes/paths';
+import { ROUTES, buyerProfilePath, productPath, profilePath } from '../routes/paths';
 import CategoryIconTile from './CategoryIconTile';
 
 // Mínimo de caracteres antes de consultar sugerencias: menos que eso trae
@@ -77,6 +79,7 @@ export default function Header({
   const { isBlocked: isSellerBlockedAccount } = useSellerBlocked();
   const { isBlocked: isBuyerBlockedAccount } = useBuyerBlocked();
   const isBlockedAccount = isSellerBlockedAccount || isBuyerBlockedAccount;
+  const { esAutomotora, totalPendientes } = useAutomotora();
   const isSellerAccount = String(user?.role || role || '').toUpperCase() === 'SELLER'
     && Boolean(user?.sellerId);
   const inventoryPanelUrl = INVENTORY_PANEL_URL;
@@ -362,9 +365,9 @@ export default function Header({
           <div className="trust-items-left-vivid">
             <span className="trust-item-plain"><Truck size={15} /> Envíos a todo Chile</span>
             <span className="trust-item-plain"><ShieldCheck size={15} /> Compra protegida</span>
-            <button className="trust-item-plain utility-link" onClick={onOpenStores}>
+            {!esAutomotora && <button className="trust-item-plain utility-link" onClick={onOpenStores}>
               <Store size={15} /> Casas de repuestos verificadas
-            </button>
+            </button>}
             {/* Escritorio: "Sobre RepuesTop" vive aquí, junto a las casas verificadas. En el celular sigue en el menú lateral. */}
             <button className="trust-item-plain utility-link" aria-current={navCurrent(ROUTES.about)} onClick={onOpenAbout}>
               <Info size={15} /> Sobre RepuesTop
@@ -374,9 +377,9 @@ export default function Header({
             <button className="trust-item-plain utility-link" onClick={onOpenHelp}>
               Centro de ayuda <HelpCircle size={14} />
             </button>
-            <button className="top-seller-link" onClick={onOpenSellerModal}>
+            {!esAutomotora && <button className="top-seller-link" onClick={onOpenSellerModal}>
               <Store size={14} /> Vende en RepuesTop
-            </button>
+            </button>}
           </div>
         </div>
       </div>
@@ -387,11 +390,11 @@ export default function Header({
         </button>
         <div className="mobile-header-actions">
           <button type="button" aria-label={isLoggedIn ? 'Abrir mi perfil' : 'Iniciar sesión'} onClick={() => isLoggedIn ? onOpenProfile?.() : onOpenAuthModal?.()}><User size={22} /></button>
-          {!isBlockedAccount && !isSellerAccount && <button type="button" aria-label={`Abrir carrito${cartCount ? `, ${cartCount} productos` : ''}`} onClick={onOpenCart}><ShoppingCart size={22} />{cartCount > 0 && <span className="mobile-cart-count">{cartCount}</span>}</button>}
+          {!isBlockedAccount && !isSellerAccount && !esAutomotora && <button type="button" aria-label={`Abrir carrito${cartCount ? `, ${cartCount} productos` : ''}`} onClick={onOpenCart}><ShoppingCart size={22} />{cartCount > 0 && <span className="mobile-cart-count">{cartCount}</span>}</button>}
           <button type="button" className="mobile-nav-toggle" aria-label={showMobileNav ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={showMobileNav} aria-controls="marketplace-navigation" onClick={() => { if (showMobileNav) setShowCategoryMenu(false); setShowMobileNav((open) => !open); }}>{showMobileNav ? <X size={24} /> : <Menu size={24} />}</button>
         </div>
 
-        <div ref={searchConsoleRef} className="header-search-console-wrap">
+        <div ref={searchConsoleRef} className="header-search-console-wrap" hidden={esAutomotora}>
           <form
             className="header-search-console"
             onSubmit={(event) => { event.preventDefault(); void submitSearch(); }}
@@ -477,7 +480,7 @@ export default function Header({
                 <div className="user-dropdown-body">
                   <button className="dropdown-item" onClick={() => { setShowUserMenu(false); onOpenProfile?.(); }}><LayoutDashboard size={15} /> Mi perfil</button>
                   {/* Las citas son de compradores (las piden) y talleres (las reciben): una tienda no las tiene. */}
-                  {(role === 'BUYER' || role === 'WORKSHOP') && (
+                  {!esAutomotora && (role === 'BUYER' || role === 'WORKSHOP') && (
                     <button className="dropdown-item" onClick={() => { setShowUserMenu(false); onOpenProfile?.('mi_taller'); }}>{role === 'BUYER' ? <><CalendarClock size={15} /> Mis citas</> : <><Wrench size={15} /> Mi taller</>}</button>
                   )}
                   {isSellerAccount && (
@@ -504,7 +507,7 @@ export default function Header({
           {/* Con la cuenta bloqueada el carrito no se muestra: el backend responde 403 a
               todo el lado comprador, asi que el boton solo llevaria a un checkout que
               falla sin explicar por que. */}
-          {!isBlockedAccount && !isSellerAccount && (
+          {!isBlockedAccount && !isSellerAccount && !esAutomotora && (
             <>
               <div className="header-divider" />
               <button className="cart-trigger-box" onClick={onOpenCart}>
@@ -581,7 +584,7 @@ export default function Header({
 
           {/* Solo movil (public-mobile.css): lo que mas se busca al abrir el menu. */}
           <div className="mobile-drawer-quick mobile-only-nav-item">
-            {!isSellerAccount && (
+            {!isSellerAccount && !esAutomotora && (
               <>
                 <button type="button" onClick={() => { setShowMobileNav(false); if (isLoggedIn) navigate(buyerProfilePath(user, 'purchases')); else onOpenAuthModal?.(); }}>
                   <Package size={20} /><span>Mis compras</span>
@@ -591,7 +594,7 @@ export default function Header({
                 </button>
               </>
             )}
-            {!isBlockedAccount && !isSellerAccount && (
+            {!isBlockedAccount && !isSellerAccount && !esAutomotora && (
               <button type="button" onClick={() => { setShowMobileNav(false); onOpenCart(); }}>
                 <ShoppingCart size={20} /><span>Carrito</span>{cartCount > 0 && <b>{cartCount}</b>}
               </button>
@@ -600,7 +603,7 @@ export default function Header({
         </div>
         <div className="container primary-nav-inner">
           <p className="mobile-drawer-section-title is-explore mobile-only-nav-item">Explorar</p>
-          {showCategoryMegaMenu && (
+          {showCategoryMegaMenu && !esAutomotora && (
           <div ref={categoryMenuRef} className="categories-nav-wrap">
             <button className="categories-nav-button" aria-expanded={showCategoryMenu} onClick={() => setShowCategoryMenu((open) => !open)}>
               <Wrench size={19} /> <span className="nav-label-desktop">Categorías</span>
@@ -737,6 +740,14 @@ export default function Header({
           </div>
           )}
           {/* "Ofertas" se elimino: llevaba al mismo catalogo que "Catálogo de repuestos". */}
+          {esAutomotora ? (
+            // La automotora solo vende y compra vehículos: ni catálogo, ni encargos, ni talleres.
+            [['Mi panel', Gauge, profilePath('resumen')], ['Mi flota', CarFront, profilePath('flota')], ['Bandeja', Inbox, profilePath('bandeja'), totalPendientes],
+              ['Comprar vehículos', Tags, ROUTES.vehicles], ['Comunidad', MessagesSquare, ROUTES.community], ['Concursos', Trophy, ROUTES.contests]].map(([texto, Icono, ruta, cuenta]) => (
+              <button key={ruta} type="button" className="nav-item-dealer" aria-current={pathname === ruta ? 'page' : undefined} onClick={() => { setShowMobileNav(false); navigate(ruta); }}><Icono size={16} /> <span>{texto}{cuenta > 0 && ` (${cuenta})`}</span></button>
+            ))
+          ) : (
+          <>
           <button type="button" className="nav-item-catalog" aria-current={navCurrent(ROUTES.catalog)} onClick={() => { setShowMobileNav(false); onOpenCatalog(); }}><Cog size={16} /> <span>Catálogo de repuestos</span></button>
           <button type="button" className="nav-item-auctions" aria-current={navCurrent(ROUTES.auctions)} onClick={() => { setShowMobileNav(false); navigate(ROUTES.auctions); }}><PackageSearch size={16} /> <span>{isSellerAccount ? 'Atender encargos' : 'Encargar repuesto'}</span></button>
           <button type="button" className="nav-item-stores" aria-current={navCurrent(ROUTES.stores)} onClick={() => { setShowMobileNav(false); onOpenStores(); }}><Store size={16} /> <span>Casas de repuestos</span></button>
@@ -746,20 +757,27 @@ export default function Header({
           {!isSellerAccount && (
             <button type="button" className="nav-item-ads" aria-current={navCurrent(ROUTES.talleres)} onClick={() => { setShowMobileNav(false); onOpenTalleres(); }}><CarFront size={16} /> <span>Servicios automotrices</span></button>
           )}
+          {COMUNIDAD_ACTIVA && (
+            <button type="button" className="nav-item-community" aria-current={navCurrent(ROUTES.community)} onClick={() => { setShowMobileNav(false); navigate(ROUTES.community); }}><MessagesSquare size={16} /> <span>Comunidad</span></button>
+          )}
           {/* Planes de tiendas y talleres: para quien todavia no tiene esa cuenta (quien la tiene usa «Mi plan»). */}
           {!isSellerAccount && String(role || '').toUpperCase() !== 'WORKSHOP' && (
             <button type="button" className="nav-item-plans" onClick={() => { setShowMobileNav(false); navigate(ROUTES.benefitsStores); }}><Crown size={17} /> <span>Planes</span></button>
+          )}
+          </>
           )}
           <button type="button" className="nav-item-about mobile-only-nav-item" aria-current={navCurrent(ROUTES.about)} onClick={() => { setShowMobileNav(false); onOpenAbout(); }}><Info size={16} /> <span>Sobre RepuesTop</span></button>
           <p className="mobile-drawer-section-title is-more mobile-only-nav-item">RepuesTop</p>
           <button type="button" className="nav-item-help" aria-current={navCurrent(ROUTES.support)} onClick={() => { setShowMobileNav(false); onOpenHelp(); }}><HelpCircle size={16} /> <span className="nav-label-desktop">Ayuda</span><span className="nav-label-mobile">Centro de ayuda</span></button>
           {/* Solo movil: en escritorio este acceso vive en la barra superior, que en el celular
               no existe. Tarjeta destacada: es la puerta de entrada de las casas de repuestos. */}
+          {!esAutomotora && (
           <button type="button" className="mobile-only-nav-item mobile-drawer-seller-cta" onClick={() => { setShowMobileNav(false); onOpenSellerModal?.(); }}>
             <Store size={20} />
             <span><strong>Vende en RepuesTop</strong><small>Publica tu inventario y vende en todo Chile</small></span>
             <ChevronRight size={18} />
           </button>
+          )}
           {isLoggedIn && (
             <button type="button" className="mobile-drawer-logout" onClick={() => { setShowMobileNav(false); handleLogout(); }}>
               <LogOut size={16} /> <span>Cerrar sesión</span>

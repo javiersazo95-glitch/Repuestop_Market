@@ -3,10 +3,10 @@ import { MessageSquare, Trash2 } from 'lucide-react';
 import { nombreVista } from '../data/guiasPerfil';
 import '../styles/profile-sidebar.css';
 
-const ETIQUETAS = { seller: 'Menú de proveedor', workshop: 'Menú de taller', buyer: 'Menú de comprador' };
+const ETIQUETAS = { seller: 'Menú de proveedor', workshop: 'Menú de taller', buyer: 'Menú de comprador', dealer: 'Menú de automotora' };
 
 /**
- * El menú izquierdo del panel (comprador, tienda y taller). Una pastilla suave marca dónde se está y se desliza hasta el
+ * El menú izquierdo del panel (comprador, tienda, taller y automotora). Una pastilla suave marca dónde se está y se desliza hasta el
  * acceso elegido. `porCompletar`: { id: cuántas cosas faltan } de los accesos que quedan encendidos; con `sinPulso`, sin
  * animación. `pendientes`: lo mismo, solo con el número.
  */
@@ -55,7 +55,7 @@ export default function ProfileSidebar({ perfil, grupos, activa, conteos = {}, p
         <i><Icon size={19} aria-hidden="true" /></i>
         <span>{label}</span>
         {conteos[id] > 0 && (
-          <em className="inq-menu-count" aria-label={`${conteos[id]} preguntas de disponibilidad nuevas`}>{conteos[id] > 99 ? '99+' : conteos[id]}</em>
+          <em className="inq-menu-count" aria-label={perfil === 'dealer' ? `${conteos[id]} sin atender` : `${conteos[id]} preguntas de disponibilidad nuevas`}>{conteos[id] > 99 ? '99+' : conteos[id]}</em>
         )}
         {falta > 0 && <em className="ps-falta" aria-label={`falta completar ${falta}`}>{falta}</em>}
       </button>

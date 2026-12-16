@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -9,7 +9,7 @@ import {
   ArrowUpRight, Sparkles, Camera, Upload, Image as ImageIcon,
   AlertTriangle, ReceiptText, MessageCircleQuestion, Headphones, Wallet,
   Menu, Home, PlayCircle, Gavel, PackageSearch, Wrench, CalendarClock,
-  Telescope, QrCode, CreditCard, LifeBuoy, Settings
+  Telescope, QrCode, CreditCard, LifeBuoy, Settings, CarFront, Tags, Trophy
 } from 'lucide-react';
 import EngineIcon from './EngineIcon';
 import ProfileMoreMenu from './ProfileMoreMenu';
@@ -107,6 +107,12 @@ import FounderBenefitInfo from './FounderBenefitInfo';
 import { useParametro, useRemoteData } from '../remoteConfig/hooks';
 import { readFlag } from '../remoteConfig/remoteConfig';
 
+import { COMUNIDAD_ACTIVA } from '../config/comunidad';
+
+// El Garage y las ventas van aparte: solo se descargan al abrirlos.
+const MiGarage = lazy(() => import('./garage/MiGarage'));
+const MisVentas = lazy(() => import('./ventas/MisVentas'));
+
 function formatQuoteCLP(value) {
   return `$${Math.round(Number(value) || 0).toLocaleString('es-CL')}`;
 }
@@ -142,6 +148,16 @@ const BUYER_PROFILE_COVER_URL = import.meta.env.VITE_BUYER_PROFILE_COVER_URL
 // Mantenedor comun (2026-10-20): cada grupo con `flag` se puede ocultar desde el mantenedor
 // (`market.perfil.vendedor.<grupo>` / `market.perfil.comprador.<grupo>`). El grupo sin titulo
 // (Resumen) no lleva flag: es la portada del panel y no se apaga. Sin bootstrap se ve todo.
+const GRUPO_GARAGE = COMUNIDAD_ACTIVA ? [{
+  title: 'GARAGE Y COMUNIDAD',
+  items: [
+    { id: 'garage', label: nombreVista('buyer', 'garage'), icon: CarFront },
+    { id: 'ir_comunidad', label: 'Comunidad', icon: MessageSquare, href: ROUTES.community },
+    { id: 'ir_concursos', label: 'Concursos', icon: Trophy, href: ROUTES.contests },
+    { id: 'ir_vehiculos', label: 'Autos en venta', icon: Tags, href: ROUTES.vehicles },
+    { id: 'mis_ventas', label: nombreVista('buyer', 'mis_ventas'), icon: ReceiptText }
+  ]
+}] : [];
 const SELLER_SIDEBAR_GROUPS = [
   {
     title: null,
@@ -176,6 +192,7 @@ const SELLER_SIDEBAR_GROUPS = [
       { id: 'configuracion', label: nombreVista('seller', 'configuracion'), icon: Settings }
     ]
   },
+  ...GRUPO_GARAGE,
   {
     title: 'SOPORTE',
     flag: 'market.perfil.vendedor.soporte',
@@ -193,6 +210,7 @@ const SELLER_SIDEBAR_GROUPS = [
 // «Mis datos y perfil» del comprador, y las secciones que además tienen dirección propia.
 const DATOS_TABS = { datos: null, mis_direcciones: 'direcciones', notificaciones: 'notificaciones', cambiar_clave: 'clave' };
 
+const GARAGE_OCULTO = ['garage', 'mis_ventas', 'ir_comunidad', 'ir_concursos', 'ir_vehiculos'];
 const SELLER_REMOVED_TABS = ['compras', 'mis_cotizaciones', 'mis_preguntas', 'chats_vendedor', 'mi_taller', 'citas_taller'];
 
 // Cuenta suspendida (pruebas en dev, 2026-10-09): la tienda solo atiende lo ya vendido (sus
@@ -214,6 +232,7 @@ const SELLER_BLOCKED_HIDDEN_TABS = [
   'notificaciones',
   'mi_taller',
   'citas_taller',
+  ...GARAGE_OCULTO,
   // Una cuenta suspendida no deja feedback (pruebas en dev, 2026-10-09).
   'feedback',
 ];
@@ -230,6 +249,7 @@ const BUYER_BLOCKED_HIDDEN_TABS = [
   'mi_taller',
   'consultas',
   'feedback',
+  ...GARAGE_OCULTO,
 ];
 
 const BUYER_SIDEBAR_GROUPS = [
@@ -260,6 +280,7 @@ const BUYER_SIDEBAR_GROUPS = [
       { id: 'mi_taller', label: nombreVista('buyer', 'mi_taller'), icon: CalendarClock }
     ]
   },
+  ...GRUPO_GARAGE,
   {
     title: 'SOPORTE',
     flag: 'market.perfil.comprador.soporte',
@@ -305,6 +326,7 @@ const WORKSHOP_SIDEBAR_GROUPS = [
       { id: 'favoritos', label: nombreVista('workshop', 'favoritos'), icon: Heart }
     ]
   },
+  ...GRUPO_GARAGE,
   {
     title: 'SOPORTE',
     flag: 'market.perfil.taller.soporte',
@@ -1811,6 +1833,12 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
               {activeTab === 'chats_compradores' && isSeller && (
                 <SellerChatsView user={user} mode="seller" orders={ordersQuery.data} />
+              )}
+
+              {COMUNIDAD_ACTIVA && !isSellerBlocked && !isBuyerBlocked && ['garage', 'mis_ventas'].includes(activeTab) && (
+                <Suspense fallback={<div className="vp"><Cargando /></div>}>
+                  {activeTab === 'garage' ? <MiGarage /> : <MisVentas />}
+                </Suspense>
               )}
 
               {activeTab === 'feedback' && !isSellerBlocked && !isBuyerBlocked && <ProfileFeedbackPanel />}

@@ -3,6 +3,7 @@
 .profile-dashboard { --ps-arriba: #2a66cc; --ps-abajo: #163f8c; --ps-fondo: #f8fafc; --ps-ancho: 284px; }
 .profile-dashboard[data-role='buyer'] { --ps-arriba: #12788f; --ps-abajo: #0a4d62; }
 .profile-dashboard[data-role='workshop'] { --ps-arriba: #4d5d78; --ps-abajo: #2a3549; }
+.profile-dashboard[data-role='dealer'] { --ps-arriba: #8f1d35; --ps-abajo: #4a0d1f; }
 
 .profile-dashboard .profile-sidebar.ps { position: sticky; top: 64px; align-self: start; box-sizing: border-box; max-height: calc(100vh - 64px); padding: 22px 0 40px 18px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 22px calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 22px calc(100% - 40px), transparent); }
 

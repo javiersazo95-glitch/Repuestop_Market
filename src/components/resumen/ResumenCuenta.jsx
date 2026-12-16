@@ -2,8 +2,9 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Banknote, Box, CalendarClock, Car, CheckCircle2, ChevronRight, Circle, CreditCard, Headphones, Heart, KeyRound, MessageCircleQuestion, MessageSquare,
-  Package, PackageSearch, PlayCircle, Plus, ReceiptText, ShieldAlert, ShoppingBag, Star, Store, TrendingUp, Truck, UserCog, Wallet, Wrench,
+  Package, PackageSearch, PlayCircle, Plus, ReceiptText, ShieldAlert, ShoppingBag, Star, Store, TrendingUp, Truck, UserCog, CarFront, MessagesSquare, Tags, Wallet, Wrench,
 } from 'lucide-react';
+import { COMUNIDAD_ACTIVA } from '../../config/comunidad';
 import EngineIcon from '../EngineIcon';
 import CapturerContactCard from '../CapturerContactCard';
 import { Cargando, Contadores, ErrorVista, VistaPerfil } from '../vista';
@@ -113,6 +114,14 @@ export default function ResumenCuenta({
     [UserCog, 'Mis datos', 'Contacto y direcciones', () => onIr('datos')],
     [Headphones, 'Centro de ayuda', 'Dudas frecuentes', () => navigate(ROUTES.support)],
   ];
+
+  // Garage y Comunidad, para las tres cuentas, justo antes de la ayuda.
+  if (COMUNIDAD_ACTIVA) {
+    accesos.splice(-1, 0,
+      [CarFront, 'Mi Garage', 'Cómo está tu auto', () => onIr('garage')],
+      [MessagesSquare, 'Comunidad', 'Pregunta y concursa', () => navigate(ROUTES.community)],
+      [Tags, 'Autos en venta', 'Compra o vende uno', () => navigate(ROUTES.vehicles)]);
+  }
 
   const ultimas = actividad({ pedidos, conversaciones, perfil });
   const primerNombre = tienda || taller ? nombre : String(nombre).trim().split(/\s+/)[0];

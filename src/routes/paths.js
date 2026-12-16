@@ -61,8 +61,37 @@ export const ROUTES = {
   // Página a la que lleva el QR de un taller: bienvenida con su código y la vía para crear la cuenta (web o app).
   referral: '/r/:code',
   purchaseSuccess: '/compra-exitosa',
+  // Comunidad: publicaciones, concursos, venta de vehículos y personas. Sin sesión muestran la portada.
+  community: '/comunidad',
+  communityPost: '/comunidad/publicacion/:id',
+  contests: '/comunidad/concursos',
+  contest: '/comunidad/concursos/:id',
+  vehicles: '/comunidad/vehiculos',
+  vehicleSale: '/comunidad/vehiculos/:id',
+  people: '/comunidad/personas',
+  person: '/comunidad/personas/:id',
+  // Garage: la lista es `/perfil/garage`; aquí, la ficha del auto y cada una de sus funciones.
+  garageConsult: '/garage/consultar',
+  garageTips: '/garage/consejos',
+  garageReceive: '/garage/recibir',
+  garageShared: '/garage/compartido/:token',
+  // Lo que dejó el taller tras una visita: el id es el del diagnóstico, no el del auto.
+  garageDiagnosis: '/garage/diagnostico/:id',
+  garageVehicle: '/garage/:id/:funcion?',
   notFound: '/404',
 };
+
+/** `/garage/7/historial`: la ficha de un auto del Garage o una de sus funciones. */
+export const garagePath = (id, funcion = '') => `/garage/${encodeURIComponent(String(id ?? ''))}${funcion ? `/${funcion}` : ''}`;
+/** `/comunidad/vehiculos/9`: el aviso de un vehículo. `parametros`: { chat, seccion }. */
+export const vehicleSalePath = (id, parametros) => {
+  const consulta = new URLSearchParams(Object.entries(parametros || {}).filter(([, v]) => v != null && v !== '')).toString();
+  return `${ROUTES.vehicles}/${encodeURIComponent(String(id ?? ''))}${consulta ? `?${consulta}` : ''}`;
+};
+export const diagnosisPath = (id) => `/garage/diagnostico/${encodeURIComponent(String(id ?? ''))}`;
+export const postPath = (id) => `/comunidad/publicacion/${encodeURIComponent(String(id ?? ''))}`;
+export const contestPath = (id) => `${ROUTES.contests}/${encodeURIComponent(String(id ?? ''))}`;
+export const personPath = (id) => `${ROUTES.people}/${encodeURIComponent(String(id ?? ''))}`;
 
 // Pestañas válidas del panel de perfil; cada una es una URL (`/perfil/pedidos`).
 /**
@@ -141,6 +170,10 @@ export const PROFILE_TABS = [
   'taller_personalizar',
   // Celular: el catálogo y el mural de búsquedas dentro de la cuenta, para que la barra inferior no desaparezca.
   'repuestos', 'buscan',
+  // Garage del comprador, la tienda y el taller, y lo que tienen en venta (avisos, ofertas y chats).
+  'garage', 'mis_ventas',
+  // Cuenta de automotora.
+  'flota', 'bandeja', 'mi_automotora',
 ];
 
 /** `/fallas/12`: el detalle de una falla automotriz con los diagnosticos de los talleres. */

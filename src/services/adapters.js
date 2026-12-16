@@ -885,6 +885,7 @@ export function toAppointmentRequestPayload(form) {
     homeService: form?.homeService === true,
     homeAddress: form?.homeService === true ? (text(form?.homeAddress) || null) : null,
     // Cita agendada desde el diagnostico de un taller: queda ligada a la falla.
-    fallaId: form?.fallaId ? Number(form.fallaId) : null
+    fallaId: form?.fallaId ? Number(form.fallaId) : null,
+    ...(form?.diagnosisId ? { stage: form.stage, diagnosisId: Number(form.diagnosisId) } : {})
   };
 }

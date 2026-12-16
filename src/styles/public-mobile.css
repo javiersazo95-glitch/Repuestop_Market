@@ -1027,6 +1027,8 @@
   .light-market-header .primary-nav-inner > .nav-item-faults { order: 3; }
   .light-market-header .primary-nav-inner > .nav-item-ads { order: 4; }
   .light-market-header .primary-nav-inner > .nav-item-stores { order: 5; }
+  .light-market-header .primary-nav-inner > .nav-item-community { order: 5; }
+  .light-market-header .primary-nav-inner > .nav-item-dealer { order: 2; }
   .light-market-header .primary-nav-inner > .is-more { order: 6; }
   .light-market-header .primary-nav-inner > .nav-item-help { order: 7; }
   .light-market-header .primary-nav-inner > .nav-item-about { order: 8; }
@@ -1086,6 +1088,8 @@
   .light-market-header .primary-nav-inner > .nav-item-faults { --tile-bg: #fdebe4; --tile-fg: #c2410c; }
   .light-market-header .primary-nav-inner > .nav-item-stores { --tile-bg: #e6f7ef; --tile-fg: #047857; }
   .light-market-header .primary-nav-inner > .nav-item-ads { --tile-bg: #f1ebff; --tile-fg: #6d28d9; }
+  .light-market-header .primary-nav-inner > .nav-item-community { --tile-bg: #e6edff; --tile-fg: #0F4EC2; }
+  .light-market-header .primary-nav-inner > .nav-item-dealer { --tile-bg: #fbe9ed; --tile-fg: #8f1d35; }
   .light-market-header .primary-nav-inner > .nav-item-help { --tile-bg: #e4f5fd; --tile-fg: #0369a1; }
   .light-market-header .primary-nav-inner > .nav-item-about { --tile-bg: #eef2f7; --tile-fg: #334155; }
 

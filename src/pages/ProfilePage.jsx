@@ -7,8 +7,11 @@ import { useSellerApproval } from '../hooks/useSellerApproval';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
 import { esConfiguracion } from '../utils/configuracionTienda';
 import { useAuth } from '../context/AuthContext';
+import { perfilDeCuenta } from '../data/guiasPerfil';
+import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import { destinoTaller } from '../utils/estudioTaller';
 
+const CuentaAutomotora = lazy(() => import('../components/automotora/CuentaAutomotora'));
 const ProfileDashboard = lazy(() => import('../components/ProfileDashboard'));
 
 function ProfileSkeleton() {
@@ -35,7 +38,7 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   useDocumentTitle('Mi cuenta');
   const nav = useAppNavigation();
-  const { role } = useAuth();
+  const { role, user } = useAuth();
   // plan_retorno_flow.md Fase 3: PagoController redirige aqui con
   // ?status=failure|pending&orderId=... cuando el pago no quedo aprobado. Se pasa a
   const [searchParams, setSearchParams] = useSearchParams();
@@ -106,6 +109,18 @@ export default function ProfilePage() {
   // ruta del detalle caia en el 404 antes de renderizar nada. Su pestaña es siempre "pedidos".
   if (!orderId && !PROFILE_TABS.includes(tab)) {
     return <Navigate to={ROUTES.notFound} state={{ requestedPath: `${ROUTES.profile}/${tab}` }} replace />;
+  }
+
+  if (perfilDeCuenta(role, user) === 'dealer') {
+    return (
+      <Suspense fallback={<ProfileSkeleton />}>
+        <CuentaAutomotora tab={orderId ? 'resumen' : tab} onTabChange={handleTabChange} onBackToStore={nav.goHome} ticketId={deepLinkTicketId} onClearDeepLink={handleClearDeepLink} abrirMas={searchParams.has('mas')} />
+      </Suspense>
+    );
+  }
+  // Pestañas de la automotora, o del Garage con el interruptor apagado.
+  if (['flota', 'bandeja', 'mi_automotora'].includes(tab) || (!COMUNIDAD_ACTIVA && ['garage', 'mis_ventas'].includes(tab))) {
+    return <Navigate to={profilePath('resumen')} replace />;
   }
 
   return (

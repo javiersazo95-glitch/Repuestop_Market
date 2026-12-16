@@ -1,3 +1,5 @@
+import { COMUNIDAD_ACTIVA } from '../config/comunidad';
+
 /**
  * Los textos de las vistas de la cuenta: cómo se llama cada una en el menú, en el celular y en su título, para qué sirve,
  * qué pasos tiene y qué significan sus palabras. Los muestra «¿Qué es esto?» (`components/vista/GuiaVista.jsx`).
@@ -7,6 +9,7 @@
 
 /** Significado de cada palabra difícil. Lo usan el «?» junto al texto (`Palabra`) y la hoja de cada vista. */
 export const PALABRAS = {
+  salud: ['Salud del auto', 'Un número de 0 a 100: cuánta vida le queda, en promedio, a las piezas que registraste.'],
   patente: ['Patente', 'Las letras y números de la placa de tu auto. Con ella sabemos qué repuestos le sirven.'],
   chasis: ['Número de chasis (VIN)', 'Los 17 caracteres que identifican a tu auto. Están en el padrón y en el permiso de circulación.'],
   oem: ['Código OEM', 'El código que el fabricante del auto le dio a esa pieza. Viene grabado en el repuesto o en su caja.'],
@@ -87,8 +90,88 @@ const COMPRAS = {
   feedback: OPINION,
 };
 
+// El Garage y lo que se tiene en venta: iguales para el comprador, la tienda y el taller.
+const MI_GARAGE = {
+  garage: {
+    nombre: 'Mi Garage', corto: 'Garage',
+    bajada: 'Tus autos, cómo están y qué les toca.',
+    para: 'Para saber siempre cómo está tu auto: qué le toca, qué papeles vencen y qué se le ha hecho.',
+    pasos: ['Agrega tu auto con la patente.', 'Dinos el kilometraje y lo último que le cambiaste.', 'Repuestín te avisa antes de que algo falle.'],
+    palabras: ['patente', 'salud'],
+  },
+  mis_ventas: {
+    nombre: 'Mis autos en venta', corto: 'En venta',
+    bajada: 'Tus avisos, las ofertas que te hacen y tus conversaciones.',
+    para: 'Para vender un auto de tu Garage o seguir los que te gustaron.',
+    pasos: ['Elige un auto de tu Garage y publícalo.', 'Responde preguntas y ofertas desde aquí.', 'Cuando lo vendas, márcalo y entrega su historial.'],
+    palabras: ['oferta'],
+  },
+};
+
+const AUTOMOTORA = {
+  resumen: {
+    nombre: 'Panel', bajada: 'Cómo va tu automotora hoy.',
+    para: 'Es la portada de tu automotora: primero lo que espera una respuesta tuya.',
+    pasos: ['Responde lo que está pendiente.', 'Mira qué autos interesan más.', 'Publica los que aún no están a la venta.'],
+  },
+  flota: {
+    nombre: 'Mi flota', corto: 'Flota',
+    bajada: 'Todos tus autos, publicados y por publicar.',
+    para: 'Para publicar, pausar o marcar vendido cada auto, y ver cómo le va.',
+    pasos: ['Agrega el auto con su patente.', 'Ponle precio, fotos y publícalo.', 'Cuando lo vendas, márcalo como vendido.'],
+    palabras: ['patente', 'salud'],
+  },
+  bandeja: {
+    nombre: 'Bandeja', bajada: 'Preguntas, ofertas y mensajes en un solo lugar.',
+    para: 'Para responder rápido: quien responde primero vende antes.',
+    pasos: ['En «Vendo» está lo que te escriben por tus autos.', 'En «Compro», lo que tú preguntaste u ofertaste.', 'Lo que falta responder va primero.'],
+    palabras: ['oferta'],
+  },
+  mi_automotora: {
+    nombre: 'Mi automotora', corto: 'Mis datos',
+    bajada: 'Los datos de tu empresa y tu verificación.',
+    para: 'Para que los compradores sepan que eres una automotora de verdad. Solo con la solicitud aprobada puedes publicar.',
+    pasos: ['Completa los datos de la empresa.', 'Adjunta los tres documentos.', 'Los revisamos y te avisamos.'],
+  },
+  datos: {
+    nombre: 'Mi cuenta', bajada: 'Tu nombre, tu contraseña y tus avisos.',
+    para: 'Para mantener al día los datos de la persona que administra la cuenta.',
+    pasos: ['Toca lo que quieras cambiar.', 'Guarda y listo.'],
+  },
+  consultas: SOPORTE,
+  feedback: OPINION,
+};
+
+// Las secciones de la Comunidad: iguales para todas las cuentas (`perfil="comunidad"` en VistaPerfil).
+const COMUNIDAD = {
+  publicaciones: {
+    nombre: 'Comunidad', bajada: 'Pregunta, cuenta tu experiencia y ayuda a otros.',
+    para: 'Para preguntar sobre tu auto y que respondan conductores, tiendas y talleres.',
+    pasos: ['Escribe tu pregunta o tu dato, con fotos si ayuda.', 'Te responden personas, tiendas y talleres.', 'Marca lo que te sirvió y guarda lo que quieras releer.'],
+  },
+  concursos: {
+    nombre: 'Concursos', bajada: 'Premios para tu auto. Participar es gratis.',
+    para: 'Aquí ves los concursos abiertos, sus bases, cuánto queda y quién ganó.',
+    pasos: ['Elige un concurso abierto.', 'Lee las bases y cumple lo que pide.', 'Cuando cierre, te avisamos si ganaste.'],
+  },
+  vehiculos: {
+    nombre: 'Autos en venta', bajada: 'De personas y automotoras verificadas.',
+    para: 'Para encontrar un auto sabiendo su precio de mercado y cómo está por dentro.',
+    pasos: ['Filtra por marca, precio o región.', 'Revisa su estado y pregunta lo que quieras.', 'Haz una oferta o conversa con quien lo vende.'],
+    palabras: ['salud', 'oferta'],
+  },
+  personas: {
+    nombre: 'Personas', bajada: 'Conductores, tiendas, talleres y automotoras.',
+    para: 'Para encontrar y seguir a quienes publican cosas que te sirven.',
+    pasos: ['Busca por nombre, o por marca y modelo de auto.', 'Entra a su perfil y síguelo.', 'Si quieres ver su Garage, pídeselo: esa persona decide.'],
+  },
+};
+
 export const GUIAS = {
+  dealer: AUTOMOTORA,
+  comunidad: COMUNIDAD,
   buyer: {
+    ...MI_GARAGE,
     resumen: {
       nombre: 'Resumen', bajada: 'Lo que tienes para hoy.',
       para: 'Es la portada de tu cuenta: lo que necesita algo de ti va primero.',
@@ -238,6 +321,12 @@ export const GUIAS = {
 };
 
 export const perfilDeRol = (rol) => (rol === 'SELLER' ? 'seller' : rol === 'WORKSHOP' ? 'workshop' : 'buyer');
+
+/** La cuenta de automotora es de comprador, con su expediente. Con el interruptor apagado sigue siendo comprador. */
+export const perfilDeCuenta = (rol, usuario) => {
+  const perfil = perfilDeRol(rol);
+  return perfil === 'buyer' && usuario?.dealerId && COMUNIDAD_ACTIVA ? 'dealer' : perfil;
+};
 
 export const guiaDe = (perfil, vista) => GUIAS[perfil]?.[vista] || GUIAS.buyer[vista] || GUIAS.seller[vista] || null;
 

@@ -17,3 +17,26 @@ describe('avisos de fallas automotrices', () => {
     expect(path).not.toContain('?');
   });
 });
+
+describe('avisos de la Comunidad y el Garage', () => {
+  const ir = (targetRoute, targetParams = {}) => notificationTargetPath({ targetRoute, targetParams });
+
+  it('un aviso de un auto en venta abre su chat o su sección', () => {
+    expect(ir('/comunidad/venta/9', { chat: '4' })).toBe('/comunidad/vehiculos/9?chat=4');
+    expect(ir('/comunidad/venta/9', { seccion: 'ofertas' })).toBe('/comunidad/vehiculos/9?seccion=ofertas');
+  });
+
+  it('cada aviso del Garage abre lo suyo', () => {
+    expect(ir('/garage/7')).toBe('/garage/7');
+    expect(ir('/garage/documentos', { vehiculoId: '7' })).toBe('/garage/7/documentos');
+    expect(ir('/garage/diagnostico/3')).toBe('/garage/diagnostico/3');
+    expect(ir('/garage/solicitudes')).toBe('/perfil/garage?ver=solicitudes');
+    expect(ir('/garage/ver', { patente: 'ABCD12' })).toBe('/garage/consultar?patente=ABCD12');
+  });
+
+  it('publicación, concurso y solicitud de automotora', () => {
+    expect(ir('/comunidad/publicacion/5')).toBe('/comunidad/publicacion/5');
+    expect(ir('/comunidad/concurso/2')).toBe('/comunidad/concursos/2');
+    expect(ir('/automotora')).toBe('/perfil/mi_automotora');
+  });
+});

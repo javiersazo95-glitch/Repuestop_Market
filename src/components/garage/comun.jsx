@@ -1,0 +1,132 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft } from 'lucide-react';
+import { garagePath, profilePath } from '../../routes/paths';
+import { listarGarage, obtenerGarageVehiculo } from '../../services/garageApi';
+import { formatKm, patenteVisual, vehiculoTitulo } from '../../utils/garage/garage';
+import { Cargando, ErrorVista, VistaPerfil } from '../vista';
+import FotoAuto from './FotoAuto';
+import '../../styles/garage.css';
+
+export const K = {
+  lista: ['garage', 'lista'],
+  principal: ['garage', 'principal'],
+  auto: (id) => ['garage', 'auto', Number(id)],
+  de: (id, que) => ['garage', 'auto', Number(id), que],
+  solicitudes: ['garage', 'solicitudes'],
+};
+
+export const useGarage = () => useQuery({ queryKey: K.lista, queryFn: listarGarage });
+export const useAuto = (id) => useQuery({ queryKey: K.auto(id), queryFn: () => obtenerGarageVehiculo(id), enabled: Number.isFinite(id) });
+
+/** Tras cambiar un auto: deja su detalle nuevo (si el servidor lo mandó) y vuelve a pedir todo lo que depende de él. */
+export function useRefrescar() {
+  const cache = useQueryClient();
+  return useCallback((id, detalle) => {
+    if (detalle?.vehiculo) cache.setQueryData(K.auto(id), detalle);
+    cache.invalidateQueries({ queryKey: K.lista });
+    return cache.invalidateQueries({ queryKey: K.auto(id) });
+  }, [cache]);
+}
+
+/** Corre algo que habla con el servidor: si está ocupado y qué falló, en palabras. `correr` devuelve true si resultó. */
+export function useAccion() {
+  const [ocupado, setOcupado] = useState(false);
+  const [error, setError] = useState('');
+  const correr = useCallback(async (fn) => {
+    setOcupado(true);
+    setError('');
+    try { await fn(); return true; } catch (e) { setError(e?.message || 'No pudimos hacerlo. Inténtalo otra vez.'); return false; } finally { setOcupado(false); }
+  }, []);
+  return { ocupado, error, correr, setError };
+}
+
+export const mensajeDe = (error) => error?.message || 'Inténtalo otra vez en un momento.';
+
+export function Volver({ a, children }) {
+  return <Link className="ga-volver" to={a}><ArrowLeft size={18} aria-hidden="true" /> {children}</Link>;
+}
+
+/** La patente como se ve en el auto. */
+export function Placa({ patente, grande }) {
+  return <span className={`ga-placa ${grande ? 'is-grande' : ''}`} aria-label={`Patente ${patente}`}><b aria-hidden="true">{patenteVisual(patente || '')}</b><small aria-hidden="true">CHILE</small></span>;
+}
+
+/** Un auto en una línea: foto, nombre y lo que se sepa de él. */
+export function AutoLinea({ auto, children, detalle }) {
+  return (
+    <div className="ga-auto-linea">
+      <FotoAuto auto={auto} alt="" />
+      <div>
+        <strong>{vehiculoTitulo({ alias: auto.alias ?? null, marca: auto.marca, modelo: auto.modelo })}</strong>
+        <span>{detalle ?? [auto.patente, auto.anio, auto.kmActual != null && formatKm(auto.kmActual)].filter(Boolean).join(' · ')}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** Opciones a la vista: se elige una. `opciones`: { valor, label, detalle }. */
+export function Opciones({ titulo, opciones, valor, onCambiar, columnas, mal, deshabilitado }) {
+  return (
+    <div className={`ga-opciones ${columnas ? `es-${columnas}` : ''} ${mal ? 'esta-mal' : ''}`} role="group" aria-label={titulo}>
+      {opciones.map((o) => (
+        <button key={String(o.valor)} type="button" aria-pressed={valor === o.valor} disabled={deshabilitado} onClick={() => onCambiar(o.valor)}>
+          {o.label}{o.detalle && <small>{o.detalle}</small>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Pestañas (todas a la vista, con cuántos hay pendientes). `items`: { id, texto, cuantos }. */
+export function Pestanas({ items, activa, onElegir, etiqueta }) {
+  return (
+    <div className="vp-pestanas" role="tablist" aria-label={etiqueta}>
+      {items.filter(Boolean).map((p) => (
+        <button key={p.id} type="button" role="tab" aria-selected={activa === p.id} onClick={() => onElegir(p.id)}>{p.texto}{p.cuantos > 0 && <b>{p.cuantos}</b>}</button>
+      ))}
+    </div>
+  );
+}
+
+/** El marco de cada función de un auto: volver a su ficha, Repuestín, título y lo propio de la función con el auto ya cargado. */
+export function MarcoAuto({ id, vista, children, ...marco }) {
+  const { data, error, isPending, refetch } = useAuto(id);
+  const ir = useNavigate();
+  const de = (valor) => (typeof valor === 'function' ? (data ? valor(data) : undefined) : valor);
+  // Un consejo puede llevar a otra vista con `a` (la ruta) en vez de `alTocar`.
+  const conRuta = (c) => (c?.a ? { ...c, alTocar: () => ir(c.a) } : c);
+  return (
+    <VistaPerfil vista={`garage_${vista}`} perfil="buyer" {...marco} consejo={conRuta(de(marco.consejo))} accion={de(marco.accion)} bajada={de(marco.bajada) || 'Cargando tu auto…'} className={`ga ${marco.className || ''}`}>
+      <Volver a={garagePath(id)}>{data ? vehiculoTitulo(data.vehiculo) : 'Mi auto'}</Volver>
+      {isPending ? <Cargando /> : !data ? <AutoNoEsta error={error} onReintentar={refetch} /> : children(data)}
+    </VistaPerfil>
+  );
+}
+
+export function AutoNoEsta({ error, onReintentar }) {
+  const ir = useNavigate();
+  return (
+    <>
+      <ErrorVista titulo="No pudimos abrir este auto" onReintentar={onReintentar}>{mensajeDe(error)}</ErrorVista>
+      <button type="button" className="vp-enlace" onClick={() => ir(profilePath('garage'))}>Ir a mi Garage</button>
+    </>
+  );
+}
+
+/** Copia un texto y lo avisa por un momento. */
+export function useCopiar() {
+  const [copiado, setCopiado] = useState('');
+  useEffect(() => {
+    if (!copiado) return undefined;
+    const fin = setTimeout(() => setCopiado(''), 2400);
+    return () => clearTimeout(fin);
+  }, [copiado]);
+  return [copiado, async (texto, que = 'texto') => { try { await navigator.clipboard.writeText(texto); setCopiado(que); } catch { setCopiado(''); } }];
+}
+
+export const soloDigitos = (texto) => String(texto ?? '').replace(/\D/g, '');
+export const conPuntos = (texto) => { const d = soloDigitos(texto).slice(0, 9); return d ? Number(d).toLocaleString('es-CL') : ''; };
+export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;

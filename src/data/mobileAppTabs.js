@@ -1,4 +1,4 @@
-import { Home, ShoppingBag, Search, Cog, Gauge, Telescope, Box } from 'lucide-react';
+import { Home, ShoppingBag, Search, Cog, Gauge, Telescope, Box, CarFront, Inbox, MessagesSquare } from 'lucide-react';
 import EngineIcon from '../components/EngineIcon';
 import { ROUTES } from '../routes/paths';
 
@@ -27,5 +27,11 @@ export const MOBILE_APP_TABS = {
     { key: 'fallas', label: 'Diagnósticos', icon: EngineIcon, tab: 'fallas_taller' },
     { key: 'repuestos', label: 'Repuestos', icon: Cog, tab: 'repuestos', virtual: true },
     { key: 'busco', label: 'Encargar', icon: Search, tab: 'subastas' },
+  ],
+  dealer: [
+    { key: 'inicio', label: 'Panel', icon: Gauge, tab: 'resumen' },
+    { key: 'flota', label: 'Flota', icon: CarFront, tab: 'flota' },
+    { key: 'bandeja', label: 'Bandeja', icon: Inbox, tab: 'bandeja' },
+    { key: 'comunidad', label: 'Comunidad', icon: MessagesSquare, to: ROUTES.community },
   ],
 };

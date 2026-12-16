@@ -1,0 +1,15 @@
+import { lazy } from 'react';
+
+/** Lo que se abre en `/garage/:id/:funcion`. */
+export const FUNCIONES = {
+  bienvenida: { titulo: 'Bienvenida a tu Garage', Vista: lazy(() => import('./Bienvenida')) },
+  inspeccion: { titulo: 'Inspeccionar mi auto', Vista: lazy(() => import('./Inspeccion')) },
+  mantencion: { titulo: 'Piezas y mantenciones', Vista: lazy(() => import('./Mantencion')) },
+  documentos: { titulo: 'Documentos del auto', Vista: lazy(() => import('./Documentos')) },
+  historial: { titulo: 'Historial del auto', Vista: lazy(() => import('./Historial')) },
+  llave: { titulo: 'Llave digital', Vista: lazy(() => import('./Llave')) },
+  vender: { titulo: 'Vender o entregar', Vista: lazy(() => import('./Vender')) },
+  repuestin: { titulo: 'Repuestín, tu mecánico', Vista: lazy(() => import('./Repuestin')) },
+  compras: { titulo: 'Compras para este auto', Vista: lazy(() => import('./Compras')) },
+  viaje: { titulo: 'Planificar un viaje', Vista: lazy(() => import('./AvisoViaje')) },
+};

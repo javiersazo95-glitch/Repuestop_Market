@@ -259,9 +259,12 @@ export async function registerBuyerApi(buyerData) {
   const partes = nombreCompleto.split(/\s+/);
   const authProvider = buyerData.authProvider || 'EMAIL_PASSWORD';
 
-  return fetchApi('/auth/register/buyer', {
+  // Con `dealerName` la cuenta nace como automotora: el mismo registro más el nombre de su negocio.
+  const dealerName = buyerData.dealerName?.trim();
+  return fetchApi(dealerName ? '/auth/register/dealer' : '/auth/register/buyer', {
     method: 'POST',
     body: JSON.stringify({
+      ...(dealerName ? { dealerName } : {}),
       email: buyerData.email.trim(),
       password: buyerData.password || '',
       firstName: buyerData.firstName || partes[0] || '',

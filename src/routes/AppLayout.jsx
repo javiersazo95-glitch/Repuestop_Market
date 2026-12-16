@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import AboutHeader from '../components/about/AboutHeader';
@@ -9,6 +9,8 @@ import CartAddedToast from '../components/CartAddedToast';
 import QuotationRequestModal from '../components/QuotationRequestModal';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
+import { useAutomotora } from '../hooks/useAutomotora';
+import { rutaProhibidaAutomotora } from '../utils/automotora';
 import { useAppNavigation } from './useAppNavigation';
 import { catalogPath, profilePath, ROUTES } from './paths';
 
@@ -29,6 +31,7 @@ export default function AppLayout() {
     searchQuery, setSearchQuery,
   } = useMarketplace();
   const { isLoggedIn, user } = useAuth();
+  const { esAutomotora } = useAutomotora();
   const isAboutPage = location.pathname === ROUTES.about;
 
   // Detección de link de referido o solicitud directa de registro:
@@ -111,7 +114,8 @@ export default function AppLayout() {
         onSelectCategory={(filter, extra) => nav.goCatalog(filter, extra)}
       />}
 
-      <Outlet />
+      {/* Una automotora solo vende y compra vehículos: lo de repuestos y talleres la devuelve a su panel. */}
+      {esAutomotora && rutaProhibidaAutomotora(location.pathname) ? <Navigate to={profilePath('resumen')} replace /> : <Outlet />}
 
       <Footer />
 
@@ -126,7 +130,7 @@ export default function AppLayout() {
             || location.pathname.startsWith(ROUTES.checkout);
           if (!enFlujoDeCompra) {
             const defaultTarget = profilePath('resumen');
-            navigate(redirectedFrom || defaultTarget, { replace: true });
+            navigate(redirectedFrom || authModalOptions?.redirectTo || defaultTarget, { replace: true });
           }
         }}
       />

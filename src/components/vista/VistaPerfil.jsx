@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, ChevronUp, HelpCircle } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { guiaDe, perfilDeRol } from '../../data/guiasPerfil';
+import { guiaDe, perfilDeCuenta } from '../../data/guiasPerfil';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import GuiaVista from './GuiaVista';
 import '../../styles/vista-perfil.css';
@@ -9,10 +9,10 @@ import '../../styles/vista-perfil.css';
 const clave = (perfil, vista) => `rt-guia-${perfil}-${vista}`;
 const leerAchicado = (id) => { try { return localStorage.getItem(id) === '1'; } catch { return false; } };
 
-/** 'buyer', 'seller' o 'workshop', según la cuenta. */
+/** 'buyer', 'seller', 'workshop' o 'dealer', según la cuenta. */
 export function usePerfil() {
-  const { role } = useAuth();
-  return perfilDeRol(role);
+  const { role, user } = useAuth();
+  return perfilDeCuenta(role, user);
 }
 
 /**

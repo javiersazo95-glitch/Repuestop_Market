@@ -1,0 +1,75 @@
+import React, { lazy, Suspense, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { useMarketplace } from '../../context/MarketplaceContext';
+import { usePartAssistant } from '../../context/PartAssistantContext';
+import { useAutomotora } from '../../hooks/useAutomotora';
+import { auctionDetailPath, catalogPath, faultDetailPath, garagePath, ROUTES } from '../../routes/paths';
+import { fetchTaller } from '../../services/talleresStorage';
+import { autoParaCita, borradorFalla, contextoRepuesto, vehiculoActivo } from '../../utils/garage/acciones';
+import { orderPrefill, toAssistantContext } from '../../utils/partAssistant';
+import { HojaVista, Cargando, ErrorVista } from '../vista';
+import { HojaKm } from './Hojas';
+
+const CrearFalla = lazy(() => import('../faults/CreateFaultModal'));
+const CrearEncargo = lazy(() => import('../CreateAuctionModal'));
+const Reservar = lazy(() => import('../talleres/BookingModal'));
+
+/** Qué puede hacer la cuenta con su auto: la automotora no compra repuestos, y la tienda y el taller no piden horas. */
+export function usePermisos() {
+  const { role } = useAuth();
+  const { esAutomotora } = useAutomotora();
+  const comprador = role === 'BUYER' && !esAutomotora;
+  return { esAutomotora, comprador, falla: comprador, agendar: comprador, encargar: comprador || role === 'WORKSHOP', compras: !esAutomotora && role !== 'SELLER', buscar: !esAutomotora };
+}
+
+/**
+ * Todo lo que se puede hacer con un auto, siempre con el auto ya puesto. `ejecutar({ tipo, … })` abre la vista o la ventana
+ * que corresponde; `capas` son esas ventanas y hay que dibujarlas una vez.
+ */
+export function useAcciones(vehiculo, { onKm } = {}) {
+  const ir = useNavigate();
+  const cache = useQueryClient();
+  const { user } = useAuth();
+  const { setActiveVehicle } = useMarketplace();
+  const asistente = usePartAssistant();
+  const [capa, setCapa] = useState(null);
+  const cerrar = () => setCapa(null);
+
+  const ejecutar = async (accion) => {
+    if (!vehiculo) return;
+    const { tipo } = accion;
+    const { id } = vehiculo;
+    const aFuncion = { documentos: 'documentos', historial: 'historial', llave: 'llave', traspaso: 'vender', vender: 'vender', compras: 'compras', repuestin: 'repuestin', mantencion: 'mantencion', viaje: 'viaje' }[tipo];
+    if (aFuncion) { ir(garagePath(id, aFuncion) + (tipo === 'traspaso' ? '?ver=entregar' : '')); return; }
+    if (tipo === 'inspeccionar') {
+      const q = new URLSearchParams(Object.entries({ zona: accion.zona, pieza: accion.codigo }).filter(([, v]) => v)).toString();
+      ir(garagePath(id, 'inspeccion') + (q ? `?${q}` : ''));
+    } else if (tipo === 'buscar') {
+      setActiveVehicle(vehiculoActivo(vehiculo));
+      ir(accion.subcategoriaId ? catalogPath({ categoryId: accion.categoriaId, subcategoryId: accion.subcategoriaId, subcategory: accion.repuesto }) : catalogPath(null, accion.repuesto ? { q: accion.repuesto } : { todos: true }));
+    } else if (tipo === 'asistente') asistente.open(contextoRepuesto(vehiculo, accion.repuesto, accion));
+    else if (tipo === 'encargar') setCapa({ tipo, prefill: orderPrefill(toAssistantContext(contextoRepuesto(vehiculo, accion.repuesto, accion))) });
+    else if (tipo === 'falla') setCapa({ tipo, borrador: borradorFalla(vehiculo, accion.titulo, user || {}) });
+    else if (tipo === 'kilometraje') setCapa({ tipo });
+    else if (tipo === 'talleres') ir(ROUTES.talleres);
+    else if (tipo === 'agendar') {
+      const cita = autoParaCita(vehiculo, accion.notas);
+      setCapa({ tipo, cita });
+      try { const taller = await fetchTaller(accion.tallerId); setCapa({ tipo, cita, taller, diagnosisId: accion.diagnosisId }); } catch { setCapa({ tipo, cita, error: true, accion }); }
+    }
+  };
+
+  const capas = capa && (
+    <Suspense fallback={null}>
+      {capa.tipo === 'kilometraje' && <HojaKm vehiculo={vehiculo} onCerrar={cerrar} onListo={onKm} />}
+      {capa.tipo === 'falla' && <CrearFalla isOpen fault={capa.borrador} onClose={cerrar} onCreated={(falla) => { cerrar(); ir(faultDetailPath(falla)); }} />}
+      {capa.tipo === 'encargar' && <CrearEncargo isOpen prefill={capa.prefill} initialPatente={vehiculo.patente} onClose={cerrar} onSuccess={(encargo) => { cerrar(); if (encargo?.id) ir(auctionDetailPath(encargo.id)); }} />}
+      {capa.tipo === 'agendar' && (capa.taller
+        ? <Reservar taller={capa.taller} fromAppointment={capa.cita} diagnosisId={capa.diagnosisId} onBooked={() => cache.invalidateQueries({ queryKey: ['garage'] })} onClose={cerrar} />
+        : <HojaVista titulo="Reservar una hora" onCerrar={cerrar}>{capa.error ? <ErrorVista titulo="No pudimos abrir la agenda" onReintentar={() => ejecutar(capa.accion)} /> : <Cargando filas={1} />}</HojaVista>)}
+    </Suspense>
+  );
+  return { ejecutar, capas };
+}

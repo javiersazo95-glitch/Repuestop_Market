@@ -1,0 +1,54 @@
+/* El marco de la Comunidad (zc-): barra de secciones y portada para quien no tiene cuenta. */
+.zc { min-height: 60vh; background: linear-gradient(180deg, #eaf1fc 0, #f6f9fe 420px); color: #0f172a; font-size: var(--l-texto); }
+.zc-ancho { width: min(1280px, 100% - 2.5rem); margin: 0 auto; }
+.zc-barra { position: relative; z-index: 5; border-bottom: 1px solid #d7e2f2; background: #fff; }
+.zc-secciones { display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none; }
+.zc-secciones::-webkit-scrollbar { display: none; }
+.zc-secciones a { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; gap: .5rem; min-height: 56px; padding: .4rem 1.1rem; color: #475569; font-weight: 700; text-decoration: none; transition: color .2s; }
+.zc-secciones a::after { content: ''; position: absolute; right: .8rem; bottom: 0; left: .8rem; height: 4px; border-radius: 4px 4px 0 0; background: #ffd43b; transform: scaleX(0); transition: transform .28s cubic-bezier(.2, .8, .3, 1); }
+.zc-secciones a:hover { color: #0F4EC2; }
+.zc-secciones a.is-activa { color: #06307A; }
+.zc-secciones a.is-activa::after { transform: scaleX(1); }
+.zc-secciones a.is-activa svg { color: #0F4EC2; }
+.zc-secciones a:focus-visible, .zc-entrar:focus-visible, .zc-tarjeta:focus-visible { outline: 3px solid #7fb0ff; outline-offset: -3px; border-radius: 12px; }
+.zc-vista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; padding: 1.4rem 0 3.5rem; }
+.zc-vista > .vp { max-width: none; }
+
+.zc .zc-portada { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; gap: 2rem; padding: clamp(1.4rem, 4vw, 3rem); overflow: hidden; border-radius: 28px; background: radial-gradient(circle at 82% 30%, rgba(255, 212, 59, .28), transparent 34%), linear-gradient(120deg, #06307A, #0F4EC2 65%, #2f74ee); color: #fff; }
+.zc-portada h1 { margin: 0; color: #fff; font-size: clamp(1.75rem, 1.3rem + 2vw, 2.6rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.12; text-wrap: balance; }
+.zc-portada-texto > p { margin-top: .7rem; font-size: var(--l-ficha); opacity: .94; }
+.zc-portada ul { display: grid; gap: .5rem; margin: 1.2rem 0 0; padding: 0; list-style: none; }
+.zc-portada li { display: flex; align-items: center; gap: .55rem; font-weight: 650; animation: zc-entra .4s both; }
+.zc-portada li:nth-child(2) { animation-delay: .07s; } .zc-portada li:nth-child(3) { animation-delay: .14s; }
+.zc-portada li svg { flex: 0 0 auto; padding: 2px; border-radius: 50%; background: #ffd43b; color: #06307A; }
+.zc-portada-acciones { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; }
+.zc-portada-acciones .vp-guia-boton { min-height: 50px; padding-inline: 1.5rem; }
+.zc-entrar { display: inline-flex; align-items: center; gap: .5rem; min-height: 50px; padding: .4rem 1.3rem; border: 1.5px solid rgba(255, 255, 255, .65); border-radius: 999px; background: none; color: #fff; font: inherit; font-weight: 750; cursor: pointer; transition: background .2s; }
+.zc-entrar:hover { background: rgba(255, 255, 255, .16); }
+.zc-portada-guia { display: grid; justify-items: center; gap: 1rem; }
+.zc-portada-cara { overflow: hidden; border: 6px solid rgba(255, 255, 255, .9); border-radius: 50%; background: #fff; box-shadow: 0 20px 40px rgba(3, 20, 60, .35); line-height: 0; }
+.zc-portada-guia p { position: relative; max-width: 320px; padding: .8rem 1.1rem; border-radius: 18px; background: #fff; color: #0b1736; font-weight: 700; text-align: center; animation: zc-entra .35s both; }
+.zc-portada-guia p::before { content: ''; position: absolute; top: -8px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 3px; background: #fff; transform: rotate(45deg); }
+.zc .zc-tarjetas { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.zc-tarjeta { --c: #0F4EC2; --f: #e9f1ff; display: grid; align-content: start; gap: .35rem; padding: 1.2rem; border: 2px solid transparent; border-radius: 20px; background: #fff; box-shadow: 0 6px 20px rgba(15, 45, 100, .08); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: transform .25s cubic-bezier(.2, .8, .3, 1), border-color .2s; }
+.zc-tarjeta:hover { transform: translateY(-4px); }
+.zc-tarjeta[aria-pressed='true'] { border-color: var(--c); }
+.zc-tarjeta.is-concursos { --c: #8a5200; --f: #fff1c4; } .zc-tarjeta.is-vehiculos { --c: #b3121a; --f: #ffe7e6; } .zc-tarjeta.is-personas { --c: #0b6b44; --f: #e0f6ea; }
+.zc-tarjeta > span { display: grid; place-items: center; width: 50px; height: 50px; margin-bottom: .3rem; border-radius: 15px; background: var(--f); color: var(--c); }
+.zc-tarjeta b { font-size: var(--l-ficha); } .zc-tarjeta small { color: #475569; font-size: var(--l-apoyo); line-height: 1.4; }
+@keyframes zc-entra { from { opacity: 0; transform: translateY(8px); } }
+@media (max-width: 860px) {
+  .zc .zc-portada { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; border-radius: 22px; }
+  .zc-portada-guia { grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .zc-portada-cara { border-width: 3px; } .zc-portada-cara img { width: 84px !important; height: 84px !important; }
+  .zc-portada-guia p { text-align: left; } .zc-portada-guia p::before { top: 50%; left: 1px; margin-top: -9px; }
+}
+@media (max-width: 640px) {
+  .zc-ancho { width: calc(100% - 1.5rem); }
+  .zc-secciones a { flex: 1 1 0; flex-direction: column; justify-content: center; gap: .1rem; min-width: 0; min-height: 62px; padding: .4rem 0; font-size: .8125rem; letter-spacing: -.01em; text-align: center; white-space: nowrap; }
+  .zc-secciones { gap: 0; }
+  .zc-vista { gap: 1rem; padding: 1rem 0 6rem; }
+  .zc .zc-tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; } .zc-tarjeta { padding: .9rem; }
+  .zc-portada-acciones > * { flex: 1 1 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .zc *, .zc *::after { animation: none !important; transition: none !important; } }

@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { perfilDeCuenta } from '../data/guiasPerfil';
 import { MOBILE_APP_TABS } from '../data/mobileAppTabs';
 import { profilePath, ROUTES } from '../routes/paths';
 import '../styles/mobile-app-tabbar.css';
@@ -16,6 +17,7 @@ function activeKeyFor(pathname, items) {
   const by = (key) => items.find((item) => item.key === key)?.key;
   if (pathname.startsWith(ROUTES.catalog)) return by('repuestos');
   if (pathname.startsWith(ROUTES.faults)) return by('fallas');
+  if (pathname.startsWith(ROUTES.community)) return by('comunidad');
   if (pathname.startsWith(ROUTES.auctions)) return by('busco') || by('buscan');
   return null;
 }
@@ -26,10 +28,10 @@ function activeKeyFor(pathname, items) {
  * tiendas y los talleres, para saltar a otra vista sin volver al panel. Dentro del panel `/perfil` la pone el propio panel.
  */
 export default function MobileAppTabBar() {
-  const { isLoggedIn, role } = useAuth();
+  const { isLoggedIn, role, user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const profile = role === 'SELLER' ? 'seller' : role === 'WORKSHOP' ? 'workshop' : role === 'BUYER' ? 'buyer' : null;
+  const profile = ['SELLER', 'WORKSHOP', 'BUYER'].includes(role) ? perfilDeCuenta(role, user) : null;
   const visible = isLoggedIn && Boolean(profile) && !isHidden(location.pathname);
   useEffect(() => {
     if (!visible) return undefined;

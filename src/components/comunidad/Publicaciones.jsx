@@ -1,0 +1,144 @@
+import React, { useDeferredValue, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRight, Bookmark, Clock3, Flame, MessageCircle, MessagesSquare, PenLine, Sparkles, UserRound } from 'lucide-react';
+import { contestPath, postPath, ROUTES } from '../../routes/paths';
+import { resolveMediaUrl } from '../../services/api';
+import { listarConcursos, listarPublicaciones, obtenerTemasMasComentados } from '../../services/comunidadApi';
+import { ETIQUETA_TEMA, perfilPorDefecto } from '../../utils/comunidad';
+import { BarraBuscar, FiltroOpciones, Vacio, VistaPerfil } from '../vista';
+import CuentaRegresiva from './CuentaRegresiva';
+import HojaPublicar, { TIPOS } from './HojaPublicar';
+import Muro from './Muro';
+import { AvisoSuspendido, HojaNormas, useNormas } from './Normas';
+import { Cara, FotoPremio, useDecir } from './Piezas';
+import { useCuentaId } from './usarComunidad';
+
+const LISTAS = [
+  { id: 'recientes', texto: 'Recientes', icono: Clock3 },
+  { id: 'comentadas', texto: 'Más comentadas', icono: Flame },
+  { id: 'destacadas', texto: 'Destacadas', icono: Sparkles },
+  { id: 'guardadas', texto: 'Guardadas', icono: Bookmark },
+  { id: 'mias', texto: 'Mías', icono: UserRound },
+];
+
+const VACIOS = {
+  recientes: [MessagesSquare, 'Sé la primera persona en escribir', 'Pregunta algo de tu auto o comparte un dato que le sirva a otros.'],
+  comentadas: [MessageCircle, 'Todavía no hay conversaciones', 'Cuando alguien comente, lo más conversado aparece aquí.'],
+  destacadas: [Sparkles, 'Aún no hay destacadas', 'Aquí quedan las publicaciones que más ayudan.'],
+  guardadas: [Bookmark, 'No has guardado nada', 'Toca «Guardar» en una publicación para leerla después.'],
+  mias: [PenLine, 'Aún no has publicado', 'Tu primera publicación puede ser una pregunta.'],
+};
+
+function BannerConcurso({ concurso, puede }) {
+  return (
+    <Link className="co-banner" to={contestPath(concurso.id)}>
+      <FotoPremio src={concurso.imagenUrl} />
+      <span className="co-banner-texto"><small>Concurso abierto</small><b>{concurso.titulo}</b><span>Premio: {concurso.premio}</span></span>
+      <CuentaRegresiva iso={concurso.terminaEn} etiqueta="Cierra en" compacta />
+      <span className="co-banner-ir">{concurso.miParticipacionId || !puede ? 'Ver concurso' : 'Participar'} <ArrowRight size={18} aria-hidden="true" /></span>
+    </Link>
+  );
+}
+
+function MasComentados({ temas }) {
+  if (!temas?.length) return null;
+  return (
+    <section className="vp-caja co-temas">
+      <h3><Flame size={20} aria-hidden="true" /> De lo que más se habla</h3>
+      <ol>{temas.map((t) => (
+        <li key={t.id}><Link to={postPath(t.id)}>
+          {t.imagenUrl && <img src={resolveMediaUrl(t.imagenUrl)} alt="" loading="lazy" referrerPolicy="no-referrer" />}
+          <span><b>{t.titulo}</b><small>{t.comentarios} {t.comentarios === 1 ? 'comentario' : 'comentarios'}</small></span>
+        </Link></li>
+      ))}</ol>
+    </section>
+  );
+}
+
+export default function Publicaciones() {
+  const cuenta = useCuentaId();
+  const navegar = useNavigate();
+  const { yo, exigir, hojaNormas } = useNormas();
+  const { decir, nodo } = useDecir();
+  const [lista, setLista] = useState('recientes');
+  const [texto, setTexto] = useState('');
+  const buscar = useDeferredValue(texto);
+  const [tipo, setTipo] = useState('');
+  const [tema, setTema] = useState('');
+  const [escribir, setEscribir] = useState(null);
+  const [verNormas, setVerNormas] = useState(false);
+
+  const concursos = useQuery({ queryKey: ['comunidad', cuenta, 'concursos'], queryFn: listarConcursos, staleTime: 60_000 });
+  const temas = useQuery({ queryKey: ['comunidad', cuenta, 'temas'], queryFn: obtenerTemasMasComentados, staleTime: 60_000 });
+  const preguntas = useQuery({ queryKey: ['comunidad', cuenta, 'sin-responder'], queryFn: () => listarPublicaciones({ tipo: 'CONSULTA' }), staleTime: 60_000 });
+
+  const concurso = concursos.data?.filter((c) => c.estado === 'VIGENTE').sort((a, b) => a.terminaEn.localeCompare(b.terminaEn))[0];
+  const sinRespuesta = preguntas.data?.items.find((p) => !p.propia && p.comentarios === 0);
+  const perfil = yo && perfilPorDefecto(yo.perfiles);
+  const publicar = (id) => exigir(() => setEscribir(id));
+
+  const consejo = !yo || concursos.isPending || preguntas.isPending ? null
+    : yo.suspendido ? null
+      : sinRespuesta ? { texto: `${sinRespuesta.autor.nombre} pregunta: «${sinRespuesta.titulo}». Todavía nadie le responde. ¿Le das una mano?`, boton: 'Responder', alTocar: () => navegar(postPath(sinRespuesta.id)) }
+        : concurso && !concurso.miParticipacionId && !(concurso.soloCompradores && perfil?.perfil !== 'COMPRADOR') ? { texto: `Hay un concurso abierto: ${concurso.titulo}. Participar es gratis.`, boton: 'Ver el premio', alTocar: () => navegar(contestPath(concurso.id)) }
+          : { texto: '¿Algo le suena raro a tu auto? Pregunta aquí: responden conductores, tiendas y talleres.', boton: 'Hacer una pregunta', alTocar: () => publicar('CONSULTA') };
+
+  const filtro = {
+    ...(lista === 'guardadas' ? { guardadas: true } : lista === 'mias' ? { autor: cuenta } : { orden: lista }),
+    ...(tipo ? { tipo } : {}), ...(tema ? { tema } : {}),
+  };
+  const activos = (tipo ? 1 : 0) + (tema ? 1 : 0);
+  const limpiar = () => { setTexto(''); setTipo(''); setTema(''); };
+  const [IconoVacio, tituloVacio, textoVacio] = VACIOS[lista];
+
+  return (
+    <VistaPerfil
+      vista="publicaciones" perfil="comunidad" icono={MessagesSquare} consejo={consejo}
+      accion={<button type="button" className="vp-boton" disabled={!yo || yo.suspendido} onClick={() => publicar('CONSULTA')}><PenLine size={18} aria-hidden="true" /> Publicar</button>}
+    >
+      <AvisoSuspendido yo={yo} />
+      {concurso && <BannerConcurso concurso={concurso} puede={Boolean(yo && !yo.suspendido && !(concurso.soloCompradores && perfil?.perfil !== 'COMPRADOR'))} />}
+      <div className="co-muro">
+        <div className="co-columna">
+          {yo && !yo.suspendido && (
+            <section className="co-invita" aria-label="Escribir en la Comunidad">
+              {perfil && <Cara autor={perfil} tamano={48} />}
+              <button type="button" className="co-invita-campo" onClick={() => publicar('CONSULTA')}>¿Qué le pasa a tu auto?</button>
+              <div>{TIPOS.map(({ id, icono: Icono, texto: nombre }) => <button key={id} type="button" className={`is-${id.toLowerCase()}`} onClick={() => publicar(id)}><Icono size={19} aria-hidden="true" /> {nombre}</button>)}</div>
+            </section>
+          )}
+          <div className="vp-pestanas" role="group" aria-label="Qué publicaciones ver">
+            {LISTAS.map(({ id, texto: nombre, icono: Icono }) => <button key={id} type="button" aria-pressed={lista === id} onClick={() => setLista(id)}><Icono size={17} aria-hidden="true" /> {nombre}</button>)}
+          </div>
+          <BarraBuscar
+            valor={texto} onCambio={setTexto} placeholder="Buscar por palabra, auto o persona" activos={activos} onLimpiar={limpiar}
+            filtros={(
+              <>
+                <FiltroOpciones titulo="Tipo" opciones={TIPOS.map((t) => ({ id: t.id, texto: t.texto }))} elegidas={tipo} onElegir={(v) => setTipo(v === tipo ? '' : v)} />
+                <FiltroOpciones titulo="Tema" opciones={Object.entries(ETIQUETA_TEMA).map(([id, nombre]) => ({ id, texto: nombre }))} elegidas={tema} onElegir={(v) => setTema(v === tema ? '' : v)} />
+              </>
+            )}
+          />
+          <Muro
+            key={lista} clave={lista} filtro={filtro} buscar={buscar} decir={decir} onLimpiar={activos || texto ? limpiar : undefined}
+            vacio={<Vacio icono={IconoVacio} titulo={tituloVacio} accion={['recientes', 'mias'].includes(lista) && yo && !yo.suspendido && <button type="button" className="vp-boton" onClick={() => publicar('CONSULTA')}>Publicar</button>}>{textoVacio}</Vacio>}
+          />
+        </div>
+        <aside className="co-lado">
+          <MasComentados temas={temas.data} />
+          <section className="vp-caja co-trato">
+            <h3>Un lugar para ayudarse</h3>
+            <p>Con respeto y sin compartir teléfonos ni patentes.</p>
+            <button type="button" className="vp-enlace" onClick={() => setVerNormas(true)} disabled={!yo}>Leer las normas</button>
+            <Link className="vp-enlace" to={ROUTES.people}>Buscar personas <ArrowRight size={16} aria-hidden="true" /></Link>
+          </section>
+        </aside>
+      </div>
+      {hojaNormas}
+      {verNormas && <HojaNormas yo={yo} onCerrar={() => setVerNormas(false)} />}
+      {escribir && <HojaPublicar yo={yo} tipo={escribir} onCerrar={() => setEscribir(null)} onPublicada={() => { setEscribir(null); limpiar(); setLista('recientes'); decir('Publicado. Te avisamos cuando respondan.'); }} />}
+      {nodo}
+    </VistaPerfil>
+  );
+}

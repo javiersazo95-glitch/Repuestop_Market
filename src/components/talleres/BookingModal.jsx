@@ -64,7 +64,7 @@ const HOME_SERVICE_PREFIX = 'Servicio a domicilio. Dirección del servicio: ';
 /** Largo del comentario "¿Qué necesitas?" (el backend acepta más, pero un motivo corto se lee de un vistazo). */
 const MAX_REASON_LENGTH = 300;
 
-export default function BookingModal({ taller, onClose, onBooked, isRescheduling = false, rescheduleFromId = null, fromAppointment: fromAppointmentProp = null, fallaContext = null, initialService: _initialService = null }) {
+export default function BookingModal({ taller, onClose, onBooked, isRescheduling = false, rescheduleFromId = null, fromAppointment: fromAppointmentProp = null, fallaContext = null, diagnosisId = null, initialService: _initialService = null }) {
   const { user, role } = useAuth();
   const navigate = useNavigate();
   // «Escribir al taller» abre el chat de la cita sin salir de la agenda.
@@ -315,7 +315,7 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
 
   if (!taller) return null;
 
-  const originLabel = fallaContext ? 'Diagnóstico en fallas automotrices' : 'Perfil del taller';
+  const originLabel = diagnosisId ? 'Diagnóstico del taller' : fallaContext ? 'Diagnóstico en fallas automotrices' : 'Perfil del taller';
   const accountEmail = user?.email || '';
   const currentStep = !appointmentDate ? 1 : (!appointmentTime ? 2 : 3);
   const shiftMonth = (delta) =>
@@ -400,7 +400,9 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
         // domicilio y exige la dirección.
         homeService: atHome,
         homeAddress,
-        fallaId: fallaContext?.id ?? null
+        fallaId: fallaContext?.id ?? null,
+        // Desde un diagnóstico del Garage la hora es para el arreglo y queda unida a él.
+        ...(diagnosisId ? { stage: 'ARREGLO', diagnosisId } : {})
       };
       const appointment = rescheduleFromId
         ? await rescheduleAppointment(rescheduleFromId, form)

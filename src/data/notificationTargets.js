@@ -1,4 +1,7 @@
-import { ROUTES, auctionDetailPath, buyerCaseChatPath, faultDetailPath, productPath, profilePurchasePath, sellerCaseChatPath } from '../routes/paths';
+import { COMUNIDAD_ACTIVA } from '../config/comunidad';
+import {
+  ROUTES, auctionDetailPath, buyerCaseChatPath, contestPath, diagnosisPath, faultDetailPath, garagePath, postPath, productPath, profilePurchasePath, sellerCaseChatPath, vehicleSalePath,
+} from '../routes/paths';
 
 /**
  * Traduce el destino de una notificación a una ruta de la WEB.
@@ -137,6 +140,25 @@ const TARGETS = {
   '/seller': () => ROUTES.profile,
 };
 
+/** Avisos de la Comunidad, el Garage y la automotora: traen el id dentro de la ruta de la app. */
+function destinoComunidad(route, params = {}) {
+  const [, venta] = /^\/comunidad\/venta\/(\d+)$/.exec(route) || [];
+  if (venta) return vehicleSalePath(venta, { chat: params.chat, seccion: params.seccion });
+  const [, publicacion] = /^\/comunidad\/publicacion\/(\d+)$/.exec(route) || [];
+  if (publicacion) return postPath(publicacion);
+  const [, concurso] = /^\/comunidad\/concurso\/(\d+)$/.exec(route) || [];
+  if (concurso) return contestPath(concurso);
+  if (route === '/automotora') return PROFILE('mi_automotora');
+  const [, diagnostico] = /^\/garage\/diagnostico\/(\d+)$/.exec(route) || [];
+  if (diagnostico) return diagnosisPath(diagnostico);
+  if (route === '/garage/documentos' && /^\d+$/.test(String(params.vehiculoId ?? ''))) return garagePath(params.vehiculoId, 'documentos');
+  if (route === '/garage/solicitudes') return `${PROFILE('garage')}?ver=solicitudes`;
+  if (route === '/garage/ver') return params.patente ? `${ROUTES.garageConsult}?patente=${encodeURIComponent(params.patente)}` : ROUTES.garageConsult;
+  const [, auto] = /^\/garage\/(\d+)$/.exec(route) || [];
+  if (auto) return garagePath(auto);
+  return route === '/garage' || route.startsWith('/garage/') ? PROFILE('garage') : null;
+}
+
 /**
  * Devuelve la ruta web a la que debe llevar la notificación, o `null` si no hay ninguna
  * razonable. Con `null` la campana solo marca como leída, que es mejor que mandar al
@@ -165,6 +187,7 @@ export function notificationTargetPath(notification, context = {}) {
   }
   // Premio del servicio Diagnostico (app: `/(workshop)/diagnostico`).
   if (route === '/(workshop)/diagnostico') return PROFILE('diagnostico');
+  if (/^\/(comunidad|garage|automotora)(\/|$)/.test(route)) return COMUNIDAD_ACTIVA ? destinoComunidad(route, notification.targetParams || {}) : null;
   const resolver = TARGETS[route];
   if (!resolver) return null;
   try {

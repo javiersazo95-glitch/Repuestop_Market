@@ -13,6 +13,7 @@ import { decodeGoogleIdToken, guardarCorreoParaTienda, guardarGoogleParaTaller, 
 import GoogleSignInButton from './GoogleSignInButton';
 import RepuesTopLogo from './RepuesTopLogo';
 import { formatRut, isValidRut } from '../services/adapters';
+import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import { ROUTES } from '../routes/paths';
 import {
   recoverPasswordSendCodeApi,
@@ -40,6 +41,7 @@ const BUYER_FEATURES = [
   'Sigue tus envíos y compras en un solo lugar',
 ];
 
+const DEALER_FEATURES = ['Hasta 30 vehículos publicados', 'Preguntas, ofertas y mensajes en una bandeja', 'Sello de automotora verificada'];
 const WORKSHOP_FEATURES = [
   'Diagnostica las fallas que registran los clientes',
   'Publica tus servicios con precio y aparece en el buscador',
@@ -69,7 +71,11 @@ function GoogleMark({ size = 18 }) {
 export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerRegister, onLoginSuccess }) {
   // El acceso comienza en login_form salvo cuando se abre directamente para crear cuenta o referido.
   const [step, setStep] = useState(modalOptions?.initialStep || 'login_form');
-  const [selectedRole, setSelectedRole] = useState(modalOptions?.selectedRole || 'BUYER'); // 'BUYER' | 'SELLER'
+  const [selectedRole, setSelectedRole] = useState(modalOptions?.selectedRole || 'BUYER'); // 'BUYER' | 'SELLER' | 'WORKSHOP' | 'DEALER'
+  // La automotora es una cuenta de comprador con su negocio: mismo formulario, con el nombre y sin dirección de despacho.
+  const esAutomotora = COMUNIDAD_ACTIVA && selectedRole === 'DEALER';
+  const [dealerName, setDealerName] = useState('');
+  const isDealerNameValid = !esAutomotora || dealerName.trim().length >= 2;
   const [isRegistrationFlow, setIsRegistrationFlow] = useState(Boolean(modalOptions?.isRegistrationFlow));
   
   const { login, loginWithGoogle, registerBuyer, verifyRegisterEmail, resendRegisterCode } = useAuth();
@@ -231,7 +237,8 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
     isNameValid &&
     isEmailValid &&
     isPasswordLengthValid &&
-    isAddressValid &&
+    isDealerNameValid &&
+    (esAutomotora || isAddressValid) &&
     acceptsTerms
   );
 
@@ -687,6 +694,10 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
       setErrorMessage('Para crear tu cuenta necesitamos indicar tu nombre y apellido.');
       return;
     }
+    if (!isDealerNameValid) {
+      setErrorMessage('Escribe el nombre de tu automotora.');
+      return;
+    }
     setIsSubmitting(true);
     setErrorMessage(null);
 
@@ -698,6 +709,7 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
     }
 
     const registro = await registerBuyer({
+      dealerName: esAutomotora ? dealerName : undefined,
       email: googlePending.email,
       firstName,
       lastName,
@@ -755,7 +767,9 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
         setErrorMessage('Ingresa tu nombre y apellido separados por un espacio.');
       } else if (!isPasswordLengthValid) {
         setErrorMessage('La contraseña debe tener al menos 8 caracteres.');
-      } else if (!isAddressValid) {
+      } else if (!isDealerNameValid) {
+        setErrorMessage('Escribe el nombre de tu automotora.');
+      } else if (!esAutomotora && !isAddressValid) {
         setErrorMessage('Elige tu región y comuna, y luego escribe tu dirección de despacho.');
       } else if (!acceptsTerms) {
         setErrorMessage('Debes aceptar los Términos y Condiciones para crear tu cuenta.');
@@ -774,12 +788,13 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
     }
 
     const result = await registerBuyer({
+      dealerName: esAutomotora ? dealerName : undefined,
       email: cleanEmail,
       password: cleanPassword,
       name: cleanName,
       phone: cleanPhone || undefined,
       acceptsTerms,
-      direccion: { calleYNumero: buyerStreet.trim(), comunaId: Number(buyerComunaId) },
+      direccion: esAutomotora ? undefined : { calleYNumero: buyerStreet.trim(), comunaId: Number(buyerComunaId) },
       referral: captador.code,
     });
 
@@ -795,7 +810,7 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
         setStep('register_verify_email');
         return;
       }
-      setSuccessMessage('¡Cuenta creada exitosamente! Sesión iniciada como Comprador.');
+      setSuccessMessage('¡Cuenta creada exitosamente! Ya puedes empezar.');
       setTimeout(() => {
         handleClose();
         onLoginSuccess?.();
@@ -933,8 +948,8 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
 
           {step === 'register_buyer' && (
             <>
-              <h2>Crear Cuenta de Comprador</h2>
-              <p>Busca por patente, cotiza repuestos y recibe envíos garantizados a todo Chile.</p>
+              <h2>{esAutomotora ? 'Crear cuenta de automotora' : 'Crear Cuenta de Comprador'}</h2>
+              <p>{esAutomotora ? 'Arma tu flota hoy. Al verificar tu empresa, tus autos quedan a la vista de los compradores.' : 'Busca por patente, cotiza repuestos y recibe envíos garantizados a todo Chile.'}</p>
             </>
           )}
 
@@ -958,7 +973,7 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
           {step === 'google_register' && (
             <>
               <h2>Crea tu cuenta con Google</h2>
-              <p>Elige tu cuenta de Google y luego el tipo de cuenta: comprador, tienda o taller.</p>
+              <p>Elige tu cuenta de Google y luego el tipo de cuenta: {COMUNIDAD_ACTIVA ? 'comprador, tienda, taller o automotora' : 'comprador, tienda o taller'}.</p>
             </>
           )}
 
@@ -1029,7 +1044,7 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
           <div className="auth-modal-body">
             <div className="role-selection-grid">
               <button type="button" className="role-option-card buyer-card"
-                onClick={() => { setErrorMessage(null); setStep('google_signup'); }}>
+                onClick={() => { setErrorMessage(null); setSelectedRole('BUYER'); setStep('google_signup'); }}>
                 <div className="role-card-header">
                   <div className="role-icon-box buyer-icon"><Car size={30} /></div>
                 </div>
@@ -1065,6 +1080,19 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
                 </div>
                 <div className="role-badge-tag workshop-tag">Para talleres automotrices</div>
               </button>
+              {COMUNIDAD_ACTIVA && (
+                <button type="button" className="role-option-card dealer-card"
+                  onClick={() => { setErrorMessage(null); setSelectedRole('DEALER'); setStep('google_signup'); }}>
+                  <div className="role-card-header">
+                    <div className="role-icon-box dealer-icon"><Building2 size={30} /></div>
+                  </div>
+                  <div className="role-card-content">
+                    <h3>Automotora</h3>
+                    <p>Publica tu flota, responde ofertas y vende vehículos como automotora verificada.</p>
+                  </div>
+                  <div className="role-badge-tag dealer-tag">Para compraventa de vehículos</div>
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -1173,6 +1201,22 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
                 </ul>
                 <div className="role-badge-tag">Para talleres automotrices</div>
               </div>
+              {COMUNIDAD_ACTIVA && isRegistrationFlow && (
+                <button type="button" className="role-option-card dealer-card"
+                  onClick={() => { setErrorMessage(null); setSelectedRole('DEALER'); setStep('register_buyer'); }}>
+                  <div className="role-card-header">
+                    <div className="role-icon-box dealer-icon"><Building2 size={30} /></div>
+                  </div>
+                  <div className="role-card-content">
+                    <h3>Automotora</h3>
+                    <p>Publica tu flota, responde ofertas y vende vehículos como automotora verificada.</p>
+                  </div>
+                  <ul className="role-feature-list">
+                    {DEALER_FEATURES.map((feature) => <li key={feature}><Check size={13} /><span>{feature}</span></li>)}
+                  </ul>
+                  <div className="role-badge-tag dealer-tag">Para compraventa de vehículos</div>
+                </button>
+              )}
             </div>
 
             <div className="auth-action-row">
@@ -1683,9 +1727,17 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
             </div>
 
             <p className="google-signup-note">
-              No pedimos contraseña: entras siempre con Google. Tu dirección de despacho la
-              eliges al momento de comprar.
+              No pedimos contraseña: entras siempre con Google.{!esAutomotora && ' Tu dirección de despacho la eliges al momento de comprar.'}
             </p>
+
+            {esAutomotora && (
+              <div className="form-group">
+                <label htmlFor="dealer-name-google">Nombre de la automotora *</label>
+                <input id="dealer-name-google" type="text" required maxLength={120} placeholder="Ej: Automotora Los Andes" value={dealerName} onChange={(e) => setDealerName(e.target.value)} />
+                <small className="auth-address-hint">Después te pediremos los datos de la empresa y tres documentos para verificarla.</small>
+              </div>
+            )}
+
 
             {/* Algunas cuentas de Google no publican `family_name` (por ejemplo,
                 perfiles con un solo nombre). El esquema de comprador sí exige ambos
@@ -1761,6 +1813,14 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
             Google»; quien quiere Google usa la pestaña «Iniciar con Google» → Crear cuenta). */}
         {step === 'register_buyer' && (
           <form onSubmit={handleBuyerRegisterSubmit} className="auth-modal-body">
+            {esAutomotora && (
+              <div className="form-group">
+                <label htmlFor="dealer-name">Nombre de la automotora *</label>
+                <input id="dealer-name" type="text" required maxLength={120} placeholder="Ej: Automotora Los Andes" value={dealerName} onChange={(e) => setDealerName(e.target.value)} />
+                <small className="auth-address-hint">Después te pediremos los datos de la empresa y tres documentos para verificarla.</small>
+              </div>
+            )}
+
             <div className="form-group">
               <label>Nombre y Apellido *</label>
               <input
@@ -1856,7 +1916,7 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
             </div>
 
             <div className="form-group">
-              <label>Teléfono (opcional para envíos)</label>
+              <label>{esAutomotora ? 'Celular (opcional)' : 'Teléfono (opcional para envíos)'}</label>
               <input
                 type="tel"
                 maxLength={15}
@@ -1872,6 +1932,7 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
               )}
             </div>
 
+            {!esAutomotora && <>
             <div className="form-grid-2">
               <div className="form-group">
                 <label htmlFor="buyer-region">Región *</label>
@@ -1926,6 +1987,7 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
                 </small>
               )}
             </div>
+            </>}
 
             <div className="form-group">
               <label>Contraseña *</label>
@@ -2009,7 +2071,9 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
                   <span><AlertCircle size={13} /> Falta ingresar un correo electrónico válido</span>
                 ) : emailTakenWarning ? (
                   <span><AlertCircle size={13} /> El correo ya está registrado en RepuesTop</span>
-                ) : !isAddressValid ? (
+                ) : !isDealerNameValid ? (
+                  <span><AlertCircle size={13} /> Falta el nombre de tu automotora</span>
+                ) : !esAutomotora && !isAddressValid ? (
                   <span><AlertCircle size={13} /> Falta tu región, comuna o dirección de despacho</span>
                 ) : !isPasswordLengthValid ? (
                   <span><AlertCircle size={13} /> La contraseña debe tener al menos 8 caracteres ({password.length}/8)</span>

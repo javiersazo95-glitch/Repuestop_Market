@@ -68,6 +68,7 @@ button.vp-contador { cursor: pointer; transition: border-color .18s, box-shadow 
 button.vp-contador:hover { border-color: var(--t); transform: translateY(-2px); box-shadow: 0 8px 18px -12px rgba(15, 42, 80, .5); }
 .vp-contador.is-activo { border-color: var(--t); background: var(--t-fondo); box-shadow: inset 0 0 0 1px var(--t); }
 .vp-contador i { display: grid; grid-row: span 2; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--t-fondo); color: var(--t); }
+.vp-contador strong span { font: inherit; }
 .vp-contador.is-activo i { background: #fff; }
 .vp-contador strong { grid-column: 2; overflow-wrap: anywhere; font-size: var(--l-cifra); font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .vp-contador:not(:has(i)) { grid-template-columns: minmax(0, 1fr); }

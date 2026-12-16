@@ -4,8 +4,10 @@ import {
   Calendar, ChevronRight, Clipboard, Cog, Compass, FileText, Hammer, Headphones, Heart, HelpCircle, LifeBuoy, LogOut,
   MessageCircle, MessageSquare, MessagesSquare, PackageCheck, Activity, Search, Settings, ShieldCheck, Store, Tags, Telescope,
   Trash2, Lock, Wallet, X, Users, Inbox, Wrench, QrCode, Share2, FolderOpen, Truck, CreditCard, CarFront, Sparkles,
+  Trophy, Gauge, Building2, UserSearch,
 } from 'lucide-react';
 import EngineIcon from './EngineIcon';
+import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import { ROUTES } from '../routes/paths';
 import { nombreVista } from '../data/guiasPerfil';
 import '../styles/inquiry.css';
@@ -26,6 +28,8 @@ const SECTIONS_META = {
   Explorar: { icon: Compass, color: '#0066ff', subtitle: 'Repuestos, talleres, fallas y encargos' },
   'Mi actividad': { icon: Activity, color: '#7C3AED', subtitle: 'Lo que tienes en curso' },
   'Gestión del taller': { icon: Hammer, color: '#EA580C', subtitle: 'Tu taller, tus compras y tus citas' },
+  'Garage y Comunidad': { icon: CarFront, color: '#8f1d35', subtitle: 'Tus autos, concursos y autos en venta' },
+  'Mi automotora': { icon: Building2, color: '#8f1d35', subtitle: 'Tu flota, tus mensajes y tu empresa' },
   Configuración: { icon: Settings, color: '#0D9488', subtitle: 'Tu tienda y tu cuenta' },
   'Información y ayuda': { icon: LifeBuoy, color: '#0891B2', subtitle: 'Soporte, ayuda y políticas' },
 };
@@ -39,7 +43,33 @@ const HELP_SECTION = [
   t('Política de privacidad', ShieldCheck, COLORS.privacy, { to: ROUTES.privacy }),
 ];
 
+const GARAGE_Y_COMUNIDAD = COMUNIDAD_ACTIVA ? [['Garage y Comunidad', [
+  t(nombreVista('buyer', 'garage'), CarFront, COLORS.catalog, { tab: 'garage' }),
+  t('Comunidad', MessagesSquare, COLORS.search, { to: ROUTES.community }),
+  t('Concursos', Trophy, COLORS.workshops, { to: ROUTES.contests }),
+  t('Autos en venta', Tags, COLORS.orders, { to: ROUTES.vehicles }),
+  t(nombreVista('buyer', 'mis_ventas'), Inbox, COLORS.quotes, { tab: 'mis_ventas' }),
+  t('Consultar un Garage', Search, COLORS.person, { to: ROUTES.garageConsult }),
+]]] : [];
+
 const MENUS = {
+  dealer: [
+    ['Mi automotora', [
+      t(nombreVista('dealer', 'resumen'), Gauge, '#8f1d35', { tab: 'resumen' }),
+      t(nombreVista('dealer', 'flota'), CarFront, COLORS.catalog, { tab: 'flota' }),
+      t(nombreVista('dealer', 'bandeja'), Inbox, COLORS.questions, { tab: 'bandeja' }),
+      t(nombreVista('dealer', 'mi_automotora'), Building2, COLORS.stores, { tab: 'mi_automotora' }),
+      t(nombreVista('dealer', 'datos'), Settings, COLORS.lock, { tab: 'datos' }),
+    ]],
+    ['Garage y Comunidad', [
+      t('Comprar vehículos', Tags, COLORS.orders, { to: ROUTES.vehicles }),
+      t('Comunidad', MessagesSquare, COLORS.search, { to: ROUTES.community }),
+      t('Concursos', Trophy, COLORS.workshops, { to: ROUTES.contests }),
+      t('Buscar personas', UserSearch, COLORS.person, { to: ROUTES.people }),
+      t('Consultar un Garage', Search, COLORS.quotes, { to: ROUTES.garageConsult }),
+    ]],
+    ['Información y ayuda', HELP_SECTION],
+  ],
   buyer: [
     ['Explorar', [
       t('Marketplace de repuestos', Cog, COLORS.catalog, { tab: 'repuestos' }),
@@ -56,6 +86,7 @@ const MENUS = {
       t(nombreVista('buyer', 'favoritos'), Heart, COLORS.heart, { tab: 'favoritos' }),
       t(nombreVista('buyer', 'chats_vendedor'), MessagesSquare, COLORS.questions, { tab: 'chats_vendedor' }),
     ]],
+    ...GARAGE_Y_COMUNIDAD,
     ['Información y ayuda', HELP_SECTION],
   ],
   seller: [
@@ -84,6 +115,7 @@ const MENUS = {
       t('Marcas especialistas', CarFront, COLORS.workshops, { tab: 'tienda_marcas' }),
       t('Cambiar contraseña', Lock, COLORS.lock, { tab: 'cambiar_clave' }),
     ]],
+    ...GARAGE_Y_COMUNIDAD,
     ['Información y ayuda', HELP_SECTION],
   ],
   workshop: [
@@ -107,6 +139,7 @@ const MENUS = {
       t(nombreVista('workshop', 'invitar_compradores'), QrCode, COLORS.search, { tab: 'invitar_compradores' }),
       t(nombreVista('workshop', 'favoritos'), Heart, COLORS.heart, { tab: 'favoritos' }),
     ]],
+    ...GARAGE_Y_COMUNIDAD,
     ['Información y ayuda', HELP_SECTION],
   ],
 };
