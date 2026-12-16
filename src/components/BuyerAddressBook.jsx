@@ -315,10 +315,10 @@ export default function BuyerAddressBook({ usuarioId, onChange }) {
     <div className="buyer-address-book">
       <div className="buyer-address-book-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h4 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-color, #0f172a)' }}>
+          <h4 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: 700, color: 'var(--text-color, #0f172a)' }}>
             {isSeller ? 'Direcciones de Entrega' : 'Libreta de Direcciones'}
           </h4>
-          <p style={{ margin: '2px 0 0', fontSize: '0.85rem', color: '#64748b' }}>
+          <p style={{ margin: '2px 0 0', fontSize: '0.875rem', color: '#64748b' }}>
             {isSeller
               ? 'Por defecto tus compras se entregan en la dirección oficial de tu tienda. Puedes agregar direcciones alternativas de entrega.'
               : 'Registra tus direcciones para la entrega de tus pedidos.'}
@@ -464,14 +464,14 @@ export default function BuyerAddressBook({ usuarioId, onChange }) {
                         isDespacho ? (
                           <span
                             style={{
-                              background: '#dbeafe', color: '#0052cc', border: '1px solid #bfdbfe', padding: '2px 8px', borderRadius: '12px', fontSize: '10.5px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px'
+                              background: '#dbeafe', color: '#0052cc', border: '1px solid #bfdbfe', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px'
                             }}
                           >
                             <Store size={11} /> Tienda oficial (Retiro, Despacho y Devoluciones)
                           </span>
                         ) : (
                           <span
-                            style={{ background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', padding: '2px 8px', borderRadius: '12px', fontSize: '10.5px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                            style={{ background: '#f1f5f9', color: '#475569', border: '1px solid #cbd5e1', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                           >
                             <MapPin size={11} /> Dirección alternativa de entrega
                           </span>
@@ -482,7 +482,7 @@ export default function BuyerAddressBook({ usuarioId, onChange }) {
                             type="button"
                             onClick={() => handleToggleType(address)}
                             title="Haz clic para cambiar a Casa / Particular"
-                            style={{ background: '#dbeafe', color: '#0052cc', border: '1px solid #bfdbfe', padding: '2px 8px', borderRadius: '12px', fontSize: '10.5px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px', cursor: 'pointer' }}
+                            style={{ background: '#dbeafe', color: '#0052cc', border: '1px solid #bfdbfe', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px', cursor: 'pointer' }}
                           >
                             <Building2 size={10} /> Trabajo / Taller
                           </button>
@@ -491,19 +491,19 @@ export default function BuyerAddressBook({ usuarioId, onChange }) {
                             type="button"
                             onClick={() => handleToggleType(address)}
                             title="Haz clic para cambiar a Trabajo / Taller"
-                            style={{ background: '#d1fae5', color: '#065f46', border: '1px solid #a7f3d0', padding: '2px 8px', borderRadius: '12px', fontSize: '10.5px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px', cursor: 'pointer' }}
+                            style={{ background: '#d1fae5', color: '#065f46', border: '1px solid #a7f3d0', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px', cursor: 'pointer' }}
                           >
                             <Home size={10} /> Casa / Particular
                           </button>
                         )
                       )}
                       {isPrincipal && (
-                        <span className="buyer-address-principal-badge" style={{ background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: '12px', fontSize: '10.5px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                        <span className="buyer-address-principal-badge" style={{ background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
                           <Star size={10} fill="currentColor" /> Principal
                         </span>
                       )}
                     </div>
-                    <span style={{ fontSize: '12.5px', color: '#64748b' }}>{[address.comunaNombre, address.regionNombre].filter(Boolean).join(', ')}</span>
+                    <span style={{ fontSize: '13px', color: '#64748b' }}>{[address.comunaNombre, address.regionNombre].filter(Boolean).join(', ')}</span>
                     {address.codigoPostal && <span className="buyer-address-zip" style={{ display: 'block', fontSize: '11px', color: '#94a3b8', marginTop: '2px' }}>Código postal: {address.codigoPostal}</span>}
                   </div>
                   <div className="buyer-address-actions" style={{ display: 'flex', gap: '6px' }}>
@@ -574,7 +574,7 @@ export default function BuyerAddressBook({ usuarioId, onChange }) {
                   background: '#eff6ff',
                   color: '#0052cc',
                   fontWeight: 600,
-                  fontSize: '12.5px',
+                  fontSize: '13px',
                   cursor: 'pointer',
                   display: 'flex',
                   alignItems: 'center',
@@ -600,7 +600,7 @@ export default function BuyerAddressBook({ usuarioId, onChange }) {
                       background: form.tipoDireccion === 'PERSONAL' ? '#ecfdf5' : '#fff',
                       color: form.tipoDireccion === 'PERSONAL' ? '#047857' : '#475569',
                       fontWeight: 600,
-                      fontSize: '12.5px',
+                      fontSize: '13px',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
@@ -621,7 +621,7 @@ export default function BuyerAddressBook({ usuarioId, onChange }) {
                       background: form.tipoDireccion === 'DESPACHO' ? '#eff6ff' : '#fff',
                       color: form.tipoDireccion === 'DESPACHO' ? '#0052cc' : '#475569',
                       fontWeight: 600,
-                      fontSize: '12.5px',
+                      fontSize: '13px',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',

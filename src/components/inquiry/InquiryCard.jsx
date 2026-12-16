@@ -1,97 +1,55 @@
 import React from 'react';
-import { CalendarDays, Car, ChevronRight, MessageCircle, Package, Search, Store, User } from 'lucide-react';
+import { ArrowRight, MessageSquare, Search } from 'lucide-react';
 import { resolveMediaUrl } from '../../services/api';
-import {
-  INQUIRY_KIND_LABEL, INQUIRY_STAGE_TONE, REPUESTIN_IMAGE, formatInquiryPrice, inquiryEventLabel, inquiryStage, inquiryStageLabel,
-} from '../../utils/inquiry';
-import '../../styles/app-kit.css';
-import '../../styles/inquiry.css';
+import { INQUIRY_STAGE_TONE, formatInquiryPrice, inquiryEventLabel, inquiryStage, inquiryStageLabel } from '../../utils/inquiry';
+import { Estado, Ficha } from '../vista';
+import { SinLeer, fechaHora } from '../conversacion/Conversacion';
 
-function formatDate(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('es-CL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const TONOS = { blue: 'azul', red: 'rojo', amber: 'ambar', green: 'verde' };
+
+export function EstadoPregunta({ etapa, perfil }) {
+  return <Estado tono={perfil === 'seller' && etapa === 'waiting' ? 'ambar' : perfil === 'buyer' && etapa === 'offered' ? 'verde' : TONOS[INQUIRY_STAGE_TONE[etapa]]}>{inquiryStageLabel(etapa, perfil)}</Estado>;
 }
 
-export function RepuestinAvatar({ size = 18 }) {
-  return <img className="inq-repuestin" src={REPUESTIN_IMAGE} alt="Repuestín, el asistente de RepuesTop" width={size} height={size} style={{ width: size, height: size }} />;
-}
-
-export function InquiryStageBadge({ stage, viewer }) {
-  return <span className={`inq-stage inq-stage-${INQUIRY_STAGE_TONE[stage]}`}><i aria-hidden="true" />{inquiryStageLabel(stage, viewer)}</span>;
-}
-
-/**
- * Vista previa de una pregunta de disponibilidad en el menú "Cotizaciones" (igual que la app:
- * `app/(seller)/mensajes.tsx` para la tienda y `app/(buyer)/messages.tsx` para el comprador).
- */
+/** Una pregunta de disponibilidad hecha con Repuestín, en la lista de cotizaciones. */
 export default function InquiryCard({ conversation, mode = 'seller', onOpen }) {
-  const viewer = mode === 'buyer' ? 'buyer' : 'seller';
-  const stage = inquiryStage(conversation);
-  const part = conversation.consultaRepuesto || 'Repuesto consultado';
-  const offered = Boolean(conversation.productoId);
-  const title = offered ? (conversation.productoNombre || part) : part;
-  const price = offered ? formatInquiryPrice(conversation.productoPrecio) : null;
-  const photo = offered ? resolveMediaUrl(conversation.productoImagenUrl || '') : null;
-  const participantName = conversation.otroParticipanteNombre || (viewer === 'buyer' ? 'Tienda' : 'Comprador');
-  const participantPhoto = resolveMediaUrl(conversation.otroParticipanteFotoUrl || '');
-  const lastText = conversation.ultimoMensaje || '';
-  const preview = inquiryEventLabel(lastText, viewer) || lastText || part;
-  const unread = Number(conversation.mensajesNoLeidos || 0);
-  const actionLabel = viewer === 'seller'
-    ? (stage === 'waiting' ? 'Responder' : 'Ver chat')
-    : (stage === 'offered' ? 'Ver repuesto' : 'Ver chat');
-  const open = () => onOpen?.(conversation);
-
+  const perfil = mode === 'buyer' ? 'buyer' : 'seller';
+  const etapa = inquiryStage(conversation);
+  const parte = conversation.consultaRepuesto || 'Repuesto consultado';
+  const ofrecido = Boolean(conversation.productoId);
+  const ultimo = conversation.ultimoMensaje || '';
+  const mensaje = inquiryEventLabel(ultimo, perfil) || ultimo;
+  const sinLeer = Number(conversation.mensajesNoLeidos || 0);
+  const nombre = conversation.otroParticipanteNombre || (perfil === 'buyer' ? 'Tienda' : 'Cliente');
+  const tocaHacer = perfil === 'seller' ? etapa === 'waiting' : etapa === 'offered';
+  const abrir = () => onOpen?.(conversation);
   return (
-    <article
-      className={`inq-card ${unread > 0 ? 'is-unread' : ''} ${viewer === 'seller' && stage === 'waiting' ? 'is-pending' : ''}`}
-      role="button"
-      tabIndex={0}
-      onClick={open}
-      onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); } }}
-      aria-label={`${INQUIRY_KIND_LABEL} ${viewer === 'seller' ? 'de' : 'a'} ${participantName}: ${part}. ${inquiryStageLabel(stage, viewer)}${unread > 0 ? `. ${unread} sin leer` : ''}`}
+    <Ficha
+      className="vc-ficha" icono={Search} foto={(ofrecido && resolveMediaUrl(conversation.productoImagenUrl || '')) || undefined} tono={tocaHacer ? (perfil === 'seller' ? 'ambar' : 'verde') : undefined} onAbrir={abrir}
+      arriba={`${nombre} · ${fechaHora(conversation.ultimoMensajeFecha || conversation.createdAt)}`} titulo={ofrecido ? conversation.productoNombre || parte : parte}
+      estado={<>{sinLeer > 0 && <SinLeer cuantos={sinLeer} />}<EstadoPregunta etapa={etapa} perfil={perfil} /></>}
+      precio={ofrecido ? formatInquiryPrice(conversation.productoPrecio) : null}
+      datos={['Pregunta hecha con Repuestín', conversation.consultaVehiculo && `Para ${conversation.consultaVehiculo}`]}
+      acciones={<button type="button" className={`vp-boton ${tocaHacer ? '' : 'is-suave'}`} onClick={abrir}>{tocaHacer ? (perfil === 'seller' ? 'Responder' : 'Ver el repuesto') : 'Ver conversación'} <ArrowRight size={17} aria-hidden="true" /></button>}
     >
-      <header className="inq-card-top">
-        <span className="inq-kind"><RepuestinAvatar size={20} />{INQUIRY_KIND_LABEL}</span>
-        <span className="inq-card-top-right">
-          {unread > 0 && <span className="inq-unread" aria-hidden="true">{unread > 99 ? '99+' : unread}</span>}
-          <InquiryStageBadge stage={stage} viewer={viewer} />
-        </span>
-      </header>
-
-      <div className="inq-card-person">
-        <span className="inq-avatar">
-          {participantPhoto ? <img src={participantPhoto} alt="" referrerPolicy="no-referrer" /> : (viewer === 'buyer' ? <Store size={16} /> : <User size={16} />)}
-        </span>
-        <span className="inq-card-person-copy">
-          <strong>{participantName}</strong>
-          <small>{viewer === 'buyer' ? 'Tienda' : 'Cliente'}</small>
-        </span>
-        <span className="inq-card-date"><CalendarDays size={13} />{formatDate(conversation.ultimoMensajeFecha || conversation.createdAt)}</span>
-      </div>
-
-      <div className="inq-card-product">
-        <span className="inq-thumb">
-          {photo ? <img src={photo} alt="" /> : offered ? <Package size={22} /> : <Search size={20} />}
-        </span>
-        <span className="inq-card-product-copy">
-          <strong>{title}</strong>
-          {price ? <b className="inq-price">{price}</b> : <small>{offered ? 'Repuesto ofrecido' : viewer === 'seller' ? '¿Lo tienes? Ofrécelo o responde' : 'Buscando en esta tienda'}</small>}
-        </span>
-      </div>
-
-      <dl className="inq-card-details">
-        <div><dt><Car size={14} /> Vehículo:</dt><dd>{conversation.consultaVehiculo || 'Sin indicar'}</dd></div>
-        <div className="is-message"><dt><MessageCircle size={14} /> Mensaje:</dt><dd>{preview}</dd></div>
-      </dl>
-
-      <footer className="inq-card-footer">
-        <button type="button" className={`inq-btn ${viewer === 'seller' && stage === 'waiting' ? 'inq-btn-primary' : viewer === 'buyer' && stage === 'offered' ? 'inq-btn-primary' : 'inq-btn-soft'}`} onClick={(event) => { event.stopPropagation(); open(); }}>
-          {actionLabel} <ChevronRight size={15} />
-        </button>
-      </footer>
-    </article>
+      <p className="vc-siguiente">{SIGUE[perfil][etapa]}</p>
+      {mensaje && <p className="vc-ultimo"><MessageSquare size={16} aria-hidden="true" /><span>{mensaje}</span></p>}
+    </Ficha>
   );
 }
+
+/** Qué sigue en cada etapa de la pregunta. Lo usan la lista y la conversación. */
+export const SIGUE = {
+  buyer: {
+    waiting: 'La tienda revisará si lo tiene. Te avisamos apenas responda.',
+    noStock: 'Prueba con otras casas de repuestos o encárgalo para que todas lo vean.',
+    offered: 'La tienda te ofrece este repuesto. Revísalo y cómpralo desde su página.',
+    purchased: 'Ya lo compraste. Sigue la entrega en tu compra.',
+  },
+  seller: {
+    waiting: '¿Lo tienes? Ofrécele uno de tus repuestos o dile que no lo tienes.',
+    noStock: 'Respondiste que no lo tienes. Si lo consigues, ofrécelo igual.',
+    offered: 'El cliente lo compra desde la página del repuesto. Te avisamos cuando pague.',
+    purchased: 'Te lo compraron. Prepara la entrega.',
+  },
+};

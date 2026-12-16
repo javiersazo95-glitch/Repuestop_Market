@@ -28,7 +28,6 @@
   gap: 12px;
   box-sizing: border-box;
 }
-.am-page.is-embedded { min-height: 0; padding: 0 0 24px; background: transparent; }
 .am-page *, .am-page *::before, .am-page *::after { box-sizing: border-box; }
 .am-page h1, .am-page h2, .am-page h3, .am-page p { margin: 0; }
 .am-page button { font-family: inherit; cursor: pointer; }
@@ -316,7 +315,7 @@
 .am-summary-photo.is-zoomable { padding: 0; border: 0; cursor: zoom-in; }
 .am-offer-avatar-btn { flex: 0 0 auto; padding: 0; border: 0; border-radius: 10px; background: none; cursor: zoom-in; }
 .am-tracking strong { color: var(--am-text, inherit); letter-spacing: 0.02em; user-select: all; }
-.am-card-code { font-size: 10px; line-height: 14px; color: var(--am-subtle); }
+.am-card-code { font-size: 11px; line-height: 14px; color: var(--am-subtle); }
 .am-offer-meta { display: flex; align-items: center; gap: 4px; font-size: 11px; line-height: 15px; color: var(--am-muted); }
 .am-offer-meta svg.is-rated { color: #f5a623; fill: #f5a623; }
 .am-help-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--am-primary); text-decoration: none; }
@@ -337,7 +336,6 @@
 .am-action.is-danger { color: #b42318; border-color: #f3c7c2; }
 
 /* Dentro de la intranet el botón "+" queda sobre la barra inferior de la cuenta. */
-.am-page.is-embedded .am-fab { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 .am-card-tracking { padding: 0 12px 8px; }
 
 .am-card-pay { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 8px 10px; border-radius: 12px; background: #eafbf1; font-size: 13px; line-height: 1.4; color: #0e7038; }

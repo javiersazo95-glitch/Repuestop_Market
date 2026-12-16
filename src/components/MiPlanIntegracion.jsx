@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { Copy, KeyRound, Loader2, Trash2 } from 'lucide-react';
 import { ROUTES } from '../routes/paths';
 import { crearClaveApiTiendaApi, getClaveApiTiendaApi, revocarClaveApiTiendaApi } from '../services/api';
 import { fechaLarga } from '../utils/activacionTienda';
-import '../styles/integracion.css';
+import { Aviso, HojaVista } from './vista';
 
 /** Clave de la API de la tienda (plan Avanzado): crearla, verla una sola vez y quitarla. */
 export default function MiPlanIntegracion({ sellerId }) {
@@ -12,6 +12,7 @@ export default function MiPlanIntegracion({ sellerId }) {
   const [nueva, setNueva] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [mensaje, setMensaje] = useState('');
+  const [confirmar, setConfirmar] = useState(null);
 
   useEffect(() => {
     let vivo = true;
@@ -33,7 +34,7 @@ export default function MiPlanIntegracion({ sellerId }) {
   };
 
   const crear = () => {
-    if (estado.prefijo && !window.confirm('La clave actual dejará de funcionar. ¿Crear una nueva?')) return;
+    setConfirmar(null);
     intentar(async () => {
       const creada = await crearClaveApiTiendaApi(sellerId);
       setNueva(creada.claveNueva);
@@ -42,7 +43,7 @@ export default function MiPlanIntegracion({ sellerId }) {
   };
 
   const quitar = () => {
-    if (!window.confirm('Tu sistema dejará de conectarse. ¿Quitar la clave?')) return;
+    setConfirmar(null);
     intentar(async () => {
       await revocarClaveApiTiendaApi(sellerId);
       setNueva('');
@@ -56,13 +57,13 @@ export default function MiPlanIntegracion({ sellerId }) {
   });
 
   return (
-    <section className="ig-caja" aria-labelledby="ig-titulo">
-      <h2 id="ig-titulo">Conecta tu sistema</h2>
-      <p>Actualiza stock y precios y lee tus ventas con nuestra API. <Link to={ROUTES.developers}>Ver documentación</Link></p>
+    <section className="vp-caja" aria-labelledby="ig-titulo">
+      <h3 id="ig-titulo">Conecta tu sistema</h3>
+      <p>Actualiza stock y precios y lee tus ventas con nuestra API. <Link className="vp-enlace" to={ROUTES.developers}>Ver documentación</Link></p>
       {nueva ? (
         <>
           <p><strong>Cópiala ahora:</strong> no la volveremos a mostrar.</p>
-          <code className="ig-clave">{nueva}</code>
+          <code className="vd-clave-api">{nueva}</code>
         </>
       ) : estado.prefijo ? (
         <p>
@@ -70,14 +71,28 @@ export default function MiPlanIntegracion({ sellerId }) {
           {estado.ultimoUsoAt ? ` Último uso: ${fechaLarga(estado.ultimoUsoAt.slice(0, 10))}.` : ' Aún sin uso.'}
         </p>
       ) : null}
-      <div className="ig-botones">
-        {nueva && <button type="button" onClick={copiar}>Copiar clave</button>}
-        <button type="button" onClick={crear} disabled={ocupado}>
-          {ocupado && <Loader2 size={15} className="spin" />} {estado.prefijo ? 'Crear una nueva' : 'Crear clave'}
+      <div className="vp-ficha-acciones">
+        {nueva && <button type="button" className="vp-boton" onClick={copiar}><Copy size={17} aria-hidden="true" /> Copiar clave</button>}
+        <button type="button" className="vp-boton is-suave" onClick={estado.prefijo ? () => setConfirmar('crear') : crear} disabled={ocupado}>
+          {ocupado ? <Loader2 size={17} className="spin-icon" aria-hidden="true" /> : <KeyRound size={17} aria-hidden="true" />} {estado.prefijo ? 'Crear una nueva' : 'Crear clave'}
         </button>
-        {estado.prefijo && <button type="button" onClick={quitar} disabled={ocupado}>Quitar clave</button>}
+        {estado.prefijo && <button type="button" className="vp-enlace is-peligro" onClick={() => setConfirmar('quitar')} disabled={ocupado}><Trash2 size={16} aria-hidden="true" /> Quitar clave</button>}
       </div>
-      {mensaje && <p role="status">{mensaje}</p>}
+      {mensaje && <div role="status"><Aviso tono="azul">{mensaje}</Aviso></div>}
+      {confirmar && (
+        <HojaVista
+          titulo={confirmar === 'crear' ? '¿Crear una nueva?' : '¿Quitar la clave?'}
+          onCerrar={() => setConfirmar(null)}
+          pie={(
+            <>
+              <button type="button" className="vp-boton is-suave" onClick={() => setConfirmar(null)}>Cancelar</button>
+              <button type="button" className="vp-boton is-peligro" onClick={confirmar === 'crear' ? crear : quitar}>{confirmar === 'crear' ? 'Crear una nueva' : 'Quitar clave'}</button>
+            </>
+          )}
+        >
+          <p>{confirmar === 'crear' ? 'La clave actual dejará de funcionar.' : 'Tu sistema dejará de conectarse.'}</p>
+        </HojaVista>
+      )}
     </section>
   );
 }

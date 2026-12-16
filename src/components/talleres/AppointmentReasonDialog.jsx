@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
-import { AlertCircle, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { Aviso, HojaVista } from '../vista';
 
 const COPY = {
   reject: {
@@ -22,11 +22,10 @@ const COPY = {
 
 /**
  * Confirmación de cancelar o rechazar una cita, con motivo opcional que se le muestra a la
- * contraparte. Contraparte de `AppointmentReasonModal` de la app: reemplaza los
- * `window.confirm` sueltos y la cancelación del cliente sin confirmar.
+ * contraparte. Contraparte de `AppointmentReasonModal` de la app.
  *
  * `kind`: 'reject' | 'provider-cancel' | 'customer-cancel'. `onConfirm(reason)` puede lanzar;
- * el error se muestra aquí mismo y el diálogo sigue abierto.
+ * el error se muestra aquí mismo y la ventana sigue abierta.
  */
 export default function AppointmentReasonDialog({ kind, message, onConfirm, onClose }) {
   const [reason, setReason] = useState('');
@@ -47,51 +46,25 @@ export default function AppointmentReasonDialog({ kind, message, onConfirm, onCl
     }
   };
 
-  return createPortal(
-    <div
-      className="appt-reason-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label={copy.title}
-      onClick={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}
-    >
-      <div className="appt-reason-card">
-        <span className="appt-reason-icon"><AlertCircle size={24} /></span>
-        <h4>{copy.title}</h4>
-        <p>{message}</p>
-
-        <span className="appt-reason-label">Motivo (opcional, se lo mostraremos)</span>
-        <div className="appt-reason-chips">
-          {copy.reasons.map((option) => (
-            <button
-              key={option}
-              type="button"
-              className={reason === option ? 'active' : ''}
-              onClick={() => setReason(reason === option ? '' : option)}
-            >
-              {option}
-            </button>
-          ))}
-        </div>
-        <input
-          type="text"
-          value={reason}
-          maxLength={300}
-          placeholder="Otro motivo"
-          aria-label="Motivo"
-          onChange={(e) => setReason(e.target.value)}
-        />
-
-        {error && <p className="appt-reason-error">{error}</p>}
-
-        <div className="appt-reason-actions">
-          <button type="button" className="appt-reason-back" onClick={onClose} disabled={busy}>Volver</button>
-          <button type="button" className="appt-reason-confirm" onClick={confirm} disabled={busy}>
-            {busy ? <Loader2 size={15} className="spin-icon" /> : copy.confirm}
-          </button>
-        </div>
-      </div>
-    </div>,
-    document.body
+  return (
+    <HojaVista titulo={copy.title} fijo={busy} onCerrar={onClose} pie={(
+      <>
+        <button type="button" className="vp-boton is-suave" onClick={onClose} disabled={busy}>Volver</button>
+        <button type="button" className="vp-boton is-peligro" onClick={confirm} disabled={busy}>{busy && <Loader2 size={17} className="spin-icon" aria-hidden="true" />} {copy.confirm}</button>
+      </>
+    )}>
+      <p>{message}</p>
+      <fieldset className="vp-filtro">
+        <legend>Motivo (opcional, se lo mostraremos)</legend>
+        {copy.reasons.map((option) => (
+          <button key={option} type="button" className="vp-chip" aria-pressed={reason === option} onClick={() => setReason(reason === option ? '' : option)}>{option}</button>
+        ))}
+      </fieldset>
+      <label className="vp-campo">
+        <span>Otro motivo</span>
+        <input type="text" value={reason} maxLength={300} onChange={(event) => setReason(event.target.value)} />
+      </label>
+      {error && <Aviso tono="rojo">{error}</Aviso>}
+    </HojaVista>
   );
 }

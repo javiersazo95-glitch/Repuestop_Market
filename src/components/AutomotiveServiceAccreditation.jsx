@@ -420,7 +420,7 @@ export default function AutomotiveServiceAccreditation({ user, onSaved }) {
           <ShieldCheck size={26} style={{ color: '#0066ff' }} />
           <div>
             <h3 className="profile-panel-title" style={{ margin: 0 }}>Acreditar servicio automotriz</h3>
-            <p style={{ margin: '2px 0 0', fontSize: '0.85rem', color: '#64748b' }}>
+            <p style={{ margin: '2px 0 0', fontSize: '0.875rem', color: '#64748b' }}>
               Nuestro equipo revisa tus documentos antes de publicar tu taller.
             </p>
           </div>
@@ -434,7 +434,7 @@ export default function AutomotiveServiceAccreditation({ user, onSaved }) {
             <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#334155' }}>{record.notasRevision}</p>
           )}
           {record.captadorAlias && (
-            <p style={{ margin: '6px 0 0', fontSize: '12.5px', color: '#64748b' }}>Referido por @{record.captadorAlias}</p>
+            <p style={{ margin: '6px 0 0', fontSize: '13px', color: '#64748b' }}>Referido por @{record.captadorAlias}</p>
           )}
           {conPlan && !pasoPlan && (estado === 'PENDIENTE' || estado === 'POR_CORREGIR') && <PlanElegidoTaller />}
         </div>
@@ -446,7 +446,7 @@ export default function AutomotiveServiceAccreditation({ user, onSaved }) {
       {/* Horario y urgencias: editable con el expediente en revisión. Sin `.form-group`: sus reglas de label deforman las casillas del editor. */}
       {!editable && record && (
         <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <strong style={{ fontSize: '12.5px', fontWeight: 700, color: '#334155' }}>Horario y urgencias</strong>
+          <strong style={{ fontSize: '13px', fontWeight: 700, color: '#334155' }}>Horario y urgencias</strong>
           {hoursEditing ? (
             <>
               <WorkshopHoursSection value={hours} onChange={setHours} disabled={hoursSaving} idPrefix="acc-hours-edit" />
@@ -461,7 +461,7 @@ export default function AutomotiveServiceAccreditation({ user, onSaved }) {
             </>
           ) : (
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-              <strong style={{ fontSize: '13.5px' }}>{hoursSummary(record, hours)}</strong>
+              <strong style={{ fontSize: '14px' }}>{hoursSummary(record, hours)}</strong>
               <button
                 type="button"
                 className="btn-auth-secondary"

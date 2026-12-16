@@ -3,7 +3,6 @@
   /* Sin la tarjeta del panel: va sobre el fondo de la pantalla, como en la app. */
   .profile-dashboard[data-role="workshop"][data-active-tab="mi_taller"] .profile-panel.ads-management-panel { padding: 0; border: 0; background: transparent; box-shadow: none; overflow: visible; }
   /* Cabecera: título «Mi taller» y su bajada; el resto (actualizar, estado, enlaces) no está en la app. */
-  .profile-dashboard[data-role="workshop"] .ads-mgmt-h2-ic { display: none; }
 
   /* Pestañas «Mi perfil» / «Clientes» a todo el ancho. */
 
@@ -11,10 +10,6 @@
 
   /* Cada grupo es UNA tarjeta con sus filas separadas por una línea fina, con el título pequeño en mayúsculas arriba. */
   .taller-editor { gap: 18px; margin-top: 10px; }
-  .taller-editor .agenda-cfg-row { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 10px 12px; min-height: 64px; }
-  .taller-editor .agenda-cfg-row-ic { background: var(--ak-primary-light, #eaf2ff); color: var(--ak-primary, #0066ff); border-radius: 50%; }
-  .taller-editor .agenda-cfg-row-title { font-size: 15px; font-weight: 700; color: var(--ak-ink, #0f172a); }
-  .taller-editor .agenda-cfg-row-summary { font-size: 13px; }
 
   /* Interruptores de verdad (la app usa Switch), no casillas. */
 }

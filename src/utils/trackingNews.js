@@ -1,5 +1,5 @@
 /**
- * Novedades de los tabs de seguimiento (Mis búsquedas, Mis fallas): `mobile/utils/tracking-news.ts` de la app.
+ * Novedades de los tabs de seguimiento (Mis encargos, Mis fallas): `mobile/utils/tracking-news.ts` de la app.
  *
  * El backend no guarda qué vio cada persona, así que una novedad es lo que exige una acción (una pregunta sin
  * responder) más lo que cambió desde la última vez que se abrió el detalle de ese registro (ver `useTrackingSeen`).
@@ -13,7 +13,7 @@ export function newOffersCount(total, seen) {
   return Math.max(0, (total || 0) - (Number.isFinite(seenCount) ? seenCount : 0));
 }
 
-/** Mis búsquedas: ofertas nuevas y preguntas de casas de repuestos sin responder. */
+/** Mis encargos: ofertas nuevas y preguntas de casas de repuestos sin responder. */
 export function needNews(need, seen) {
   const total = need.totalCotizaciones ?? 0;
   const newOffers = newOffersCount(total, seen);
@@ -54,8 +54,8 @@ const OFFER_RESULT = {
   PARCIALMENTE_SUPERADA: { title: 'Parte de tus repuestos fue a otra oferta', tone: 'warn' },
   ADJUDICADA_A_OTRA: { title: 'El comprador eligió otra oferta', tone: 'lost' },
   RECHAZADA: { title: 'El comprador rechazó tu oferta', tone: 'lost' },
-  EXPIRADA: { title: 'La búsqueda cerró sin adjudicarte', tone: 'lost' },
-  CANCELADA: { title: 'El comprador canceló la búsqueda', tone: 'lost' },
+  EXPIRADA: { title: 'El encargo cerró sin elegir tu oferta', tone: 'lost' },
+  CANCELADA: { title: 'El comprador canceló el encargo', tone: 'lost' },
 };
 
 /** Lo que le pasó a una oferta de la casa de repuestos, en orden: revisión y resultado. */

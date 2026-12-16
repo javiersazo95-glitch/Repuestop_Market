@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, Briefcase, CheckCircle2, Clock, Eye, FilePen, FileText, Loader2, Receipt, ShieldCheck, ShieldAlert, Award, UserRound } from 'lucide-react';
 import { getSellerVerificationStatusApi, getStoreDocumentUrlApi, getStoreDocumentsApi } from '../../services/api';
+import { Aviso, Cargando, ErrorVista, Estado } from '../vista';
 
 const ICONS = {
   REPRESENTANTE: UserRound,
@@ -11,10 +12,10 @@ const ICONS = {
 };
 
 const STATUS_META = {
-  PENDING: { label: 'En revisión', hint: 'Recibimos tus documentos. Te avisaremos cuando el equipo termine de revisarlos.', icon: Clock, tone: 'warn' },
-  APPROVED: { label: 'Tienda verificada', hint: 'Tu documentación está aprobada. No necesitas hacer nada más.', icon: ShieldCheck, tone: 'ok' },
-  REJECTED: { label: 'Rechazada', hint: 'La solicitud fue rechazada. Escríbenos desde Ayuda si quieres apelar.', icon: ShieldAlert, tone: 'bad' },
-  NEEDS_CORRECTION: { label: 'Por corregir', hint: 'Falta corregir algo en tu documentación. Si tienes dudas, escríbenos desde Ayuda.', icon: AlertCircle, tone: 'warn' },
+  PENDING: { label: 'En revisión', hint: 'Recibimos tus documentos. Te avisaremos cuando el equipo termine de revisarlos.', icon: Clock, tone: 'ambar' },
+  APPROVED: { label: 'Tienda verificada', hint: 'Tu documentación está aprobada. No necesitas hacer nada más.', icon: ShieldCheck, tone: 'verde' },
+  REJECTED: { label: 'Rechazada', hint: 'La solicitud fue rechazada. Escríbenos desde Ayuda si quieres apelar.', icon: ShieldAlert, tone: 'rojo' },
+  NEEDS_CORRECTION: { label: 'Por corregir', hint: 'Falta corregir algo en tu documentación. Si tienes dudas, escríbenos desde Ayuda.', icon: AlertCircle, tone: 'ambar' },
 };
 
 function formatDate(iso) {
@@ -41,20 +42,13 @@ export function SellerVerificationSummary({ sellerId, onStatus }) {
     return () => { active = false; };
   }, [sellerId, onStatus]);
   const meta = STATUS_META[state.status];
-  const Icon = meta?.icon;
+  if (state.loading) return <Cargando filas={1} texto="Cargando tu verificación…" />;
   return (
-    <div className="sdl-verify">
-      <div className="sdl-verify-head"><Award size={20} /> <strong>Verificación comercial</strong></div>
-      {state.loading ? <Loader2 size={18} className="spin-icon" />
-        : state.error ? <p className="sdl-error">{state.error}</p>
-          : !meta ? <p className="sdl-muted">Aún no hay una solicitud de verificación registrada.</p>
-            : (
-              <div className={`sdl-status is-${meta.tone}`}>
-                <Icon size={18} />
-                <span><strong>{meta.label}</strong><small>{meta.hint}</small></span>
-              </div>
-            )}
-    </div>
+    <section aria-label="Verificación comercial">
+      {state.error ? <Aviso tono="rojo" icono={AlertCircle}>{state.error}</Aviso>
+        : meta ? <Aviso tono={meta.tone} icono={meta.icon} titulo={meta.label}>{meta.hint}</Aviso>
+          : <Aviso tono="azul" icono={Award} titulo="Verificación comercial">Aún no hay una solicitud de verificación registrada.</Aviso>}
+    </section>
   );
 }
 
@@ -99,20 +93,13 @@ export default function StoreDocumentsList({ sellerId }) {
   };
 
   if (!sellerId) return null;
-  if (error) {
-    return (
-      <div className="sdl-card sdl-pad">
-        <p className="sdl-error">{error}</p>
-        <button type="button" className="sdl-retry" onClick={load}>Reintentar</button>
-      </div>
-    );
-  }
-  if (!documents) return <div className="sdl-card sdl-pad sdl-center"><Loader2 size={20} className="spin-icon" /></div>;
+  if (error) return <ErrorVista onReintentar={load}>{error}</ErrorVista>;
+  if (!documents) return <Cargando texto="Cargando tus documentos…" />;
 
   return (
     <>
-      <div className="sdl-card" aria-label="Documentos cargados">
-        {documents.map((document, index) => {
+      <ol className="vd-documentos" aria-label="Documentos cargados">
+        {documents.map((document) => {
           const Icon = ICONS[document.tipo] || FileText;
           const date = formatDate(document.fecha);
           const isContract = document.tipo === 'CONTRATO_ADHESION';
@@ -120,24 +107,23 @@ export default function StoreDocumentsList({ sellerId }) {
             ? [isContract ? (date ? `Firmado el ${date}` : 'Firmado') : (date ? `Enviado el ${date}` : 'Cargado'), document.detalle].filter(Boolean).join(' · ')
             : isContract ? 'Aún no lo firmas' : 'Sin cargar';
           return (
-            <div key={document.tipo} className={`sdl-row ${document.disponible ? '' : 'is-pending'}`}>
-              <span className="sdl-order">{index + 1}</span>
-              <span className="sdl-icon"><Icon size={18} /></span>
-              <span className="sdl-copy">
+            <li key={document.tipo}>
+              <Icon size={22} aria-hidden="true" />
+              <div>
                 <strong>{document.titulo}</strong>
-                {document.descripcion && <small>{document.descripcion}</small>}
-                <em>{document.disponible ? <CheckCircle2 size={13} /> : <Clock size={13} />} {meta}</em>
-              </span>
+                {document.descripcion && <p>{document.descripcion}</p>}
+                <Estado tono={document.disponible ? 'verde' : 'gris'} icono={document.disponible ? CheckCircle2 : Clock}>{meta}</Estado>
+              </div>
               {document.disponible && (
-                <button type="button" className="sdl-eye" onClick={() => preview(document)} disabled={Boolean(openingType)} aria-label={`Vista previa de ${document.titulo}`}>
-                  {openingType === document.tipo ? <Loader2 size={18} className="spin-icon" /> : <Eye size={18} />}
+                <button type="button" className="vp-boton is-suave" onClick={() => preview(document)} disabled={Boolean(openingType)} aria-label={`Ver ${document.titulo}`}>
+                  {openingType === document.tipo ? <Loader2 size={17} className="spin-icon" aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />} Ver
                 </button>
               )}
-            </div>
+            </li>
           );
         })}
-      </div>
-      {previewError && <p className="sdl-error" role="alert">{previewError}</p>}
+      </ol>
+      {previewError && <Aviso tono="rojo" icono={AlertCircle}>{previewError}</Aviso>}
     </>
   );
 }

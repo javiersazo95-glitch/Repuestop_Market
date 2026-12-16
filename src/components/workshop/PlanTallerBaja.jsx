@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
-import { CalendarClock, EyeOff, Loader2, Wallet, X } from 'lucide-react';
+import { CalendarClock, EyeOff, Loader2, Wallet } from 'lucide-react';
 import { bajaPlanTallerApi } from '../../services/workshopApi';
 import { useLista } from '../../remoteConfig/hooks';
+import { Aviso, HojaVista } from '../vista';
 
 const MINIMO_MOTIVO = 10;
 const OTRO = 'otro';
@@ -15,7 +15,7 @@ const MOTIVOS = [
   'Voy a cerrar o pausar mi negocio.',
 ].map((etiqueta, orden) => ({ valor: String(orden), etiqueta }));
 
-/** Baja del plan del taller: motivo y confirmación, en el mismo popup de la baja de tienda. */
+/** Baja del plan del taller: motivo y confirmación. */
 export default function PlanTallerBaja({ onBaja }) {
   const [paso, setPaso] = useState('inicio');
   const [elegido, setElegido] = useState('');
@@ -49,54 +49,50 @@ export default function PlanTallerBaja({ onBaja }) {
 
   return (
     <>
-      <button type="button" className="at-boton at-boton-baja" onClick={() => setPaso('motivo')}>Dar de baja mi plan</button>
-      {paso !== 'inicio' && createPortal(
-        <div className="commission-modal-backdrop at-popup-fondo" onClick={cerrar}>
-          <div className="commission-modal-card at-popup" role="dialog" aria-modal="true" aria-labelledby="at-popup-titulo" onClick={(e) => e.stopPropagation()}>
-            <header className="at-popup-cabecera">
-              <h2 id="at-popup-titulo">{paso === 'motivo' ? '¿Por qué quieres darte de baja?' : 'Confirma tu baja'}</h2>
-              <p>{paso === 'motivo' ? 'Tu respuesta nos ayuda a mejorar.' : 'Esto es lo que va a pasar.'}</p>
-              <button type="button" className="at-popup-cerrar" aria-label="Cerrar" onClick={cerrar} disabled={ocupado}><X size={18} aria-hidden="true" /></button>
-            </header>
-
-            <div className="at-popup-cuerpo">
-              {paso === 'motivo' ? (
-                <>
-                  <label className="at-popup-campo">
-                    <span>Motivo</span>
-                    <select value={elegido} onChange={(e) => setElegido(e.target.value)} aria-label="Motivo de la baja">
-                      <option value="">Elige un motivo</option>
-                      {motivos.map((m) => <option key={m.valor} value={m.valor}>{m.etiqueta}</option>)}
-                      <option value={OTRO}>Otro (escribirlo)</option>
-                    </select>
-                  </label>
-                  {elegido === OTRO && (
-                    <label className="at-popup-campo">
-                      <span>Cuéntanos qué pasó</span>
-                      <textarea rows={3} maxLength={500} value={escrito} onChange={(e) => setEscrito(e.target.value)}
-                        aria-label="Escribe el motivo" placeholder={`Mínimo ${MINIMO_MOTIVO} letras`} />
-                    </label>
-                  )}
-                </>
-              ) : (
-                <ul className="at-popup-efectos">
-                  <li><span><EyeOff size={17} aria-hidden="true" /></span>Tu taller deja de aparecer en el buscador.</li>
-                  <li><span><Wallet size={17} aria-hidden="true" /></span>Se cancelan los cobros siguientes.</li>
-                  <li><span><CalendarClock size={17} aria-hidden="true" /></span>Lo ya cobrado no se devuelve.</li>
-                </ul>
-              )}
-              {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-            </div>
-
-            <footer className="at-popup-pie">
-              <button type="button" className="btn-auth-secondary" onClick={cerrar} disabled={ocupado}>Volver sin cambios</button>
+      <button type="button" className="vp-enlace is-peligro" onClick={() => setPaso('motivo')}>Dar de baja mi plan</button>
+      {paso !== 'inicio' && (
+        <HojaVista
+          titulo={paso === 'motivo' ? '¿Por qué quieres darte de baja?' : 'Confirma tu baja'}
+          bajada={paso === 'motivo' ? 'Tu respuesta nos ayuda a mejorar.' : 'Esto es lo que va a pasar.'}
+          fijo={ocupado}
+          onCerrar={cerrar}
+          pie={(
+            <>
+              <button type="button" className="vp-boton is-suave" onClick={cerrar} disabled={ocupado}>Volver sin cambios</button>
               {paso === 'motivo'
-                ? <button type="button" className="btn-auth-primary" onClick={() => setPaso('confirmar')} disabled={!motivoListo}>Continuar</button>
-                : <button type="button" className="btn-auth-danger" onClick={confirmar} disabled={ocupado}>{ocupado && <Loader2 size={16} className="spin" />}Dar de baja mi plan</button>}
-            </footer>
-          </div>
-        </div>,
-        document.body,
+                ? <button type="button" className="vp-boton" onClick={() => setPaso('confirmar')} disabled={!motivoListo}>Continuar</button>
+                : <button type="button" className="vp-boton is-peligro" onClick={confirmar} disabled={ocupado}>{ocupado && <Loader2 size={17} className="spin-icon" aria-hidden="true" />} Dar de baja mi plan</button>}
+            </>
+          )}
+        >
+          {paso === 'motivo' ? (
+            <>
+              <fieldset className="vg-opciones">
+                <legend className="vp-solo-lector">Motivo de la baja</legend>
+                {[...motivos, { valor: OTRO, etiqueta: 'Otro (escribirlo)' }].map((m) => (
+                  <label key={m.valor} className={elegido === m.valor ? 'is-elegida' : ''}>
+                    <input type="radio" name="motivo-baja" checked={elegido === m.valor} onChange={() => setElegido(m.valor)} />
+                    <span><strong>{m.etiqueta}</strong></span>
+                  </label>
+                ))}
+              </fieldset>
+              {elegido === OTRO && (
+                <label className="vp-campo">
+                  <span>Cuéntanos qué pasó</span>
+                  <textarea rows={3} maxLength={500} value={escrito} onChange={(e) => setEscrito(e.target.value)} aria-label="Escribe el motivo" />
+                  <small>Mínimo {MINIMO_MOTIVO} letras.</small>
+                </label>
+              )}
+            </>
+          ) : (
+            <ul className="vg-efectos">
+              <li><EyeOff size={20} aria-hidden="true" /> Tu taller deja de aparecer en el buscador.</li>
+              <li><Wallet size={20} aria-hidden="true" /> Se cancelan los cobros siguientes.</li>
+              <li><CalendarClock size={20} aria-hidden="true" /> Lo ya cobrado no se devuelve.</li>
+            </ul>
+          )}
+          {error && <Aviso tono="rojo">{error}</Aviso>}
+        </HojaVista>
       )}
     </>
   );

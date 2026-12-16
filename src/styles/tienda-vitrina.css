@@ -1,9 +1,9 @@
 /* Vitrina de «Inicio» en la pagina publica de una tienda. Usa el color que eligio la tienda. */
 .tn-tarjeta { box-sizing: border-box; min-width: 0; margin-top: 1.25rem; padding: 1.2rem 1.3rem; border: 1px solid #e2e8f0; border-radius: 16px; background: #fff; color: #0f172a; }
-.tn-tarjeta h2 { margin: 0 0 0.6rem; font-size: 1.1rem; }
+.tn-tarjeta h2 { margin: 0 0 0.6rem; font-size: var(--l-ficha); }
 .tn-tarjeta p { margin: 0; color: #334155; line-height: 1.55; }
 
-.tn-cinta { overflow: hidden; background: var(--tienda-color, #0F4EC2); color: #fff; font-size: 0.92rem; font-weight: 700; white-space: nowrap; }
+.tn-cinta { overflow: hidden; background: var(--tienda-color, #0F4EC2); color: #fff; font-size: var(--l-apoyo); font-weight: 700; white-space: nowrap; }
 .tn-cinta-pista { display: flex; width: max-content; animation: tn-correr linear infinite; }
 .tn-cinta:hover .tn-cinta-pista { animation-play-state: paused; }
 .tn-cinta-mitad { display: flex; }
@@ -36,13 +36,13 @@
 .tn-info dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 1.2rem; margin: 0; }
 .tn-info dl > div { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 0.5rem; padding: 0.65rem 0; border-top: 1px solid #eef2f7; }
 .tn-info svg { grid-row: span 2; margin-top: 2px; color: var(--tienda-color, #0F4EC2); }
-.tn-info dt { font-size: 0.86rem; font-weight: 700; }
-.tn-info dd { margin: 0; color: #475569; font-size: 0.86rem; overflow-wrap: anywhere; }
+.tn-info dt { font-size: var(--l-mini); font-weight: 700; }
+.tn-info dd { margin: 0; color: #475569; font-size: var(--l-mini); overflow-wrap: anywhere; }
 
 .tn-comparte { display: flex; align-items: center; gap: 1.2rem; }
 .tn-comparte-texto { flex: 1; min-width: 0; }
 .tn-comparte-fila { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.8rem; }
-.tn-comparte-fila input { flex: 1 1 240px; min-width: 0; min-height: 42px; box-sizing: border-box; padding: 0.5rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: #334155; font: inherit; font-size: 0.88rem; }
+.tn-comparte-fila input { flex: 1 1 240px; min-width: 0; min-height: 42px; box-sizing: border-box; padding: 0.5rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #f8fafc; color: #334155; font: inherit; font-size: var(--l-mini); }
 .tn-qr { flex: 0 0 auto; border: 1px solid #e2e8f0; border-radius: 10px; }
 
 @media (max-width: 640px) {

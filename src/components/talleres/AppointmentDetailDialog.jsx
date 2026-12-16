@@ -1,149 +1,117 @@
-import RecordatorioCita from './RecordatorioCita';
-import React, { useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { Ban, Building2, Calendar, Car, ClipboardList, FileText, Lock, Star, CarFront, User, X } from 'lucide-react';
+import React from 'react';
+import { CalendarClock, Clock, Lock, MessageCircle, Star, Users } from 'lucide-react';
 import { formatAgendaDateLong } from '../../data/agendaConfig';
-import { describeAppointment } from '../../utils/appointmentHistory';
+import { describeAppointment, isAppointmentChangeLocked } from '../../utils/appointmentHistory';
+import { confirmWhatsappContact } from '../../utils/whatsappContact';
 import AuctionAvatar from '../AuctionAvatar';
+import { Aviso, Estado, Etapas, HojaVista } from '../vista';
 import { AppointmentResultDetail, AppointmentResultForm } from './AppointmentResult';
-import '../../styles/appointment-detail.css';
+import { mapaDe, notaDeCita, plazoDeCita, servicioDeCita, TONO_CITA, vehiculoDeCita } from '../../utils/textosCita';
+import RecordatorioCita from './RecordatorioCita';
 
 const capitalize = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
 
-function Section({ icon: Icon, title, children }) {
-  return (
-    <section className="apd-section">
-      <h4><Icon size={14} aria-hidden="true" /> {title}</h4>
-      {children}
-    </section>
-  );
-}
-
-function Row({ label, children }) {
+function Dato({ nombre, children }) {
   if (!children) return null;
-  return <div className="apd-row"><span>{label}</span><b>{children}</b></div>;
+  return <div><dt>{nombre}</dt><dd>{children}</dd></div>;
 }
 
 /**
- * Ficha completa de una cita del historial, para el taller (`viewer` 'provider') o el cliente ('customer'): estado,
- * quién y cuándo, vehículo y falla, cómo se cerró y el resultado del diagnóstico.
+ * Todo sobre una cita, para el taller (`viewer` 'provider') o el cliente ('customer'): en qué va, quién y cuándo, vehículo y
+ * falla, cómo se cerró y el resultado. Aquí el taller registra el resultado.
  */
-export default function AppointmentDetailDialog({ appointment, viewer, onClose, onEvaluate, onRegistered }) {
-  useEffect(() => {
-    const onKey = (event) => { if (event.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
+export default function AppointmentDetailDialog({ appointment, viewer, ahora, onClose, onEvaluate, onRegistered, onOpenClient }) {
   if (!appointment) return null;
   const asProvider = viewer === 'provider';
-  const meta = describeAppointment(appointment, viewer);
+  const meta = describeAppointment(appointment, viewer, ahora);
+  const vigente = meta.state === 'pending' || meta.state === 'accepted';
   const closed = appointment.status === 'cancelled' || appointment.status === 'rejected';
-  const services = appointment.services?.length ? appointment.services.join(', ') : appointment.service;
-  const providerClosed = asProvider && !['pending', 'accepted'].includes(meta.state);
-  const vehicle = (providerClosed ? [appointment.vehicleModel] : [appointment.vehiclePatent, appointment.vehicleModel]).filter(Boolean).join(' · ');
   const { result } = appointment;
   const canRegister = asProvider && !result && (appointment.resultPending || appointment.canFinish);
   const locked = !asProvider && appointment.resultAvailable && !result;
+  const vehicle = vehiculoDeCita(appointment, asProvider, vigente);
+  const notes = notaDeCita(appointment);
+  const plazo = vigente ? plazoDeCita(appointment, asProvider, ahora) : null;
+  const pasos = asProvider ? ['Te pidió hora', 'La aceptas', 'La cita', 'Resultado'] : ['Pediste la hora', 'El taller acepta', 'Tu cita', 'Resultado'];
+  const paso = appointment.status === 'pending' ? 1 : result || appointment.resultAvailable ? 3 : vigente ? 2 : 3;
+  const persona = asProvider ? appointment.customerName || 'Cliente' : appointment.tallerName || 'Taller';
 
-  return createPortal(
-    <div className="apd-backdrop" role="dialog" aria-modal="true" aria-label="Detalle de la cita" onClick={onClose}>
-      <div className={`apd tone-${meta.tone}`} onClick={(event) => event.stopPropagation()}>
-        <header className="apd-head">
-          {asProvider
-            ? <AuctionAvatar className="apd-head-icon apd-head-avatar" src={appointment.customerPhotoUrl} name={appointment.customerName || 'Cliente'} />
-            : <span className="apd-head-icon"><CarFront size={24} /></span>}
-          <div>
-            <small>Detalle de la cita</small>
-            <h3>{asProvider ? appointment.customerName || 'Cliente' : appointment.tallerName || 'Taller'}</h3>
-            <span className="apd-status"><i className={`appt-dot tone-${meta.tone}`} /> {meta.label} · {meta.longLabel}</span>
-          </div>
-          <button type="button" className="apd-close" onClick={onClose} aria-label="Cerrar"><X size={20} /></button>
-        </header>
+  return (
+    <HojaVista
+      titulo={persona}
+      bajada={`${capitalize(formatAgendaDateLong(appointment.date))}, ${appointment.time}`}
+      icono={asProvider
+        ? <AuctionAvatar className="vg-cara is-grande" src={appointment.customerPhotoUrl} name={persona} />
+        : <span className="vg-hoja-icono"><CalendarClock size={24} aria-hidden="true" /></span>}
+      onCerrar={onClose}
+      pie={asProvider && onOpenClient && <button type="button" className="vp-boton is-suave" onClick={() => onOpenClient(appointment)}><Users size={17} aria-hidden="true" /> Ver a este cliente</button>}
+    >
+      {!closed && (vigente || appointment.status === 'accepted') && <Etapas pasos={pasos} actual={paso} listo={Boolean(result || appointment.resultAvailable)} chica />}
+      <div className="vg-linea"><Estado tono={TONO_CITA[meta.tone]}>{meta.label}</Estado> {meta.longLabel}.</div>
+      {closed && appointment.cancelReason && !appointment.rescheduledToId && <Aviso tono="rojo" titulo="Motivo">{appointment.cancelReason}</Aviso>}
 
-        <div className="apd-body">
-          <div className="apd-grid">
-            <Section icon={Calendar} title="La cita">
-              <Row label="Fecha">{capitalize(formatAgendaDateLong(appointment.date))}</Row>
-              <Row label="Horario">{appointment.time}</Row>
-              <Row label="Servicio">{services}</Row>
-              <Row label="Origen">{appointment.fallaId ? 'Diagnóstico en fallas automotrices' : 'Perfil del taller'}</Row>
-              <Row label="Modalidad">{appointment.homeService ? `A domicilio${appointment.homeAddress ? ` · ${appointment.homeAddress}` : ''}` : 'En el taller'}</Row>
-              {appointment.rescheduledFromId && <Row label="Reagendada">Viene de una cita anterior</Row>}
-            </Section>
+      {canRegister && (
+        <section className="vg-seccion">
+          <h4>{appointment.canFinish ? 'La cita está en curso: finalízala y registra el resultado.' : 'Falta registrar el resultado de esta cita.'}</h4>
+          <AppointmentResultForm appointment={appointment} onDone={() => { onRegistered?.(); onClose(); }} />
+        </section>
+      )}
+      {result && <section className="vg-seccion"><h4>Resultado de la cita</h4><AppointmentResultDetail result={result} /></section>}
+      {locked && (
+        <Aviso tono="ambar" icono={Lock} titulo="El resultado ya está listo"
+          accion={<button type="button" className="vp-boton" onClick={() => { onClose(); onEvaluate?.(appointment); }}><Star size={17} aria-hidden="true" /> Evaluar y ver resultado</button>}>
+          {`${appointment.tallerName || 'El taller'} ya registró el resultado. Para verlo, cuéntanos cómo fue tu experiencia y califica al taller.`}
+        </Aviso>
+      )}
+      {!closed && !vigente && !result && !canRegister && !locked && appointment.status === 'accepted' && <Aviso tono="gris" icono={Clock}>El taller aún no registra el resultado de esta cita.</Aviso>}
 
-            <Section icon={asProvider ? User : Building2} title={asProvider ? 'Cliente' : 'Taller'}>
-              {asProvider ? (
-                <>
-                  <Row label="Nombre">{appointment.customerName}</Row>
-                  <Row label="Teléfono">{appointment.customerPhone && <a href={`tel:${appointment.customerPhone}`}>{appointment.customerPhone}</a>}</Row>
-                  <Row label="Correo">{appointment.customerEmail && <a href={`mailto:${appointment.customerEmail}`}>{appointment.customerEmail}</a>}</Row>
-                </>
-              ) : (
-                <>
-                  <Row label="Nombre">{appointment.tallerName}</Row>
-                  <Row label="Dirección">{appointment.workshopAddress}</Row>
-                  <Row label="Teléfono">{appointment.workshopPhone && <a href={`tel:${appointment.workshopPhone.replace(/\s+/g, '')}`}>{appointment.workshopPhone}</a>}</Row>
-                </>
+      <h4>La cita</h4>
+      <dl className="vp-datos">
+        <Dato nombre="Servicio">{servicioDeCita(appointment)}</Dato>
+        <Dato nombre="Dónde">{appointment.homeService ? `A domicilio: ${appointment.homeAddress || 'dirección por confirmar'}` : 'En el taller'}</Dato>
+        <Dato nombre="Cómo llegó">{appointment.fallaId ? 'Desde una falla que respondió el taller' : 'Desde el perfil del taller'}</Dato>
+        <Dato nombre="Cambio de hora">{appointment.rescheduledFromId && 'Viene de una cita anterior'}</Dato>
+        <Dato nombre="Vehículo">{vehicle}</Dato>
+        <Dato nombre="Falla">{appointment.fallaTitle}</Dato>
+      </dl>
+      {appointment.fallaDescription && <p className="vg-texto">{appointment.fallaDescription}</p>}
+      {notes && <p className="vg-texto"><strong>{asProvider ? 'Nota del cliente' : 'Tu nota'}:</strong> {notes}</p>}
+
+      <h4>{asProvider ? 'Contacto del cliente' : 'Contacto del taller'}</h4>
+      <dl className="vp-datos">
+        {asProvider ? (
+          <>
+            <Dato nombre="Teléfono">{appointment.customerPhone && <a href={`tel:${appointment.customerPhone}`}>{appointment.customerPhone}</a>}</Dato>
+            <Dato nombre="Correo">{appointment.customerEmail && <a href={`mailto:${appointment.customerEmail}`}>{appointment.customerEmail}</a>}</Dato>
+            <Dato nombre="Ubicación">{appointment.customerLocation}</Dato>
+          </>
+        ) : (
+          <>
+            <Dato nombre="Dirección">{appointment.workshopAddress && <a href={mapaDe(appointment.workshopAddress)} target="_blank" rel="noopener noreferrer">{appointment.workshopAddress}</a>}</Dato>
+            <Dato nombre="Teléfono">{appointment.workshopPhone && <a href={`tel:${appointment.workshopPhone.replace(/\s+/g, '')}`}>{appointment.workshopPhone}</a>}</Dato>
+            <Dato nombre="WhatsApp">
+              {appointment.workshopWhatsapp && (
+                <a href={`https://wa.me/${appointment.workshopWhatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"
+                  onClick={(event) => { if (!confirmWhatsappContact(appointment.tallerName, appointment.workshopWhatsapp)) event.preventDefault(); }}>
+                  <MessageCircle size={15} aria-hidden="true" /> Escribir al taller
+                </a>
               )}
-            </Section>
-          </div>
+            </Dato>
+          </>
+        )}
+      </dl>
 
-          {(vehicle || appointment.fallaTitle) && (
-            <Section icon={Car} title="Vehículo y falla">
-              <Row label="Vehículo">{vehicle}</Row>
-              <Row label="Falla">{appointment.fallaTitle}</Row>
-              {appointment.fallaDescription && <p className="apd-text">{appointment.fallaDescription}</p>}
-            </Section>
-          )}
+      {plazo && <Aviso tono="gris" icono={isAppointmentChangeLocked(appointment, ahora) ? Lock : Clock}>{plazo}</Aviso>}
+      {!closed && <RecordatorioCita citaId={appointment.id} />}
 
-          {appointment.notes && !(appointment.fallaTitle && appointment.notes.trim() === `Falla: ${appointment.fallaTitle}`.trim()) && (
-            <Section icon={FileText} title="Nota del cliente"><p className="apd-text">{appointment.notes}</p></Section>
-          )}
-
-          {closed ? (
-            <Section icon={Ban} title="Cierre de la cita">
-              <Row label="Estado">{meta.longLabel}</Row>
-              <Row label="Motivo">{appointment.cancelReason && !appointment.rescheduledToId ? appointment.cancelReason : null}</Row>
-            </Section>
-          ) : (
-            <Section icon={ClipboardList} title="Resultado del diagnóstico">
-              {result ? (
-                <AppointmentResultDetail result={result} />
-              ) : canRegister ? (
-                <div className="apd-pending">
-                  <p><b>{appointment.canFinish ? 'La cita está en curso: finalízala y registra el resultado.' : 'Falta registrar el resultado de esta cita.'}</b></p>
-                  <AppointmentResultForm appointment={appointment} onDone={() => { onRegistered?.(); onClose(); }} />
-                </div>
-              ) : locked ? (
-                <div className="apd-locked">
-                  <Lock size={20} />
-                  <p>{`${appointment.tallerName || 'El taller'} ya registró el resultado. Para verlo, cuéntanos cómo fue tu experiencia y califica al taller.`}</p>
-                  <button type="button" className="apd-cta" onClick={() => { onClose(); onEvaluate?.(appointment); }}><Star size={15} /> Evaluar y ver resultado</button>
-                </div>
-              ) : (
-                <p className="apd-muted">{meta.state === 'past' ? 'El taller aún no registra el resultado de esta cita.' : 'El resultado se registra cuando la cita termina.'}</p>
-              )}
-            </Section>
-          )}
-
-          {!closed && <RecordatorioCita citaId={appointment.id} />}
-
-          {!closed && (
-            <Section icon={Star} title="Evaluación del cliente">
-              {appointment.tallerRating ? (
-                <div className="apd-stars" aria-label={`${appointment.tallerRating} de 5 estrellas`}>
-                  {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={18} fill={n <= appointment.tallerRating ? 'currentColor' : 'none'} />)}
-                  <b>{appointment.tallerRating}/5</b>
-                </div>
-              ) : (
-                <p className="apd-muted">Aún sin evaluar. La evaluación del cliente es pública en el perfil del taller.</p>
-              )}
-            </Section>
-          )}
-        </div>
-      </div>
-    </div>,
-    document.body,
+      {!closed && !vigente && (
+        <>
+          <h4>Evaluación del cliente</h4>
+          {appointment.tallerRating
+            ? <p className="vg-linea"><Star size={18} fill="#f5a300" color="#f5a300" aria-hidden="true" /> {appointment.tallerRating} de 5</p>
+            : <p>Aún sin evaluar. La evaluación del cliente es pública en el perfil del taller.</p>}
+        </>
+      )}
+    </HojaVista>
   );
 }

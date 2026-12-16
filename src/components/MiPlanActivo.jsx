@@ -1,20 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Check, Clock, CreditCard, Loader2 } from 'lucide-react';
-import { ROUTES } from '../routes/paths';
+import { AlertCircle, CalendarDays, CheckCircle2, CreditCard, Gift, Info, Loader2 } from 'lucide-react';
 import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../utils/activacionTienda';
 import MiPlanBaja from './MiPlanBaja';
 import MiPlanCambio from './MiPlanCambio';
 import MiPlanHistorial from './MiPlanHistorial';
 import MiPlanIntegracion from './MiPlanIntegracion';
-import PlanFranja, { PlanEstado } from './PlanFranja';
+import { PlanDatos, PlanIncluye, PlanMarco } from './MiPlanPartes';
+import { Aviso, Estado } from './vista';
 import VisitasTienda from './VisitasTienda';
 import { getPlanesPublicosApi } from '../services/api';
 import { beneficiosDelPlan } from '../utils/planBeneficios';
 
 /**
- * Plan de una tienda ya activada («Mi plan»): primero qué plan tiene, cuánto vale y qué incluye; después
- * el próximo cobro, la tarjeta, el historial de pagos y la baja.
+ * Plan de una tienda ya activada («Mi plan»): primero lo que debe, si debe algo; después qué plan tiene, cuánto vale y qué
+ * incluye, el próximo cobro, la tarjeta, el historial de pagos y la baja.
  */
 export default function MiPlanActivo({
   tienda, datos, sellerId, recien, aviso, error, ocupado, onCambiarTarjeta, onVerDocumento,
@@ -57,89 +56,84 @@ export default function MiPlanActivo({
         : pausada ? 'Mientras tu cuenta esté desactivada o suspendida no se te cobra la mensualidad. El cobro se reanuda solo cuando tu cuenta vuelve.'
           : recien && actual && enPrueba ? '' : 'Ya se ve en RepuesTop y puede vender.';
 
+  const consejo = impaga ? { texto: conPlazo ? 'Paga tu mensualidad antes de la fecha límite y tu tienda se sigue viendo.' : 'Tu tienda está oculta. Paga la mensualidad y vuelve a verse.', tono: 'ambar' }
+    : baja ? { texto: 'Tu baja está en curso. Si cambias de idea, puedes cancelarla aquí mismo.' }
+      : pausada ? { texto: 'Mientras tu cuenta esté en pausa no se te cobra la mensualidad.' }
+        : { texto: 'Tu plan está activo. Aquí ves cuánto pagas, con qué tarjeta y lo que ya pagaste.' };
+
   return (
-    <main className="at-pagina">
-      <section className="at-plan">
-        <header className="at-rev-cabecera at-plan-cabecera">
-          {tienda && <p className="at-rev-tienda">{tienda}</p>}
-          <div className="at-plan-titulo">
-            <h1>{titulo === 'Mi plan' ? `Plan ${plan.nombre}` : titulo}</h1>
-            {!impaga && !pausada && !baja && <PlanEstado>Activo</PlanEstado>}
-          </div>
-          <p className="at-plan-precio">
-            {titulo !== 'Mi plan' && `Plan ${plan.nombre} · `}{montoCLP(catalogo?.mensualidad ?? plan.mensualidadMonto)} al mes
+    <PlanMarco consejo={consejo}>
+      {aviso && <div role="status"><Aviso tono="azul" icono={Info}>{aviso}</Aviso></div>}
+
+      {hayPago && (
+        <section className="vp-caja vd-pago is-rojo" aria-label="Mensualidad pendiente">
+          <p>
+            <span>Total pendiente</span>
+            {porPagar.length === 1 && <strong>{porPagar[0].monto}</strong>}
+            <small>Flow se abre en otra pestaña. Al volver, esta página se actualiza sola.</small>
           </p>
-          {estado && <p role="status">{estado}</p>}
-          {!sinCobros && !actual && ['PRUEBA', 'ACTIVA'].includes(datos.estadoSuscripcion) && (
-            <MiPlanCambio datos={datos} planes={planes} sellerId={sellerId} onCambio={onCambio} />
-          )}
-          {incluye.length > 0 && (
-            <ul className="at-plan-incluye" aria-label="Lo que incluye tu plan">
-              {incluye.map(({ texto, pronto }) => (
-                <li key={texto} className={pronto ? 'pronto' : undefined}>
-                  {pronto ? <Clock size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
-                  {texto}{pronto && ' · Pronto'}
-                </li>
-              ))}
-            </ul>
-          )}
-        </header>
+          <a className="vp-boton is-verde" href={datos.pagoPendienteUrl} target="_blank" rel="noopener noreferrer"><CreditCard size={18} aria-hidden="true" /> Pagar ahora</a>
+        </section>
+      )}
 
-        {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
+      {/* Con la baja en curso hay cosas por hacer: va primero. */}
+      {baja && <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />}
 
-        <VisitasTienda sellerId={sellerId} />
-
-        {catalogo?.beneficios?.['inventario.conectado'] === 'SI' && <MiPlanIntegracion sellerId={sellerId} />}
-
-        <PlanFranja
-          datos={[
-            enPrueba && { etiqueta: datos.diferencia ? 'Con descuento' : 'Sin mensualidad', valor: diasGratis === 1 ? '1 día' : diasGratis > 0 ? `${diasGratis} días` : 'En curso' },
-            !sinCobros && (enPrueba && datos.diferencia
-              ? {
-                etiqueta: 'Próximo cobro',
-                valor: montoCLP(datos.diferencia.monto),
-                detalle: `El ${fechaLarga(datos.diferencia.proximoCobro)}, diferencia de tu plan.`,
-              }
-              : {
-                etiqueta: enPrueba ? 'Próximo cobro' : 'Mensualidad',
-                valor: montoCLP(plan.mensualidadMonto),
-                detalle: enPrueba ? `El ${fechaLarga(datos.primerCobro)}, automático.` : 'Cobro automático.',
-              }),
-            (datos.tarjetaUltimos4 || !sinCobros) && {
-              etiqueta: 'Tarjeta',
-              valor: datos.tarjetaUltimos4 ? `${tarjeta} •••• ${datos.tarjetaUltimos4}` : 'Sin tarjeta',
-              detalle: !sinCobros && (
-                <button type="button" className="at-enlace at-plan-cambiar" onClick={onCambiarTarjeta} disabled={ocupado}>
-                  {ocupado ? <Loader2 size={16} className="spin" /> : <CreditCard size={16} aria-hidden="true" />}
-                  Cambiar tarjeta
-                </button>
-              ),
-            },
-          ]}
-        />
-
-        {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-
-        <div className="at-plan-pie">
-          <MiPlanHistorial historial={historial} onVerDocumento={onVerDocumento} abriendoDocumento={abriendoDocumento} error={error} />
-          <Link className="at-plan-perfil" to={ROUTES.profile}>Ir a mi perfil</Link>
-          {!baja && <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />}
-        </div>
-
-        {/* Con la baja en curso hay cosas por hacer: va a todo el ancho, no apretada junto al plan. */}
-        {baja && <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />}
-
-        {hayPago && (
-          <div className="at-plan-caja at-plan-pagar">
-            <p>
-              Total pendiente
-              {porPagar.length === 1 && <strong>{porPagar[0].monto}</strong>}
-              <small>Flow se abre en otra pestaña. Al volver, esta página se actualiza sola.</small>
-            </p>
-            <a className="at-boton at-boton-principal" href={datos.pagoPendienteUrl} target="_blank" rel="noopener noreferrer">Pagar ahora</a>
+      <section className="vp-caja vd-plan-caja">
+        <header>
+          <div>
+            {tienda && <small>{tienda}</small>}
+            <h3>{titulo === 'Mi plan' ? `Plan ${plan.nombre}` : titulo}{!impaga && !pausada && !baja && <Estado tono="verde" icono={CheckCircle2}>Activo</Estado>}</h3>
+            {estado && <p role="status">{estado}</p>}
           </div>
+          <p className="vd-precio">
+            {titulo !== 'Mi plan' && <span>Plan {plan.nombre}</span>}
+            <strong>{montoCLP(catalogo?.mensualidad ?? plan.mensualidadMonto)}</strong> al mes
+          </p>
+        </header>
+        <PlanIncluye incluye={incluye} etiqueta="Lo que incluye tu plan" />
+        {!sinCobros && !actual && ['PRUEBA', 'ACTIVA'].includes(datos.estadoSuscripcion) && (
+          <MiPlanCambio datos={datos} planes={planes} sellerId={sellerId} onCambio={onCambio} />
         )}
       </section>
-    </main>
+
+      <PlanDatos
+        datos={[
+          enPrueba && { icono: Gift, etiqueta: datos.diferencia ? 'Con descuento' : 'Sin mensualidad', valor: diasGratis === 1 ? '1 día' : diasGratis > 0 ? `${diasGratis} días` : 'En curso' },
+          !sinCobros && (enPrueba && datos.diferencia
+            ? {
+              icono: CalendarDays,
+              etiqueta: 'Próximo cobro',
+              valor: montoCLP(datos.diferencia.monto),
+              detalle: `El ${fechaLarga(datos.diferencia.proximoCobro)}, diferencia de tu plan.`,
+            }
+            : {
+              icono: CalendarDays,
+              etiqueta: enPrueba ? 'Próximo cobro' : 'Mensualidad',
+              valor: montoCLP(plan.mensualidadMonto),
+              detalle: enPrueba ? `El ${fechaLarga(datos.primerCobro)}, automático.` : 'Cobro automático.',
+            }),
+          (datos.tarjetaUltimos4 || !sinCobros) && {
+            icono: CreditCard,
+            etiqueta: 'Tarjeta',
+            valor: datos.tarjetaUltimos4 ? `${tarjeta} •••• ${datos.tarjetaUltimos4}` : 'Sin tarjeta',
+            detalle: !sinCobros && (
+              <button type="button" className="vp-enlace" onClick={onCambiarTarjeta} disabled={ocupado}>
+                {ocupado && <Loader2 size={16} className="spin-icon" aria-hidden="true" />} Cambiar tarjeta
+              </button>
+            ),
+          },
+        ]}
+      />
+      {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
+
+      <VisitasTienda sellerId={sellerId} />
+      {catalogo?.beneficios?.['inventario.conectado'] === 'SI' && <MiPlanIntegracion sellerId={sellerId} />}
+
+      <div className="vd-plan-pie">
+        <MiPlanHistorial historial={historial} onVerDocumento={onVerDocumento} abriendoDocumento={abriendoDocumento} error={error} />
+        {!baja && <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />}
+      </div>
+    </PlanMarco>
   );
 }

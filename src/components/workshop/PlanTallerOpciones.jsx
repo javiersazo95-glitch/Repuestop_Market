@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Check, Loader2, X } from 'lucide-react';
+import { CalendarClock, Check, Loader2, X } from 'lucide-react';
 import { cambiarPlanTallerApi } from '../../services/workshopApi';
 import { diasHasta, fechaLarga, montoCLP } from '../../utils/activacionTienda';
 import { beneficiosDelPlanTaller } from '../../utils/planBeneficios';
-import PlanPopup from '../PlanPopup';
+import { Aviso, HojaVista } from '../vista';
 import { usePlanesTaller } from './planesRegistro';
 
 const detalle = (p) => `${p.servicios} servicios · ${p.fotos} fotos${p.aviso ? ' · aviso propio' : ''}`;
@@ -45,8 +45,8 @@ function Lista({ titulo, textos, sube }) {
   return (
     <>
       <h4>{titulo}</h4>
-      <ul className={sube ? 'gana' : 'pierde'}>
-        {textos.map((texto) => <li key={texto}><Icono size={15} aria-hidden="true" /><span>{texto}</span></li>)}
+      <ul className={`vg-incluye ${sube ? 'is-gana' : 'is-pierde'}`}>
+        {textos.map((texto) => <li key={texto}><Icono size={17} aria-hidden="true" /> {texto}</li>)}
       </ul>
     </>
   );
@@ -67,18 +67,18 @@ function Cambio({ actual, nuevo, desde, descuento }) {
   const dias = desde ? diasHasta(desde) : 0;
   const hasta = desde ? `${dias === 1 ? '1 día' : `${dias} días`} más, hasta el ${fechaLarga(desde)}` : 'hasta tu próximo cobro';
   return (
-    <div className="at-plan-cambia">
-      <p>
+    <>
+      <p className="vp-hoja-para">
         {sube
           ? `Hoy se cobran ${montoCLP(nuevo.cobroHoy)} y desde el próximo cobro ${montoCLP(nuevo.mensualidad)} al mes.`
           : `Sigues en ${actual.nombre} ${hasta}. Desde ese día pagas ${montoCLP(nuevo.mensualidad)} al mes.`}
       </p>
-      {sube && descuento && <p className="at-planes-descuento">{descuento}.</p>}
+      {sube && descuento && <p className="vg-descuento">{descuento}.</p>}
       {!sube && !cambios && <p>Lo que pase de {detalle(nuevo)} dejará de mostrarse.</p>}
       <Lista titulo={sube ? 'Ganas' : 'Dejas de tener'} textos={cambios?.solo || []} sube={sube} />
       <Lista titulo={sube ? 'Y tienes más' : 'Te quedas con menos'} textos={cantidades} sube={sube} />
       {!sube && cantidades.length > 0 && <p>Lo que sobre no se borra: deja de mostrarse.</p>}
-    </div>
+    </>
   );
 }
 
@@ -89,64 +89,66 @@ function incluidos(publicos, plan) {
   return lista.length ? lista : [detalle(plan)];
 }
 
-/** Cabecera de «Mi plan», igual que la de las tiendas: el plan a la vista, su precio y lo que incluye. */
+/** Lo primero de «Mi plan»: qué plan es, cuánto vale, cómo está y qué incluye. */
 export function PlanTallerCabecera({ titulo, nombre, plan, precio, estado, insignia, children }) {
   const lista = incluidos(usePlanesTaller(), plan);
   return (
-    <header className="at-rev-cabecera at-plan-cabecera">
-      <div className="at-plan-titulo">
-        <h1>{titulo}</h1>
-        {insignia}
+    <section className="vp-caja vg-plan" aria-label="Tu plan">
+      <div className="vg-plan-arriba">
+        <div>
+          <h3>{titulo}</h3>
+          {estado && <p role="status">{estado}</p>}
+        </div>
+        <div className="vg-plan-precio">
+          {insignia}
+          <p>{nombre && <small>Plan {nombre}</small>}<strong>{precio}</strong> al mes</p>
+        </div>
       </div>
-      <p className="at-plan-precio">{nombre && `Plan ${nombre} · `}{precio} al mes</p>
-      {estado && <p role="status">{estado}</p>}
-      {children}
       {lista.length > 0 && (
-        <ul className="at-plan-incluye" aria-label="Lo que incluye tu plan">
-          {lista.map((texto) => <li key={texto}><Check size={15} aria-hidden="true" />{texto}</li>)}
+        <ul className="vg-incluye is-gana is-columnas" aria-label="Lo que incluye tu plan">
+          {lista.map((texto) => <li key={texto}><Check size={17} aria-hidden="true" /> {texto}</li>)}
         </ul>
       )}
-    </header>
+      {children}
+    </section>
   );
 }
 
-/** Las tarjetas del popup: el plan actual marcado y los demás con su botón. */
+/** Los planes para elegir: el actual marcado y los demás con su botón. */
 function Tarjetas({ planes, actual, marca, programado, descuento, onElegir }) {
   const publicos = usePlanesTaller();
   return (
-    <div className="at-planes">
+    <div className="vg-planes">
       {planes.map((p) => (
-        <section key={p.codigo} className={`at-planes-tarjeta${p.codigo === actual ? ' actual' : ''}`} aria-label={`Plan ${p.nombre}`}>
-          <h3>{p.nombre}</h3>
-          <p className="at-planes-precio"><strong>{montoCLP(p.mensualidad)}</strong> al mes</p>
-          {descuento?.(p) && <p className="at-planes-descuento">{descuento(p)}</p>}
-          <ul>
-            {incluidos(publicos, p).map((texto) => (
-              <li key={texto}><Check size={14} aria-hidden="true" /><span>{texto}</span></li>
-            ))}
+        <section key={p.codigo} className={p.codigo === actual ? 'is-actual' : ''} aria-label={`Plan ${p.nombre}`}>
+          <h4>{p.nombre}</h4>
+          <p><strong>{montoCLP(p.mensualidad)}</strong> al mes</p>
+          {descuento?.(p) && <p className="vg-descuento">{descuento(p)}</p>}
+          <ul className="vg-incluye is-gana">
+            {incluidos(publicos, p).map((texto) => <li key={texto}><Check size={17} aria-hidden="true" /> {texto}</li>)}
           </ul>
-          {p.codigo === actual ? <span className="at-planes-marca">{marca}</span>
-            : p.codigo === programado ? <span className="at-planes-marca">Programado</span>
-              : <button type="button" className="at-planes-elegir" onClick={() => onElegir(p)}>Elegir {p.nombre}</button>}
+          {p.codigo === actual ? <b>{marca}</b>
+            : p.codigo === programado ? <b>Programado</b>
+              : <button type="button" className="vp-boton" onClick={() => onElegir(p)}>Elegir {p.nombre}</button>}
         </section>
       ))}
     </div>
   );
 }
 
-/** Antes de activar: elegir otro plan en el popup solo cambia el que se va a contratar. */
+/** Antes de activar: elegir otro plan aquí solo cambia el que se va a contratar. */
 export function PlanTallerElegir({ planes, elegido, onElegir, deshabilitado }) {
   const [abierto, setAbierto] = useState(false);
   if (planes.length < 2) return null;
   return (
-    <div className="at-plan-cambio">
-      <button type="button" className="at-plan-boton" disabled={deshabilitado} onClick={() => setAbierto(true)}>Elegir otro plan</button>
+    <div className="vp-ficha-acciones">
+      <button type="button" className="vp-boton is-suave" disabled={deshabilitado} onClick={() => setAbierto(true)}>Elegir otro plan</button>
       {abierto && (
-        <PlanPopup titulo="Elige tu plan" ancho onCerrar={() => setAbierto(false)}>
+        <HojaVista titulo="Elige tu plan" ancha onCerrar={() => setAbierto(false)}>
           <Tarjetas planes={planes} actual={elegido} marca="Plan elegido"
             descuento={(p) => descuentoPrimerMes(p, Number(p.cobroHoy))}
             onElegir={(p) => { onElegir(p.codigo); setAbierto(false); }} />
-        </PlanPopup>
+        </HojaVista>
       )}
     </div>
   );
@@ -193,31 +195,35 @@ export function PlanTallerCambio({ datos, onCambiado }) {
     dia.setDate(dia.getDate() + 1);
     return dia.toISOString().slice(0, 10);
   };
-  const alerta = error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>;
+  const alerta = error && <Aviso tono="rojo">{error}</Aviso>;
 
   return (
-    <div className="at-plan-cambio">
-      <button type="button" className="at-plan-boton" onClick={() => setAbierto(true)}>Cambiar de plan</button>
+    <>
+      <button type="button" className="vp-boton is-suave" onClick={() => setAbierto(true)}>Cambiar de plan</button>
       {pendiente && (
-        <div className="at-plan-pendiente" role="status">
-          <span>El {fechaLarga(datos.planPendienteDesde)} pasas al plan {pendiente.nombre}.</span>
-          <button type="button" disabled={ocupado} onClick={() => cambiar(actual)}>
-            {ocupado && <Loader2 size={16} className="spin" />} Mantener {actual.nombre}
-          </button>
+        <div className="vg-plan-pendiente" role="status">
+          <Aviso tono="ambar" icono={CalendarClock}
+            accion={(
+              <button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => cambiar(actual)}>
+                {ocupado && <Loader2 size={17} className="spin-icon" aria-hidden="true" />} Mantener {actual.nombre}
+              </button>
+            )}>
+            El {fechaLarga(datos.planPendienteDesde)} pasas al plan {pendiente.nombre}.
+          </Aviso>
         </div>
       )}
       {!abierto && alerta}
       {abierto && (
-        <PlanPopup
+        <HojaVista
           titulo={elegido ? `${elegido.sube ? 'Subir' : 'Bajar'} al plan ${elegido.nombre}` : 'Elige tu plan'}
-          ancho
-          bloqueado={ocupado}
+          ancha={!elegido}
+          fijo={ocupado}
           onCerrar={cerrar}
           pie={elegido && (
             <>
-              <button type="button" className="btn-auth-secondary" disabled={ocupado} onClick={() => setElegido(null)}>Volver</button>
-              <button type="button" className="btn-auth-primary" disabled={ocupado} onClick={() => cambiar(elegido)}>
-                {ocupado && <Loader2 size={16} className="spin" />} {elegido.sube && elegido.cobroHoy > 0 ? `Pagar ${montoCLP(elegido.cobroHoy)}` : 'Confirmar'}
+              <button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => setElegido(null)}>Volver</button>
+              <button type="button" className="vp-boton" disabled={ocupado} onClick={() => cambiar(elegido)}>
+                {ocupado && <Loader2 size={17} className="spin-icon" aria-hidden="true" />} {elegido.sube && elegido.cobroHoy > 0 ? `Pagar ${montoCLP(elegido.cobroHoy)}` : 'Confirmar'}
               </button>
             </>
           )}
@@ -226,8 +232,8 @@ export function PlanTallerCambio({ datos, onCambiado }) {
             ? <Cambio actual={actual} nuevo={elegido} desde={elegido.sube ? null : proximoCobro()} descuento={descuento(elegido)} />
             : <Tarjetas planes={planes} actual={actual.codigo} marca="Tu plan" programado={pendiente?.codigo} descuento={descuento} onElegir={setElegido} />}
           {alerta}
-        </PlanPopup>
+        </HojaVista>
       )}
-    </div>
+    </>
   );
 }

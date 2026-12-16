@@ -1,213 +1,119 @@
-import React from 'react';
-import {
-  Package, Tag, ChevronRight, Edit3, CheckCircle, AlertTriangle, XCircle, MessageCircleQuestion, Trophy, Loader2, Pause, Play, Trash2
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle2, ChevronDown, Edit3, Loader2, MessageCircleQuestion, Package, PackageX, Pause, Play, Share2, Trash2, TriangleAlert, Trophy } from 'lucide-react';
 import { resolveMediaUrl } from '../services/api';
 import { productPath } from '../routes/paths';
-import ProductTopBadge from './ProductTopBadge';
-import ShareLinkButton from './ShareLinkButton';
 import { getProductTopStatus, topExpiryDateLabel } from '../utils/productTop';
+import { plural } from '../utils/consejosPerfil';
+import { situacionRepuesto } from '../utils/situacionRepuesto';
+import { shareLink } from '../utils/shareLink';
+import ProductTopBadge from './ProductTopBadge';
+import { Estado, Ficha } from './vista';
 
-export function StockBadge({ stock, isPaused }) {
-  if (isPaused) {
-    return (
-      <span className="order-status-badge badge-amber badge-size-small">
-        <Pause size={12} />
-        <span>Pausado</span>
-      </span>
-    );
-  }
-  const numStock = Number(stock || 0);
-  if (numStock <= 0) {
-    return (
-      <span className="order-status-badge badge-red badge-size-small">
-        <XCircle size={12} />
-        <span>Agotado</span>
-      </span>
-    );
-  }
-  if (numStock <= 3) {
-    return (
-      <span className="order-status-badge badge-amber badge-size-small">
-        <AlertTriangle size={12} />
-        <span>Bajo Stock ({numStock})</span>
-      </span>
-    );
-  }
-  return (
-    <span className="order-status-badge badge-green badge-size-small">
-      <CheckCircle size={12} />
-      <span>En Stock ({numStock})</span>
-    </span>
-  );
-}
+const pesos = (valor) => `$${Number(valor || 0).toLocaleString('es-CL')}`;
 
-function formatCLP(value) {
-  return `$${Number(value || 0).toLocaleString('es-CL')}`;
-}
+const ESTADOS = {
+  paused: { tono: 'gris', icono: Pause, texto: () => 'En pausa' },
+  out: { tono: 'rojo', icono: PackageX, texto: () => 'Se agotó' },
+  low: { tono: 'ambar', icono: TriangleAlert, texto: (n) => (n === 1 ? 'Queda 1' : `Quedan ${n}`) },
+  active: { tono: 'verde', icono: CheckCircle2, texto: (n) => `${n.toLocaleString('es-CL')} disponibles` },
+};
 
+/** Un repuesto de «Mis repuestos». Tocarlo abre su formulario. */
 export default function CatalogCard({
-  product,
-  onSelectProduct,
-  onQuickEditStock,
-  questionCount,
-  onOpenQuestions,
-  onToggleTop,
-  isUpdatingTop = false,
-  onTogglePause,
-  isUpdatingPause = false,
-  onDelete,
-  isDeleting = false,
+  product, onSelectProduct, questionCount, onOpenQuestions, onToggleTop, isUpdatingTop = false, onTogglePause, isUpdatingPause = false, onDelete, isDeleting = false,
 }) {
+  const [abierta, setAbierta] = useState(false);
+  const [aviso, setAviso] = useState('');
   if (!product) return null;
 
-  const title = product.nombrePublicado || product.repuestoNombre || product.nombre || 'Repuesto sin título';
-  const sku = product.skuProveedor || product.sku || product.codigoSKU || product.repuestoSku || 'SKU-000';
-  const brand = product.marcaRepuesto || product.marca || product.productBrand || 'Genérico';
-  const category = product.categoria || product.categoriaNombre || product.category || 'Repuestos';
-  const price = Number(product.precio || 0);
-  const oldPrice = product.precioAnterior ? Number(product.precioAnterior) : null;
-  const stock = Number(product.stock ?? 0);
-  const totalQuestions = Number(questionCount ?? product.questionCount ?? product.preguntasCount ?? product.totalPreguntas ?? 0);
-  const rawPhoto = product.imageUrls?.[0]
-    || product.imagenUrl
-    || product.photoUri
-    || product.imagenes?.[0]?.url;
-  const photo = resolveMediaUrl(rawPhoto);
-  const topStatus = getProductTopStatus(product);
-  const isTop = topStatus.state === 'active';
-  const topExpired = topStatus.state === 'expired';
-  const isPaused = Boolean(product.pausado || product.isPaused || product.activo === false);
+  const titulo = product.nombrePublicado || product.repuestoNombre || product.nombre || 'Repuesto sin título';
+  const codigo = product.skuProveedor || product.sku || product.codigoSKU || product.repuestoSku;
+  const marca = product.marcaRepuesto || product.marca || product.productBrand;
+  const categoria = product.categoria || product.categoriaNombre || product.category;
+  const precio = Number(product.precio || 0);
+  const antes = Number(product.precioAnterior || 0);
+  const oferta = Number(product.precioOferta || 0);
+  const unidades = Number(product.stock ?? 0);
+  const preguntas = Number(questionCount ?? 0);
+  const foto = resolveMediaUrl(product.imageUrls?.[0] || product.imagenUrl || product.photoUri || product.imagenes?.[0]?.url);
+  const top = getProductTopStatus(product);
+  const esTop = top.state === 'active';
+  const situacion = situacionRepuesto(product);
+  const pausado = situacion === 'paused';
+  const falta = situacion === 'out' || situacion === 'low';
+  const { tono, icono, texto } = ESTADOS[situacion];
+  const pideCotizar = product.pricingMode === 'QUOTE_ONLY';
+
+  const compartir = async () => {
+    // El id del inventario es el mismo de la ficha pública.
+    const resultado = await shareLink({ url: productPath({ id: product.id, titulo }), title: titulo, text: `${titulo} en RepuesTop` });
+    setAviso(resultado === 'copied' ? 'Enlace copiado' : resultado === 'failed' ? 'No se pudo compartir' : '');
+  };
 
   return (
-    <div className={`order-card-container catalog-card-container ${isPaused ? 'is-paused-card' : ''}`} onClick={() => onSelectProduct && onSelectProduct(product)}>
-      <div className="catalog-image-stage">
-        {photo ? (
-          <img src={photo} alt={title} className="catalog-product-image" style={isPaused ? { filter: 'grayscale(60%) opacity(0.8)' } : {}} />
-        ) : (
-          <div className="catalog-image-fallback">
-            <Package size={46} />
-            <span>Sin imagen</span>
-          </div>
-        )}
-        <div className="catalog-image-overlay">
-          <span className="catalog-category-pill"><Tag size={12} /> {category}</span>
-          <StockBadge stock={stock} isPaused={isPaused} />
-        </div>
-        {isTop && <ProductTopBadge compact className="catalog-product-top-badge" />}
-        {topExpired && <span className="catalog-top-expired">Top vencido {topExpiryDateLabel(topStatus) && `· ${topExpiryDateLabel(topStatus)}`}</span>}
-      </div>
-
-      <div className="catalog-card-content">
-        <div className="catalog-card-heading">
-          <div className="catalog-card-title-with-questions">
-            <h3 className="order-card-id">{title}</h3>
-            <button
-              type="button"
-              className={`catalog-product-question-count ${totalQuestions > 0 ? 'has-questions' : ''}`}
-              title={`${totalQuestions} ${totalQuestions === 1 ? 'pregunta' : 'preguntas'} sobre este producto`}
-              onClick={(event) => {
-                event.stopPropagation();
-                if (onOpenQuestions) onOpenQuestions(product);
-              }}
-            >
-              <MessageCircleQuestion size={17} />
-              <strong>{totalQuestions}</strong>
-              <span>{totalQuestions === 1 ? 'pregunta' : 'preguntas'}</span>
+    <Ficha
+      className={`vr-repuesto ${pausado ? 'is-pausa' : ''}`}
+      foto={foto ? <FotoRepuesto src={foto} /> : undefined}
+      icono={Package}
+      arriba={[categoria, marca].filter(Boolean).join(' · ')}
+      titulo={titulo}
+      datos={codigo && `Código ${codigo}`}
+      estado={<Estado tono={tono} icono={icono}>{texto(unidades)}</Estado>}
+      precio={pideCotizar || precio <= 0 ? <span className="vr-sin-precio">Te piden el precio</span> : pesos(precio)}
+      precioNota={oferta > 0 && oferta < precio ? `En promoción a ${pesos(oferta)}` : antes > precio && precio > 0 ? <>Antes <s>{pesos(antes)}</s></> : null}
+      onAbrir={() => onSelectProduct?.(product)}
+      acciones={(
+        <>
+          {pausado && onTogglePause ? (
+            <button type="button" className="vp-boton is-verde" disabled={isUpdatingPause} onClick={() => onTogglePause(product, false)}>
+              {isUpdatingPause ? <Loader2 size={16} className="spin-icon" /> : <Play size={16} aria-hidden="true" />} Volver a vender
             </button>
-          </div>
-          <span className="order-card-date-meta">SKU: {sku}</span>
-        </div>
-        <div className="product-copy">
-          <span className="product-meta">
-            Marca: <strong>{brand}</strong>
-          </span>
-          <div className="catalog-price-group">
-            <strong className="total-amount">{formatCLP(price)}</strong>
-            {oldPrice && oldPrice > price && (
-              <span className="product-card-original">{formatCLP(oldPrice)}</span>
-            )}
-          </div>
-          <span className="product-pricing">
-            {isPaused ? 'Publicación en pausa' : `${stock} unidades disponibles`}
-          </span>
-        </div>
-      </div>
-
-      {/* Bottom Actions Row */}
-      <div className="order-card-actions">
-        <button
-          type="button"
-          className={`catalog-top-toggle ${isTop ? 'is-active' : ''}`}
-          disabled={isUpdatingTop || isPaused}
-          aria-pressed={isTop}
-          title={isTop ? 'Revisar vigencia o agregar 30 días' : topExpired ? 'Renovar la insignia Top por 30 días' : 'Activar insignia y prioridad por 30 días'}
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggleTop?.(product);
-          }}
-        >
-          {isUpdatingTop ? <Loader2 size={14} className="spin-icon" /> : <Trophy size={14} />}
-          <span>{isTop ? `Gestionar Top · ${topStatus.daysLeft || '—'} días` : topExpired ? 'Renovar Producto Top' : 'Marcar como Top'}</span>
-        </button>
-
-        {onTogglePause && (
-          <button
-            type="button"
-            className={`btn-view-details ${isPaused ? 'btn-resume' : 'btn-pause'}`}
-            disabled={isUpdatingPause}
-            title={isPaused ? 'Reanudar publicación' : 'Pausar publicación temporalmente'}
-            onClick={(e) => {
-              e.stopPropagation();
-              onTogglePause(product, !isPaused);
-            }}
-          >
-            {isUpdatingPause ? <Loader2 size={13} className="spin-icon" /> : isPaused ? <Play size={13} /> : <Pause size={13} />}
-            <span>{isPaused ? 'Reanudar' : 'Pausar'}</span>
+          ) : (
+            <button type="button" className="vp-boton" onClick={() => onSelectProduct?.(falta ? { ...product, pasoInicial: 'venta' } : product)}>
+              <Edit3 size={16} aria-hidden="true" /> {falta ? 'Cambiar cuántos tienes' : 'Editar'}
+            </button>
+          )}
+          <button type="button" className="vp-enlace vr-mas" aria-expanded={abierta} onClick={() => { setAbierta((v) => !v); setAviso(''); }}>
+            Más opciones{preguntas > 0 && <b>{preguntas}</b>} <ChevronDown size={16} aria-hidden="true" />
           </button>
-        )}
-
-        {onDelete && (
-          <button
-            type="button"
-            className="btn-view-details btn-delete-product"
-            disabled={isDeleting}
-            title="Eliminar este producto del catálogo"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(product);
-            }}
-          >
-            {isDeleting ? <Loader2 size={13} className="spin-icon" /> : <Trash2 size={13} />}
-            <span>Eliminar</span>
+        </>
+      )}
+    >
+      {top.state !== 'none' && (
+        <p className="vr-top">
+          {esTop ? <ProductTopBadge compact /> : <Trophy size={17} aria-hidden="true" />}
+          {esTop ? `Destacado${top.daysLeft ? ` · ${top.daysLeft === 1 ? 'queda 1 día' : `quedan ${top.daysLeft} días`}` : ''}` : `Dejó de estar destacado${topExpiryDateLabel(top) ? ` el ${topExpiryDateLabel(top)}` : ''}`}
+        </p>
+      )}
+      {abierta && (
+        <div className="vr-opciones">
+          {(falta || pausado) && <button type="button" className="vp-enlace" onClick={() => onSelectProduct?.(product)}><Edit3 size={16} aria-hidden="true" /> Editar todo</button>}
+          <button type="button" className="vp-enlace" disabled={isUpdatingTop || pausado} onClick={() => onToggleTop?.(product)} title={pausado ? 'Vuelve a venderlo para poder destacarlo' : undefined}>
+            {isUpdatingTop ? <Loader2 size={16} className="spin-icon" /> : <Trophy size={16} aria-hidden="true" />} {esTop ? 'Sumar días destacado' : top.state === 'expired' ? 'Destacar otra vez' : 'Destacar'}
           </button>
-        )}
-
-        {/* El id del inventario es el mismo de la ficha publica (/inventario/productos/{id}). */}
-        {product.id != null && (
-          <ShareLinkButton
-            className="btn-view-details catalog-share-button"
-            iconSize={13}
-            url={productPath({ id: product.id, titulo: title })}
-            title={title}
-            text={`${title} en RepuesTop`}
-            label="Compartir"
-          />
-        )}
-
-        <button
-          type="button"
-          className="btn-order-action btn-action-blue"
-          onClick={(e) => {
-            e.stopPropagation();
-            if (onQuickEditStock) onQuickEditStock(product);
-            else if (onSelectProduct) onSelectProduct(product);
-          }}
-        >
-          <Edit3 size={13} />
-          <span>Editar</span>
-        </button>
-      </div>
-    </div>
+          {onTogglePause && !pausado && (
+            <button type="button" className="vp-enlace" disabled={isUpdatingPause} onClick={() => onTogglePause(product, true)}>
+              {isUpdatingPause ? <Loader2 size={16} className="spin-icon" /> : <Pause size={16} aria-hidden="true" />} Pausar
+            </button>
+          )}
+          <button type="button" className="vp-enlace" onClick={() => onOpenQuestions?.(product)}>
+            <MessageCircleQuestion size={16} aria-hidden="true" /> {preguntas ? plural(preguntas, 'pregunta', 'preguntas') : 'Preguntas'}
+          </button>
+          {product.id != null && <button type="button" className="vp-enlace" onClick={compartir}><Share2 size={16} aria-hidden="true" /> <span aria-live="polite">{aviso || 'Compartir'}</span></button>}
+          {onDelete && (
+            <button type="button" className="vp-enlace is-peligro" disabled={isDeleting} onClick={() => onDelete(product)}>
+              {isDeleting ? <Loader2 size={16} className="spin-icon" /> : <Trash2 size={16} aria-hidden="true" />} Eliminar
+            </button>
+          )}
+        </div>
+      )}
+    </Ficha>
   );
+}
+
+/** La foto; si el archivo ya no existe, el dibujo de siempre. */
+export function FotoRepuesto({ src, icono: Icono = Package, alt = '' }) {
+  const [falla, setFalla] = useState(false);
+  if (!src || falla) return <Icono size={26} aria-hidden="true" />;
+  return <img src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" onError={() => setFalla(true)} />;
 }

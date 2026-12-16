@@ -137,8 +137,6 @@ export default function AuctionsListMobile({
   canCreate = false,
   /** La casa de repuestos ve lo que buscan los compradores (no publica): cambia la etiqueta y la bajada del hero. */
   forStores = false,
-  /** Dentro de la intranet: sin alto de pantalla completa (la barra inferior y el título ya son de la cuenta). */
-  embedded = false,
   onOpenAuction,
   onTrackingChanged,
   filtersPanel,
@@ -156,7 +154,7 @@ export default function AuctionsListMobile({
   const mineTab = tab === 'MIS';
 
   return (
-    <main className={`am-page am-list${embedded ? ' is-embedded' : ''}`}>
+    <main className="am-page am-list">
       <SectionHero
         gradient={['#0B3B91', '#0066ff', '#2E9BFF']}
         eyebrow={{ icon: forStores ? <Telescope /> : <Search />, label: mineTab ? 'SEGUIMIENTO' : forStores ? 'ENCARGOS' : 'ENCARGAR' }}

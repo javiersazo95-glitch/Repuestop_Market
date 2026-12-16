@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Check, Clock, CreditCard, Gift, Loader2 } from 'lucide-react';
-import { ROUTES } from '../routes/paths';
+import { AlertCircle, CalendarDays, CheckCircle2, Clock, CreditCard, EyeOff, FileText, Gift, Info, Loader2 } from 'lucide-react';
 import { fechaLarga, montoCLP, textoRestante, tiempoRestante } from '../utils/activacionTienda';
-import PlanFranja, { PlanEstado } from './PlanFranja';
+import { PlanDatos, PlanIncluye, PlanMarco } from './MiPlanPartes';
+import { Aviso, Estado } from './vista';
 import { getPlanesPublicosApi } from '../services/api';
 import { beneficiosDelPlan } from '../utils/planBeneficios';
 
@@ -40,98 +39,83 @@ export default function MiPlanSinMensualidad({
       : '';
   const valor = oculta ? 'Terminó' : restante || (enPlazo ? 'Inscribe tu tarjeta' : 'En curso');
 
+  const consejo = oculta ? { texto: 'Inscribe tu tarjeta y tu tienda vuelve a verse.', tono: 'ambar' }
+    : enPlazo ? { texto: 'Inscribe tu tarjeta antes de la fecha límite y tu tienda se sigue viendo.', tono: 'ambar' }
+      : datos.inscripcionAbierta ? { texto: 'Ya puedes dejar tu tarjeta inscrita para cuando termine tu año sin mensualidad.' }
+        : { texto: 'Estás en tu año sin mensualidad. Por ahora no tienes que hacer nada.' };
+
   return (
-    <main className="at-pagina">
-      <section className="at-plan">
-        <header className="at-rev-cabecera at-plan-cabecera">
-          {tienda && <p className="at-rev-tienda">{tienda}</p>}
-          <div className="at-plan-titulo">
-            <h1>{titulo}</h1>
-            <PlanEstado tono={oculta ? 'mal' : enPlazo ? 'aviso' : 'bien'}>{oculta ? 'Oculta' : enPlazo ? 'Visible' : 'Activo'}</PlanEstado>
+    <PlanMarco consejo={consejo}>
+      {aviso && <div role="status"><Aviso tono="azul" icono={Info}>{aviso}</Aviso></div>}
+
+      <section className="vp-caja vd-plan-caja">
+        <header>
+          <div>
+            {tienda && <small>{tienda}</small>}
+            <h3>{titulo}<Estado tono={oculta ? 'rojo' : enPlazo ? 'ambar' : 'verde'} icono={oculta ? EyeOff : CheckCircle2}>{oculta ? 'Oculta' : enPlazo ? 'Visible' : 'Activo'}</Estado></h3>
+            {estado && <p role="status">{estado}</p>}
           </div>
-          <p className="at-plan-precio">
-            {terminado && `Plan ${plan.nombre} · `}{mensualidad} al mes {desde}
+          <p className="vd-precio">
+            {terminado && <span>Plan {plan.nombre}</span>}
+            <strong>{mensualidad}</strong> al mes {desde}
           </p>
-          {estado && <p role="status">{estado}</p>}
-          {!terminado && (
-            <p className="at-gracias">
-              <Gift size={18} aria-hidden="true" />
-              Por ser una de las primeras tiendas en confiar en RepuesTop, tienes un año sin mensualidad.
-            </p>
-          )}
-          {incluye.length > 0 && (
-            <ul className="at-plan-incluye" aria-label="Lo que incluye tu plan">
-              {incluye.map(({ texto, pronto }) => (
-                <li key={texto} className={pronto ? 'pronto' : undefined}>
-                  {pronto ? <Clock size={15} aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
-                  {texto}{pronto && ' · Pronto'}
-                </li>
-              ))}
-            </ul>
-          )}
         </header>
+        {!terminado && <Aviso tono="verde" icono={Gift}>Por ser una de las primeras tiendas en confiar en RepuesTop, tienes un año sin mensualidad.</Aviso>}
+        <PlanIncluye incluye={incluye} etiqueta="Lo que incluye tu plan" />
+      </section>
 
-        {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
+      <PlanDatos
+        datos={[
+          { icono: Clock, etiqueta: enPlazo ? 'Para inscribir tu tarjeta' : 'Sin mensualidad', valor, esContador: true },
+          {
+            icono: CalendarDays,
+            etiqueta: 'Primera mensualidad',
+            valor: mensualidad,
+            detalle: `${terminado ? 'Al inscribir tu tarjeta' : `El ${fechaLarga(datos.finGratis)}`}, con cobro automático. Sin implementación.`,
+          },
+          {
+            icono: CreditCard,
+            etiqueta: 'Tarjeta',
+            valor: 'Sin tarjeta',
+            detalle: datos.inscripcionAbierta ? 'Inscríbela más abajo.' : 'Todavía no la necesitas.',
+          },
+        ]}
+      />
 
-        <PlanFranja
-          datos={[
-            { etiqueta: enPlazo ? 'Para inscribir tu tarjeta' : 'Sin mensualidad', valor, esContador: true },
-            {
-              etiqueta: 'Primera mensualidad',
-              valor: mensualidad,
-              detalle: `${terminado ? 'Al inscribir tu tarjeta' : `El ${fechaLarga(datos.finGratis)}`}, con cobro automático. Sin implementación.`,
-            },
-            {
-              etiqueta: 'Tarjeta',
-              valor: 'Sin tarjeta',
-              detalle: datos.inscripcionAbierta ? 'Inscríbela más abajo.' : 'Todavía no la necesitas.',
-            },
-          ]}
-        />
-
-        {datos.inscripcionAbierta && (
-          <div className="at-plan-caja at-plan-contrato">
-            {!datos.contratoActualFirmado && (
-              <button type="button" className="at-enlace" onClick={onContrato} disabled={abriendoContrato}>
-                {abriendoContrato ? 'Abriendo…' : 'Leer el contrato actualizado'}
+      {datos.inscripcionAbierta && (
+        <section className="vp-caja vd-inscribir">
+          <h3>Inscribe tu tarjeta</h3>
+          <p>
+            Al inscribirla autorizas el cobro automático de {mensualidad} al mes, {desde}. Se inscribe en la
+            página segura de Flow; RepuesTop no ve ni guarda los datos de tu tarjeta.
+          </p>
+          {!datos.contratoActualFirmado && (
+            <>
+              <button type="button" className="vp-enlace" onClick={onContrato} disabled={abriendoContrato}>
+                <FileText size={17} aria-hidden="true" /> {abriendoContrato ? 'Abriendo…' : 'Leer el contrato actualizado'}
               </button>
-            )}
-            <p>
-              Al inscribirla autorizas el cobro automático de {mensualidad} al mes, {desde}. Se inscribe en la
-              página segura de Flow; RepuesTop no ve ni guarda los datos de tu tarjeta.
-            </p>
-            {!datos.contratoActualFirmado && (
-              <label className="at-acepto">
+              <label className="vd-acepto">
                 <input type="checkbox" checked={acepta} onChange={(e) => onAcepta(e.target.checked)} disabled={ocupado} />
                 <span>Acepto el contrato actualizado, que incluye la mensualidad de {mensualidad} {desde} y su cobro automático.</span>
               </label>
-            )}
+            </>
+          )}
+          {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
+          <div className="vd-pago">
+            <p>
+              <span>Mensualidad {desde}</span>
+              <strong>{mensualidad}</strong>
+              <small>IVA incluido.</small>
+            </p>
+            <button type="button" className="vp-boton is-verde" onClick={onInscribir}
+              disabled={ocupado || (!datos.contratoActualFirmado && !acepta)}>
+              {ocupado ? <Loader2 size={18} className="spin-icon" aria-hidden="true" /> : <CreditCard size={18} aria-hidden="true" />}
+              {rotuloBoton}
+            </button>
           </div>
-        )}
-
-        {datos.inscripcionAbierta && (
-          <>
-            {error && <p className="at-aviso at-aviso-error at-plan-aviso" role="alert">{error}</p>}
-            <div className="at-plan-caja at-plan-pagar">
-              <p>
-                Mensualidad {desde}
-                <strong>{mensualidad}</strong>
-                <small>IVA incluido.</small>
-              </p>
-              <button type="button" className="at-boton at-boton-principal" onClick={onInscribir}
-                disabled={ocupado || (!datos.contratoActualFirmado && !acepta)}>
-                {ocupado ? <Loader2 size={18} className="spin" /> : <CreditCard size={18} />}
-                {rotuloBoton}
-              </button>
-            </div>
-          </>
-        )}
-
-        <div className="at-plan-pie">
-          <Link className="at-plan-perfil" to={ROUTES.profile}>Ir a mi perfil</Link>
-        </div>
-      </section>
-    </main>
+        </section>
+      )}
+    </PlanMarco>
   );
 }
 

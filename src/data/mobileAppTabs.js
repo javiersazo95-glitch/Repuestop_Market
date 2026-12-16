@@ -19,14 +19,12 @@ export const MOBILE_APP_TABS = {
   seller: [
     { key: 'inicio', label: 'Inicio', icon: Home, tab: 'resumen' },
     { key: 'pedidos', label: 'Pedidos', icon: ShoppingBag, tab: 'pedidos' },
-    { key: 'inventario', label: 'Inventario', icon: Box, tab: 'productos' },
-    { key: 'buscan', label: 'Encargos', icon: Telescope, tab: 'buscan', virtual: true },
+    { key: 'inventario', label: 'Repuestos', icon: Box, tab: 'productos' },
+    { key: 'buscan', label: 'Encargos', icon: Telescope, tab: 'buscan' },
   ],
   workshop: [
     { key: 'inicio', label: 'Inicio', icon: Gauge, tab: 'resumen' },
-    // `fallas_taller` no está en el menú lateral (ahí va «Fallas automotrices» como enlace al mural): `virtual` evita que
-    // el panel la descarte al armar la barra, que es lo que la hacía desaparecer en la intranet del taller.
-    { key: 'fallas', label: 'Fallas', icon: EngineIcon, tab: 'fallas_taller', virtual: true },
+    { key: 'fallas', label: 'Diagnósticos', icon: EngineIcon, tab: 'fallas_taller' },
     { key: 'repuestos', label: 'Repuestos', icon: Cog, tab: 'repuestos', virtual: true },
     { key: 'busco', label: 'Encargar', icon: Search, tab: 'subastas' },
   ],

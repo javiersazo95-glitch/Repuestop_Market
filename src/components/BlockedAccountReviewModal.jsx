@@ -121,7 +121,7 @@ export default function BlockedAccountReviewModal({
             <h4 style={{ fontSize: '17px', fontWeight: 800, color: '#0f172a', margin: '0 0 8px' }}>
               ¡Solicitud Enviada con Éxito!
             </h4>
-            <p style={{ fontSize: '13.5px', color: '#64748b', lineHeight: 1.5, margin: '0 0 20px' }}>
+            <p style={{ fontSize: '14px', color: '#64748b', lineHeight: 1.5, margin: '0 0 20px' }}>
               Tu solicitud ha sido registrada y está siendo revisada por el equipo de moderación de RepuesTop. Te contactaremos a la brevedad.
             </p>
             <button
@@ -162,7 +162,7 @@ export default function BlockedAccountReviewModal({
                   padding: '10px 12px',
                   borderRadius: '8px',
                   border: '1px solid #cbd5e1',
-                  fontSize: '13.5px',
+                  fontSize: '14px',
                   fontFamily: 'inherit',
                   resize: 'vertical',
                 }}
@@ -186,7 +186,7 @@ export default function BlockedAccountReviewModal({
                   padding: '10px 12px',
                   borderRadius: '8px',
                   border: '1px solid #cbd5e1',
-                  fontSize: '13.5px',
+                  fontSize: '14px',
                 }}
               />
             </div>

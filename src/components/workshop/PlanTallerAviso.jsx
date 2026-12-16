@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Store } from 'lucide-react';
 import { getPlanTallerApi } from '../../services/workshopApi';
-import '../../styles/activar-tienda.css';
+import { Aviso } from '../vista';
 
 /** Aviso del taller mientras no se ve: plan elegido en revisión, aprobado sin activar o mensualidad impaga. */
 export default function PlanTallerAviso({ onOpenPlan }) {
@@ -25,16 +25,13 @@ export default function PlanTallerAviso({ onOpenPlan }) {
     : datos.aprobado ? `Ya aprobamos tus documentos. Activa tu plan${plan ? ` ${plan.nombre}` : ''} para recibir citas.`
       : 'Lo activas cuando aprobemos tus documentos. Hoy no pagas nada.';
 
+  // Va también sobre «Mi taller», que no es un `.vp`: aquí se trae el suyo.
   return (
-    <div className="at-banner" role="status">
-      <Store size={22} aria-hidden="true" />
-      <div>
-        <strong>{titulo}</strong>
-        <p>{texto}</p>
-      </div>
-      <button type="button" className="at-boton at-boton-principal" onClick={onOpenPlan}>
-        {impaga ? 'Ponerme al día' : datos.aprobado ? 'Activar mi plan' : 'Ver mi plan'}
-      </button>
+    <div className="vp" role="status">
+      <Aviso tono={impaga ? 'ambar' : 'azul'} icono={Store} titulo={titulo}
+        accion={<button type="button" className="vp-boton" onClick={onOpenPlan}>{impaga ? 'Ponerme al día' : datos.aprobado ? 'Activar mi plan' : 'Ver mi plan'}</button>}>
+        {texto}
+      </Aviso>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { MessageSquare, Trash2 } from 'lucide-react';
+import { nombreVista } from '../data/guiasPerfil';
 import '../styles/profile-sidebar.css';
 
 const ETIQUETAS = { seller: 'Menú de proveedor', workshop: 'Menú de taller', buyer: 'Menú de comprador' };
@@ -72,7 +73,7 @@ export default function ProfileSidebar({ perfil, grupos, activa, conteos = {}, p
           </div>
         ))}
         <div className="ps-grupo ps-final">
-          {onFeedback && acceso({ id: 'feedback', label: 'Dejar feedback', icon: MessageSquare }, onFeedback)}
+          {onFeedback && acceso({ id: 'feedback', label: nombreVista(perfil, 'feedback'), icon: MessageSquare }, onFeedback)}
           <button type="button" className="ps-item ps-cerrar-cuenta" onClick={onCerrarCuenta}>
             <i><Trash2 size={19} aria-hidden="true" /></i><span>Cerrar cuenta</span>
           </button>

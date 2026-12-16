@@ -135,7 +135,7 @@
   .mobile-app-notice__logo { width: 28px; height: 28px; flex-basis: 28px; border-radius: 7px; }
   .mobile-app-notice__text { display: block; flex: 1 1 auto; overflow: hidden; line-height: 1.2; }
   .mobile-app-notice__text strong { display: none; }
-  .mobile-app-notice__text span { display: block; overflow: hidden; font-size: 12.5px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; }
+  .mobile-app-notice__text span { display: block; overflow: hidden; font-size: 13px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; }
   .mobile-app-notice__link { min-height: 36px; display: inline-flex; align-items: center; font-size: 12px; }
   .mobile-app-notice__close { flex: 0 0 44px; width: 44px; height: 44px; min-width: 44px; }
 
@@ -158,7 +158,7 @@
   }
   body.has-mobile-cta .cookie-consent { bottom: var(--pub-cta-h); padding-bottom: 12px; border-radius: 16px 16px 0 0; }
   .cookie-consent-copy > svg { display: none; }
-  .cookie-consent h2 { margin-bottom: 3px; font-size: 13.5px; line-height: 1.3; }
+  .cookie-consent h2 { margin-bottom: 3px; font-size: 14px; line-height: 1.3; }
   .cookie-consent p { font-size: 12px; line-height: 1.45; }
   .cookie-consent-copy p {
     display: -webkit-box;
@@ -231,7 +231,7 @@
   .quote-request-form textarea { min-height: 88px; }
   .quote-request-counter { font-size: 11px; }
   .quote-request-form > .btn-submit-ticket { min-height: 48px; font-size: 14px; }
-  .quote-request-login-hint { font-size: 11.5px; }
+  .quote-request-login-hint { font-size: 12px; }
 
   /* Envio de la compra: su hoja inferior gana safe-area. */
   .purchase-shipping-modal { padding-bottom: var(--pub-safe-bottom); }
@@ -296,7 +296,7 @@
     align-items: center;
     gap: 5px;
     border-radius: 999px;
-    font-size: 12.5px;
+    font-size: 13px;
   }
 
   /* -------------------------------------------------------------------------
@@ -313,12 +313,12 @@
 /* Telefonos angostos. */
 @media (max-width: 359px) {
   .market-seller-card { padding-left: 6px !important; padding-right: 6px !important; }
-  .market-seller-card .market-seller-heading h3 { font-size: 12.5px; }
+  .market-seller-card .market-seller-heading h3 { font-size: 13px; }
   .light-market-header .header-brand-row { grid-template-columns: 34px 40px minmax(0, 1fr) 40px; padding: 6px; }
   .light-market-header .brand-logo-official { width: 34px; max-width: 34px; }
   .light-market-header .mobile-nav-toggle,
   .light-market-header .mobile-header-actions > button[aria-label^="Abrir carrito"] { width: 40px; }
-  .market-product-content h3 { font-size: 12.5px; }
+  .market-product-content h3 { font-size: 13px; }
 }
 
 /* ===========================================================================
@@ -348,7 +348,7 @@
   }
   .mobile-sticky-bar.is-hidden { transform: translateY(110%); }
   .mobile-sticky-bar__info { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; line-height: 1.15; }
-  .mobile-sticky-bar__info small { color: #64748b; font-size: 11.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-sticky-bar__info small { color: #64748b; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* El precio nunca se corta: en 320px con tres botones quedaba en "$55. ...". */
   .mobile-sticky-bar__info strong { color: #0f172a; font-size: clamp(15px, 4.8vw, 19px); font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .mobile-sticky-bar__info span { color: #64748b; font-size: 11px; }
@@ -401,7 +401,7 @@
      ------------------------------------------------------------------------- */
   .cart-line-qty button { width: 40px; height: 40px; }
   .cart-line-qty span { min-width: 40px; font-size: 14px; }
-  .cart-line-remove { min-height: 40px; padding: 0 4px; font-size: 12.5px; }
+  .cart-line-remove { min-height: 40px; padding: 0 4px; font-size: 13px; }
   .checkout-summary-cta { min-height: 52px; font-size: 15px; }
   .checkout-summary-back { min-height: 44px; }
   .buyer-address-actions button { width: 40px; height: 40px; }
@@ -430,7 +430,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     margin-top: 6px;
-    font-size: 13.5px;
+    font-size: 14px;
     line-height: 1.45;
   }
   .light-search-intro { gap: 12px; }
@@ -439,7 +439,7 @@
   .light-search-tabs[role="tablist"] button { flex-direction: column; flex-wrap: nowrap; gap: 3px; min-width: 0; min-height: 76px; justify-content: flex-start; padding: 12px 6px 8px; font-size: 13px; font-weight: 700; line-height: 1.2; white-space: normal; text-align: center; }
   .light-search-tabs button > span:not(.plate-reco) { min-width: 0; overflow-wrap: anywhere; }
   .light-search-tabs button svg { flex: none; width: 20px; height: 20px; }
-  .light-search-tabs .plate-reco { margin: 0; padding: 1px 7px; font-size: 10px; }
+  .light-search-tabs .plate-reco { margin: 0; padding: 1px 7px; font-size: 11px; }
   .light-search-tabs button.active::after { left: 10px; right: 10px; }
   .light-search-form { padding: 16px 14px 14px; }
   .light-primary-search { margin: 10px 0 4px; }
@@ -560,12 +560,10 @@
   .market-seller-metrics p small,
   .market-seller-specialist-brands small,
   .market-seller-shipping > span { font-size: 11px; }
-  .market-seller-label-long { display: none; }
-  .market-seller-label-short { display: inline; }
   .market-seller-specialist-brands > div { min-height: 18px; gap: 3px; }
   .market-seller-specialist-brands .vehicle-brand-icon { width: 18px; height: 18px; font-size: 7px; }
   .market-seller-specialist-brands .vehicle-brand-more { font-size: 7px; }
-  .market-seller-all-brands { gap: 3px; font-size: 11.5px; }
+  .market-seller-all-brands { gap: 3px; font-size: 12px; }
   /* Sin el ícono "Multimarca" cabe en media columna a 360px sin recortar "Repuestos". */
   .market-seller-all-brands svg { display: none; }
   .market-seller-card .is-third-brand,
@@ -583,7 +581,7 @@
   @media (max-width: 350px) {
     .market-seller-metrics { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
   }
-  .market-seller-profile { min-height: 40px; border-radius: 8px; font-size: 12.5px; }
+  .market-seller-profile { min-height: 40px; border-radius: 8px; font-size: 13px; }
   .tst-helpful { min-height: 40px; padding: 0 12px; }
 
   /* -------------------------------------------------------------------------
@@ -603,11 +601,11 @@
     border-radius: 999px;
     color: #0754c9;
     background: #fff;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 800;
   }
   .catalog-showcase-carousel-header h2 { font-size: 19px; }
-  .catalog-showcase-carousel-header p { font-size: 12.5px; }
+  .catalog-showcase-carousel-header p { font-size: 13px; }
   .btn-quick-patente-submit { min-height: 40px; }
 
   /* -------------------------------------------------------------------------
@@ -709,7 +707,7 @@
   .help-sidebar button { min-height: 44px; }
   .support-ticket-form small,
   .support-detail-field small,
-  .help-contact-aside small { font-size: 11.5px; }
+  .help-contact-aside small { font-size: 12px; }
   .help-cookie-settings { min-height: 44px; }
 
   /* -------------------------------------------------------------------------
@@ -750,7 +748,7 @@
     gap: 10px;
     border-radius: 8px;
     color: #1e293b;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 650;
     line-height: 1.3;
     text-decoration: none;
@@ -778,7 +776,7 @@
      ------------------------------------------------------------------------- */
   :root .rt-section { padding: 28px 0; }
   :root .rt-section-head { margin-bottom: 16px; }
-  :root .rt-about-header__actions button { min-height: 44px; font-size: .8rem; }
+  :root .rt-about-header__actions button { min-height: 44px; font-size: var(--l-mini); }
   :root .rt-metrics__grid { grid-template-columns: 1fr 1fr; }
   :root .rt-metric { border-bottom: 0; border-right: 0; }
   /* Comunidades: de 620px fijos a alto natural. La foto se conserva: baja al flujo,
@@ -800,7 +798,7 @@
   :root .rt-benefit-grid > article { padding: 14px 12px; }
   :root .rt-benefit-grid > article > span:first-child { width: 36px; height: 36px; }
   :root .rt-benefit-grid h3 { font-size: 14px; line-height: 1.25; }
-  :root .rt-benefit-grid p { font-size: 12.5px; line-height: 1.4; }
+  :root .rt-benefit-grid p { font-size: 13px; line-height: 1.4; }
   /* Visuales: se conservan, con alto acotado para que no dominen la pantalla. */
   :root .rt-apps__visual { padding: 0; }
   :root .rt-mural__visual img,
@@ -827,7 +825,7 @@
      que se cobra despues, y con 3 lineas quedaba cortado en "tarifa de servicio RepuesTop...". */
   :root .repuestop-about-page .founder-reg-lead {
     margin-bottom: 14px;
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.5;
   }
   /* Linea de tiempo: fila de 4 pasos; el detalle de cada fase se ve en el formulario. */
@@ -855,7 +853,7 @@
   :root .rt-apps__note small,
   :root .rt-store-badge small { font-size: 11px; }
   .help-header-brand { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; }
-  .help-sidebar small { font-size: 11.5px; }
+  .help-sidebar small { font-size: 12px; }
   :root .founder-reg-brand { min-height: 44px; }
 }
 
@@ -1115,7 +1113,7 @@
     margin-top: 4px;
     border-top: 0;
     color: #dc2626;
-    font-size: 14.5px;
+    font-size: 15px;
   }
 
   /* Legales */
@@ -1135,7 +1133,7 @@
     color: #64748b;
     background: transparent;
     font: inherit;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
   }
@@ -1226,7 +1224,7 @@
   .light-market-header .header-category-mega-menu .header-subcategory-panel { display: none; }
   .light-market-header .header-category-mega-menu.mobile-category-detail .header-category-list { display: none; }
   .light-market-header .header-category-mega-menu.mobile-category-detail .header-subcategory-panel { display: block; padding: 2px 2px 6px; }
-  .light-market-header .header-category-mega-menu .mobile-category-back { min-height: 44px; padding: 0 4px; font-size: 13.5px; }
+  .light-market-header .header-category-mega-menu .mobile-category-back { min-height: 44px; padding: 0 4px; font-size: 14px; }
   .light-market-header .header-category-mega-menu .header-subcategory-panel-title {
     position: static;
     margin: 2px 4px 10px;
@@ -1245,7 +1243,7 @@
     border-radius: 999px;
     color: #0754c9;
     background: #eaf2ff;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 800;
   }
   .light-market-header .header-category-mega-menu .header-subcategory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -1342,7 +1340,7 @@
     color: #fff;
     background: linear-gradient(135deg, #1667e8, #0b4fc4);
     box-shadow: 0 6px 14px rgba(11, 79, 196, .28);
-    font-size: 13.5px;
+    font-size: 14px;
   }
   /* Accesos rapidos: tarjetas blancas translucidas. */
   .mobile-drawer-quick { margin-top: 16px; }
@@ -1385,7 +1383,7 @@
   /* Resultados: titulo y orden en una fila. */
   :root .ads-wall-page .ads-main-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
   :root .ads-wall-page .ads-main-head-text { min-width: 0; }
-  :root .ads-wall-page .ads-main-head-text h2 { font-size: 16.5px; line-height: 1.25; }
+  :root .ads-wall-page .ads-main-head-text h2 { font-size: 17px; line-height: 1.25; }
   :root .ads-wall-page .ads-main-head-text p { display: none; }
   :root .ads-wall-page .ads-sort-field { flex: 0 0 auto; width: auto; min-height: 38px; padding: 0 10px; gap: 6px; border-radius: 999px; }
   :root .ads-wall-page .ads-sort-field > span { display: none; }
@@ -1414,7 +1412,7 @@
   /* Titulo y "Ordenar por" siempre en la misma fila. */
   :root .ads-wall-page .ads-main-head { flex-wrap: nowrap; }
   :root .ads-wall-page .ads-main-head-text { flex: 1 1 auto; }
-  :root .ads-wall-page .ads-main-head-text h2 { font-size: 15.5px; }
+  :root .ads-wall-page .ads-main-head-text h2 { font-size: 16px; }
   :root .ads-wall-page .ads-sort-field select { max-width: 118px; text-overflow: ellipsis; }
 }
 
@@ -1497,7 +1495,7 @@
     padding: 10px 16px;
     gap: 12px;
     border-radius: 12px;
-    font-size: 14.5px;
+    font-size: 15px;
     line-height: 1.25;
     box-shadow: 0 10px 22px -10px rgba(0, 102, 255, .6);
   }
@@ -1515,7 +1513,7 @@
     justify-content: center;
     gap: 7px;
     border-radius: 10px;
-    font-size: 12.5px;
+    font-size: 13px;
     line-height: 1.2;
     text-align: left;
   }

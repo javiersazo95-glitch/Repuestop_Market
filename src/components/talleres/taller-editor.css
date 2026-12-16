@@ -25,7 +25,6 @@
 /* Pestañas de Mi taller */
 
 /* Citas dentro de la pagina, sin la caja flotante */
-.agenda-modal-card.is-inline { max-width: none; max-height: none; width: 100%; margin-top: 14px; overflow: visible; animation: none; box-shadow: none; border: 1px solid var(--ads-border, #D9E0E7); }
 
 /* Servicios */
 .taller-editor__ok { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #ecfdf5; color: #059669; font-size: 13px; font-weight: 600; }

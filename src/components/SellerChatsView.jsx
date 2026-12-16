@@ -1,24 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, ChevronUp, CircleUser, Clock, Info, Loader2, Lock,
-  MessageCircle, MessageSquareDashed, MessagesSquare, Package, Receipt, Shield, ShieldCheck, ShoppingBag, ShoppingCart,
-  Store, User, Users, X,
+  AlertTriangle, ArrowRight, CheckCircle2, Loader2, Lock, MailOpen, MessageCircle, MessageSquare, MessagesSquare, Package, PenLine,
+  Shield, ShieldCheck, ShoppingCart, Users,
 } from 'lucide-react';
 import { getBuyerOrdersApi, getMySellerChatsApi, getSellerOrdersApi, resolveMediaUrl, startSellerChatApi } from '../services/api';
 import { orderAllowsChat } from '../data/orderStatusFlow';
 import { mediatorWindowForOrder } from '../data/mediationStatus';
 import { orderDisplayCode } from '../data/orderIdentity';
+import { consejoChats } from '../utils/consejosPerfil';
 import MediationCaseView from './MediationCaseView';
+import { FotoVista, Aviso, BarraBuscar, Cargando, Contadores, ErrorVista, Estado, Ficha, HojaVista, Palabra, SinResultados, Vacio, VistaPerfil, usePerfil } from './vista';
+import { SinLeer, fechaCorta, fechaHora } from './conversacion/Conversacion';
 
 /**
- * Bandeja "Chats con vendedor" (comprador) / "Chats con compradores" (tienda), clon de
- * `mobile/components/support/DisputesCenter.tsx`: hero, "¿Cómo funciona?", el botón
- * "Elegir una compra…" que abre una hoja con una fila por producto/tienda, filtros y la lista
- * de chats. Elegir una fila crea el chat con `POST chat-vendedor` ANTES de abrirlo (el GET
- * responde 404 si la conversación no existe). Los estilos (`mchat-*`) viven en
- * `src/styles/mediation-chat.css`.
+ * «Chats con tiendas» (comprador) y «Chats con clientes» (tienda): conversaciones de una compra ya pagada. Elegir una
+ * compra crea el chat con `POST chat-vendedor` ANTES de abrirlo (el GET responde 404 si la conversación no existe). La
+ * conversación con su mediador es `MediationCaseView`.
  */
 
 const RECEIVED_ORDER_STATES = new Set(['ENTREGADO', 'RECIBIDO', 'RECEIVED', 'FINALIZADO', 'FINISHED', 'EN_MEDIACION', 'MEDIATION']);
@@ -27,223 +25,79 @@ function pedidoYaRecibido(estadoPedido) {
   return RECEIVED_ORDER_STATES.has(String(estadoPedido || '').trim().toUpperCase());
 }
 
-const dateTimeFormatter = new Intl.DateTimeFormat('es-CL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-const dateFormatter = new Intl.DateTimeFormat('es-CL', { day: '2-digit', month: 'short' });
-
-function formatDateTime(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : dateTimeFormatter.format(date);
-}
-
-function formatDate(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : dateFormatter.format(date);
-}
-
 function toList(res) {
   if (Array.isArray(res)) return res;
   if (Array.isArray(res?.content)) return res.content;
   return [];
 }
 
-// Tokens de la app (`theme/colors.ts`) para los badges, inline porque dependen del estado.
-const TONES = {
-  warning: { color: '#9A5A00', background: '#FFF7E6' },
-  primary: { color: '#0066ff', background: '#EAF2FF' },
-  success: { color: '#0E7038', background: '#EAFBF1' },
-  mediation: { color: '#5B3AD6', background: '#F3F0FF' },
-  error: { color: '#B42318', background: '#FFF0F0' },
-  muted: { color: '#5A6B7A', background: '#F3F5F7' },
+const MEDIACION = {
+  EN_MEDIACION: { texto: 'En mediación', tono: 'morado', icono: Users },
+  RESUELTA: { texto: 'Reclamo resuelto', tono: 'verde', icono: CheckCircle2 },
+  CERRADA: { texto: 'Reclamo cerrado', tono: 'gris', icono: Lock },
 };
 
-const MEDIATION_BADGE = {
-  EN_MEDIACION: { label: 'En mediación', tone: TONES.mediation, Icon: Users },
-  RESUELTA: { label: 'Resuelta', tone: TONES.success, Icon: CheckCircle2 },
-  CERRADA: { label: 'Cerrada', tone: TONES.muted, Icon: Lock },
+const PEDIDO = {
+  PENDIENTE: 'Pendiente', PAGADO: 'Pendiente', EN_PREPARACION: 'En preparación', ENVIADO: 'Enviado', ENTREGADO: 'Recibido', RECIBIDO: 'Recibido',
+  FINALIZADO: 'Finalizado', EN_MEDIACION: 'En mediación', CANCELADO: 'Cancelado',
 };
 
-// Etiqueta del estado del pedido para el preview del chat (mismo mapa que la app).
-function orderStatusBadge(estadoPedido) {
-  switch (String(estadoPedido || '').trim().toUpperCase()) {
-    case 'PENDIENTE':
-    case 'PAGADO':
-      return { label: 'Pendiente', tone: TONES.warning };
-    case 'EN_PREPARACION':
-      return { label: 'En preparación', tone: TONES.warning };
-    case 'ENVIADO':
-      return { label: 'Enviado', tone: TONES.primary };
-    case 'ENTREGADO':
-    case 'RECIBIDO':
-      return { label: 'Recibido', tone: TONES.success };
-    case 'FINALIZADO':
-      return { label: 'Finalizado', tone: TONES.success };
-    case 'EN_MEDIACION':
-      return { label: 'En mediación', tone: TONES.mediation };
-    case 'CANCELADO':
-      return { label: 'Cancelado', tone: TONES.error };
-    default:
-      return null;
-  }
-}
-
-// Estado de la ventana de mediación para un chat, resumido en un icono + texto de ayuda
-// (los mismos 6 casos de `mediatorInfo` en la app).
-function mediatorInfo(chat) {
-  if (chat.estadoMediacion === 'EN_MEDIACION') {
-    return {
-      Icon: Users,
-      color: TONES.mediation.color,
-      title: 'Caso en revisión por un mediador',
-      body: 'Un mediador de RepuesTop está revisando este caso con la evidencia de ambas partes. Te avisaremos cuando haya una resolución; mientras tanto puedes seguir la conversación desde el chat.',
-    };
-  }
-  if (chat.estadoMediacion === 'RESUELTA') {
-    return {
-      Icon: CheckCircle2,
-      color: TONES.success.color,
-      title: 'Mediación resuelta',
-      body: 'El mediador de RepuesTop cerró este caso con una resolución. Puedes revisar el detalle dentro del chat.',
-    };
-  }
-  if (chat.estadoMediacion === 'CERRADA') {
-    return {
-      Icon: Lock,
-      color: TONES.muted.color,
-      title: 'Mediación cerrada',
-      body: 'Este caso de mediación fue cerrado. El chat queda disponible solo para consulta.',
-    };
-  }
+/** Qué pasa con el mediador en esta conversación, contado a quien la mira. */
+function ayudaMediador(chat, comprador) {
+  if (chat.estadoMediacion === 'EN_MEDIACION') return { tono: 'morado', Icono: Users, titulo: 'Un mediador está revisando el caso', texto: 'Una persona de RepuesTop revisa lo que mandaron ambas partes. Te avisaremos cuando haya una resolución.' };
+  if (chat.estadoMediacion === 'RESUELTA') return { tono: 'verde', Icono: CheckCircle2, titulo: 'La mediación terminó', texto: 'El mediador cerró el caso con una resolución. La encuentras dentro de la conversación.' };
+  if (chat.estadoMediacion === 'CERRADA') return { tono: 'gris', Icono: Lock, titulo: 'La mediación se cerró', texto: 'La conversación queda disponible solo para leerla.' };
   if (chat.mediadorDisponible) {
-    return {
-      Icon: ShieldCheck,
-      color: TONES.success.color,
-      title: 'Puedes pedir un mediador',
-      body: chat.fechaLimiteMediador
-        ? `Tienes hasta el ${formatDate(chat.fechaLimiteMediador)} para solicitar la ayuda de un mediador de RepuesTop desde el chat. Son 10 días corridos contados desde que recibiste el pedido.`
-        : 'Puedes solicitar la ayuda de un mediador de RepuesTop desde el chat. El plazo es de 10 días corridos desde que recibiste el pedido.',
-    };
+    const hasta = chat.fechaLimiteMediador ? ` hasta el ${fechaCorta(chat.fechaLimiteMediador)}` : '';
+    return { tono: 'verde', Icono: ShieldCheck, titulo: `Se puede pedir un mediador${hasta}`, texto: comprador ? 'Si no llegan a un acuerdo con la tienda, pídelo desde la conversación. Tienes 10 días corridos desde que recibiste el pedido.' : 'Si no llegan a un acuerdo, tú o el cliente pueden pedirlo desde la conversación. Son 10 días corridos desde que el cliente recibió el pedido.' };
   }
-  if (!pedidoYaRecibido(chat.estadoPedido)) {
-    return {
-      Icon: Shield,
-      color: TONES.primary.color,
-      title: 'Mediador disponible al recibir el pedido',
-      body: 'La ayuda de un mediador se puede solicitar una vez que recibes el producto. Desde ese momento tienes 10 días corridos para pedirla desde el chat.',
-    };
-  }
-  return {
-    Icon: Lock,
-    color: TONES.muted.color,
-    title: 'Plazo de mediación vencido',
-    body: 'El plazo de 10 días corridos para pedir un mediador ya venció. Puedes seguir conversando con la tienda y marcar el caso como resuelto cuando lleguen a un acuerdo.',
-  };
+  if (!pedidoYaRecibido(chat.estadoPedido)) return { tono: 'azul', Icono: Shield, titulo: 'El mediador se puede pedir después de la entrega', texto: comprador ? 'Cuando recibas el repuesto tendrás 10 días corridos para pedirlo desde la conversación.' : 'Cuando el cliente reciba el repuesto, tú o él tendrán 10 días corridos para pedirlo desde la conversación.' };
+  return { tono: 'gris', Icono: Lock, titulo: 'Ya pasó el plazo para pedir un mediador', texto: comprador ? 'Eran 10 días corridos desde que recibiste el pedido. Puedes seguir conversando con la tienda y marcar el caso como resuelto cuando lleguen a un acuerdo.' : 'Eran 10 días corridos desde que el cliente recibió el pedido. Puedes seguir conversando; cuando lleguen a un acuerdo, el cliente marca el caso como resuelto.' };
 }
 
-function MediatorInfoDialog({ info, onClose }) {
-  if (typeof document === 'undefined') return null;
-  const { Icon } = info;
-  return createPortal(
-    <div className="mchat-centered-backdrop" onClick={onClose}>
-      <div className="mchat-centered" role="dialog" aria-modal="true" aria-label={info.title} onClick={(e) => e.stopPropagation()}>
-        <span className="mchat-centered-icon" style={{ background: `${info.color}1A`, color: info.color }}><Icon size={24} /></span>
-        <h3 className="mchat-h3">{info.title}</h3>
-        <p>{info.body}</p>
-        <button type="button" className="mchat-btn-primary" onClick={onClose}>Entendido</button>
-      </div>
-    </div>,
-    document.body
+function ChatFicha({ chat, isSellerMode, onOpen, onAyuda }) {
+  const caso = MEDIACION[chat.estadoMediacion];
+  // La otra parte es una tienda cuando el usuario es el comprador de ese pedido.
+  const comprador = chat.viewerEsComprador == null ? !isSellerMode : chat.viewerEsComprador;
+  const ayuda = ayudaMediador(chat, comprador);
+  const pedido = PEDIDO[String(chat.estadoPedido || '').trim().toUpperCase()];
+  const abrir = () => onOpen(chat.orderId, chat.proveedorId);
+  return (
+    <Ficha
+      className="vc-ficha" icono={Package} foto={resolveMediaUrl(chat.productoFotoUrl) || undefined} tono={chat.estadoMediacion === 'EN_MEDIACION' ? 'morado' : undefined} onAbrir={abrir}
+      arriba={[chat.productoNombre && chat.codigoPedido && `Pedido ${chat.codigoPedido}`, fechaHora(chat.ultimoMensajeAt)].filter(Boolean).join(' · ')}
+      titulo={chat.contraparteNombre || (comprador ? 'Tienda' : 'Cliente')}
+      datos={[chat.productoNombre ?? `Pedido ${chat.codigoPedido || ''}`, pedido && pedido !== caso?.texto && `El pedido está: ${pedido.toLowerCase()}`]}
+      estado={<>{chat.noLeidos > 0 && <SinLeer cuantos={chat.noLeidos} />}{caso && <Estado tono={caso.tono} icono={caso.icono}>{caso.texto}</Estado>}</>}
+      acciones={(
+        <>
+          <button type="button" className={`vp-boton ${chat.noLeidos > 0 ? '' : 'is-suave'}`} onClick={abrir}>{chat.noLeidos > 0 ? 'Leer' : 'Abrir conversación'} <ArrowRight size={17} aria-hidden="true" /></button>
+          <button type="button" className="vp-enlace" onClick={() => onAyuda(ayuda)}><ayuda.Icono size={17} aria-hidden="true" /> {caso ? 'Sobre la mediación' : '¿Puedo pedir un mediador?'}</button>
+        </>
+      )}
+    >
+      <p className="vc-ultimo"><MessageSquare size={16} aria-hidden="true" /><span>{chat.ultimoMensaje?.trim() || 'Aún no hay mensajes'}</span></p>
+    </Ficha>
   );
 }
 
-function ChatRow({ chat, isSellerMode, onOpen }) {
-  const [infoOpen, setInfoOpen] = useState(false);
-  const badge = chat.estadoMediacion ? MEDIATION_BADGE[chat.estadoMediacion] : null;
-  const orderBadge = orderStatusBadge(chat.estadoPedido);
-  const mediator = mediatorInfo(chat);
-  const photo = resolveMediaUrl(chat.productoFotoUrl);
-  // La contraparte es una tienda cuando el usuario es el comprador de ese pedido.
-  const counterpartIsStore = chat.viewerEsComprador == null ? !isSellerMode : chat.viewerEsComprador;
-  const MediatorIcon = mediator.Icon;
+/** Una compra o venta sobre la que se puede empezar a conversar. */
+function OpcionCompra({ entry, abriendo, onPick }) {
+  const mediador = mediatorWindowForOrder(entry.order);
+  const foto = resolveMediaUrl(entry.photo);
   return (
     <li>
-      <div className="mchat-chat-row" role="button" tabIndex={0} aria-label={`Abrir chat con ${chat.contraparteNombre}`}
-        onClick={() => onOpen(chat.orderId, chat.proveedorId)}
-        onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onOpen(chat.orderId, chat.proveedorId); } }}
-      >
-        <span className="mchat-chat-thumb">
-          {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" /> : <Package size={20} />}
+      <button type="button" className="vc-opcion" disabled={abriendo} aria-busy={abriendo} aria-label={`Escribir a ${entry.counterpartName} por ${entry.productName}`} onClick={() => onPick(entry)}>
+        <span className="vp-ficha-foto"><FotoVista src={foto} icono={Package} /></span>
+        <span>
+          <strong>{entry.productName}</strong>
+          <small>{entry.counterpartName}</small>
+          <small>Pedido {entry.orderCode}{entry.orderDate && ` · ${fechaCorta(entry.orderDate)}`}</small>
+          {mediador.available && <small>Se puede pedir un mediador hasta el {fechaCorta(mediador.limit)}</small>}
         </span>
-        <div className="mchat-chat-copy">
-          <div className="mchat-chat-title">
-            {counterpartIsStore ? <Store size={15} /> : <CircleUser size={15} />}
-            <strong>{chat.contraparteNombre || (counterpartIsStore ? 'Tienda' : 'Comprador')}</strong>
-            {orderBadge && <span className="mchat-status-badge" style={{ color: orderBadge.tone.color, background: orderBadge.tone.background }}>{orderBadge.label}</span>}
-            {chat.noLeidos > 0 && <span className="mchat-unread">{chat.noLeidos}</span>}
-          </div>
-          <span className="mchat-chat-line">{chat.productoNombre ?? `Pedido ${chat.codigoPedido || ''}`}</span>
-          <span className="mchat-chat-line">{chat.ultimoMensaje?.trim() || 'Sin mensajes todavía'}</span>
-          <div className="mchat-chat-meta">
-            {badge ? (
-              <span className="mchat-mediation-badge" style={{ color: badge.tone.color, background: badge.tone.background }}>
-                <badge.Icon size={11} /> {badge.label}
-              </span>
-            ) : <span />}
-            <span className="mchat-chat-date">{formatDateTime(chat.ultimoMensajeAt)}</span>
-          </div>
-        </div>
-        <div className="mchat-chat-right">
-          <button
-            type="button"
-            className="mchat-info-btn"
-            aria-label={`Información del mediador: ${mediator.title}`}
-            onClick={(event) => { event.stopPropagation(); setInfoOpen(true); }}
-            style={{ color: mediator.color }}
-          >
-            <MediatorIcon size={16} />
-          </button>
-          <ChevronRight size={20} />
-        </div>
-      </div>
-      {infoOpen && <MediatorInfoDialog info={mediator} onClose={() => setInfoOpen(false)} />}
+        {abriendo ? <Loader2 size={20} className="spin-icon" aria-hidden="true" /> : <MessageCircle size={20} aria-hidden="true" />}
+      </button>
     </li>
-  );
-}
-
-function PickEntryRow({ entry, isSellerMode, isStarting, onPick }) {
-  const mediator = mediatorWindowForOrder(entry.order);
-  const photo = resolveMediaUrl(entry.photo);
-  return (
-    <button
-      type="button"
-      className="mchat-pick-row"
-      disabled={isStarting}
-      aria-busy={isStarting}
-      aria-label={`Escribir a ${entry.counterpartName} sobre ${entry.productName}`}
-      onClick={() => onPick(entry)}
-    >
-      <span className="mchat-pick-thumb">
-        {photo ? <img src={photo} alt="" referrerPolicy="no-referrer" /> : <Package size={22} />}
-      </span>
-      <span className="mchat-pick-copy">
-        <strong>{entry.productName}</strong>
-        <span className="mchat-pick-inline">
-          {isSellerMode ? <User size={13} /> : <Store size={13} />}
-          <span>{entry.counterpartName}</span>
-        </span>
-        <span className="mchat-pick-inline"><span>Pedido {entry.orderCode} · {formatDate(entry.orderDate)}</span></span>
-        <span className={`mchat-mediator-pill ${mediator.available ? 'is-available' : 'is-locked'}`}>
-          {mediator.available ? <ShieldCheck size={12} /> : <Clock size={12} />}
-          {mediator.available
-            ? `Mediador disponible hasta ${formatDate(mediator.limit)} (10 días corridos)`
-            : mediator.limit
-              ? 'Plazo de mediación vencido (10 días corridos)'
-              : 'Mediador disponible al recibir el pedido'}
-        </span>
-      </span>
-      {isStarting ? <Loader2 size={20} className="spin-icon" /> : <MessageCircle size={20} />}
-    </button>
   );
 }
 
@@ -258,7 +112,9 @@ export default function SellerChatsView({ user, mode = 'buyer', orders: initialO
   const [error, setError] = useState('');
   const [orders, setOrders] = useState(Array.isArray(initialOrders) ? initialOrders : []);
   const [filter, setFilter] = useState('all');
-  const [showHelp, setShowHelp] = useState(false);
+  const [buscar, setBuscar] = useState('');
+  const [ayuda, setAyuda] = useState(null);
+  const perfil = usePerfil();
   const [pickerOpen, setPickerOpen] = useState(false);
   // Fila del picker cuyo chat se está creando (spinner y sin doble clic).
   const [startingKey, setStartingKey] = useState(null);
@@ -360,7 +216,7 @@ export default function SellerChatsView({ user, mode = 'buyer', orders: initialO
         if (bySeller.has(sid)) continue;
         bySeller.set(sid, {
           counterpartName: isSellerMode
-            ? (order.compradorNombre || 'Comprador')
+            ? (order.compradorNombre || 'Cliente')
             : (item.proveedorNombre || subOrderByStore.get(sid)?.nombreTienda || order.proveedorNombre || 'Tienda'),
           productName: item.nombre || item.productName || 'Producto del pedido',
           photo: item.imagenUrl || item.fotoUrl || item.imageUrl || null,
@@ -369,7 +225,7 @@ export default function SellerChatsView({ user, mode = 'buyer', orders: initialO
       if (bySeller.size === 0) {
         // Respaldo para pedidos sin array explícito de items.
         bySeller.set('', {
-          counterpartName: isSellerMode ? (order.compradorNombre || 'Comprador') : (order.proveedorNombre || 'Tienda'),
+          counterpartName: isSellerMode ? (order.compradorNombre || 'Cliente') : (order.proveedorNombre || 'Tienda'),
           productName: `Pedido ${orderDisplayCode(order, isSellerMode ? 'seller' : 'buyer')}`,
           photo: null,
         });
@@ -428,15 +284,74 @@ export default function SellerChatsView({ user, mode = 'buyer', orders: initialO
       .sort((a, b) => new Date(b.ultimoMensajeAt || 0) - new Date(a.ultimoMensajeAt || 0)),
     [chats, wantsBuyer]
   );
-  const filteredChats = useMemo(() => visibleChats.filter((c) => {
-    if (filter === 'chat') return c.estadoMediacion == null;
-    if (filter === 'EN_MEDIACION') return c.estadoMediacion === 'EN_MEDIACION';
-    return true;
-  }), [visibleChats, filter]);
+  const cuentas = {
+    all: visibleChats.length, unread: visibleChats.filter((c) => c.noLeidos > 0).length,
+    EN_MEDIACION: visibleChats.filter((c) => c.estadoMediacion === 'EN_MEDIACION').length, chat: visibleChats.filter((c) => c.estadoMediacion == null).length,
+  };
+  const texto = buscar.trim().toLowerCase();
+  const filteredChats = visibleChats.filter((c) => {
+    if (filter === 'chat' && c.estadoMediacion != null) return false;
+    if (filter === 'unread' && !(c.noLeidos > 0)) return false;
+    if (filter === 'EN_MEDIACION' && c.estadoMediacion !== 'EN_MEDIACION') return false;
+    return !texto || [c.contraparteNombre, c.productoNombre, c.codigoPedido, c.ultimoMensaje].some((valor) => String(valor || '').toLowerCase().includes(texto));
+  });
 
-  if (openCaseId) {
-    return (
-      <section className="profile-panel profile-cases-panel mchat-workspace">
+  const otro = isSellerMode ? 'cliente' : 'tienda';
+  const pickerEmptyText = orders.length === 0
+    ? (isSellerMode ? 'Cuando alguien te compre, podrás escribirle desde aquí.' : 'Cuando compres un repuesto, podrás escribirle a la tienda desde aquí.')
+    : noneEligible
+      ? (isSellerMode ? 'Podrás escribirle al cliente cuando su pago esté aprobado.' : 'Podrás escribirle a la tienda cuando tu pago esté aprobado.')
+      : (isSellerMode ? 'Ya tienes una conversación por cada venta. Búscala en la lista.' : 'Ya tienes una conversación por cada compra. Búscala en la lista.');
+  const elegir = () => { setStartChatError(''); setPickerOpen(true); };
+  const primeraVez = loading && chats.length === 0;
+  const consejo = primeraVez || error ? null : consejoChats({ total: cuentas.all, sinLeer: cuentas.unread, conCaso: cuentas.EN_MEDIACION }, isSellerMode);
+
+  return (
+    <VistaPerfil
+      vista={isSellerMode ? 'chats_compradores' : 'chats_vendedor'} perfil={!isSellerMode && perfil === 'seller' ? 'buyer' : undefined} icono={MessagesSquare}
+      consejo={consejo && { ...consejo, alTocar: () => setFilter(consejo.filtro) }}
+      accion={<button type="button" className="vp-boton" onClick={elegir}><PenLine size={18} aria-hidden="true" /> {isSellerMode ? 'Escribir a un cliente' : 'Escribir a una tienda'}</button>}
+    >
+      {primeraVez ? <Cargando texto="Cargando tus conversaciones…" /> : error && chats.length === 0 ? <ErrorVista onReintentar={load}>{error}</ErrorVista> : cuentas.all === 0 ? (
+        <Vacio icono={MessagesSquare} titulo={isSellerMode ? 'Aún no conversas con clientes' : 'Aún no conversas con tiendas'} accion={pickableEntries.length > 0 && <button type="button" className="vp-boton" onClick={elegir}>{isSellerMode ? 'Elegir una venta' : 'Elegir una compra'}</button>}>
+          {pickableEntries.length > 0 ? (isSellerMode ? 'Elige una venta y escríbele a quien te compró.' : 'Elige una compra y escríbele a la tienda.') : pickerEmptyText}
+        </Vacio>
+      ) : (
+        <>
+          <Contadores
+            activo={filter} onElegir={setFilter} etiqueta="Filtrar conversaciones"
+            items={[
+              { id: 'unread', valor: cuentas.unread, texto: 'Sin leer', icono: MailOpen, tono: 'rojo' },
+              { id: 'EN_MEDIACION', valor: cuentas.EN_MEDIACION, texto: 'En mediación', icono: Users, tono: 'morado' },
+              { id: 'chat', valor: cuentas.chat, texto: 'Sin reclamo', icono: MessageSquare, tono: 'azul' },
+              { id: 'all', valor: cuentas.all, texto: 'Todas', icono: MessagesSquare, tono: 'gris' },
+            ]}
+          />
+          <BarraBuscar valor={buscar} onCambio={setBuscar} placeholder={`Busca por ${otro}, repuesto o pedido`} />
+          {error && <Aviso tono="rojo" icono={AlertTriangle}>{error}</Aviso>}
+          {filteredChats.length === 0 ? <SinResultados que="conversaciones" onLimpiar={() => { setFilter('all'); setBuscar(''); }} /> : (
+            <div className="vp-lista is-doble">
+              {filteredChats.map((chat) => <ChatFicha key={chat.conversationId || `${chat.orderId}-${chat.proveedorId || ''}`} chat={chat} isSellerMode={isSellerMode} onOpen={openCase} onAyuda={setAyuda} />)}
+            </div>
+          )}
+        </>
+      )}
+      <p className="vc-privado"><ShieldCheck size={18} aria-hidden="true" /><span>El soporte, los reclamos y la <Palabra id="mediacion">mediación</Palabra> de RepuesTop solo cubren compras pagadas dentro de RepuesTop.</span></p>
+
+      {pickerOpen && (
+        <HojaVista titulo={isSellerMode ? '¿Por qué venta quieres escribir?' : '¿Por qué compra quieres escribir?'} bajada={isSellerMode ? 'Se abre la conversación con quien te compró.' : 'Se abre la conversación con la tienda que te vendió.'} fijo={Boolean(startingKey)} onCerrar={() => setPickerOpen(false)}>
+          {startChatError && <Aviso tono="rojo" icono={AlertTriangle}>{startChatError}</Aviso>}
+          {pickableEntries.length === 0 ? <Vacio icono={ShoppingCart} titulo="No hay nada que elegir">{pickerEmptyText}</Vacio> : (
+            <ul className="vp-lista">{pickableEntries.map((entry) => <OpcionCompra key={entry.key} entry={entry} abriendo={startingKey === entry.key} onPick={(picked) => void pickEntry(picked)} />)}</ul>
+          )}
+        </HojaVista>
+      )}
+      {ayuda && (
+        <HojaVista titulo="El mediador de RepuesTop" bajada="Una persona de RepuesTop que ayuda cuando no hay acuerdo." onCerrar={() => setAyuda(null)} pie={<button type="button" className="vp-boton" onClick={() => setAyuda(null)}>Entendido</button>}>
+          <Aviso tono={ayuda.tono} icono={ayuda.Icono} titulo={ayuda.titulo}>{ayuda.texto}</Aviso>
+        </HojaVista>
+      )}
+      {openCaseId && (
         <MediationCaseView
           key={`${openCaseId}-${openCaseTienda || ''}`}
           pedidoId={openCaseId}
@@ -448,150 +363,7 @@ export default function SellerChatsView({ user, mode = 'buyer', orders: initialO
           onClose={closeCase}
           onChanged={load}
         />
-      </section>
-    );
-  }
-
-  const pickerEmptyText = isSellerMode
-    ? (orders.length === 0
-      ? 'Todavía no tienes pedidos registrados.'
-      : noneEligible
-        ? 'Podrás escribir al comprador cuando el pago de la venta esté aprobado.'
-        : 'Ya tienes un chat abierto con todos los compradores de tus pedidos. Búscalo en la lista.')
-    : (orders.length === 0
-      ? 'Todavía no tienes compras registradas.'
-      : noneEligible
-        ? 'Podrás escribir a la tienda cuando el pago de tu compra esté aprobado.'
-        : 'Ya tienes un chat abierto con todas las tiendas de tus compras. Búscalo en la lista.');
-
-  return (
-    <section className="profile-panel profile-cases-panel mchat-inbox">
-      <div className="mchat-hero">
-        <span className="mchat-hero-icon"><MessagesSquare size={26} /></span>
-        <div>
-          <h2 className="mchat-h2">{isSellerMode ? 'Chats con compradores' : 'Chats con vendedor'}</h2>
-          <p className="mchat-caption mchat-muted">
-            {isSellerMode
-              ? 'Responde consultas y reclamos de tus compradores sobre cada pedido.'
-              : 'Escríbele a la tienda sobre cualquier compra: dudas, fallas o incompatibilidades.'}
-          </p>
-        </div>
-      </div>
-
-      <button type="button" className="mchat-help-toggle" onClick={() => setShowHelp((v) => !v)} aria-expanded={showHelp}>
-        <Info size={16} />
-        <span>¿Cómo funciona? {showHelp ? 'Ocultar' : 'Ver'}</span>
-        {showHelp ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-      </button>
-      {showHelp && (
-        <div className="mchat-help-box">
-          {isSellerMode
-            ? '1. Toca "Elegir un pedido" y selecciona el producto sobre el que quieres hablar.'
-            : '1. Toca "Elegir una compra" y selecciona el producto sobre el que quieres hablar.'}
-          <br />
-          2. El primer mensaje deja el chat guardado en esta lista para retomarlo cuando quieras.
-          <br />
-          {isSellerMode
-            ? '3. Si no llegan a acuerdo, una vez que el comprador reciba el pedido tiene 10 días corridos '
-            : '3. Si no llegan a acuerdo, una vez que recibas el pedido tienes 10 días corridos '}
-          para pedir un mediador de RepuesTop desde el chat. Pasado ese plazo el chat sigue abierto, pero sin mediador.
-          <br />
-          El soporte, los reclamos y la mediación de RepuesTop solo cubren compras pagadas dentro de RepuesTop.
-        </div>
       )}
-
-      <button
-        type="button"
-        className="mchat-picker-button"
-        onClick={() => { setStartChatError(''); setPickerOpen(true); }}
-        aria-label={isSellerMode ? 'Elegir un pedido para escribirle al comprador' : 'Elegir una compra para escribirle a la tienda'}
-      >
-        {isSellerMode ? <Receipt size={20} /> : <ShoppingBag size={20} />}
-        <strong>{isSellerMode ? 'Elegir un pedido para escribir al comprador' : 'Elegir una compra para escribir a la tienda'}</strong>
-        <span className="mchat-picker-count">{pickableEntries.length}</span>
-        <ChevronRight size={18} />
-      </button>
-
-      <div className="mchat-filter-row" role="tablist" aria-label="Filtrar conversaciones">
-        {[['all', 'Todos'], ['chat', 'Solo chat'], ['EN_MEDIACION', 'En mediación']].map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={filter === value}
-            className={`mchat-filter-chip ${filter === value ? 'is-selected' : ''}`}
-            onClick={() => setFilter(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {filteredChats.length > 0 && <span className="mchat-eyebrow">Tus conversaciones</span>}
-
-      {error && <div className="mchat-inline-error"><AlertTriangle size={16} /><span>{error}</span></div>}
-
-      {loading ? (
-        <div className="mchat-inbox-loading"><Loader2 size={18} className="spin-icon" /><span>Cargando conversaciones...</span></div>
-      ) : filteredChats.length === 0 ? (
-        <div className="mchat-inbox-empty">
-          <MessageSquareDashed size={44} />
-          <strong>{chats.length === 0 ? (isSellerMode ? 'Todavía no tienes chats con compradores' : 'Todavía no tienes chats con vendedores') : 'Sin resultados'}</strong>
-          <p className="mchat-body mchat-muted">
-            {chats.length === 0
-              ? (isSellerMode
-                ? 'Toca "Elegir un pedido" arriba y selecciona el producto sobre el que quieres hablar.'
-                : 'Toca "Elegir una compra" arriba y selecciona el producto sobre el que quieres hablar.')
-              : 'Prueba con otro filtro.'}
-          </p>
-        </div>
-      ) : (
-        <ul className="mchat-chat-list">
-          {filteredChats.map((chat) => (
-            <ChatRow key={chat.conversationId || `${chat.orderId}-${chat.proveedorId || ''}`} chat={chat} isSellerMode={isSellerMode} onOpen={openCase} />
-          ))}
-        </ul>
-      )}
-
-      {pickerOpen && typeof document !== 'undefined' && createPortal(
-        <div className="mchat-sheet-backdrop" onClick={() => !startingKey && setPickerOpen(false)}>
-          <section className="mchat-sheet" role="dialog" aria-modal="true" aria-label={isSellerMode ? 'Elige un pedido' : 'Elige una compra'} onClick={(e) => e.stopPropagation()}>
-            <header className="mchat-sheet-header">
-              <div>
-                <h3 className="mchat-h3">{isSellerMode ? 'Elige un pedido' : 'Elige una compra'}</h3>
-                <span className="mchat-caption mchat-muted">
-                  {isSellerMode
-                    ? 'Selecciona el producto para hablar con el comprador que lo pidió.'
-                    : 'Selecciona el producto para hablar con la tienda que te lo vendió.'}
-                </span>
-              </div>
-              <button type="button" className="mchat-sheet-close" onClick={() => setPickerOpen(false)} aria-label="Cerrar"><X size={18} /></button>
-            </header>
-            {startChatError && (
-              <div className="mchat-inline-error" style={{ margin: '12px 16px 0' }}><AlertTriangle size={16} /><span>{startChatError}</span></div>
-            )}
-            {pickableEntries.length === 0 ? (
-              <div className="mchat-pick-empty">
-                <ShoppingCart size={40} />
-                <span>{pickerEmptyText}</span>
-              </div>
-            ) : (
-              <div className="mchat-sheet-body mchat-pick-list">
-                {pickableEntries.map((entry) => (
-                  <PickEntryRow
-                    key={entry.key}
-                    entry={entry}
-                    isSellerMode={isSellerMode}
-                    isStarting={startingKey === entry.key}
-                    onPick={(picked) => void pickEntry(picked)}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        </div>,
-        document.body
-      )}
-    </section>
+    </VistaPerfil>
   );
 }

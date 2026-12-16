@@ -3,7 +3,8 @@ import { ChevronDown, ChevronUp, ClipboardList, Radio } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { APPOINTMENTS_UPDATED_EVENT, fetchMyAppointments } from '../../services/talleresStorage';
 import { AppointmentResultForm } from '../talleres/AppointmentResult';
-import '../../styles/workshop-active-appointments.css';
+import { servicioDeCita } from '../../utils/textosCita';
+import { Estado, Ficha } from '../vista';
 
 const when = (appointment) => {
   const date = new Date(`${appointment.date}T12:00:00`);
@@ -12,7 +13,7 @@ const when = (appointment) => {
 };
 
 /**
- * Lo que el taller tiene entre manos en su dashboard: la cita en curso (se finaliza ahí mismo) y las terminadas sin
+ * Lo que el taller tiene entre manos en su Resumen: la cita en curso (se finaliza ahí mismo) y las terminadas sin
  * resultado. Se queda a la vista hasta registrar el resultado, para que no se olvide el diagnóstico.
  */
 export default function WorkshopActiveAppointments({ onOpenAppointments }) {
@@ -43,29 +44,30 @@ export default function WorkshopActiveAppointments({ onOpenAppointments }) {
   if (items.length === 0) return null;
 
   return (
-    <div className="wac" aria-live="polite">
+    <div className="vp-lista" aria-live="polite">
       {items.map((item) => {
         const live = Boolean(item.canFinish);
         const open = openId === item.id;
         return (
-          <section key={item.id} className={`wac-card ${live ? 'is-live' : 'is-pending'}`}>
-            <div className="wac-head">
-              <span className="wac-icon">{live ? <Radio size={22} /> : <ClipboardList size={22} />}</span>
-              <div className="wac-copy">
-                <span className="wac-kicker">{live ? 'Cita en curso' : 'Resultado pendiente'}</span>
-                <strong>{item.customerName || 'Cliente'}</strong>
-                <small>{`${when(item)} · ${item.services?.length ? item.services.join(', ') : item.service}`}</small>
-                <p>{live ? 'Cuando termines, finaliza la cita y registra el resultado del diagnóstico.' : 'La cita ya terminó: registra el resultado del diagnóstico para cerrarla.'}</p>
-              </div>
-              <div className="wac-actions">
-                <button type="button" className="wac-cta" aria-expanded={open} onClick={() => setOpenId(open ? null : item.id)}>
-                  {open ? 'Cerrar' : live ? 'Finalizar cita' : 'Registrar resultado'} {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          <Ficha
+            key={item.id}
+            tono={live ? 'verde' : 'ambar'}
+            icono={live ? Radio : ClipboardList}
+            arriba={when(item)}
+            titulo={item.customerName || 'Cliente'}
+            datos={[servicioDeCita(item), live ? 'Cuando termines, finaliza la cita y registra el resultado del diagnóstico.' : 'La cita ya terminó: registra el resultado del diagnóstico para cerrarla.']}
+            estado={<Estado tono={live ? 'verde' : 'ambar'}>{live ? 'Cita en curso' : 'Resultado pendiente'}</Estado>}
+            acciones={(
+              <>
+                <button type="button" className={`vp-boton ${open ? 'is-suave' : ''}`} aria-expanded={open} onClick={() => setOpenId(open ? null : item.id)}>
+                  {open ? 'Cerrar' : live ? 'Finalizar cita' : 'Registrar resultado'} {open ? <ChevronUp size={17} aria-hidden="true" /> : <ChevronDown size={17} aria-hidden="true" />}
                 </button>
-                {onOpenAppointments && <button type="button" className="wac-link" onClick={onOpenAppointments}>Ver en mis citas</button>}
-              </div>
-            </div>
-            {open && <div className="wac-body"><AppointmentResultForm appointment={item} onDone={() => { setOpenId(null); load(); }} /></div>}
-          </section>
+                {onOpenAppointments && <button type="button" className="vp-enlace" onClick={onOpenAppointments}>Ver en mis citas</button>}
+              </>
+            )}
+          >
+            {open && <AppointmentResultForm appointment={item} onDone={() => { setOpenId(null); load(); }} />}
+          </Ficha>
         );
       })}
     </div>

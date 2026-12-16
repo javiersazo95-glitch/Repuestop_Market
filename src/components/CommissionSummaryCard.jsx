@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Tag, Calculator, ChevronDown, ChevronUp, Award, Sparkles, Check } from 'lucide-react';
+import { Award } from 'lucide-react';
+import { Aviso } from './vista';
+import '../styles/vista-perfil.css';
 import { calculateSimplePricingSummary, calculateSuggestedPrice, flowRateLabel, standardRateLabel } from '../utils/pricing';
 import { useRemoteData } from '../remoteConfig/hooks';
 
@@ -25,7 +27,6 @@ export default function CommissionSummaryCard({
   useRemoteData();
   const FLOW_RATE_LABEL = flowRateLabel();
   const STANDARD_RATE_LABEL = standardRateLabel();
-  const [showDetails, setShowDetails] = useState(false);
   const [calculatorMode, setCalculatorMode] = useState('standard');
   const [desiredNetInput, setDesiredNetInput] = useState('');
 
@@ -39,287 +40,61 @@ export default function CommissionSummaryCard({
   const desiredNetNumeric = Math.min(parseInt(String(desiredNetInput).replace(/\D/g, ''), 10) || 0, 99999999);
   const suggestedSalePriceFromNet = desiredNetNumeric > 0 ? Math.min(calculateSuggestedPrice(desiredNetNumeric, isFounder), 99999999) : 0;
 
+  const inversa = calculatorMode === 'inverse';
+  const fila = (nombre, monto, clase) => <div className={clase}><dt>{nombre}</dt><dd>{monto}</dd></div>;
+
   return (
-    <div className="commission-summary-card" style={{
-      backgroundColor: '#f8fafc',
-      border: '1px solid #e2e8f0',
-      borderRadius: '8px',
-      padding: '14px',
-      margin: '12px 0',
-      fontSize: '13px',
-    }}>
+    <div className="vp-caja vp-tarifa">
       {isFounder && (
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '6px',
-          backgroundColor: '#fef3c7',
-          color: '#92400e',
-          padding: '6px 10px',
-          borderRadius: '6px',
-          marginBottom: '10px',
-          fontSize: '12px',
-          fontWeight: 600,
-        }}>
-          <Award size={15} />
-          <span>Marcha blanca Fundador: tarifa de servicio RepuesTop 0% (gratis). Solo pagas Flow ({FLOW_RATE_LABEL} + IVA). Después: {STANDARD_RATE_LABEL} + IVA por venta.</span>
-        </div>
+        <Aviso tono="ambar" icono={Award} titulo="Tienda Fundadora: RepuesTop no te cobra tarifa">
+          Solo pagas Flow ({FLOW_RATE_LABEL} + IVA). Después: {STANDARD_RATE_LABEL} + IVA por venta.
+        </Aviso>
       )}
 
-      {/* Mode Switcher */}
-      <div style={{
-        display: 'flex',
-        backgroundColor: '#e2e8f0',
-        borderRadius: '6px',
-        padding: '2px',
-        marginBottom: '12px',
-      }}>
-        <button
-          type="button"
-          onClick={() => setCalculatorMode('standard')}
-          style={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-            padding: '6px 10px',
-            border: 'none',
-            borderRadius: '4px',
-            backgroundColor: calculatorMode === 'standard' ? '#ffffff' : 'transparent',
-            color: calculatorMode === 'standard' ? '#0066ff' : '#64748b',
-            fontWeight: calculatorMode === 'standard' ? 600 : 500,
-            cursor: 'pointer',
-            fontSize: '12.5px',
-            boxShadow: calculatorMode === 'standard' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
-          }}
-        >
-          <Tag size={13} />
-          <span>Desglose por Precio</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setCalculatorMode('inverse')}
-          style={{
-            flex: 1,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-            padding: '6px 10px',
-            border: 'none',
-            borderRadius: '4px',
-            backgroundColor: calculatorMode === 'inverse' ? '#ffffff' : 'transparent',
-            color: calculatorMode === 'inverse' ? '#0066ff' : '#64748b',
-            fontWeight: calculatorMode === 'inverse' ? 600 : 500,
-            cursor: 'pointer',
-            fontSize: '12.5px',
-            boxShadow: calculatorMode === 'inverse' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
-          }}
-        >
-          <Calculator size={13} />
-          <span>Calculadora Inversa</span>
-        </button>
+      <div className="vp-tarifa-modos" role="group" aria-label="Qué quieres calcular">
+        <button type="button" aria-pressed={!inversa} onClick={() => setCalculatorMode('standard')}>Cuánto recibo</button>
+        <button type="button" aria-pressed={inversa} onClick={() => setCalculatorMode('inverse')}>Qué precio poner</button>
       </div>
 
-      {calculatorMode === 'inverse' ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <label style={{ display: 'block', fontWeight: 600, color: '#334155' }}>
-            ¿Cuánto dinero deseas recibir líquido en tu cuenta?
+      {inversa ? (
+        <>
+          <label className="vp-campo">
+            ¿Cuánto quieres recibir en tu cuenta?
+            <input type="text" inputMode="numeric" value={desiredNetInput} onChange={(e) => setDesiredNetInput(e.target.value.replace(/\D/g, '').slice(0, 8))} placeholder="Ej: 45000" maxLength={8} />
           </label>
-          <div style={{ display: 'flex', gap: '8px' }}>
-            <input
-              type="text"
-              value={desiredNetInput}
-              onChange={(e) => setDesiredNetInput(e.target.value.replace(/\D/g, '').slice(0, 8))}
-              placeholder="Ej: 45000"
-              maxLength={8}
-              style={{
-                flex: 1,
-                padding: '8px 12px',
-                borderRadius: '6px',
-                border: '1px solid #cbd5e1',
-                fontSize: '14px',
-              }}
-            />
-          </div>
-
           {desiredNetNumeric > 0 && (
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              backgroundColor: '#f0fdf4',
-              border: '1px solid #bbf7d0',
-              padding: '10px 12px',
-              borderRadius: '6px',
-            }}>
-              <div>
-                <span style={{ display: 'block', fontSize: '12px', color: '#166534' }}>
-                  Precio sugerido a publicar al comprador:
-                </span>
-                <strong style={{ display: 'block', fontSize: '16px', color: '#15803d', marginTop: '2px' }}>
-                  {formatCLP(suggestedSalePriceFromNet)}
-                </strong>
-              </div>
-
-              {onApplySuggested && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onApplySuggested(suggestedSalePriceFromNet);
-                    setCalculatorMode('standard');
-                  }}
-                  style={{
-                    backgroundColor: '#16a34a',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: '6px',
-                    padding: '6px 14px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    fontSize: '12.5px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                  }}
-                >
-                  <Check size={14} />
-                  <span>Fijar Precio</span>
-                </button>
+            <Aviso
+              tono="verde"
+              titulo={`Cobra ${formatCLP(suggestedSalePriceFromNet)}`}
+              accion={onApplySuggested && (
+                <button type="button" className="vp-boton is-suave" onClick={() => { onApplySuggested(suggestedSalePriceFromNet); setCalculatorMode('standard'); }}>Usar este precio</button>
               )}
-            </div>
+            >
+              Es lo que tendría que pagar el comprador.
+            </Aviso>
           )}
-        </div>
+        </>
       ) : (
         <>
-          {shippingCost > 0 && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', margin: '3px 0', color: '#475569' }}>
-              <span>Base del cobro: productos {formatCLP(price - shippingCost)} + despacho {formatCLP(shippingCost)}</span>
-              <strong style={{ color: '#334155' }}>{formatCLP(price)}</strong>
-            </div>
-          )}
-          {/* Row 1: Costo total, tambien es el toggle del desglose */}
-          <button
-            type="button"
-            onClick={() => setShowDetails((prev) => !prev)}
-            style={{
-              display: 'flex',
-              width: '100%',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              margin: '3px 0',
-              background: 'none',
-              border: 'none',
-              padding: 0,
-              cursor: 'pointer',
-              font: 'inherit',
-              textAlign: 'left',
-            }}
-          >
-            <span style={{ color: '#0066ff', fontWeight: 600 }}>Costos totales de la venta:</span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <strong style={{ color: '#ef4444' }}>-{formatCLP(totalFees)}</strong>
-              {showDetails ? <ChevronUp size={14} color="#64748b" /> : <ChevronDown size={14} color="#64748b" />}
-            </span>
-          </button>
-
-          {/* Row 2: Líquido a recibir */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '4px 0', paddingTop: '4px' }}>
-            <span style={{ fontWeight: 600, color: '#1e293b' }}>Recibirás en tu cuenta (Líquido):</span>
-            <strong style={{ color: '#0066ff', fontSize: '15px' }}>{formatCLP(netEarnings)}</strong>
-          </div>
-
-          {/* Row 3: Abono estimado */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '3px 0', fontSize: '11.5px', color: '#64748b' }}>
-            <span>Abono estimado:</span>
-            <span style={{ fontWeight: 500, color: '#334155' }}>11 días tras entrega (sin reclamos)</span>
-          </div>
-
-          {/* Expanded details (el toggle vive en la Row 1, arriba) */}
-          {showDetails && (
-            <div style={{
-              marginTop: '8px',
-              padding: '8px 10px',
-              backgroundColor: '#f1f5f9',
-              borderRadius: '6px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '4px',
-              fontSize: '12px',
-            }}>
-              {shippingCost > 0 && (
-                <div style={{ color: '#64748b', fontSize: '11px' }}>
-                  Las comisiones se calculan sobre el total pagado ({formatCLP(price)}), que incluye el envío dentro de la comuna.
-                </div>
-              )}
-              {/* Marcha blanca de Fundador: tasa 0, asi que la fila dice "gratis" y se omite el
-                  desglose neto/IVA, que con $0 | $0 solo confundia. */}
-              {breakdown.rate === 0 ? (
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: '#475569' }}>Tarifa de servicio RepuesTop (0% · marcha blanca):</span>
-                  <strong style={{ color: '#15803d' }}>{formatCLP(0)}</strong>
-                </div>
-              ) : (
-                <>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: '#475569' }}>Tarifa de servicio RepuesTop ({Math.round(breakdown.rate * 100)}% + IVA):</span>
-                    <strong style={{ color: '#334155' }}>-{formatCLP(breakdown.repuestopWithIva)}</strong>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b', fontSize: '11px', paddingLeft: '8px' }}>
-                    <span>↳ Neto tarifa: {formatCLP(breakdown.repuestopNet)} | IVA (19%): {formatCLP(breakdown.repuestopIva)}</span>
-                  </div>
-                </>
-              )}
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ color: '#475569' }}>Procesamiento Flow ({FLOW_RATE_LABEL} + IVA):</span>
-                <strong style={{ color: '#334155' }}>-{formatCLP(breakdown.flowWithIva)}</strong>
-              </div>
-            </div>
-          )}
-
-          {/* Sugerencia de Precio si aplica */}
+          <dl className="vp-cuentas">
+            {shippingCost > 0 && fila('Productos', formatCLP(price - shippingCost))}
+            {shippingCost > 0 && fila('Envío', formatCLP(shippingCost))}
+            {fila('Paga el comprador', formatCLP(price))}
+            {fila(`Tarifa de RepuesTop (${breakdown.rate === 0 ? '0%' : `${Math.round(breakdown.rate * 100)}% + IVA`})`, breakdown.rate === 0 ? formatCLP(0) : `−${formatCLP(breakdown.repuestopWithIva)}`)}
+            {fila(`Pago con Flow (${FLOW_RATE_LABEL} + IVA)`, `−${formatCLP(breakdown.flowWithIva)}`)}
+            {fila('Recibes', formatCLP(netEarnings), 'is-total')}
+          </dl>
+          <small>
+            En total se descuentan {formatCLP(totalFees)}{shippingCost > 0 ? ', calculados sobre lo que paga el comprador con el envío incluido' : ''}
+            {breakdown.rate === 0 ? '' : ` (la tarifa son ${formatCLP(breakdown.repuestopNet)} más ${formatCLP(breakdown.repuestopIva)} de IVA)`}. Se abona unos 11 días después de la entrega, si no hay reclamos.
+          </small>
           {suggestedPriceForCurrentBase > price && onApplySuggested && (
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              backgroundColor: '#eff6ff',
-              border: '1px solid #bfdbfe',
-              padding: '8px 12px',
-              borderRadius: '6px',
-              marginTop: '10px',
-            }}>
-              <div style={{ flex: 1, marginRight: '8px' }}>
-                <span style={{ display: 'block', fontSize: '11.5px', color: '#0052cc' }}>
-                  {suggestedContextLabel || `Para recibir al menos ${formatCLP(price)} líquido, te sugerimos cobrar:`}
-                </span>
-                <strong style={{ display: 'block', color: '#0052cc', fontSize: '14px', marginTop: '1px' }}>
-                  {formatCLP(suggestedPriceForCurrentBase)}
-                </strong>
-              </div>
-              <button
-                type="button"
-                onClick={() => onApplySuggested(suggestedPriceForCurrentBase)}
-                style={{
-                  backgroundColor: '#0066ff',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '6px',
-                  padding: '5px 12px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                }}
-              >
-                <Sparkles size={13} />
-                <span>Aplicar</span>
-              </button>
-            </div>
+            <Aviso
+              titulo={`¿Quieres recibir ${formatCLP(price)}? Cobra ${formatCLP(suggestedPriceForCurrentBase)}`}
+              accion={<button type="button" className="vp-boton is-suave" onClick={() => onApplySuggested(suggestedPriceForCurrentBase)}>Usar este precio</button>}
+            >
+              {suggestedContextLabel}
+            </Aviso>
           )}
         </>
       )}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 import { getPlanTallerApi } from '../../services/workshopApi';
+import { Cargando, VistaPerfil } from '../vista';
 import ProfileDiagnosticPanel from './ProfileDiagnosticPanel';
 import ProfilePlanTallerPanel from './ProfilePlanTallerPanel';
 
@@ -20,7 +21,7 @@ export default function ProfileServicioTallerPanel({ onOpenAds }) {
     return () => { activo = false; };
   }, []);
 
-  if (!estado.listo) return <div className="ft-empty"><Loader2 size={20} className="spin-icon" /> Cargando…</div>;
+  if (!estado.listo) return <VistaPerfil vista="diagnostico" icono={CreditCard}><Cargando filas={2} /></VistaPerfil>;
   const { datos } = estado;
   if (datos && (datos.planActivo || datos.estadoSuscripcion)) return <ProfilePlanTallerPanel datos={datos} onOpenAds={onOpenAds} />;
   return <ProfileDiagnosticPanel onOpenAds={onOpenAds} />;

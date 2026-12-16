@@ -7,7 +7,6 @@ import {
 } from 'lucide-react';
 import { getAuctionMetrics, getAuctions, getMyAuctionOffers, getMyAuctionRequests, getPendingQuestionCounts } from '../services/auctionApi';
 import ProfileAuctionManagementPanel from '../components/ProfileAuctionManagementPanel';
-import OfferTrackingMobile from '../components/OfferTrackingMobile';
 import { resolveMediaUrl } from '../services/api';
 import { paymentDeadlineInfo } from '../utils/paymentDeadline';
 import { auctionDetailPath, ROUTES } from '../routes/paths';
@@ -170,11 +169,7 @@ function AuctionRow({ auction, status, now, onOpen, pendingQuestions = null, sho
   );
 }
 
-/**
- * `embedded`: la intranet del celular (`/perfil/subastas`) muestra esta misma vista, empezando en "Mis búsquedas", para que
- * el menú del inicio y la cuenta no se vean distintos. `initialTab`: pestaña con la que abre.
- */
-export default function AuctionsPage({ embedded = false, initialTab = 'MURAL' }) {
+export default function AuctionsPage() {
   useDocumentTitle('Encargar repuesto');
   const navigate = useNavigate();
   const location = useLocation();
@@ -200,7 +195,7 @@ export default function AuctionsPage({ embedded = false, initialTab = 'MURAL' })
   const [scope, setScope] = useState('TODAS');
   // "Mural publico" / "Mis búsquedas", como la app (26-oct). Lo propio solo existe para quien publica.
   const canSeeMine = isLoggedIn && (role === 'BUYER' || role === 'WORKSHOP');
-  const [tab, setTab] = useState(initialTab);
+  const [tab, setTab] = useState('MURAL');
   const estadosActivos = tab === 'MIS' ? estadosMine : estados;
   const setEstadosActivos = tab === 'MIS' ? setEstadosMine : setEstados;
   // Casa de repuestos: como la app, el mural y «Mis ofertas en curso» (el seguimiento de sus propuestas).
@@ -261,12 +256,12 @@ export default function AuctionsPage({ embedded = false, initialTab = 'MURAL' })
   useEffect(() => { loadAuctions(); loadMetrics(); }, [loadAuctions, loadMetrics]);
   useEffect(() => { loadMine(); }, [loadMine]);
   useEffect(() => { if (!canSeeMine) setTab('MURAL'); }, [canSeeMine]);
-  // Una sola vez, al conocer sus búsquedas: quien ya publicó abre en lo suyo (solo si nadie pidió otra pestaña).
+  // Una sola vez, al conocer sus búsquedas: quien ya publicó abre en lo suyo.
   useEffect(() => {
     if (initialTabApplied.current || !canSeeMine || !mineLoaded) return;
     initialTabApplied.current = true;
-    if (initialTab === 'MURAL' && myAuctions.length > 0) setTab('MIS');
-  }, [canSeeMine, mineLoaded, myAuctions, initialTab]);
+    if (myAuctions.length > 0) setTab('MIS');
+  }, [canSeeMine, mineLoaded, myAuctions]);
 
   // "Actualizadas en tiempo real": la lista se refresca sola y los cronómetros avanzan cada minuto.
   useEffect(() => {
@@ -524,9 +519,8 @@ export default function AuctionsPage({ embedded = false, initialTab = 'MURAL' })
         ))}
       </div>
     );
-    // En el celular, la misma pantalla de la app (`PropuestasSeguimiento`); en el computador, el panel de seguimiento.
-    const panel = isMobile ? <OfferTrackingMobile /> : <ProfileAuctionManagementPanel embedded />;
-    if (embedded || isMobile) return <div className="aw-offers-tab">{tabStrip}{panel}</div>;
+    const panel = <ProfileAuctionManagementPanel embedded />;
+    if (isMobile) return <div className="aw-offers-tab">{tabStrip}{panel}</div>;
     return <main className="aw-page"><div className="container aw-shell">{tabStrip}{panel}</div></main>;
   }
 
@@ -550,7 +544,6 @@ export default function AuctionsPage({ embedded = false, initialTab = 'MURAL' })
           onCreate={handleOpenCreateModal}
           canCreate={canCreate}
           forStores={!canCreate}
-          embedded={embedded}
           onOpenAuction={handleOpenAuction}
           onTrackingChanged={() => { loadMine(); loadAuctions({ silent: true }); }}
           filtersPanel={filtersPanel}

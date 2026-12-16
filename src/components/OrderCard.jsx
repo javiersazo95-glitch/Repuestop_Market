@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Clock, Wrench, Truck, PackageCheck, ShieldCheck, AlertCircle, XCircle,
-  RotateCcw, FileText, User, Store, Package, Info, ChevronRight, Check,
-  Phone, MapPin, Boxes, Loader2, ReceiptText, FileCheck, ListChecks, ShieldAlert, KeyRound,
+  Banknote, Clock, Truck, ShieldCheck, AlertCircle, XCircle,
+  RotateCcw, FileText, User, Store, Package, Info, Check,
+  Phone, MapPin, Boxes, Loader2, ReceiptText, FileCheck, ShieldAlert, KeyRound,
   FileMinus,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -19,27 +19,9 @@ import SellerChargesBreakdownModal from './SellerChargesBreakdownModal';
 import useSellerChecklist from '../hooks/useSellerChecklist';
 import { cancellationReasonLabel } from '../data/cancellationReason';
 import { resolveShippingService } from '../data/shippingMethods';
-
-export const UNIFIED_STATUS_CONFIG = {
-  PENDIENTE: { label: 'Pendiente de pago', icon: Clock, className: 'badge-amber', tone: 'amber' },
-  pending: { label: 'Pendiente de pago', icon: Clock, className: 'badge-amber', tone: 'amber' },
-  PAGADO: { label: 'Pagado', icon: Clock, className: 'badge-amber', tone: 'amber' },
-  EN_PREPARACION: { label: 'En preparación', icon: Wrench, className: 'badge-amber-dark', tone: 'amber' },
-  preparing: { label: 'En preparación', icon: Wrench, className: 'badge-amber-dark', tone: 'amber' },
-  ENVIADO: { label: 'Enviado', icon: Truck, className: 'badge-blue', tone: 'blue' },
-  sent: { label: 'Enviado', icon: Truck, className: 'badge-blue', tone: 'blue' },
-  LISTO_RETIRO: { label: 'Listo para retirar', icon: Store, className: 'badge-blue', tone: 'blue' },
-  ENTREGADO: { label: 'Entregado', icon: PackageCheck, className: 'badge-green', tone: 'green' },
-  received: { label: 'Recibido', icon: PackageCheck, className: 'badge-green', tone: 'green' },
-  FINALIZADO: { label: 'Finalizado', icon: ShieldCheck, className: 'badge-emerald', tone: 'green' },
-  finished: { label: 'Finalizado', icon: ShieldCheck, className: 'badge-emerald', tone: 'green' },
-  EN_MEDIACION: { label: 'En mediación', icon: AlertCircle, className: 'badge-purple', tone: 'purple' },
-  mediation: { label: 'En mediación', icon: AlertCircle, className: 'badge-purple', tone: 'purple' },
-  CANCELADO: { label: 'Cancelado', icon: XCircle, className: 'badge-red', tone: 'red' },
-  cancelled: { label: 'Cancelado', icon: XCircle, className: 'badge-red', tone: 'red' },
-  RETOMAR: { label: 'Retomar pago', icon: RotateCcw, className: 'badge-red-outline', tone: 'red' },
-  retomar: { label: 'Retomar pago', icon: RotateCcw, className: 'badge-red-outline', tone: 'red' },
-};
+import { estadoPedido, etapasPedido } from '../data/etapasPedido';
+import { Aviso, Estado, Etapas, Ficha } from './vista';
+import '../styles/vista-pedidos.css';
 
 function formatCLP(value) {
   return `$${Number(value || 0).toLocaleString('es-CL')}`;
@@ -48,32 +30,10 @@ function formatCLP(value) {
 function formatOrderDate(value) {
   if (!value) return '';
   return new Date(value).toLocaleDateString('es-CL', {
-    day: '2-digit',
+    day: 'numeric',
     month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
+    ...(new Date(value).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
   });
-}
-
-// El pedido solo llega a `EN_MEDIACION` cuando se solicitó un mediador de RepuesTop.
-// Ya no existe la etapa previa "En disputa", así que el badge se deriva directo del
-// estado del pedido sin mirar el sub-estado de la mediación.
-export function orderStatusKey(status) {
-  return status;
-}
-
-export function OrderStatusBadge({ status, size = 'medium' }) {
-  const resolved = status;
-  const normalizedStatus = String(resolved || 'PENDIENTE').toUpperCase();
-  const config = UNIFIED_STATUS_CONFIG[resolved] || UNIFIED_STATUS_CONFIG[normalizedStatus] || UNIFIED_STATUS_CONFIG.PENDIENTE;
-  const Icon = config.icon;
-
-  return (
-    <span className={`order-status-badge ${config.className} badge-size-${size}`}>
-      <Icon size={size === 'small' ? 12 : 14} />
-      <span>{config.label}</span>
-    </span>
-  );
 }
 
 export default function OrderCard({
@@ -95,7 +55,6 @@ export default function OrderCard({
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [confirmAdvance, setConfirmAdvance] = useState(false);
   const [showReceiptModal, setShowReceiptModal] = useState(false);
-  const [showStoreStatuses, setShowStoreStatuses] = useState(false);
   const [now, setNow] = useState(Date.now());
   const isSeller = mode === 'seller';
 
@@ -109,15 +68,6 @@ export default function OrderCard({
     const timer = window.setInterval(() => setNow(Date.now()), 60000);
     return () => window.clearInterval(timer);
   }, [showsPaymentWindow]);
-
-  useEffect(() => {
-    if (!showStoreStatuses) return undefined;
-    const closeOnEscape = (event) => {
-      if (event.key === 'Escape') setShowStoreStatuses(false);
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [showStoreStatuses]);
 
   // Pasos 1 y 2 de "Confirmar pedido": el mismo popup que el detalle.
   const sellerChecklist = useSellerChecklist(order);
@@ -170,7 +120,6 @@ export default function OrderCard({
   // Ícono del método: bicicleta dentro de la comuna, camión fuera (antes siempre camión).
   const DeliveryIcon = resolveShippingService(deliveryTerms).icon;
   const isStorePickup = isStorePickupOrder(order);
-  const displayStatus = normStatus === 'ENVIADO' && isStorePickup ? 'LISTO_RETIRO' : rawStatus;
   // El codigo de retiro del comprador tambien en la tarjeta: antes solo salia al abrir el
   // detalle. Mismas reglas que el bloque por tienda de `OrderDetailView`: cada tienda genera
   // el suyo al quedar lista para retirar, y el `codigoRetiro` plano del pedido solo vale con
@@ -188,7 +137,7 @@ export default function OrderCard({
 
   const orderIdShort = orderDisplayCode(order, isSeller ? 'seller' : 'buyer');
   const orderDate = formatOrderDate(order.createdAt || order.fecha);
-  const orderSource = order.origen === 'SUBASTA' ? 'Búsqueda de repuestos' : order.encargo ? 'Reserva por encargo' : order.source === 'quote' || order.origen === 'COTIZACION' ? 'Cotización' : 'Carrito';
+  const orderSource = order.origen === 'SUBASTA' ? 'Encargo' : order.encargo ? 'Reserva por encargo' : order.source === 'quote' || order.origen === 'COTIZACION' ? 'Cotización' : 'Carrito';
 
   const buyerName = order.compradorNombre || order.buyerName || order.usuarioNombre || 'Cliente sin nombre';
   const buyerAvatar = resolveMediaUrl(order.compradorFotoPerfil || order.compradorAvatarUrl || order.buyerAvatarUrl || order.buyerAvatar || null);
@@ -299,8 +248,7 @@ export default function OrderCard({
   const boletaPending = boletaRelevant && !order.boletaVentaDisponible;
 
   // La app móvil solo permite avanzar al siguiente estado válido para cada rol.
-  const handleQuickStatusChange = (e) => {
-    e.stopPropagation();
+  const handleQuickStatusChange = () => {
     if (!onUpdateStatus || !controlledAction || controlledAction.waiting || controlledAction.disabled) return;
     if (controlledAction.requiresPin) {
       onSelectOrder?.(order);
@@ -347,439 +295,149 @@ export default function OrderCard({
     }
   };
 
-  const renderStatusButton = () => {
-    if (!onUpdateStatus || !controlledAction) return null;
-    if (buyerMultiStore) return null;
-    if (controlledAction.waiting) {
-      return <span className="order-controlled-wait"><Clock size={14} /> {controlledAction.label}</span>;
-    }
-    return (
-      <div className="order-controlled-action-wrap">
-        <button
-          type="button"
-          className={`btn-order-action ${controlledAction.disabled ? 'btn-action-disabled' : isSeller ? 'btn-action-blue' : 'btn-action-green'}`}
-          disabled={controlledAction.disabled || isAdvancing}
-          onClick={handleQuickStatusChange}
-        >
-          {controlledAction.nextStatus === 'ENVIADO' ? <Truck size={14} /> : <Check size={14} />}
-          <span>{isAdvancing ? 'Actualizando...' : controlledAction.label}</span>
-        </button>
-        {actionError && <small className="order-controlled-error">{actionError}</small>}
-      </div>
-    );
-  };
-
-  const statusButton = renderStatusButton();
+  const avanza = onUpdateStatus && controlledAction && !buyerMultiStore ? controlledAction : null;
+  const estado = estadoPedido(rawStatus, isStorePickup);
+  const { pasos, actual, listo, sigue } = etapasPedido(order, mode);
+  const reembolsado = String(order.refundStatus || '').toUpperCase() === 'REEMBOLSADO';
+  const nota = isSeller && (fullyRefundedSale
+    ? totalDeductions > 0 ? `Venta reembolsada. Asumiste ${formatCLP(totalDeductions)} de pasarela` : 'Venta reembolsada, sin descuentos'
+    : totalDeductions > 0 ? `Ya con ${formatCLP(totalDeductions)} de descuentos` : '');
 
   return (
     <>
-      <div className="order-card-container" onClick={() => onSelectOrder && onSelectOrder(order)}>
-        {/* Top Header Row */}
-        <div className="order-card-header">
-          <div className="order-card-title-group">
-            <h3 className="order-card-id">{isSeller ? "Venta" : "Pedido"} {orderIdShort}</h3>
-            <span className="order-card-date-meta">
-              {orderDate} · {orderSource}
+      <Ficha
+        className="vped-ficha"
+        onAbrir={onSelectOrder && (() => onSelectOrder(order))}
+        foto={firstItemPhoto || undefined}
+        icono={Package}
+        arriba={`${isSeller ? 'Venta' : 'Compra'} ${orderIdShort} · ${orderDate}${orderSource === 'Carrito' ? '' : ` · ${orderSource}`}`}
+        titulo={<>{firstItemName}{extraCount > 0 && ` y ${extraCount} más`}{isFirstItemCancelled && ' (cancelado)'}</>}
+        datos={[
+          [firstItemBrand, firstItemSku && `Código ${firstItemSku}`, items.length === 1 && `${firstItemQty} × ${formatCLP(firstItemPrice)}`].filter(Boolean).join(' · '),
+          isSeller ? (
+            <span key="quien" className="vped-persona">
+              {buyerAvatar ? <img src={buyerAvatar} alt="" referrerPolicy="no-referrer" /> : <User size={16} aria-hidden="true" />}
+              <b>{buyerName}</b>
+              {buyerPhone && <a href={`tel:${buyerPhone}`} aria-label={`Llamar a ${buyerName}`}><Phone size={14} aria-hidden="true" /> {buyerPhone}</a>}
             </span>
-            {isSeller && (order.tipoDocumento || order.documentType) && (
-              <span className="order-document-badge">
-                <FileText size={12} />
-                <span>{order.tipoDocumento === 'factura' || order.documentType === 'factura' ? 'Factura' : 'Boleta'}</span>
+          ) : (
+            <span key="quien" className="vped-persona"><Store size={16} aria-hidden="true" /> <b>{sellerName}</b></span>
+          ),
+        ]}
+        estado={!buyerMultiStore && <Estado tono={estado.tono}>{estado.texto}</Estado>}
+        precio={formatCLP(isSeller ? totalSeller : refundAmount > 0 ? totalActive : totalBuyer)}
+        precioNota={isSeller ? (
+          <>
+            <button type="button" className="vped-cobros" onClick={() => setShowCommissionModal(true)}>Recibes tú <Info size={15} aria-hidden="true" /></button>
+            {nota && <span>{nota}</span>}
+          </>
+        ) : refundAmount > 0 ? 'Total final' : 'Total'}
+        acciones={(
+          <>
+            {canRetryPayment && (
+              <button
+                type="button"
+                className="vp-boton"
+                disabled={isRetryingPayment}
+                onClick={() => {
+                  if (isRetryingPayment) return;
+                  setIsRetryingPayment(true);
+                  setActionError('');
+                  Promise.resolve(onRetryPayment(order))
+                    // El 409 del backend dice que el pedido expiro y quedo cancelado;
+                    // sin este catch quedaba como promesa rechazada sin mostrar nada.
+                    .catch((err) => setActionError(err?.message || 'No se pudo regenerar el intento de pago.'))
+                    .finally(() => setIsRetryingPayment(false));
+                }}
+              >
+                {isRetryingPayment ? <Loader2 size={17} className="spin-icon" aria-hidden="true" /> : <RotateCcw size={17} aria-hidden="true" />}
+                {isRetryingPayment ? 'Abriendo el pago…' : 'Pagar ahora'}
+              </button>
+            )}
+            {avanza && !avanza.waiting && (
+              <button type="button" className={`vp-boton ${isSeller ? '' : 'is-verde'}`} disabled={avanza.disabled || isAdvancing} onClick={handleQuickStatusChange}>
+                {avanza.nextStatus === 'ENVIADO' && !isStorePickup ? <Truck size={17} aria-hidden="true" /> : <Check size={17} aria-hidden="true" />}
+                {isAdvancing ? 'Actualizando…' : avanza.label}
+              </button>
+            )}
+            {/* Los popups viven en portales, pero sus eventos suben por React hasta la ficha: aquí se cortan. */}
+            {!isSeller && <span className="vped-hueco" onClick={(e) => e.stopPropagation()}><OrderRefundsMenu order={order} trigger="button" /></span>}
+            {isSeller && saleMayNeedCreditNote(order) && (
+              <span className="vped-hueco" onClick={(e) => e.stopPropagation()}>
+                <button type="button" className="vp-boton is-suave" onClick={() => setShowCreditNote(true)}><FileMinus size={17} aria-hidden="true" /> Nota de crédito</button>
+                {showCreditNote && <CreditNoteModal order={order} onClose={() => setShowCreditNote(false)} />}
               </span>
             )}
+            <button type="button" className="vp-boton is-suave" onClick={() => onSelectOrder?.(order)}>Ver detalle</button>
+            {canCancelOrder && <button type="button" className="vp-enlace is-peligro" onClick={() => setConfirmCancel(true)}>Cancelar</button>}
+          </>
+        )}
+      >
+        {/* Cada tienda avanza por su cuenta: con varias se ve el estado de cada una. */}
+        {buyerMultiStore ? (
+          <ul className="vped-tiendas" aria-label="Estado en cada tienda">
+            {order.subordenes.map((sub, index) => {
+              const perfil = storeProfileById.get(String(sub.proveedorId ?? sub.sellerId ?? ''));
+              const logo = resolveMediaUrl(sub.proveedorLogoUrl || sub.sellerLogoUrl || sub.logoUrl || perfil?.logo);
+              const suyo = estadoPedido(sub.estado, subOrderDeliveryMethod(sub, order) === 'store_pickup');
+              return (
+                <li key={sub.proveedorId || sub.id || index}>
+                  {logo ? <img src={logo} alt="" referrerPolicy="no-referrer" /> : <i><Store size={15} aria-hidden="true" /></i>}
+                  <span>{sub.nombreTienda || perfil?.name || 'Tienda RepuesTop'}</span>
+                  <Estado tono={suyo.tono}>{suyo.texto}</Estado>
+                </li>
+              );
+            })}
+          </ul>
+        ) : pasos && !listo && !claimState?.blocksFinalize && (
+          <div className="vped-avance">
+            <Etapas pasos={pasos} actual={actual} chica tono={estado.tono === 'ambar' ? 'ambar' : 'azul'} />
+            {sigue && !paymentFailed && <p>{sigue}</p>}
           </div>
-          {buyerMultiStore ? (
-            <button
-              type="button"
-              className="order-store-statuses-trigger"
-              onClick={(event) => {
-                event.stopPropagation();
-                setShowStoreStatuses(true);
-              }}
-              aria-haspopup="dialog"
-              aria-expanded={showStoreStatuses}
-            >
-              <ListChecks size={14} />
-              <span>Ver estados</span>
-            </button>
-          ) : (
-            <OrderStatusBadge status={displayStatus} size="small" mediationStatus={order.estadoMediacion || order.mediationStatus} />
-          )}
-        </div>
+        )}
 
-        {/* Persona Row (Buyer vs Seller profile) */}
-        <div className="order-card-person-row">
-          {isSeller ? (
-            <>
-              {buyerAvatar ? (
-                <img src={buyerAvatar} alt={buyerName} className="person-avatar-img" />
-              ) : (
-                <div className="person-avatar-fallback">
-                  <User size={15} />
-                </div>
-              )}
-              <div className="person-copy">
-                <strong className="person-name">{buyerName}</strong>
-                <span className="person-role">Comprador</span>
-              </div>
-              {buyerPhone && (
-                <a
-                  className="person-contact-link"
-                  href={`tel:${buyerPhone}`}
-                  onClick={(e) => e.stopPropagation()}
-                  title="Llamar al comprador"
-                >
-                  <Phone size={13} /> {buyerPhone}
-                </a>
-              )}
-            </>
-          ) : (
-            <>
-              <div className="person-avatar-fallback store-fallback">
-                <Store size={15} />
-              </div>
-              <div className="person-copy">
-                <strong className="person-name">{sellerName}</strong>
-                <span className="person-role">{storeNames.length > 1 ? 'Vendedores' : 'Vendedor'}</span>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Chips informativos: llenan el espacio en blanco de la card con datos
-            reales del pedido (cantidad de productos, envío, forma de entrega). */}
-        <div className="order-card-info-chips">
-          <span className="order-info-chip"><Boxes size={13} /> {itemsCount} {itemsCount === 1 ? 'producto' : 'productos'}{cancelledCount > 0 && ` · ${cancelledCount} cancelado${cancelledCount === 1 ? '' : 's'}`}</span>
-          {/* Cuantas tiendas hay detras. La tarjeta mostraba UN estado y UN producto, asi que
-              al abrir el detalle aparecian dos tiendas con estados distintos sin ningun aviso
-              previo: el salto entre la lista y el detalle no lo anticipaba nada. */}
-          {buyerMultiStore && (
-            <span className="order-info-chip"><Store size={13} /> {order.subordenes.length} tiendas</span>
-          )}
-          {isStorePickup ? (
-            <span className="order-info-chip"><Store size={13} /> Retiro en tienda</span>
-          ) : shippingFee > 0 ? (
-            // `deliveryTerms` (linea 143) prueba primero `order.courier`/`order.deliveryTerms`
-            // antes de caer a `tipoEnvio`: ese es el mismo orden que usa el footer "Entrega" de
-            // esta card (linea 443), y evita mostrar "Despacho a domicilio" por defecto en
-            // pedidos multi-tienda, donde `tipoEnvio` es una columna del PEDIDO completo (no de
-            // la subordén) y puede no corresponder a la tienda con costo de envio (ver
-            // orderDeadlines.js).
-            <span className="order-info-chip"><DeliveryIcon size={13} /> {deliveryTerms}: {formatCLP(shippingFee)}</span>
-          ) : (
-            // "courier_por_pagar" (envio fuera de la comuna) siempre llega con costo 0 -es "por
-            // pagar", se desconoce al comprar-, asi que caer aca no significa que sea despacho
-            // local: antes esta rama SIEMPRE decia "Despacho a domicilio" sin mirar `tipoEnvio`.
-            <span className="order-info-chip"><DeliveryIcon size={13} /> {deliveryTerms}</span>
-          )}
-          {isSeller && deliveryAddress && !isStorePickup && (
-            <span className="order-info-chip address"><MapPin size={13} /> {deliveryAddressLabel}</span>
-          )}
-          {boletaLoaded && (
-            <span className="order-info-chip boleta-ok"><FileCheck size={13} /> Boleta cargada</span>
-          )}
+        <div className="vp-etiquetas">
+          <span><Boxes size={15} aria-hidden="true" /> {itemsCount} {itemsCount === 1 ? 'unidad' : 'unidades'}{cancelledCount > 0 && ` · ${cancelledCount} cancelada${cancelledCount === 1 ? '' : 's'}`}</span>
+          <span>{isStorePickup ? <><Store size={15} aria-hidden="true" /> Retiro en tienda</> : <><DeliveryIcon size={15} aria-hidden="true" /> {deliveryTerms}{shippingFee > 0 && `: ${formatCLP(shippingFee)}`}</>}</span>
+          {isSeller && deliveryAddress && !isStorePickup && <span><MapPin size={15} aria-hidden="true" /> {deliveryAddressLabel}</span>}
+          {isSeller && (order.tipoDocumento || order.documentType) && <span><FileText size={15} aria-hidden="true" /> Pide {order.tipoDocumento === 'factura' || order.documentType === 'factura' ? 'factura' : 'boleta'}</span>}
+          {boletaLoaded && <span><FileCheck size={15} aria-hidden="true" /> Boleta cargada</span>}
         </div>
 
         {pickupCodes.length > 0 && (
-          <div className="order-card-state-banner pickup-code">
-            <KeyRound size={18} />
-            <div>
-              {pickupCodes.map(({ code, store }) => (
-                <strong key={`${store || 'unica'}-${code}`}>
-                  Código de retiro{store ? ` · ${store}` : ''}: <b className="order-card-pickup-code">{code}</b>
-                </strong>
-              ))}
-              <span>Dícta{pickupCodes.length > 1 ? 'los' : 'lo'} en la tienda al retirar. No {pickupCodes.length > 1 ? 'los' : 'lo'} compartas por chat.</span>
-            </div>
-          </div>
+          <Aviso tono="verde" icono={KeyRound} titulo={pickupCodes.map(({ code, store }) => (
+            <span key={`${store || 'unica'}-${code}`} className="vped-codigo">Código de retiro{store ? ` · ${store}` : ''}: <b>{code}</b></span>
+          ))}>
+            Dícta{pickupCodes.length > 1 ? 'los' : 'lo'} en la tienda al retirar. No {pickupCodes.length > 1 ? 'los' : 'lo'} compartas por chat.
+          </Aviso>
         )}
-
-        {paymentFailed && (
-          <div className="order-card-state-banner payment-failed">
-            <AlertCircle size={18} />
-            <div><strong>Pago fallido</strong><span>El comprador puede retomarlo desde su menú de pedidos.</span></div>
-          </div>
-        )}
-
+        {paymentFailed && <Aviso tono="rojo" icono={AlertCircle} titulo="El pago no resultó">{isSeller ? 'El comprador puede intentarlo otra vez desde sus compras.' : 'No se completó el cobro. Puedes intentarlo otra vez.'}</Aviso>}
+        {paymentWindow && <Aviso tono={paymentWindow.expired ? 'rojo' : 'ambar'} icono={Clock} titulo={paymentWindow.label} />}
         {hasRefund && (
-          <div className="order-card-state-banner refund">
-            <ShieldCheck size={18} />
-            <div>
-              <strong>{String(order.refundStatus).toUpperCase() === 'REEMBOLSADO' ? 'Reembolsado' : 'Reembolso en proceso'}</strong>
-              {refundAmount > 0 && (
-                <span>{isSeller
-                  ? `Se anularon ${formatCLP(refundAmount)} de este pedido.`
-                  : `Se te devuelven ${formatCLP(refundAmount)} por los productos cancelados.`}</span>
-              )}
-              {/* O57 (pruebas de lanzamiento, 25-sep): sin aceptar el correo de Flow la plata no vuelve. */}
-              {!isSeller && String(order.refundStatus).toUpperCase() === 'REEMBOLSO_SOLICITADO' && (
-                <span>Acepta el correo de Flow (info@flow.cl) antes de la fecha límite para recibirla.</span>
-              )}
-            </div>
-          </div>
+          <Aviso tono={reembolsado ? 'verde' : 'ambar'} icono={ShieldCheck} titulo={reembolsado ? 'Dinero devuelto' : 'Devolución en proceso'}>
+            {[
+              refundAmount > 0 && (isSeller ? `Se anularon ${formatCLP(refundAmount)} de este pedido.` : `Se te devuelven ${formatCLP(refundAmount)} por los productos cancelados.`),
+              // O57 (pruebas de lanzamiento, 25-sep): sin aceptar el correo de Flow la plata no vuelve.
+              !isSeller && !reembolsado && 'Acepta el correo de Flow (info@flow.cl) antes de la fecha límite para recibirla.',
+            ].filter(Boolean).join(' ')}
+          </Aviso>
         )}
-
-        {/* O62 (pruebas de lanzamiento, 25-sep): el reclamo se ve desde la lista y lleva a su
-            conversacion. El enlace no abre el detalle: corta el clic de la tarjeta. */}
         {claimState && (
-          <div className={`order-card-state-banner claim is-${claimState.kind}`}>
-            <ShieldAlert size={18} />
-            <div>
-              <strong>
-                {claimState.title}
-                {' · '}
-                <Link
-                  to={claimChatPath}
-                  state={{ from: currentPathForBack() }}
-                  className="order-claim-link"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {claimState.linkLabel}
-                </Link>
-              </strong>
-              {claimState.detail && <span>{claimState.detail}</span>}
-            </div>
-          </div>
+          <Aviso tono={claimState.kind === 'resolved' ? 'verde' : claimState.kind === 'mediation' ? 'morado' : 'rojo'} icono={ShieldAlert} titulo={claimState.title}
+            accion={<Link to={claimChatPath} state={{ from: currentPathForBack() }} className="vp-boton is-suave">{claimState.linkLabel}</Link>}>
+            {claimState.detail}
+          </Aviso>
         )}
-
-        {boletaPending && (
-          <div className="order-card-state-banner boleta-pending">
-            <ReceiptText size={18} />
-            <div>
-              <strong>Boleta de venta pendiente</strong>
-              <span>{normStatus === 'PAGADO'
-                ? 'Se registra al confirmar el pedido, después de revisar stock y compatibilidad.'
-                : 'Adjúntala desde el detalle para dejar la venta documentada.'}</span>
-            </div>
-          </div>
+        {boletaPending && normStatus !== 'PAGADO' && <Aviso tono="ambar" icono={ReceiptText} titulo="Falta la boleta de esta venta">Adjúntala desde el detalle.</Aviso>}
+        {cancellationReason && <Aviso tono="gris" icono={XCircle}>{cancellationReason}</Aviso>}
+        {/* O67 (pruebas de lanzamiento, 25-sep): una venta devuelta entera no tiene nada que retirar. */}
+        {isSeller && normStatus === 'FINALIZADO' && !fullyRefundedSale && (
+          <Aviso tono="verde" icono={Banknote}>{withdrawalDate
+            ? `Tu dinero se deposita el ${new Date(withdrawalDate).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}.`
+            : 'Ya puedes pedir este dinero en «Retirar dinero».'}</Aviso>
         )}
-
-        {/* Product Details Row */}
-        <div className="order-card-product-row">
-          {firstItemPhoto ? (
-            <img src={firstItemPhoto} alt={firstItemName} className="product-thumb-img" />
-          ) : (
-            <div className="product-thumb-fallback">
-              <Package size={24} />
-            </div>
-          )}
-          <div className="product-copy">
-            <h4 className="product-title" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-              <span>{firstItemName}</span>
-              {isFirstItemCancelled && <span className="item-cancelled-badge">Cancelado</span>}
-            </h4>
-            <span className="product-meta">
-              {[firstItemBrand, firstItemSku ? `SKU ${firstItemSku}` : null].filter(Boolean).join(' · ')}
-            </span>
-            <span className="product-pricing">
-              {formatCLP(isSeller ? firstItemPrice : firstItemPrice)} x {firstItemQty}
-              {extraCount > 0 && <span className="extra-items-tag"> · +{extraCount} más</span>}
-            </span>
-          </div>
-        </div>
-
-        {/* Footer Row with Delivery and Price */}
-        <div className="order-card-footer">
-          <div className="delivery-info">
-            <span className="footer-label">Entrega</span>
-            <strong className="footer-value">
-              {deliveryTerms}
-            </strong>
-          </div>
-
-          <div className="total-info">
-            <span className="footer-label">{isSeller ? 'Neto a recibir' : refundAmount > 0 ? 'Total final' : 'Total'}</span>
-            <div className="total-amount-row">
-              <strong className="total-amount">
-                {formatCLP(isSeller ? totalSeller : refundAmount > 0 ? totalActive : totalBuyer)}
-              </strong>
-              {isSeller && (
-                <button
-                  type="button"
-                  className="btn-commission-info"
-                  title="Ver desglose de cobros"
-                  aria-label="Ver desglose de cobros"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowCommissionModal(true);
-                  }}
-                >
-                  <Info size={16} />
-                </button>
-              )}
-            </div>
-            {fullyRefundedSale ? (
-              <span className="commission-deductions-note">
-                {totalDeductions > 0
-                  ? `Venta reembolsada · costo de pasarela asumido: ${formatCLP(totalDeductions)}`
-                  : 'Venta reembolsada · sin descuentos para tu tienda'}
-              </span>
-            ) : isSeller && totalDeductions > 0 && (
-              <span className="commission-deductions-note">
-                Descuentos por servicio y pago: -{formatCLP(totalDeductions)}
-              </span>
-            )}
-            {isSeller && (
-              <span className="order-withdrawal-note">
-                {/* O67 (pruebas de lanzamiento, 25-sep): una venta devuelta entera no tiene nada
-                    que retirar; antes pedía finalizarla "para solicitar el retiro". */}
-                {fullyRefundedSale
-                  ? 'Venta reembolsada: sin monto por retirar'
-                  : normStatus === 'FINALIZADO'
-                  ? withdrawalDate
-                    ? `Retiro programado para el ${new Date(withdrawalDate).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}`
-                    : 'Listo para solicitar retiro'
-                  : 'Finaliza el pedido para solicitar el retiro del dinero'}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {cancellationReason && (
-          <p className="order-cancellation-reason">
-            <XCircle size={13} />
-            <span>{cancellationReason}</span>
-          </p>
-        )}
-
-        {/* El comprador no tenia como saber que existia un plazo: el pedido se
-            cancelaba solo y la unidad volvia al stock sin aviso previo. */}
-        {paymentWindow && (
-          <p className={`order-payment-window ${paymentWindow.expired ? 'is-expired' : ''}`}>
-            <Clock size={13} />
-            <span>{paymentWindow.label}</span>
-          </p>
-        )}
-
-        {/* Bottom Actions Row */}
-        <div className="order-card-actions">
-          <button
-            type="button"
-            className="btn-view-details"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectOrder?.(order);
-            }}
-          >
-            <span>Ver detalles completos</span>
-            <ChevronRight size={15} />
-          </button>
-          {/* Un pedido PENDIENTE es un pedido sin pagar: el comprador vuelve de
-              Flow justo a este listado, asi que el reintento va aca ademas del
-              detalle para no cobrarle un clic de mas. */}
-          {canRetryPayment && (
-            <button
-              type="button"
-              className="btn-order-action btn-action-blue"
-              disabled={isRetryingPayment}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (isRetryingPayment) return;
-                setIsRetryingPayment(true);
-                setActionError('');
-                Promise.resolve(onRetryPayment(order))
-                  // El 409 del backend dice que el pedido expiro y quedo cancelado;
-                  // sin este catch quedaba como promesa rechazada sin mostrar nada.
-                  .catch((err) => setActionError(err?.message || 'No se pudo regenerar el intento de pago.'))
-                  .finally(() => setIsRetryingPayment(false));
-              }}
-            >
-              {isRetryingPayment ? <Loader2 size={14} className="spin-icon" /> : <RotateCcw size={14} />}
-              <span>{isRetryingPayment ? 'Abriendo pago…' : 'Retomar pago'}</span>
-            </button>
-          )}
-          {canCancelOrder && (
-            <button
-              type="button"
-              className="btn-order-action btn-action-danger"
-              onClick={(e) => { e.stopPropagation(); setConfirmCancel(true); }}
-            >
-              <XCircle size={14} />
-              <span>Cancelar pedido</span>
-            </button>
-          )}
-          {statusButton}
-          {/* 12-oct (paridad con la app): el comprador sigue sus devoluciones en curso con su
-              linea de tiempo con Flow; la tienda carga su nota de credito por el reembolso. El
-              span corta el clic: los popups viven en portales pero sus eventos suben por React
-              hasta la tarjeta, que abriria el detalle. */}
-          {!isSeller && (
-            <span className="order-card-action-slot" onClick={(e) => e.stopPropagation()}>
-              <OrderRefundsMenu order={order} trigger="button" />
-            </span>
-          )}
-          {isSeller && saleMayNeedCreditNote(order) && (
-            <span className="order-card-action-slot" onClick={(e) => e.stopPropagation()}>
-              <button type="button" className="btn-order-action btn-action-outline" onClick={() => setShowCreditNote(true)}>
-                <FileMinus size={14} />
-                <span>Nota de crédito</span>
-              </button>
-              {showCreditNote && <CreditNoteModal order={order} onClose={() => setShowCreditNote(false)} />}
-            </span>
-          )}
-        </div>
-        {/* El error del "Retomar pago" (el 409 de la ventana vencida, que dice que el pedido
-            quedo cancelado) solo se pintaba junto al boton de avance de estado, y un pedido
-            PENDIENTE del comprador no lo tiene: el clic no mostraba nada. */}
-        {!statusButton && actionError && (
-          <small className="order-controlled-error" role="alert">{actionError}</small>
-        )}
-      </div>
-
-      {showStoreStatuses && (
-        <div
-          className="order-store-statuses-backdrop"
-          role="presentation"
-          onClick={() => setShowStoreStatuses(false)}
-        >
-          <section
-            className="order-store-statuses-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={`order-store-statuses-title-${order.id}`}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <header className="order-store-statuses-modal-header">
-              <div>
-                <h4 id={`order-store-statuses-title-${order.id}`}>Estado de tus pedidos</h4>
-                <p>Cada tienda gestiona su pedido por separado.</p>
-              </div>
-              <button
-                type="button"
-                className="order-store-statuses-close"
-                onClick={() => setShowStoreStatuses(false)}
-                aria-label="Cerrar estados de pedidos"
-              >
-                <XCircle size={19} />
-              </button>
-            </header>
-            <div className="order-store-statuses-list">
-              {order.subordenes.map((sub, index) => {
-                const storeProfile = storeProfileById.get(String(sub.proveedorId ?? sub.sellerId ?? ''));
-                const storeName = sub.nombreTienda || storeProfile?.name || 'Tienda RepuesTop';
-                const storeLogo = resolveMediaUrl(sub.proveedorLogoUrl || sub.sellerLogoUrl || sub.logoUrl || storeProfile?.logo);
-                return (
-                <div key={sub.proveedorId || sub.id || index} className="order-store-statuses-item">
-                  <span className="order-store-statuses-name">
-                    {storeLogo
-                      ? <img src={storeLogo} alt="" className="order-store-statuses-avatar" />
-                      : <span className="order-store-statuses-avatar order-store-statuses-avatar--fallback"><Store size={14} /></span>}
-                    <span>{storeName}</span>
-                  </span>
-                  {/* El estado de ESTA tienda con SU envío: con una tienda de retiro y otra de
-                      despacho, el envío del pedido es uno solo y las dos salían "Enviado". */}
-                  <OrderStatusBadge
-                    status={sub.estado === 'ENVIADO' && subOrderDeliveryMethod(sub, order) === 'store_pickup' ? 'LISTO_RETIRO' : sub.estado}
-                    size="small"
-                    mediationStatus={order.estadoMediacion || order.mediationStatus}
-                  />
-                </div>
-                );
-              })}
-            </div>
-          </section>
-        </div>
-      )}
+        {actionError && !confirmAdvance && !confirmCancel && <Aviso tono="rojo" icono={AlertCircle}>{actionError}</Aviso>}
+      </Ficha>
 
       {showReceiptModal && (
         <SaleReceiptModal

@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { AlertCircle, Award, Check, Info, Loader2, PlusCircle, Search, X } from 'lucide-react';
+import { AlertCircle, CarFront, Check } from 'lucide-react';
+import * as Vista from './vista';
 import VehicleBrandLogo from './VehicleBrandLogo';
 import { getVehicleBrandsApi, updateStoreSpecialistBrandsApi } from '../services/api';
+
+// Las piezas de la vista son JSX sin tipos: TypeScript da por obligatorias todas sus propiedades.
+const { Aviso, BarraBuscar, Cargando, ErrorVista, HojaVista, SinResultados } = Vista as unknown as Record<string, React.ComponentType<Record<string, unknown>>>;
 
 export type VehicleBrandOption = {
   id: number;
@@ -49,6 +52,7 @@ export default function SpecialistBrandsManager({
   const [search, setSearch] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -78,6 +82,7 @@ export default function SpecialistBrandsManager({
   const openManager = async () => {
     setSelectedIds(savedBrands.map((brand) => brand.id));
     setSearch('');
+    setSaveError('');
     setLoadError(null);
     setIsOpen(true);
 
@@ -114,11 +119,12 @@ export default function SpecialistBrandsManager({
     }
 
     if (!sellerId) {
-      alert('No encontramos el identificador de tu tienda.');
+      setSaveError('No encontramos tu tienda. Vuelve a entrar a tu cuenta.');
       return;
     }
 
     setIsSaving(true);
+    setSaveError('');
     try {
       await updateStoreSpecialistBrandsApi(sellerId, selectedIds);
       const nextBrands = uniqueSortedBrands(selectedBrands);
@@ -127,222 +133,61 @@ export default function SpecialistBrandsManager({
       onBrandsChange?.(nextBrands);
       setIsOpen(false);
     } catch (error: any) {
-      alert(error?.message || 'No pudimos guardar las marcas especialistas.');
+      setSaveError(error?.message || 'No pudimos guardar las marcas. Inténtalo otra vez.');
     } finally {
       setIsSaving(false);
     }
   };
 
+  const marca = (brand: VehicleBrandOption) => (
+    <span key={brand.id} className="vp-marca"><VehicleBrandLogo brand={brand.nombre} title={brand.nombre} /> {brand.nombre}</span>
+  );
+
   return (
-    <>
-      <div className="specialist-brands-card">
-        <div className="specialist-brands-card-header">
-          <div className="specialist-brands-card-title-group">
-            <div className="specialist-brands-card-icon" aria-hidden="true">
-              <Award size={18} />
-            </div>
-            <div>
-              <h4 className="specialist-brands-card-title">Marcas especialistas</h4>
-              <p className="specialist-brands-card-subtitle">
-                {savedBrands.length === 0
-                  ? (selectionOnly ? 'Sin marcas seleccionadas' : 'Sin marcas registradas')
-                  : `${savedBrands.length} ${savedBrands.length === 1
-                      ? (selectionOnly ? 'marca seleccionada' : 'marca registrada')
-                      : (selectionOnly ? 'marcas seleccionadas' : 'marcas registradas')}`}
-              </p>
-            </div>
-          </div>
+    <div className="vp vp-marcas">
+      {!forWorkshop && !selectionOnly && (
+        <p className="vp-marcas-para">Di en qué marcas tienes más experiencia o stock: los compradores te encuentran más fácil. Puedes vender repuestos de cualquier marca igual.</p>
+      )}
+      {savedBrands.length > 0
+        ? <div className="vp-marcas-lista">{savedBrands.map(marca)}</div>
+        : <p className="vp-marcas-nada">{forWorkshop ? 'Déjalo vacío si atiendes todas las marcas.' : 'Aún no eliges marcas.'}</p>}
+      <button type="button" className={`vp-boton ${savedBrands.length > 0 || forWorkshop ? 'is-suave' : ''}`} onClick={openManager}>
+        <CarFront size={18} aria-hidden="true" /> {savedBrands.length > 0 ? 'Cambiar marcas' : 'Elegir marcas'}
+      </button>
 
-          <button
-            type="button"
-            className="specialist-brands-card-btn"
-            onClick={openManager}
-          >
-            <PlusCircle size={15} />
-            <span>Administrar</span>
-          </button>
-        </div>
-
-        {!forWorkshop && (
-          <div className="specialist-brands-card-infobox">
-            <Info size={16} />
-            <span>
-              Indica las marcas de vehículos en las que tu tienda tiene mayor experiencia, stock o asesoría. Se mostrarán en el directorio para que los compradores puedan encontrarte; no limita las marcas que puedes vender.
-            </span>
-          </div>
-        )}
-
-        {savedBrands.length > 0 ? (
-          <div className="specialist-brands-preview-chips">
-            {savedBrands.slice(0, 8).map((brand) => (
-              <span key={brand.id} className="specialist-preview-chip" title={brand.nombre}>
-                <VehicleBrandLogo brand={brand.nombre} title={brand.nombre} />
-                <span>{brand.nombre}</span>
-              </span>
-            ))}
-            {savedBrands.length > 8 && (
-              <span className="specialist-preview-chip-more">
-                +{savedBrands.length - 8}
-              </span>
-            )}
-          </div>
-        ) : (
-          <p className="specialist-brands-card-empty">
-            {forWorkshop
-              ? 'Déjalo vacío si atiendes todas las marcas.'
-              : 'Selecciona tus especialidades para destacarlas en la búsqueda de tiendas.'}
-          </p>
-        )}
-      </div>
-
-      {isOpen &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            className="order-modal-backdrop specialist-brands-backdrop"
-            // Dentro de una ventana de Mi taller (`.booking-modal-overlay`, z-index 99999) debe quedar encima.
-            style={forWorkshop ? { zIndex: 100000 } : undefined}
-            onClick={() => setIsOpen(false)}
-            role="presentation"
-          >
-            <section
-              className="specialist-brands-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="specialist-brands-modal-title"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <header>
-                <div>
-                  <h2 id="specialist-brands-modal-title">Marcas especialistas</h2>
-                  <p>Busca y selecciona todas las marcas que necesites. Puedes agregarlas o quitarlas en cualquier momento.</p>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Cerrar modal de marcas especialistas"
-                  onClick={() => setIsOpen(false)}
-                >
-                  <X size={19} />
-                </button>
-              </header>
-
-              <div className="specialist-brands-selected" aria-label="Marcas ya seleccionadas">
-                <span>Seleccionadas ({selectedBrands.length}):</span>
-                {selectedBrands.length > 0 ? (
-                  selectedBrands.map((brand) => (
-                    <span key={brand.id} className="specialist-selected-chip" title={brand.nombre}>
-                      <VehicleBrandLogo brand={brand.nombre} title={brand.nombre} />
-                      <span>{brand.nombre}</span>
-                      <button
-                        type="button"
-                        className="specialist-selected-chip-remove"
-                        aria-label={`Quitar ${brand.nombre} de marcas especialistas`}
-                        onClick={() => toggleBrand(brand.id)}
-                      >
-                        <X size={11} />
-                      </button>
-                    </span>
-                  ))
-                ) : (
-                  <em>Aún no has seleccionado marcas</em>
-                )}
-              </div>
-
-              <div className="specialist-brands-search">
-                <Search size={17} />
-                <input
-                  type="text"
-                  autoFocus
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Buscar marca de vehículo..."
-                  maxLength={50}
-                  aria-label="Buscar marca de vehículo"
-                />
-                {search && (
-                  <button
-                    type="button"
-                    className="specialist-search-clear"
-                    aria-label="Limpiar búsqueda"
-                    onClick={() => setSearch('')}
-                  >
-                    <X size={15} />
-                  </button>
-                )}
-              </div>
-
-              <div className="specialist-brands-options">
-                {isLoading ? (
-                  <div className="specialist-brands-empty" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
-                    <Loader2 size={18} className="animate-spin" />
-                    <span>Cargando marcas del catálogo...</span>
-                  </div>
-                ) : loadError ? (
-                  <div className="specialist-brands-empty" style={{ color: '#de350b', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <AlertCircle size={18} />
-                      <span>{loadError}</span>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn-auth-secondary"
-                      style={{ fontSize: '11px', padding: '4px 10px' }}
-                      onClick={() => void openManager()}
-                    >
-                      Reintentar
-                    </button>
-                  </div>
-                ) : filteredBrands.length > 0 ? (
-                  filteredBrands.map((brand) => {
-                    const isSelected = selectedIds.includes(brand.id);
+      {isOpen && (
+        <HojaVista
+          ancha className="vp-marcas-hoja" titulo="¿En qué marcas te especializas?" bajada="Toca todas las que quieras." fijo={isSaving} onCerrar={() => setIsOpen(false)}
+          pie={(
+            <>
+              <p className="vp-marcas-cuenta" aria-live="polite">{selectedIds.length === 0 ? 'Ninguna elegida' : `${selectedIds.length} ${selectedIds.length === 1 ? 'marca elegida' : 'marcas elegidas'}`}</p>
+              {saveError && <Aviso tono="rojo" icono={AlertCircle}>{saveError}</Aviso>}
+              <button type="button" className="vp-boton is-suave" onClick={() => setIsOpen(false)} disabled={isSaving}>Cancelar</button>
+              <button type="button" className="vp-boton" onClick={handleSave} disabled={isSaving || isLoading || Boolean(loadError)}>{isSaving ? 'Guardando…' : selectionOnly ? 'Listo' : 'Guardar marcas'}</button>
+            </>
+          )}
+        >
+          {isLoading ? <Cargando texto="Cargando las marcas…" /> : loadError ? <ErrorVista onReintentar={() => void openManager()}>{loadError}</ErrorVista> : (
+            <>
+              <BarraBuscar valor={search} onCambio={setSearch} placeholder="Busca una marca" />
+              {filteredBrands.length === 0 ? <SinResultados que="esa marca" onLimpiar={() => setSearch('')} /> : (
+                <div className="vp-marcas-opciones">
+                  {filteredBrands.map((brand) => {
+                    const puesta = selectedIds.includes(brand.id);
                     return (
-                      <button
-                        type="button"
-                        key={brand.id}
-                        className={`specialist-brand-option ${isSelected ? 'is-selected' : ''}`}
-                        onClick={() => toggleBrand(brand.id)}
-                        aria-pressed={isSelected}
-                      >
+                      <button type="button" key={brand.id} aria-pressed={puesta} onClick={() => toggleBrand(brand.id)}>
                         <VehicleBrandLogo brand={brand.nombre} title={brand.nombre} />
                         <span>{brand.nombre}</span>
-                        <span className="specialist-brand-tick" aria-hidden="true">
-                          {isSelected && <Check size={14} />}
-                        </span>
+                        <i aria-hidden="true"><Check size={14} strokeWidth={3.5} /></i>
                       </button>
                     );
-                  })
-                ) : (
-                  <p className="specialist-brands-empty">No encontramos marcas con esa búsqueda.</p>
-                )}
-              </div>
-
-              <footer>
-                <span>
-                  {selectedIds.length} {selectedIds.length === 1 ? 'marca seleccionada' : 'marcas seleccionadas'}
-                </span>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button
-                    type="button"
-                    className="btn-auth-secondary"
-                    onClick={() => setIsOpen(false)}
-                    disabled={isSaving}
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-auth-primary"
-                    onClick={handleSave}
-                    disabled={isSaving}
-                  >
-                    <Check size={16} /> {isSaving ? 'Guardando...' : (selectionOnly ? 'Aplicar selección' : 'Guardar cambios')}
-                  </button>
+                  })}
                 </div>
-              </footer>
-            </section>
-          </div>,
-          document.body
-        )}
-    </>
+              )}
+            </>
+          )}
+        </HojaVista>
+      )}
+    </div>
   );
 }

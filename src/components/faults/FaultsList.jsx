@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle, Bookmark, CalendarDays, Camera, Car, ChevronRight, FileText, Filter, Loader2,
-  ArrowUpDown, CalendarCheck, ClipboardList, CheckCircle2, MapPin, MessageCircle, Plus, RotateCcw, Search, Settings, SlidersHorizontal, Truck, Wrench, X,
+  ArrowUpDown, CalendarCheck, MapPin, MessageCircle, RotateCcw, Search, Settings, SlidersHorizontal, Truck, Wrench, X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getCommentedFaults, getMyFaults, getOpenFaults, timeSince } from '../../services/faultApi';
@@ -11,11 +11,10 @@ import { citasPorFalla, citasSinRespuestaPorFalla, citaDayLabel, citaTexts } fro
 import { fetchMyAppointments } from '../../services/talleresStorage';
 import { resolveMediaUrl } from '../../services/api';
 import { SERVICE_CATEGORIES } from '../../data/talleresData';
-import CreateFaultModal from './CreateFaultModal';
 import MyFaultActions from './MyFaultActions';
-import FaultsHero from './FaultsHero';
 import TrackingDetail from '../tracking/TrackingDetail';
 import FallaTrackingDetail, { DiagnosticoTrackingDetail } from '../tracking/FallaTrackingDetail';
+import { faultTypeOf, textOf } from '../../utils/tipoFalla';
 import { fallaNews, newOffersCount } from '../../utils/trackingNews';
 import { useTrackingSeen } from '../../hooks/useTrackingSeen';
 import { useIsMobile } from '../../hooks/useIsMobile';
@@ -26,17 +25,6 @@ import { MAX_SEARCH_LENGTH } from '../../utils/inputLimits';
 import '../../styles/faults.css';
 import '../../styles/profile-auctions.css';
 
-const FAULT_TYPES = [
-  ['Motor', /motor|arranque|humo|aceite|temperatura/i, 'motor'],
-  ['Transmisión', /transmisi|cambio|embrague/i, 'transmission'],
-  ['Sistema eléctrico', /el[eé]ctric|bater[ií]a|alternador|check|luz/i, 'electric'],
-  ['Frenos', /freno|abs|pedal/i, 'brakes'],
-  ['Dirección', /direcci[oó]n|volante/i, 'steering'],
-  ['Suspensión', /suspensi[oó]n|amortigu|bache/i, 'suspension'],
-  ['Aire acondicionado', /aire|climat|a\/c/i, 'air'],
-  ['Otros', /.*/i, 'other'],
-];
-
 export const normalizeComuna = (comuna) => String(comuna || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
 // "Metropolitana" (perfil) calza con "Region Metropolitana de Santiago" (catalogo de las fallas nuevas).
 const sameRegion = (a, b) => {
@@ -44,19 +32,6 @@ const sameRegion = (a, b) => {
   const right = normalizeComuna(b);
   return Boolean(left && right) && (left === right || left.includes(right) || right.includes(left));
 };
-
-export const textOf = (fault) => [
-  fault.titulo, fault.descripcion, fault.antesDelFallo, fault.marca, fault.modelo,
-  fault.vehiculo, fault.comuna, fault.region, ...(fault.sintomas || []),
-].filter(Boolean).join(' ');
-
-function faultTypeOf(fault) {
-  const selected = SERVICE_CATEGORIES.find((category) => category.id === fault.categoria && category.id !== 'TODAS');
-  if (selected) return { label: selected.label, key: 'category' };
-  const text = textOf(fault);
-  const match = FAULT_TYPES.find(([, pattern]) => pattern.test(text)) || FAULT_TYPES.at(-1);
-  return { label: match[0], key: match[2] };
-}
 
 // El backend manda `diagnosticos` como cantidad (numero); las otras formas son de respuestas antiguas.
 export const diagnosisCountOf = (fault) => Number(
@@ -237,22 +212,15 @@ export function FaultCard({ fault, showStatus, showClient, fromMural, isSaved = 
   );
 }
 
-export default function FaultsList({ heading = true, onMetricsChange }) {
+export default function FaultsList({ onMetricsChange }) {
   const { role, isLoggedIn, user } = useAuth();
-  const navigate = useNavigate();
   const isWorkshop = role === 'WORKSHOP';
-  // Intranet del celular: solo el seguimiento de lo propio (Mis fallas / Mis diagnósticos), con el banner de la app; el mural
-  // público vive en /fallas.
   const isMobile = useIsMobile();
-  // Intranet (sin encabezado): siempre solo lo propio, en celular y en escritorio.
-  const mineOnly = !heading && isMobile;
-  const intranet = !heading;
   const { seen, markSeen } = useTrackingSeen(user?.userId ?? user?.id);
-  const [view, setView] = useState(intranet ? (isWorkshop ? 'COMMENTED' : 'MINE') : 'OPEN');
+  const [view, setView] = useState('OPEN');
   const [lists, setLists] = useState({ OPEN: [], MINE: [], COMMENTED: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [creating, setCreating] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [query, setQuery] = useState('');
   const [locationMode, setLocationMode] = useState('all');
@@ -263,8 +231,6 @@ export default function FaultsList({ heading = true, onMetricsChange }) {
   const [yearTo, setYearTo] = useState('');
   const [selectedTypes, setSelectedTypes] = useState([]);
   const [sort, setSort] = useState('recent');
-  // Intranet de escritorio: filtro rápido por estado, como en Búsqueda de repuestos.
-  const [statusFilter, setStatusFilter] = useState('all');
   // Taller: ranura para ver solo las fallas de su comuna (sin tildes ni mayúsculas, "Ñuñoa" = "NUNOA").
   const [onlyMyComuna, setOnlyMyComuna] = useState(false);
   const myComuna = isWorkshop ? user?.comuna || '' : '';
@@ -275,7 +241,7 @@ export default function FaultsList({ heading = true, onMetricsChange }) {
     setLoading(true);
     setError('');
     try {
-      const open = intranet ? [] : await getOpenFaults();
+      const open = await getOpenFaults();
       let other = [];
       if (isLoggedIn) other = await (isWorkshop ? getCommentedFaults() : getMyFaults());
       // Las fallas propias viven en «Mis fallas»: el mural público solo muestra las de otros.
@@ -285,7 +251,7 @@ export default function FaultsList({ heading = true, onMetricsChange }) {
     } finally {
       setLoading(false);
     }
-  }, [isLoggedIn, isWorkshop, intranet]);
+  }, [isLoggedIn, isWorkshop]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -307,12 +273,12 @@ export default function FaultsList({ heading = true, onMetricsChange }) {
   // Una sola vez, al terminar de cargar, quien ya tiene fallas propias abre en ellas; sin ninguna, el mural.
   const initialViewApplied = useRef(false);
   useEffect(() => {
-    if (initialViewApplied.current || loading || intranet || !isLoggedIn) return;
+    if (initialViewApplied.current || loading || !isLoggedIn) return;
     initialViewApplied.current = true;
     const mineKey = isWorkshop ? 'COMMENTED' : 'MINE';
     if (lists[mineKey].length > 0) setView(mineKey);
-  }, [loading, intranet, isLoggedIn, isWorkshop, lists]);
-  useEffect(() => { if (!isLoggedIn && !intranet) setView('OPEN'); }, [isLoggedIn, intranet]);
+  }, [loading, isLoggedIn, isWorkshop, lists]);
+  useEffect(() => { if (!isLoggedIn) setView('OPEN'); }, [isLoggedIn]);
   useEffect(() => {
     const timer = setTimeout(() => setQuery(searchText.trim()), 250);
     return () => clearTimeout(timer);
@@ -339,21 +305,16 @@ export default function FaultsList({ heading = true, onMetricsChange }) {
       && (locationMode !== 'region' || !(place || userRegion) || sameRegion(fault.region, place || userRegion))
       && (locationMode !== 'all' || !place || normalizeComuna(fault.comuna) === normalizeComuna(place))
       && (selectedTypes.length === 0 || selectedTypes.includes(fault.categoria))
-      && (statusFilter === 'all'
-        || (statusFilter === 'open' && fault.vigente !== false)
-        || (statusFilter === 'closed' && fault.vigente === false)
-        || (statusFilter === 'diagnosed' && diagnosisCountOf(fault) > 0)
-        || (statusFilter === 'pending' && diagnosisCountOf(fault) === 0))
       && (!onlyMyComuna || !myComuna || normalizeComuna(fault.comuna) === normalizeComuna(myComuna)))
       .sort((a, b) => sort === 'oldest'
         ? new Date(a.createdAt) - new Date(b.createdAt)
         : new Date(b.createdAt) - new Date(a.createdAt));
-  }, [source, query, brand, model, yearFrom, yearTo, locationMode, place, selectedTypes, sort, userComuna, userRegion, onlyMyComuna, myComuna, statusFilter]);
+  }, [source, query, brand, model, yearFrom, yearTo, locationMode, place, selectedTypes, sort, userComuna, userRegion, onlyMyComuna, myComuna]);
 
   // El mural público va de a 12 (como las búsquedas de repuestos); mis fallas y las comentadas, de a 10.
   const { pageItems, pagerProps } = usePagedList(
     items,
-    JSON.stringify([view, query, brand, model, yearFrom, yearTo, locationMode, place, selectedTypes, sort, onlyMyComuna, statusFilter]),
+    JSON.stringify([view, query, brand, model, yearFrom, yearTo, locationMode, place, selectedTypes, sort, onlyMyComuna]),
     view === 'OPEN' ? 12 : 10
   );
 
@@ -394,70 +355,12 @@ export default function FaultsList({ heading = true, onMetricsChange }) {
         : <><div className="ft-fault-list">{pageItems.map((fault) => <FaultCard key={fault.id} cita={isWorkshop || view === 'MINE' ? citasFalla[String(fault.id)] : null} sinRespuesta={!isWorkshop && view === 'MINE' ? sinRespuestaFalla[String(fault.id)] : null} fault={fault} showStatus={!isWorkshop && view === 'MINE'} showClient={isWorkshop} fromMural={view === 'OPEN'} ownerActions={!isWorkshop && view === 'MINE' ? { onChanged: () => load() } : null} tracking={isMobile && ((!isWorkshop && view === 'MINE') || (isWorkshop && view === 'COMMENTED')) ? { seen, markSeen, onChanged: () => load(), workshopUserId: isWorkshop ? (user?.userId ?? user?.id) : null } : null} />)}</div><ListPager pagerProps={pagerProps} itemLabel="fallas" /></>;
 
   // /fallas en escritorio: el mismo esqueleto que Encargos de repuestos.
-  if (heading && !isMobile) {
+  if (!isMobile) {
     return <FaultsMural lists={lists} view={view} setView={setView} loading={loading} error={error} onRetry={load} isLoggedIn={isLoggedIn} isWorkshop={isWorkshop} user={user} citasFalla={citasFalla} sinRespuestaFalla={sinRespuestaFalla} />;
   }
 
-  if (!heading && !mineOnly) {
-    const mine = lists[isWorkshop ? 'COMMENTED' : 'MINE'];
-    const summary = {
-      total: mine.length,
-      open: mine.filter((fault) => fault.vigente !== false).length,
-      closed: mine.filter((fault) => fault.vigente === false).length,
-      diagnosed: mine.filter((fault) => diagnosisCountOf(fault) > 0).length,
-      pending: mine.filter((fault) => diagnosisCountOf(fault) === 0).length,
-    };
-    const filters = isWorkshop
-      ? [['all', 'Todas'], ['open', 'Abiertas'], ['closed', 'Cerradas']]
-      : [['all', 'Todas'], ['open', 'Abiertas'], ['pending', 'Sin diagnóstico'], ['diagnosed', 'Con diagnóstico'], ['closed', 'Cerradas']];
-    const title = isWorkshop ? 'Mis diagnósticos' : 'Mis fallas';
-    return (
-      <div className="profile-panel seller-quotes-panel ft-profile-faults">
-        <div className="seller-quotes-heading">
-          <div>
-            <span className="seller-quotes-eyebrow"><Wrench size={14} /> Fallas automotrices</span>
-            <h2 className="profile-panel-title">{title}</h2>
-            <p>{isWorkshop
-              ? 'Las fallas de clientes en las que dejaste tu diagnóstico. Desde aquí les haces seguimiento.'
-              : 'Registra lo que le pasa a tu vehículo, recibe el diagnóstico de los talleres y agenda con el que prefieras. Aquí le haces seguimiento a cada falla.'}</p>
-          </div>
-          {role === 'BUYER' && (
-            <div className="seller-quotes-heading-actions">
-              <button type="button" className="pa-btn-primary" onClick={() => setCreating(true)}><Plus size={16} /> Publicar falla</button>
-            </div>
-          )}
-        </div>
-
-        <div className="seller-quotes-summary">
-          <article><ClipboardList size={18} /><span><strong>{summary.total}</strong>{isWorkshop ? 'Diagnósticos' : 'Registradas'}</span></article>
-          <article className="is-sent"><Wrench size={18} /><span><strong>{summary.open}</strong>Abiertas</span></article>
-          {isWorkshop
-            ? <article className="is-pending"><CheckCircle2 size={18} /><span><strong>{summary.closed}</strong>Cerradas</span></article>
-            : <>
-              <article className="is-pending"><MessageCircle size={18} /><span><strong>{summary.pending}</strong>Sin diagnóstico</span></article>
-              <article className="is-unread"><Wrench size={18} /><span><strong>{summary.diagnosed}</strong>Con diagnóstico</span></article>
-            </>}
-        </div>
-
-        <div className="seller-quotes-toolbar">
-          <label className="seller-quotes-search"><Search size={15} /><input value={searchText} maxLength={MAX_SEARCH_LENGTH} onChange={(event) => setSearchText(event.target.value)} placeholder="Buscar por falla, vehículo o comuna..." />{searchText && <button type="button" onClick={() => { setSearchText(''); setQuery(''); }} aria-label="Limpiar búsqueda"><X size={13} /></button>}</label>
-          <div className="seller-quotes-filters" role="group" aria-label={`Filtrar ${title.toLowerCase()}`}>
-            {filters.map(([value, label]) => (
-              <button key={value} type="button" className={statusFilter === value ? 'active' : ''} onClick={() => setStatusFilter(value)}>{label}</button>
-            ))}
-          </div>
-        </div>
-
-        {results}
-        {role === 'BUYER' && <CreateFaultModal isOpen={creating} onClose={() => setCreating(false)} onCreated={(fault) => { setCreating(false); navigate(faultDetailPath(fault)); }} />}
-      </div>
-    );
-  }
-
   return (
-    <div className={`ft-mural ${mineOnly ? 'is-mine' : ''}`}>
-      {mineOnly && <div className="ft-m-hero"><FaultsHero isWorkshop={isWorkshop} mine={view !== 'OPEN'} /></div>}
-      {mineOnly && role === 'BUYER' && <button type="button" className="ft-m-fab" onClick={() => setCreating(true)} aria-label="Registrar una falla automotriz"><Plus size={26} /></button>}
+    <div className="ft-mural">
       <div className="ft-wide-shell">
         <div className="ft-mural-grid">
           {filtersOpen && <button type="button" className="ft-m-only ft-m-backdrop" aria-label="Cerrar filtros" onClick={() => setFiltersOpen(false)} />}
@@ -527,8 +430,6 @@ export default function FaultsList({ heading = true, onMetricsChange }) {
           </main>
         </div>
       </div>
-
-      {isLoggedIn && role === 'BUYER' && <CreateFaultModal isOpen={creating} onClose={() => setCreating(false)} onCreated={(fault) => { setCreating(false); navigate(faultDetailPath(fault)); }} />}
     </div>
   );
 }

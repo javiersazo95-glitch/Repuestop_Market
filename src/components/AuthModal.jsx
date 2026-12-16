@@ -1405,7 +1405,7 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
               }}>
                 <AlertTriangle size={26} />
               </div>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: '#92400e', margin: '0 0 8px' }}>
+              <h3 style={{ fontSize: '1.125rem', fontWeight: '700', color: '#92400e', margin: '0 0 8px' }}>
                 Faltan {scheduledDeletionData?.daysRemaining ?? 30} días para la eliminación definitiva
               </h3>
               <p style={{ fontSize: '0.875rem', color: '#78350f', margin: 0, lineHeight: 1.5 }}>

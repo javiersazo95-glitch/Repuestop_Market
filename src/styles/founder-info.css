@@ -15,7 +15,7 @@
 .founder-info-close { width: 36px; height: 36px; flex-shrink: 0; display: grid; place-items: center; border: 0; border-radius: 50%; color: #5d6b82; background: rgba(255, 255, 255, .8); cursor: pointer; }
 .founder-info-body { display: grid; align-content: start; gap: 14px; padding: 18px 20px 20px; overflow-y: auto; overscroll-behavior: contain; }
 .founder-info-row h3, .founder-info-example h3 { margin: 0 0 4px; color: #0d1b33; font-size: 14px; font-weight: 800; }
-.founder-info-row p { margin: 0; color: #42516a; font-size: 13.5px; line-height: 1.55; }
+.founder-info-row p { margin: 0; color: #42516a; font-size: 14px; line-height: 1.55; }
 .founder-info-example { padding: 12px 14px; border: 1px solid #e1e7ef; border-radius: 12px; background: #f8fafc; }
 .founder-info-example dl { display: grid; gap: 6px; margin: 6px 0 0; }
 .founder-info-example dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }

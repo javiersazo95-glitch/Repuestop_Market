@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { FileCheck, Download, ExternalLink, Loader2, RotateCcw } from 'lucide-react';
+import { FileCheck, Download, ExternalLink, Loader2 } from 'lucide-react';
+import { ErrorVista, HojaVista, Vacio } from './vista';
 
 /**
  * Visor de un documento PDF servido por un enlace privado de UN SOLO USO.
@@ -81,77 +81,25 @@ export default function PrivateDocumentViewerModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadUrl, attempt]);
 
-  return createPortal(
-    <div
-      className="commission-modal-backdrop order-subdialog-backdrop private-document-viewer-backdrop"
-      onClick={() => onClose?.()}
+  return (
+    <HojaVista
+      ancha className="vp-documento" titulo={title} bajada={subtitle} icono={<span className="vp-documento-icono"><FileCheck size={22} aria-hidden="true" /></span>}
+      onCerrar={() => onClose?.()}
+      pie={state.status === 'ready' ? (
+        <>
+          {/* Va sobre el blob, asi que abrir la pestana es el gesto del usuario y no lo bloquea nadie; ademas no gasta un token nuevo. */}
+          <button type="button" className="vp-boton is-suave" onClick={() => window.open(state.url, '_blank', 'noopener,noreferrer')}><ExternalLink size={18} aria-hidden="true" /> Abrir en otra pestaña</button>
+          <a className="vp-boton" href={state.url} download={fileName}><Download size={18} aria-hidden="true" /> Descargar</a>
+        </>
+      ) : undefined}
     >
-      <div
-        className="commission-modal-card order-subdialog-card order-receipt-viewer-card"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="commission-modal-header">
-          <div className="commission-icon-badge">
-            <FileCheck size={22} />
-          </div>
-          <div className="order-subdialog-heading">
-            <h3>{title}</h3>
-            <span>{subtitle}</span>
-          </div>
-        </div>
-
-        <div className="order-receipt-viewer-frame">
-          {state.status === 'loading' && (
-            <div className="order-receipt-viewer-state">
-              <Loader2 size={22} className="spin-icon" />
-              <span>Abriendo el documento…</span>
-            </div>
-          )}
-
-          {state.status === 'error' && (
-            <div className="order-receipt-viewer-state">
-              <p className="confirm-dialog-error">{state.error}</p>
-              <button type="button" className="btn-auth-secondary" onClick={() => setAttempt((n) => n + 1)}>
-                <RotateCcw size={15} />
-                <span>Reintentar</span>
-              </button>
-            </div>
-          )}
-
-          {state.status === 'ready' && (
-            <object data={state.url} type="application/pdf" aria-label={title}>
-              <div className="order-receipt-viewer-state">
-                <span>Tu navegador no puede mostrar el PDF aquí. Descárgalo o ábrelo en una pestaña nueva.</span>
-              </div>
-            </object>
-          )}
-        </div>
-
-        <div className="confirm-dialog-actions order-receipt-viewer-actions">
-          <button type="button" className="btn-auth-secondary" onClick={() => onClose?.()}>
-            Cerrar
-          </button>
-          {state.status === 'ready' && (
-            <>
-              {/* Va sobre el blob, asi que abrir la pestana es el gesto del usuario y no lo
-                  bloquea nadie; ademas no gasta un token nuevo. */}
-              <button
-                type="button"
-                className="btn-auth-secondary"
-                onClick={() => window.open(state.url, '_blank', 'noopener,noreferrer')}
-              >
-                <ExternalLink size={15} />
-                <span>Abrir en pestaña</span>
-              </button>
-              <a className="btn-auth-primary order-receipt-viewer-download" href={state.url} download={fileName}>
-                <Download size={15} />
-                <span>Descargar</span>
-              </a>
-            </>
-          )}
-        </div>
-      </div>
-    </div>,
-    document.body,
+      {state.status === 'loading' && <p className="vp-documento-espera" role="status"><Loader2 size={22} className="spin-icon" aria-hidden="true" /> Abriendo el documento…</p>}
+      {state.status === 'error' && <ErrorVista titulo="No pudimos abrir el documento" onReintentar={() => setAttempt((n) => n + 1)}>{state.error}</ErrorVista>}
+      {state.status === 'ready' && (
+        <object data={state.url} type="application/pdf" aria-label={title}>
+          <Vacio icono={FileCheck} titulo="Tu documento está listo">Este navegador no lo muestra aquí. Descárgalo o ábrelo en otra pestaña con los botones de abajo.</Vacio>
+        </object>
+      )}
+    </HojaVista>
   );
 }

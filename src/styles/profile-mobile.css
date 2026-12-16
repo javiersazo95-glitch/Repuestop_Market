@@ -23,9 +23,7 @@
   .profile-mobile-title,
   .profile-mobile-heading,
   .profile-mobile-role,
-  .profile-mobile-home,
-  .hero-mobile-extras,
-  .hero-cta-amount { display: none !important; }
+  .profile-mobile-home { display: none !important; }
 }
 
 @media (max-width: 768px) {
@@ -58,13 +56,8 @@
   .order-modal-container input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
   .order-modal-container select,
   .order-modal-container textarea,
-  .catalog-product-modal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-  .catalog-product-modal select,
-  .catalog-product-modal textarea,
   .commission-modal-card textarea,
-  .delete-account-modal textarea,
-  .quote-workspace textarea,
-  .quote-workspace input:not([type="checkbox"]):not([type="radio"]) { font-size: 16px; }
+  .delete-account-modal textarea { font-size: 16px; }
 
   /* -------------------------------------------------------------------------
      1. APP BAR
@@ -136,7 +129,7 @@
     height: 18px;
     padding: 0 7px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: .2px;
     line-height: 1;
@@ -240,7 +233,7 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .profile-dashboard .facebook-hero-email { color: #64748b !important; font-size: 12.5px; margin: 0; overflow-wrap: anywhere; }
+  .profile-dashboard .facebook-hero-email { color: #64748b !important; font-size: 13px; margin: 0; overflow-wrap: anywhere; }
   .profile-dashboard .profile-hero-tags { gap: 6px; margin-top: 4px; }
   /* Chips sobre fondo claro: tono suave + texto oscuro (los de index.css son para foto). */
   .profile-dashboard .hero-tag {
@@ -251,11 +244,10 @@
     background: #f1f5f9 !important;
     color: #334155 !important;
   }
-  .profile-dashboard .tag-contrast { color: #166534 !important; background: #ecfdf5 !important; border-color: #bbf7d0 !important; }
   .profile-dashboard .founder-tag-contrast { display: inline-flex; color: #92400e !important; background: #fffbeb !important; border-color: #fde68a !important; white-space: normal; }
   /* Quedan 7 dias o menos de marcha blanca: tono ambar un poco mas firme sobre fondo claro. */
   .profile-dashboard .founder-tag-contrast.is-ending { color: #7c2d12 !important; background: #fef3c7 !important; border-color: #f59e0b !important; box-shadow: 0 0 0 2px rgba(245, 158, 11, .18); }
-  .profile-dashboard .store-status-chip { font-size: 10.5px; backdrop-filter: none; }
+  .profile-dashboard .store-status-chip { font-size: 11px; backdrop-filter: none; }
   .profile-dashboard .store-status-chip.chip-approved { color: #166534; background: #ecfdf5; border-color: #bbf7d0; }
   .profile-dashboard .store-status-chip.chip-approved svg { color: #16a34a; }
   .profile-dashboard .store-status-chip.chip-pending { color: #92400e; background: #fffbeb; border-color: #fde68a; }
@@ -280,121 +272,16 @@
     color: #fff;
     background: linear-gradient(135deg, #0066ff, #0052cc);
     box-shadow: 0 10px 22px -10px rgba(0, 102, 255, .65);
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 800;
   }
   .profile-dashboard .btn-withdraw-money-hero:hover,
   .buyer-profile-dashboard .btn-hero-cta:hover { background: linear-gradient(135deg, #0a70ff, #0a5be0); }
   /* Monto listo para retirar, dentro del boton del vendedor. */
-  .profile-dashboard .hero-cta-amount {
-    margin-left: auto;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .2);
-    font-size: 13px;
-    font-weight: 800;
-    letter-spacing: .1px;
-  }
 
   /* Relleno del hero (solo Resumen): sellos, accesos con contador y, en el comprador, el
      vehiculo y la comuna de entrega. Tarjetas blancas elevadas sobre la tarjeta del hero. */
-  .profile-dashboard .hero-mobile-extras { width: 100%; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
-  .profile-dashboard .hero-mobile-badges { display: flex; flex-wrap: wrap; gap: 6px; }
-  .profile-dashboard .hero-tag-rating { color: #78350f !important; background: #fffbeb !important; border-color: #fde68a !important; }
-  .profile-dashboard .hero-tag-rating svg { color: #f59e0b; fill: #f59e0b; }
-  .profile-dashboard .hero-tag-rating em { font-style: normal; font-weight: 600; opacity: .8; }
-
-  .profile-dashboard .hero-mobile-counters {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .profile-dashboard .hero-counter {
-    position: relative;
-    min-width: 0;
-    min-height: 92px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    padding: 10px;
-    border: 1px solid #e3eaf3;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 6px 16px -10px rgba(15, 42, 80, .35);
-    color: #0f172a;
-    text-align: left;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .profile-dashboard .hero-counter:active { background: #f8fafc; }
-  .profile-dashboard .hero-counter svg {
-    width: 30px;
-    height: 30px;
-    padding: 7px;
-    border-radius: 9px;
-    color: #0066ff;
-    background: #eaf2ff;
-  }
-  .profile-dashboard .hero-counter strong { margin-top: 2px; font-size: 21px; font-weight: 800; line-height: 1; letter-spacing: -.4px; color: #0f172a; }
-  .profile-dashboard .hero-counter span { font-size: 10.5px; font-weight: 600; line-height: 1.2; color: #64748b; }
   /* Con pendientes: el numero y el borde toman el color del icono. */
-  .profile-dashboard .hero-counter.is-alert { border-color: #bfdbfe; background: linear-gradient(180deg, #fff, #f3f8ff); }
-  .profile-dashboard .hero-counter.is-alert strong { color: #0052cc; }
-  .profile-dashboard .hero-counter.is-warn { border-color: #fde68a; background: linear-gradient(180deg, #fff, #fffbeb); }
-  .profile-dashboard .hero-counter.is-warn svg { color: #d97706; background: #fef3c7; }
-  .profile-dashboard .hero-counter.is-warn strong { color: #b45309; }
-
-  .profile-dashboard .hero-vehicle-card {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 11px 12px;
-    border: 1px solid #cfe0fb;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #f3f8ff, #eaf2ff);
-    color: #0f172a;
-    text-align: left;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .profile-dashboard .hero-vehicle-card:active { background: #e3eeff; }
-  .profile-dashboard .hero-vehicle-card.is-empty { border-style: dashed; background: #f8fafc; }
-  .profile-dashboard .hero-vehicle-ic {
-    flex: 0 0 42px;
-    width: 42px;
-    height: 42px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #0066ff, #0052cc);
-    color: #fff;
-    box-shadow: 0 6px 14px -6px rgba(0, 102, 255, .6);
-  }
-  .profile-dashboard .hero-vehicle-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .profile-dashboard .hero-vehicle-body strong { font-size: 14.5px; font-weight: 800; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .profile-dashboard .hero-vehicle-body em { font-style: normal; font-size: 11.5px; line-height: 1.25; color: #4b5f7d; }
-  .profile-dashboard .hero-vehicle-arrow { flex: 0 0 auto; color: #0066ff; }
-
-  .profile-dashboard .hero-delivery-line {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 100%;
-    padding: 0 2px;
-    border: 0;
-    background: transparent;
-    color: #475569;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .profile-dashboard .hero-delivery-line svg { color: #0066ff; }
-  .profile-dashboard .hero-delivery-line span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .profile-dashboard .hero-delivery-line em { flex: 0 0 auto; font-style: normal; font-weight: 800; color: #0066ff; }
 
   /* -------------------------------------------------------------------------
      3. CUERPO: una columna, sin sidebar
@@ -410,32 +297,16 @@
      o un select y el panel entero desborda la pantalla. */
   .profile-dashboard .profile-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .profile-dashboard .profile-main > * { min-width: 0; max-width: 100%; }
-  .profile-dashboard .seller-orders-screen,
-  .profile-dashboard .seller-orders-tools,
-  .profile-dashboard .seller-orders-filter-panel > div,
-  .profile-dashboard .withdrawal-pending-columns,
-  .profile-dashboard .withdrawal-content-grid,
-  .profile-dashboard .seller-question-list,
-  .profile-dashboard .withdrawal-orders-modal-body { grid-template-columns: minmax(0, 1fr); }
+  .profile-dashboard .withdrawal-pending-columns { grid-template-columns: minmax(0, 1fr); }
   .profile-dashboard .profile-main input,
   .profile-dashboard .profile-main select,
   .profile-dashboard .profile-main textarea { max-width: 100%; }
 
   .profile-dashboard .profile-panel { padding: 16px 14px; border-radius: 14px; }
-  .profile-dashboard .profile-panel-clean,
-  .profile-dashboard .overview-widget-card { padding: 14px; border-radius: 14px; }
   .profile-dashboard .profile-panel-title { font-size: 17px; }
   .profile-dashboard .profile-panel-header-row { align-items: flex-start; flex-direction: column; gap: 10px; }
   .profile-dashboard .profile-panel-header-row > * { min-width: 0; max-width: 100%; }
   /* Cabeceras cortas (titulo + un boton "Ver todo") siguen en una fila. */
-  .profile-dashboard .profile-panel-clean > .profile-panel-header-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .profile-dashboard .profile-panel-clean > .profile-panel-header-row .profile-section-title { margin-bottom: 0; }
-  .profile-dashboard .profile-panel-clean > .profile-panel-header-row + * { margin-top: 12px; }
-  .profile-dashboard .profile-section-title { font-size: 14px; margin-bottom: 12px; }
   .profile-dashboard .auth-alert { align-items: flex-start; }
 
   /* Banner de cuenta bloqueada: estilos inline en el JSX (min-width 280 y
@@ -484,7 +355,7 @@
     color: #64748b;
     background: transparent;
     font: inherit;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1.1;
     cursor: pointer;
@@ -564,7 +435,7 @@
   .profile-dashboard .profile-sheet-identity { min-width: 0; flex: 1 1 auto; display: grid; gap: 2px; }
   .profile-dashboard .profile-sheet-identity strong {
     color: var(--text-primary);
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 800;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -572,7 +443,7 @@
   }
   .profile-dashboard .profile-sheet-identity span {
     color: var(--text-muted);
-    font-size: 11.5px;
+    font-size: 12px;
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
@@ -599,7 +470,7 @@
     border-radius: 12px;
     color: #fff;
     background: #0875eb;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 800;
     text-decoration: none;
     box-shadow: 0 6px 14px rgba(8, 117, 235, .22);
@@ -613,7 +484,7 @@
     padding: 8px 10px calc(14px + var(--pm-safe-bottom));
   }
   .profile-dashboard .profile-sheet .sidebar-nav-group { margin: 0 0 6px; gap: 2px; }
-  .profile-dashboard .profile-sheet .sidebar-group-title { padding: 12px 10px 4px; font-size: 10.5px; }
+  .profile-dashboard .profile-sheet .sidebar-group-title { padding: 12px 10px 4px; font-size: 11px; }
   .profile-dashboard .profile-sheet .sidebar-group-items { display: grid; gap: 2px; }
   .profile-dashboard .profile-sheet .profile-nav-item {
     width: 100%;
@@ -645,280 +516,37 @@
   /* -------------------------------------------------------------------------
      6. RESUMEN
      ------------------------------------------------------------------------- */
-  .profile-dashboard .profile-overview-grid { display: flex; flex-direction: column; gap: 12px; }
-  .profile-dashboard .profile-overview-main-col,
-  .profile-dashboard .profile-overview-side-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   /* El checklist de la cuenta va primero entre los widgets de apoyo. */
-  .profile-dashboard .profile-overview-side-col .overview-widget-card:has(.onboarding-progress-bar) { order: -1; }
-
-  .profile-dashboard .profile-stats-grid-v2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .profile-dashboard .profile-stat-card-v2 { min-height: 104px; padding: 13px; border-radius: 12px; }
-  .profile-dashboard .stat-v2-icon { width: 32px; height: 32px; }
-  .profile-dashboard .stat-v2-icon svg { width: 17px; height: 17px; }
-  .profile-dashboard .stat-v2-label { font-size: 10.5px; }
-  .profile-dashboard .stat-v2-val { font-size: 21px; }
-  .profile-dashboard .stat-v2-action { font-size: 10.5px; }
-
-  .profile-dashboard .quick-actions-grid-v2 { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .profile-dashboard .quick-action-card-v2 { min-height: 60px; padding: 10px 12px; gap: 12px; }
-  .profile-dashboard .action-v2-icon { width: 38px; height: 38px; }
-  .profile-dashboard .action-v2-body strong { font-size: 13px; }
-  .profile-dashboard .action-v2-desc { font-size: 11px; }
-
-  .profile-dashboard .activity-feed-header { display: none; }
-  .profile-dashboard .activity-feed-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 3px;
-    padding: 11px 12px;
-    min-height: 48px;
-  }
-  .profile-dashboard .activity-type-col strong { font-size: 12.5px; }
-  .profile-dashboard .activity-detail-col { font-size: 12px; white-space: normal; }
-  .profile-dashboard .activity-date-col { font-size: 11px; color: var(--text-muted); text-align: left; }
-
-  .profile-dashboard .widget-header-row h3 { font-size: 13px; }
-  .profile-dashboard .onboarding-step-row { min-height: 40px; font-size: 12.5px; }
-  .profile-dashboard .tips-widget-text { font-size: 12px; }
 
   /* -------------------------------------------------------------------------
      7. PEDIDOS RECIBIDOS / MIS PEDIDOS / MIS COMPRAS / DETALLE
      ------------------------------------------------------------------------- */
-  .profile-dashboard .seller-orders-screen { gap: 12px; }
-  .profile-dashboard .seller-orders-page-heading { flex-wrap: wrap; gap: 8px; }
-  .profile-dashboard .seller-orders-summary { padding: 14px; border-radius: 14px; }
-  .profile-dashboard .seller-orders-summary-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 12px;
-  }
-  .profile-dashboard .seller-orders-summary-grid article {
-    min-height: 0;
-    padding: 10px 12px;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto;
-    align-items: center;
-    justify-items: start;
-    gap: 2px 10px;
-    text-align: left;
-  }
-  .profile-dashboard .seller-orders-summary-grid article > span { grid-row: 1; width: 32px; height: 32px; }
-  .profile-dashboard .seller-orders-summary-grid article:nth-child(3) { grid-column: 1 / -1; }
-  .profile-dashboard .seller-orders-summary-grid strong { font-size: 17px; }
-  .profile-dashboard .seller-orders-summary-grid small { font-size: 10.5px; }
-
-  .profile-dashboard .seller-orders-tools { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .profile-dashboard .seller-orders-search { min-height: 46px; border-radius: 12px; }
-  .profile-dashboard .seller-orders-search input { font-size: 16px; }
-  .profile-dashboard .seller-orders-filter-trigger { min-height: 44px; width: 100%; font-size: 12.5px; }
-  .profile-dashboard .seller-orders-filter-panel { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 12px; }
-  .profile-dashboard .seller-orders-chip-group {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 2px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .profile-dashboard .seller-orders-chip-group::-webkit-scrollbar { display: none; }
-  .profile-dashboard .seller-orders-chip-group button { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; font-size: 12px; }
-  .profile-dashboard .seller-orders-clear-filters { grid-column: auto; min-height: 40px; font-size: 12.5px; }
-  .profile-dashboard .seller-orders-list-heading { flex-direction: column; align-items: stretch; gap: 8px; padding-bottom: 10px; }
-  .profile-dashboard .seller-orders-list-heading label { width: 100%; }
-  .profile-dashboard .seller-orders-list-heading select { flex: 1; max-width: none; min-height: 44px; font-size: 16px; }
-  .profile-dashboard .seller-orders-empty { min-height: 200px; padding: 24px 16px; }
 
   /* index.css usa `.profile-orders-cards-grid:not(...):not(...)` (0,3,0) con `1fr` a
      secas, cuyo minimo es `auto`: la pista crece al contenido. Se iguala y supera. */
-  .profile-dashboard .profile-orders-cards-grid,
-  .profile-dashboard .profile-orders-cards-grid:not(.seller-catalog-grid):not(.seller-quotes-grid),
-  .profile-dashboard .seller-orders-card-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 
   /* Tarjeta de pedido en el celular. Antes, con 12px de separacion y sin sombra sobre un
      panel blanco, la lista se leia como un solo bloque. Ahora la lista va sobre una franja
      gris y cada pedido es una tarjeta blanca con franja azul arriba, borde marcado, sombra y
      tres zonas claras: cabecera (numero + estado) con fondo propio, cuerpo, y pie con el
      total destacado. Misma informacion, solo cambia el diseno. */
-  .profile-dashboard .profile-orders-cards-grid:not(.seller-catalog-grid):not(.seller-quotes-grid),
-  .profile-dashboard .seller-orders-card-grid {
-    margin: 10px -14px 0;
-    padding: 14px;
-    background: #edf2f8;
-    border-top: 1px solid #e3eaf3;
-    border-bottom: 1px solid #e3eaf3;
-  }
-  .profile-dashboard .order-card-container {
-    min-width: 0;
-    max-width: 100%;
-    padding: 0;
-    gap: 0;
-    overflow: hidden;
-    border: 1px solid #d3deeb;
-    border-top: 4px solid #0066ff;
-    border-radius: 16px;
-    box-shadow: 0 12px 26px -14px rgba(15, 42, 80, .4), 0 1px 3px rgba(15, 42, 80, .06);
-  }
-  .profile-dashboard .order-card-container:hover { transform: none; }
   /* Vendedor: index.css tiene `.seller-profile-dashboard .seller-orders-card-grid
      .order-card-container` (0,3,0), que pisaba el borde (incluida la franja azul), el radio y
      la sombra de arriba. Se repite con el mismo peso para que "Pedidos recibidos" se vea
      igual que "Mis pedidos". */
-  .seller-profile-dashboard .seller-orders-card-grid .order-card-container,
-  .seller-profile-dashboard .seller-orders-card-grid .order-card-container:hover {
-    border: 1px solid #d3deeb;
-    border-top: 4px solid #0066ff;
-    border-radius: 16px;
-    box-shadow: 0 12px 26px -14px rgba(15, 42, 80, .4), 0 1px 3px rgba(15, 42, 80, .06);
-  }
-  .seller-profile-dashboard .seller-orders-card-grid { gap: 18px; }
-  .profile-dashboard .order-card-container > * { margin-left: 14px; margin-right: 14px; }
-  .profile-dashboard .order-card-header {
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    margin: 0;
-    padding: 12px 14px;
-    border-bottom: 1px solid #e3eaf3;
-    background: linear-gradient(180deg, #f8fafc, #f1f5f9);
-  }
-  .profile-dashboard .order-card-title-group { flex: 1 1 auto; min-width: 0; }
-  .profile-dashboard .order-card-id { font-size: 17px; letter-spacing: -.3px; color: #0b2a5b; }
-  .profile-dashboard .order-card-date-meta { font-size: 11.5px; }
-  .profile-dashboard .order-card-header .order-status-badge,
-  .profile-dashboard .order-card-header .order-store-statuses-trigger { flex: 0 0 auto; }
-  .profile-dashboard .order-card-person-row { margin-top: 12px; flex-wrap: wrap; gap: 8px; min-width: 0; }
-  .profile-dashboard .order-card-info-chips { margin-top: 10px; flex-wrap: wrap; gap: 6px; min-width: 0; }
-  .profile-dashboard .order-card-state-banner { margin-top: 10px; }
-  .profile-dashboard .order-card-product-row { margin-top: 12px; min-width: 0; }
-  .profile-dashboard .order-card-footer {
-    flex-wrap: wrap;
-    gap: 8px;
-    min-width: 0;
-    margin: 12px 14px 0;
-    padding: 10px 12px;
-    border-top: 0;
-    border-radius: 12px;
-    background: #f3f8ff;
-  }
-  .profile-dashboard .order-card-footer .delivery-info { max-width: 100%; }
-  .profile-dashboard .order-card-footer .total-info { min-width: 0; max-width: 100%; margin-left: auto; }
-  .profile-dashboard .order-card-footer .total-amount { font-size: 20px; }
-  .profile-dashboard .order-cancellation-reason,
-  .profile-dashboard .order-payment-window { margin-top: 10px; }
-  .profile-dashboard .order-card-actions {
-    margin: 12px 0 0;
-    padding: 10px 14px 14px;
-    border-top: 1px solid #eef2f7;
-  }
-  .profile-dashboard .order-controlled-error { margin: 0 14px 12px; }
-  .profile-dashboard .order-info-chip {
-    max-width: 100%;
-    height: auto;
-    min-height: 26px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    line-height: 1.3;
-  }
-  .profile-dashboard .order-card-product-row .product-copy { min-width: 0; }
-  .profile-dashboard .order-card-actions { flex-wrap: wrap; gap: 8px; }
-  .profile-dashboard .order-card-actions .btn-order-action,
-  .profile-dashboard .order-card-actions .btn-auth-primary,
-  .profile-dashboard .order-card-actions .btn-auth-secondary {
-    flex: 1 1 auto;
-    min-height: 44px;
-    justify-content: center;
-  }
-  .profile-dashboard .order-card-actions .btn-view-details { min-height: 44px; }
-  .profile-dashboard .order-withdrawal-note { max-width: none; text-align: left; }
 
   /* Detalle de pedido dentro del panel (layout="page") */
-  .profile-dashboard .order-page-container { border-radius: 14px; }
   /* Pruebas en dev (2026-10-09): una sola fila con el titulo, el chat como icono y el estado. La
      flecha propia se quita: la app bar del perfil ya tiene la de volver. El aviso del mediador y
      el error de abrir el chat bajan a lo ancho (`display: contents` los deja como hijos del flex). */
-  .profile-dashboard .order-page-container .order-modal-header {
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 14px;
-  }
-  .profile-dashboard .order-page-container .order-page-back { display: none; }
-  .profile-dashboard .order-page-container .order-modal-title-group { flex: 1 1 0; min-width: 0; width: auto; align-items: center; }
-  .profile-dashboard .order-page-container .order-modal-title-group h2 { font-size: 16px; line-height: 1.25; }
-  .profile-dashboard .order-page-container .order-modal-subtitle { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .profile-dashboard .order-page-container .order-modal-header-actions {
-    display: contents;
-  }
-  .profile-dashboard .order-page-container .order-chat-header-control { display: contents; }
-  .profile-dashboard .order-page-container .order-chat-header-row { flex: 0 0 auto; gap: 0; }
-  .profile-dashboard .order-page-container .order-chat-header-button {
-    flex: 0 0 auto;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    justify-content: center;
-    border: 1px solid #bfdbfe;
-    border-radius: 999px;
-    background: #eff6ff;
-  }
-  .profile-dashboard .order-page-container .order-chat-header-button svg { width: 18px; height: 18px; }
-  .profile-dashboard .order-page-container .order-chat-header-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  .profile-dashboard .order-page-container .order-chat-header-button:hover { text-decoration: none; background: #dbeafe; }
-  .profile-dashboard .order-page-container .order-chat-info-button { display: none; }
-  .profile-dashboard .order-page-container .order-status-header-control { flex: 0 0 auto; max-width: 46%; }
-  .profile-dashboard .order-page-container .order-chat-mediator-info,
-  .profile-dashboard .order-page-container .order-chat-header-control > .confirm-dialog-error {
-    order: 1;
-    flex-basis: 100%;
-    max-width: none;
-    margin: 0;
-  }
-  .profile-dashboard .order-page-container .order-boleta-row { align-items: center; }
-  .profile-dashboard .order-page-body { padding: 14px 12px; gap: 12px; }
-  .profile-dashboard .order-timeline-card { padding: 12px; }
-  .profile-dashboard .order-timeline-steps { overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
   .profile-dashboard .order-details-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   /* Grid y no flex-column: con flex-wrap:wrap heredado y flex-basis 100% (que en
      columna es ALTURA) los botones se repartian en columnas fuera de pantalla. */
-  .profile-dashboard .order-page-container .order-modal-footer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    padding: 12px 14px 14px;
-  }
-  .profile-dashboard .order-page-container .order-modal-footer > * {
-    width: 100%;
-    margin: 0;
-    min-height: 46px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .profile-dashboard .order-page-container .order-claim-trigger { margin-right: 0; }
 
   /* -------------------------------------------------------------------------
      8. PRODUCTOS (catalogo publicado)
      ------------------------------------------------------------------------- */
-  .profile-dashboard .catalog-header-actions { width: 100%; flex-direction: column; align-items: stretch; gap: 8px; }
   .profile-dashboard .catalog-search-form { width: 100%; min-width: 0; min-height: 46px; border-radius: 12px; }
-  .profile-dashboard .catalog-add-product-button { width: 100%; min-height: 46px; justify-content: center; border-radius: 12px; }
-  .profile-dashboard .catalog-bulk-inventory-notice { align-items: flex-start; flex-wrap: wrap; padding: 12px; gap: 10px; }
-  .profile-dashboard .catalog-bulk-inventory-notice a {
-    width: 100%;
-    min-height: 42px;
-    margin-left: 0;
-    justify-content: center;
-    border: 1px solid #b9d3f2;
-    border-radius: 10px;
-  }
-  .profile-dashboard .catalog-top-info { align-items: flex-start; padding: 11px 12px; }
   .profile-dashboard .catalog-category-filter { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
   .profile-dashboard .catalog-category-chips {
     display: flex;
@@ -931,72 +559,15 @@
   }
   .profile-dashboard .catalog-category-chips::-webkit-scrollbar { display: none; }
   .profile-dashboard .catalog-category-chip { flex: 0 0 auto; min-height: 36px; }
-  .profile-dashboard .catalog-range-filter { flex-wrap: wrap; gap: 6px; }
-  .profile-dashboard .catalog-range-pill { min-width: 40px; min-height: 36px; }
-  .profile-dashboard .catalog-category-section-header { flex-wrap: wrap; gap: 4px 10px; }
-  .profile-dashboard .seller-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .profile-dashboard .catalog-card-content { padding: 10px 10px 8px; gap: 8px; }
-  .profile-dashboard .catalog-card-content .total-amount { font-size: 16px; }
-  .profile-dashboard .catalog-card-container .order-card-actions { padding: 8px 10px 10px; gap: 6px; }
-  .profile-dashboard .catalog-card-container .order-card-actions > * { flex: 1 1 calc(50% - 6px); min-height: 40px; justify-content: center; }
-  .profile-dashboard .catalog-pagination { flex-wrap: wrap; justify-content: center; gap: 8px; }
-  .profile-dashboard .catalog-page-indicator { flex: 1 1 100%; order: -1; text-align: center; }
-  .profile-dashboard .catalog-page-btn { flex: 1 1 40%; min-height: 44px; justify-content: center; }
 
   /* -------------------------------------------------------------------------
      9. COTIZACIONES / PREGUNTAS / FAVORITOS
      ------------------------------------------------------------------------- */
-  .profile-dashboard .seller-quotes-toolbar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .profile-dashboard .seller-quotes-search { min-height: 46px; border-radius: 12px; }
-  .profile-dashboard .seller-quotes-search input { font-size: 16px; }
-  .profile-dashboard .seller-quotes-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .profile-dashboard .seller-quotes-filters::-webkit-scrollbar { display: none; }
-  .profile-dashboard .seller-quotes-filters button { flex: 0 0 auto; min-height: 38px; }
-  .profile-dashboard .seller-quotes-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .profile-dashboard .seller-quotes-summary article { min-height: 0; padding: 10px 12px; }
-  .profile-dashboard .seller-quotes-summary article strong { font-size: 17px; }
-  .profile-dashboard .seller-quotes-heading-actions { width: 100%; }
-  .profile-dashboard .seller-quotes-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-
-  .profile-dashboard .seller-questions-toolbar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .profile-dashboard .seller-questions-toolbar input { min-height: 44px; font-size: 16px; }
-  .profile-dashboard .seller-question-summary {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .profile-dashboard .seller-question-summary::-webkit-scrollbar { display: none; }
-  .profile-dashboard .seller-question-summary > span { flex: 0 0 auto; }
-  .profile-dashboard .seller-question-product-filter { flex-wrap: wrap; gap: 8px; }
-  .profile-dashboard .seller-question-list { padding: 10px; gap: 8px; }
-  .profile-dashboard .seller-question-item { padding: 12px; }
-  .profile-dashboard .seller-question-meta { flex-wrap: wrap; gap: 6px; }
-  .profile-dashboard .seller-question-item > strong { font-size: 13px; }
-  .profile-dashboard .seller-question-item > p { font-size: 12px; }
-
-  .profile-dashboard .favorites-hero { padding: 18px 16px; flex-direction: column; align-items: flex-start; gap: 8px; }
-  .profile-dashboard .favorites-hero h2 { font-size: 22px; }
-  .profile-dashboard .favorites-hero p { font-size: 12.5px; }
-  .profile-dashboard .favorites-toolbar { padding: 10px 12px; flex-direction: column; align-items: stretch; gap: 8px; }
-  .profile-dashboard .favorites-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .profile-dashboard .favorites-tabs button { flex: 0 0 auto; min-height: 40px; }
-  .profile-dashboard .favorites-search { width: 100%; }
-  .profile-dashboard .favorites-search input { min-height: 44px; font-size: 16px; }
-  .profile-dashboard .favorites-section { padding: 12px; }
-  .profile-dashboard .favorites-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 
   /* -------------------------------------------------------------------------
      10. MIS DATOS / MI TIENDA Y DATOS / MI TIENDA
      ------------------------------------------------------------------------- */
   .profile-dashboard .form-grid-2 { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .profile-dashboard .details-card-header-row { flex-wrap: wrap; gap: 8px; }
   .profile-dashboard .details-card-header-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
   .profile-dashboard .details-card-header-actions > * { flex: 1 1 auto; min-height: 42px; justify-content: center; }
   .profile-dashboard .details-card-link-button { min-height: 42px; }
@@ -1004,8 +575,6 @@
   .profile-dashboard .form-group select { min-height: 46px; }
   .profile-dashboard .profile-data-form-actions { flex-direction: column; align-items: stretch; gap: 8px; }
   .profile-dashboard .profile-data-form-actions > * { width: 100%; min-height: 46px; justify-content: center; }
-  .profile-dashboard .shipping-methods-pills { flex-wrap: wrap; gap: 8px; }
-  .profile-dashboard .shipping-method-pill { min-height: 40px; }
   .profile-dashboard .btn-manage-specialist-brands { width: 100%; min-height: 44px; justify-content: center; }
   .profile-dashboard .buyer-address-list li {
     grid-template-columns: auto minmax(0, 1fr);
@@ -1013,10 +582,6 @@
   }
   .profile-dashboard .buyer-address-list li > button,
   .profile-dashboard .buyer-address-list li > a { grid-column: 2; justify-self: start; min-height: 40px; }
-  .profile-dashboard .verification-cta { width: 100%; align-self: stretch; min-height: 46px; justify-content: center; }
-  .profile-dashboard .verification-doc-list li { flex-wrap: wrap; }
-  .profile-dashboard .verification-doc-list li span { flex: 1 1 100%; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
-  .profile-dashboard .store-card-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
   /* -------------------------------------------------------------------------
      11. RETIRAR DINERO
@@ -1024,28 +589,10 @@
   .profile-dashboard .withdrawal-kpis-bar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .profile-dashboard .withdrawal-kpi-card { padding: 12px 14px; }
   .profile-dashboard .withdrawal-tabs button { min-height: 44px; font-size: 13px; }
-  .profile-dashboard .withdrawal-content-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .profile-dashboard .withdrawal-section-card { padding: 14px; }
-  .profile-dashboard .withdrawal-section-header,
   .profile-dashboard .withdrawal-section-title-row { flex-wrap: wrap; gap: 8px; }
   .profile-dashboard .withdrawal-info-banner { align-items: flex-start; flex-wrap: wrap; }
   .profile-dashboard .withdrawal-info-banner > span { flex: 1 1 100%; }
-  .profile-dashboard .withdrawal-info-banner .withdrawal-bank-button { flex: 1 1 100%; width: 100%; margin: 8px 0 0; }
-  .profile-dashboard .withdrawal-bank-button,
-  .profile-dashboard .withdrawal-view-more-btn { width: 100%; min-height: 44px; justify-content: center; }
-  .profile-dashboard .withdrawal-management .btn-auth-primary { width: 100%; min-height: 46px; }
-  .profile-dashboard .withdrawal-in-progress-card { flex-wrap: wrap; }
-  .profile-dashboard .withdrawal-history-card { padding: 14px; }
-  .profile-dashboard .withdrawal-history-top,
-  .profile-dashboard .withdrawal-history-meta { flex-wrap: wrap; gap: 6px 10px; }
-  .profile-dashboard .withdrawal-order-main { min-width: 0; }
   /* Hoja inferior: el contenido termina sobre la barra de gestos/navegacion del telefono. */
-  .withdrawal-modal { width: 100%; max-height: 94vh; max-height: 94dvh; border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .withdrawal-modal > header { padding: 14px; }
-  .withdrawal-modal-search input { font-size: 16px; min-height: 44px; }
-  .withdrawal-modal-footer { flex-wrap: wrap; gap: 8px; padding-bottom: calc(12px + var(--pm-safe-bottom)); }
-  .withdrawal-modal-footer .btn-auth-primary,
-  .withdrawal-modal-footer .btn-auth-secondary { width: 100%; min-height: 46px; justify-content: center; }
 
   /* -------------------------------------------------------------------------
      12. GESTION DE ANUNCIOS
@@ -1058,35 +605,11 @@
      13. REPORTES / SOPORTE (lista de casos). Los chats, el expediente de disputa,
          el chat de soporte y el de cotizacion viven en chat-mobile.css.
      ------------------------------------------------------------------------- */
-  .profile-dashboard .profile-cases-panel { grid-template-columns: minmax(0, 1fr); }
-  .profile-dashboard .profile-cases-panel > *,
-  .profile-dashboard .profile-cases-header > *,
-  .profile-dashboard .case-row > * { min-width: 0; max-width: 100%; }
-  .profile-dashboard .profile-cases-header,
-  .profile-dashboard .profile-cases-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
-  .profile-dashboard .profile-cases-pills {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .profile-dashboard .profile-cases-pills::-webkit-scrollbar { display: none; }
-  .profile-dashboard .profile-cases-pills > button { flex: 0 0 auto; min-height: 40px; }
-  .profile-dashboard .profile-cases-toolbar,
-  .profile-dashboard .profile-cases-pills,
-  .profile-dashboard .profile-cases-filter { min-width: 0; max-width: 100%; }
-  .profile-dashboard .profile-cases-filter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-  .profile-dashboard .profile-cases-filter > button { min-width: 0; min-height: 42px; padding: 0 6px; font-size: 12px; white-space: normal; }
   /* Las filas (.case-row) y todo lo de chats estan en chat-mobile.css. */
 
   /* -------------------------------------------------------------------------
      14. FEEDBACK
      ------------------------------------------------------------------------- */
-  .profile-dashboard .profile-feedback-tabs button { min-height: 44px; }
-  .profile-dashboard .profile-feedback-form { padding: 14px; }
-  .profile-dashboard .profile-feedback-footer { align-items: stretch; flex-direction: column; }
-  .profile-dashboard .profile-feedback-footer .btn-auth-primary { width: 100%; min-height: 46px; }
 
   /* -------------------------------------------------------------------------
      15. MODALES -> hojas inferiores / pantalla completa
@@ -1102,13 +625,6 @@
   .order-modal-header { flex-wrap: wrap; gap: 10px; padding: 14px; }
   .order-modal-header h2 { font-size: 16px; }
   .order-modal-body { padding: 14px !important; }
-  .order-modal-footer {
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 12px 14px calc(12px + var(--pm-safe-bottom));
-  }
-  .order-modal-footer > * { flex: 1 1 100%; margin: 0; min-height: 46px; justify-content: center; }
-  .order-modal-footer .order-claim-trigger { margin-right: 0; }
   .blocked-review-modal { max-width: none; }
 
   /* Confirmaciones cortas */
@@ -1139,16 +655,6 @@
   .delete-account-actions > * { width: 100%; min-height: 46px; }
 
   /* Nuevo producto / editar producto */
-  .catalog-product-modal-backdrop { padding: 0; }
-  .catalog-product-modal {
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    max-height: none;
-    border-radius: 0;
-  }
-  .catalog-product-footer { flex-wrap: wrap; gap: 8px; padding-bottom: calc(12px + var(--pm-safe-bottom)); }
-  .catalog-product-footer > button { flex: 1 1 auto; min-height: 46px; justify-content: center; }
 
   /* Selector de portadas (portal) */
   .store-cover-template-backdrop { padding: 0; }
@@ -1164,58 +670,12 @@
 /* Telefonos (<=480px): favoritos a una columna. El catalogo publicado SIGUE a dos
    columnas (pedido del proveedor: ver mas repuestos de un vistazo), con la tarjeta
    compactada: insignias apiladas, titulo a dos lineas, precio y acciones en iconos. */
-@media (max-width: 480px) {
-  .profile-dashboard .favorites-cards-grid { grid-template-columns: minmax(0, 1fr); }
-  .profile-dashboard .seller-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .profile-dashboard .catalog-card-container { border-radius: 12px; }
-  .profile-dashboard .catalog-image-stage { height: 128px; }
-  .profile-dashboard .catalog-product-image { padding: 4px; }
-  .profile-dashboard .catalog-image-overlay { inset: 6px; flex-direction: column; align-items: flex-start; gap: 4px; }
-  .profile-dashboard .catalog-category-pill { max-width: 100%; padding: 3px 6px; font-size: 9px; }
-  .profile-dashboard .catalog-image-overlay .order-status-badge { font-size: 9px; padding: 2px 6px; }
-  .profile-dashboard .catalog-product-top-badge { transform: scale(.85); transform-origin: right bottom; }
-  .profile-dashboard .catalog-top-expired { font-size: 9px; }
-  .profile-dashboard .catalog-card-content { padding: 8px 9px 6px; gap: 5px; }
-  .profile-dashboard .catalog-card-title-with-questions { grid-template-columns: minmax(0, 1fr); gap: 3px; }
-  .profile-dashboard .catalog-card-heading .order-card-id {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    white-space: normal;
-    font-size: 12.5px;
-    line-height: 1.3;
-    min-height: calc(12.5px * 1.3 * 2);
-  }
-  .profile-dashboard .catalog-product-question-count { min-width: 0; width: fit-content; min-height: 26px; padding: 0 7px; font-size: 10.5px; }
-  .profile-dashboard .catalog-product-question-count span { display: none; }
-  .profile-dashboard .catalog-card-heading .order-card-date-meta { margin-top: 2px; font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .profile-dashboard .catalog-card-content .product-meta { font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .profile-dashboard .catalog-card-content .total-amount { font-size: 15px; }
-  .profile-dashboard .catalog-card-content .product-card-original { font-size: 10.5px; }
-  .profile-dashboard .catalog-card-content .product-pricing { font-size: 10.5px; }
-  /* Acciones: "Top" a todo el ancho con texto; pausar, compartir y editar como iconos. */
-  .profile-dashboard .catalog-card-container .order-card-actions { padding: 6px 8px 8px; gap: 6px; }
-  .profile-dashboard .catalog-card-container .order-card-actions > * { min-height: 36px; padding: 0 6px; font-size: 10.5px; }
-  .profile-dashboard .catalog-card-container .catalog-top-toggle { flex: 1 0 100%; min-width: 0; }
-  .profile-dashboard .catalog-card-container .catalog-top-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .profile-dashboard .catalog-card-container .order-card-actions > .btn-view-details,
-  .profile-dashboard .catalog-card-container .order-card-actions > .btn-order-action { flex: 1 1 0; min-width: 0; padding: 0; }
-  .profile-dashboard .catalog-card-container .order-card-actions > .btn-view-details span,
-  .profile-dashboard .catalog-card-container .order-card-actions > .btn-order-action span { display: none; }
-  .profile-dashboard .catalog-card-container .order-card-actions > .btn-view-details svg,
-  .profile-dashboard .catalog-card-container .order-card-actions > .btn-order-action svg { width: 16px; height: 16px; }
-  .profile-dashboard .catalog-pagination { gap: 6px; }
-}
 
 /* Pantallas angostas (<=359px, p. ej. iPhone SE 1ra gen): un poco menos de aire. */
 @media (max-width: 359px) {
   .profile-dashboard .profile-body { padding-left: 8px; padding-right: 8px; }
-  .profile-dashboard .profile-bottom-bar-item { font-size: 9.5px; margin: 6px 0; }
-  .profile-dashboard .favorites-cards-grid,
-  .profile-dashboard .profile-stats-grid-v2 { grid-template-columns: minmax(0, 1fr); }
+  .profile-dashboard .profile-bottom-bar-item { font-size: 11px; margin: 6px 0; }
   /* El catalogo se mantiene a dos columnas tambien aqui, con un poco menos de aire. */
-  .profile-dashboard .seller-catalog-grid { gap: 6px; }
-  .profile-dashboard .catalog-image-stage { height: 112px; }
   .profile-dashboard .facebook-hero-name { font-size: 18px; }
 }
 
@@ -1223,86 +683,8 @@
    FAVORITOS EN CELULAR — mismo diseño que la app (mobile/app/favorites.tsx).
    Lo pinta `FavoritesMobile` (ProfileFavoritesPanel.jsx) solo a <=768px.
    ============================================================ */
-.fav-m { display: flex; flex-direction: column; gap: 16px; padding: 4px 0 24px; background: #ffffff; color: #243442; }
-.fav-m-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.fav-m-header h2 { margin: 0 0 4px; font-size: 24px; font-weight: 800; color: #243442; }
-.fav-m-header p { margin: 0; font-size: 14px; line-height: 1.45; color: #5a6b7a; }
-.fav-m-header-icon { flex: 0 0 48px; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; background: #fff0f0; color: #d92d20; }
-
-.fav-m-segmented { display: flex; gap: 4px; padding: 4px; overflow-x: auto; border-radius: 12px; background: #f3f5f7; scrollbar-width: none; }
-.fav-m-segmented::-webkit-scrollbar { display: none; }
-.fav-m-segmented button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: #5a6b7a; font-size: 13px; font-weight: 700; cursor: pointer; }
-.fav-m-segmented button small { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #d9e0e7; color: #5a6b7a; font-size: 11px; font-weight: 700; }
-.fav-m-segmented button.is-active { background: #ffffff; color: #0066ff; box-shadow: 0 1px 3px rgba(15, 23, 42, .1); }
-.fav-m-segmented button.is-active small { background: #0066ff; color: #ffffff; }
-.fav-m-error { margin: 0; padding: 10px 12px; border: 1px solid #fde3a7; border-radius: 8px; background: #fff7e6; color: #9a5a00; font-size: 13px; }
-
-.fav-m-section { display: flex; flex-direction: column; gap: 12px; }
-.fav-m-section-title { display: flex; align-items: center; gap: 8px; }
-.fav-m-section-title h3 { margin: 0; font-size: 17px; font-weight: 700; color: #243442; }
-.fav-m-section-title > span { padding: 1px 8px; border-radius: 999px; background: #f3f5f7; color: #5a6b7a; font-size: 12px; font-weight: 700; }
-.fav-m-section-title button { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; color: #0066ff; font-size: 13px; font-weight: 700; cursor: pointer; }
-
-.fav-m-search { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; border: 1px solid #d9e0e7; border-radius: 12px; background: #ffffff; color: #8a97a5; }
-.fav-m-search:focus-within { border-color: #0066ff; box-shadow: 0 0 0 3px rgba(0, 102, 255, .12); }
-.fav-m-search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 16px; color: #243442; }
-.fav-m-search button { display: inline-flex; border: 0; background: none; color: #8a97a5; cursor: pointer; }
-.fav-m-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.fav-m-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid #d9e0e7; border-radius: 999px; background: #ffffff; color: #243442; font-size: 13px; font-weight: 600; cursor: pointer; }
-.fav-m-chip.is-active { border-color: #0066ff; background: #eaf2ff; color: #0066ff; }
-.fav-m-count { margin-left: auto; font-size: 12px; font-weight: 600; color: #5a6b7a; }
-
-.fav-m-list { display: flex; flex-direction: column; gap: 12px; }
-.fav-m-skeleton { height: 150px; border-radius: 12px; background: linear-gradient(90deg, #f3f5f7, #e6eaef, #f3f5f7); background-size: 200% 100%; animation: fav-m-shimmer 1.2s infinite; }
 @keyframes fav-m-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-
-.fav-m-product { overflow: hidden; border: 1px solid #d9e0e7; border-radius: 12px; background: #ffffff; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); }
-.fav-m-product-main { position: relative; display: flex; gap: 12px; padding: 12px; cursor: pointer; }
-.fav-m-product-main:active { background: #f8fafc; }
-.fav-m-thumb { flex: 0 0 88px; display: inline-flex; align-items: center; justify-content: center; width: 88px; height: 88px; overflow: hidden; border-radius: 8px; background: #f3f5f7; color: #b8c2cc; }
-.fav-m-thumb.is-ad { flex-basis: 104px; width: 104px; height: 78px; }
-.fav-m-thumb:not(.is-ad) { padding: 4px; border: 1px solid #e6eaef; background: #ffffff; box-sizing: border-box; }
-.fav-m-thumb img { width: 100%; height: 100%; object-fit: cover; }
 /* Repuestos: la foto completa, sin recortar (como la tarjeta del catálogo). */
-.fav-m-thumb:not(.is-ad) img { object-fit: contain; }
-.fav-m-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.fav-m-product-main .fav-m-copy { padding-right: 32px; }
-.fav-m-copy strong { font-size: 15px; font-weight: 700; color: #243442; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.fav-m-copy small { font-size: 12px; color: #5a6b7a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fav-m-overline { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: #0066ff; }
-.fav-m-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-.fav-m-pill { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding: 2px 6px; border-radius: 8px; background: #eaf2ff; color: #0066ff; font-size: 11px; font-weight: 600; }
-.fav-m-price-row { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
-.fav-m-price { font-size: 17px; font-weight: 800; color: #243442; }
-.fav-m-rating { display: inline-flex; align-items: center; gap: 2px; color: #5a6b7a; }
-.fav-m-rating svg { color: #f5a623; }
-.fav-m-heart { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 18px; background: #fff0f0; color: #d92d20; cursor: pointer; }
-.fav-m-heart:active { background: #fecaca; }
-.fav-m-store-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid #e6eaef; background: #f8fafc; }
-.fav-m-store-row .fav-m-copy strong { font-size: 13px; -webkit-line-clamp: 1; }
-.fav-m-store-row .fav-m-copy small { display: inline-flex; align-items: center; gap: 5px; }
-.fav-m-dot { display: inline-block; flex: 0 0 auto; width: 6px; height: 6px; border-radius: 3px; background: #18a957; }
-.fav-m-dot.is-low { background: #f59e0b; }
-.fav-m-dot.is-out { background: #d92d20; }
-.fav-m-dot.is-unknown { background: #b8c2cc; }
-.fav-m-store-link { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: #eaf2ff; color: #0066ff; font-size: 13px; font-weight: 700; cursor: pointer; }
-.fav-m-avatar { flex: 0 0 40px; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; overflow: hidden; border-radius: 10px; background: #f3f5f7; color: #8a97a5; }
-.fav-m-avatar.is-sm { flex-basis: 32px; width: 32px; height: 32px; border-radius: 8px; }
-.fav-m-avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-.fav-m-ad { position: relative; display: flex; gap: 12px; padding: 12px; border: 1px solid #d9e0e7; border-radius: 12px; background: #ffffff; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); cursor: pointer; }
-.fav-m-ad .fav-m-copy { padding-right: 32px; }
-.fav-m-stores { overflow: hidden; border: 1px solid #d9e0e7; border-radius: 12px; background: #ffffff; }
-.fav-m-store { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px; border-bottom: 1px solid #e6eaef; cursor: pointer; }
-.fav-m-store:last-child { border-bottom: 0; }
-.fav-m-store .fav-m-heart { position: static; flex: 0 0 36px; }
-
-.fav-m-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 16px; border: 1px dashed #d9e0e7; border-radius: 12px; text-align: center; }
-.fav-m-empty.is-compact { padding: 20px 14px; }
-.fav-m-empty > span { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; background: #eaf2ff; color: #0066ff; }
-.fav-m-empty strong { font-size: 15px; color: #243442; }
-.fav-m-empty p { margin: 0; font-size: 13px; line-height: 1.45; color: #5a6b7a; }
-.fav-m-empty button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 12px; background: #0066ff; color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; }
 
 /* Mis citas / Mi taller en el celular: sin tarjeta dentro de tarjeta, como la pantalla de la app. */
 @media (max-width: 768px) {
@@ -1363,46 +745,14 @@
 }
 
 /* Historial de estados del pedido (igual que "Ver historial de estados" de la app). */
-.order-timeline-expand { display: inline-flex; align-items: center; gap: 4px; margin: 10px auto 0; padding: 4px 8px; border: 0; background: none; color: var(--ak-primary, #0066ff); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.order-timeline-expand svg { transition: transform .15s; }
-.order-timeline-expand svg.is-open { transform: rotate(180deg); }
-.order-timeline-history { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 0; }
-.order-timeline-history li { position: relative; display: flex; gap: 12px; padding-bottom: 14px; }
-.order-timeline-history li:not(:last-child)::before { content: ''; position: absolute; left: 12px; top: 26px; bottom: 0; width: 2px; background: var(--ak-border, #d9e0e7); }
-.order-timeline-history li.is-reached:not(:last-child)::before { background: var(--ak-primary, #0066ff); }
-.order-timeline-history-dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--ak-border, #d9e0e7); background: #fff; color: var(--ak-text-muted, #5a6b7a); }
-.order-timeline-history li.is-reached .order-timeline-history-dot { border-color: var(--ak-primary, #0066ff); background: var(--ak-primary-light, #eaf2ff); color: var(--ak-primary, #0066ff); }
-.order-timeline-history li.is-current .order-timeline-history-dot { background: var(--ak-primary, #0066ff); color: #fff; }
-.order-timeline-history-copy { display: grid; gap: 1px; min-width: 0; }
-.order-timeline-history-copy strong { font-size: 14px; color: var(--ak-text-muted, #5a6b7a); }
-.order-timeline-history li.is-reached .order-timeline-history-copy strong { color: var(--ak-text, #243442); }
-.order-timeline-history li.is-current .order-timeline-history-copy strong { color: var(--ak-primary, #0066ff); }
-.order-timeline-history-copy small { color: var(--ak-text-muted, #5a6b7a); font-size: 12px; }
 
 /* Menú "⋯" de la tarjeta de cotización del comprador (igual que las opciones de conversación de la app). */
-.quote-card-menu { position: relative; margin-left: 4px; display: inline-flex; }
-.quote-card-menu-btn { width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--ak-text-muted, #5a6b7a); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
-.quote-card-menu-btn:hover { background: var(--ak-surface-muted, #f3f5f7); }
-.quote-card-menu-scrim { position: fixed; inset: 0; z-index: 40; border: 0; background: transparent; cursor: default; }
-.quote-card-menu-pop { position: absolute; right: 0; top: 36px; z-index: 41; min-width: 260px; padding: 6px; border: 1px solid var(--ak-divider, #e6eaef); border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(15, 23, 42, .16); display: grid; gap: 2px; }
-.quote-card-menu-pop button { display: flex; align-items: center; gap: 12px; padding: 10px; border: 0; border-radius: 10px; background: none; text-align: left; font: inherit; color: var(--ak-primary, #0066ff); cursor: pointer; }
-.quote-card-menu-pop button:hover { background: var(--ak-surface-muted, #f3f5f7); }
-.quote-card-menu-pop button span { display: grid; gap: 1px; }
-.quote-card-menu-pop strong { font-size: 14px; }
-.quote-card-menu-pop small { color: var(--ak-text-muted, #5a6b7a); font-size: 12px; }
-.quote-card-menu-pop button.is-danger { color: var(--ak-error-text, #b42318); }
 
 /* Filtros de categoría y vendedor del listado de pedidos del comprador. */
-.buyer-orders-more { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 1px solid #d6e0ed; border-radius: 8px; background: #fff; color: var(--ak-primary, #0066ff); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.buyer-orders-extra { display: grid; gap: 12px; margin-bottom: 12px; padding: 12px; border: 1px solid var(--ak-divider, #e6eaef); border-radius: 12px; background: #fff; }
-.buyer-orders-extra > div { display: grid; gap: 6px; }
-.buyer-orders-extra strong { font-size: 13px; }
-.buyer-orders-extra small { color: var(--ak-text-muted, #5a6b7a); }
-.buyer-orders-extra-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* Aviso «Falta» sobre el icono de un acceso del menú Más (como el hint de la app en Métodos de envío y Datos bancarios). */
 .pmm-tile-icon { position: relative; }
-.pmm-tile-hint { position: absolute; white-space: nowrap; top: -6px; right: -12px; padding: 1px 6px; border-radius: 999px; background: #fdecea; color: #b42318; font-style: normal; font-size: 10px; font-weight: 800; line-height: 15px; border: 1px solid #fff; }
+.pmm-tile-hint { position: absolute; white-space: nowrap; top: -6px; right: -12px; padding: 1px 6px; border-radius: 999px; background: #fdecea; color: #b42318; font-style: normal; font-size: 11px; font-weight: 800; line-height: 15px; border: 1px solid #fff; }
 
 @media (max-width: 768px) {
   /* La app no tiene portada en el inicio del vendedor ni del taller: su Resumen arranca con la tarjeta de identidad. */

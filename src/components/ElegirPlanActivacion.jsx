@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Clock, Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import { elegirPlanTiendaApi, getPlanesPublicosApi } from '../services/api';
-import { montoCLP } from '../utils/activacionTienda';
-import { beneficiosDelPlan } from '../utils/planBeneficios';
+import { PlanesTienda } from './MiPlanPartes';
+import { Aviso } from './vista';
 
 /**
  * Antes de pagar, la tienda ve todos los planes y aún puede cambiar el que contrata: el elegido marcado, los
@@ -39,37 +39,17 @@ export default function ElegirPlanActivacion({ datos, sellerId, onCambio, onCamb
     }
   };
 
+  const elegido = ocupado || datos.plan.codigo;
   return (
-    <div className="at-act-planes">
-      <div className="at-planes">
-        {planes.map((p) => {
-          const elegido = p.codigo === (ocupado || datos.plan.codigo);
-          return (
-            <section key={p.codigo} className={`at-planes-tarjeta${elegido ? ' actual' : ''}`} aria-label={`Plan ${p.nombre}`}>
-              <h3>{p.nombre}</h3>
-              <p className="at-planes-precio"><strong>{montoCLP(p.mensualidad)}</strong> al mes</p>
-              <ul>
-                {beneficiosDelPlan(p.beneficios).map(({ texto, pronto }) => (
-                  <li key={texto} className={pronto ? 'pronto' : undefined}>
-                    {pronto ? <Clock size={14} aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
-                    <span>{texto}{pronto && ' · Pronto'}</span>
-                  </li>
-                ))}
-              </ul>
-              {elegido ? (
-                <span className="at-planes-marca">{ocupado && <Loader2 size={16} className="spin" />} Plan elegido</span>
-              )
-                : !p.disponible ? <span className="at-planes-marca apagada">Pronto</span>
-                  : (
-                    <button type="button" className="at-planes-elegir" disabled={Boolean(ocupado) || deshabilitado} onClick={() => elegir(p.codigo)}>
-                      Elegir {p.nombre}
-                    </button>
-                  )}
-            </section>
-          );
-        })}
-      </div>
-      {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-    </div>
+    <>
+      <PlanesTienda
+        planes={planes}
+        actual={elegido}
+        marcaDe={(p) => p.codigo === elegido && <>{ocupado && <Loader2 size={16} className="spin-icon" aria-hidden="true" />} Plan elegido</>}
+        onElegir={(p) => elegir(p.codigo)}
+        deshabilitado={Boolean(ocupado) || deshabilitado}
+      />
+      {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
+    </>
   );
 }

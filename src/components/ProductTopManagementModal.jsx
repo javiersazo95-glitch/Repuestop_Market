@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { AlertCircle, CalendarClock, Loader2, Trophy, X } from 'lucide-react';
+import { AlertCircle, Loader2, Trophy } from 'lucide-react';
 import { getSellerProductTopSummaryApi, updateSellerProductTopApi } from '../services/api';
 import { fetchTokensBalance } from '../services/walletStorage';
 import { getProductTopStatus, topExpiryDateLabel } from '../utils/productTop';
@@ -8,6 +7,8 @@ import { coinsToPesos } from '../services/workshopApi';
 import ProductTopBadge from './ProductTopBadge';
 import RepuestopCoin from './wallet/RepuestopCoin';
 import RechargeTokensModal from './wallet/RechargeTokensModal';
+import { Aviso, HojaVista } from './vista';
+import '../styles/vista-repuestos.css';
 
 const DEFAULT_SUMMARY = {
   activos: 0,
@@ -45,7 +46,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
     try {
       setSummary({ ...DEFAULT_SUMMARY, ...(await getSellerProductTopSummaryApi(sellerId)) });
     } catch (requestError) {
-      setError(requestError?.message || 'No se pudo consultar el estado de productos Top.');
+      setError(requestError?.message || 'No pudimos revisar tus destacados.');
       const balance = await fetchTokensBalance().catch(() => 0);
       setSummary((current) => ({ ...current, saldoMonedas: balance }));
     } finally {
@@ -64,10 +65,10 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
       const refreshed = await getSellerProductTopSummaryApi(sellerId).catch(() => null);
       if (refreshed) setSummary({ ...DEFAULT_SUMMARY, ...refreshed });
       await fetchTokensBalance().catch(() => null);
-      onUpdated?.(updated, active ? 'Sumamos 30 días a tu insignia Top.' : 'Producto marcado como Top por 30 días.');
+      onUpdated?.(updated, active ? 'Sumamos 30 días a tu repuesto destacado.' : 'Tu repuesto quedó destacado por 30 días.');
       onClose?.();
     } catch (requestError) {
-      const message = requestError?.message || 'No se pudo gestionar el producto Top.';
+      const message = requestError?.message || 'No pudimos destacar el repuesto.';
       setError(message);
       if (message.toLocaleLowerCase('es').includes('saldo insuficiente')) setRechargeOpen(true);
     } finally {
@@ -75,66 +76,50 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
     }
   };
 
+  const precio = fromPlan ? 'incluido en tu plan' : isFree ? 'gratis' : `${cost.toLocaleString('es-CL')} monedas`;
   const actionLabel = atLimit
-    ? `Máximo de ${summary.maximo} productos Top alcanzado`
+    ? `Ya tienes ${summary.maximo} destacados`
     : missingCoins > 0
       ? `Te faltan ${missingCoins.toLocaleString('es-CL')} monedas`
-      : active
-        ? `Agregar ${summary.duracionDias} días · ${fromPlan ? 'incluido en tu plan' : `${cost.toLocaleString('es-CL')} monedas`}`
-        : `${expired ? 'Renovar' : 'Activar posicionamiento Top'} · ${fromPlan ? 'incluido en tu plan' : isFree ? 'gratis' : `${cost.toLocaleString('es-CL')} monedas`}`;
+      : `${active ? `Sumar ${summary.duracionDias} días` : expired ? 'Destacar otra vez' : 'Destacar'} · ${precio}`;
+  const vence = topExpiryDateLabel(status);
+  const nombre = product?.nombrePublicado || product?.repuestoNombre || product?.nombre;
 
-  return createPortal(
+  return (
     <>
       {!rechargeOpen && (
-        <div className="product-top-management-overlay" role="dialog" aria-modal="true" aria-labelledby="product-top-management-title" onClick={() => !saving && onClose?.()}>
-          <section className="product-top-management" onClick={(event) => event.stopPropagation()}>
-            <button type="button" className="product-top-management-close" onClick={onClose} disabled={saving} aria-label="Cerrar"><X size={19} /></button>
-            <header>
-              <ProductTopBadge compact />
-              <div>
-                <span className="product-top-management-eyebrow"><Trophy size={14} /> TOP VENTAS</span>
-                <h3 id="product-top-management-title">{active ? 'Tu insignia Top' : expired ? 'Tu insignia Top venció' : 'Posicionar como Top'}</h3>
-                <p>{active ? 'Suma 30 días a los que ya te quedan y conserva la prioridad.' : expired ? 'Renueva la insignia y vuelve a las primeras posiciones.' : 'Dale prioridad en búsquedas y una insignia visible durante 30 días.'}</p>
-              </div>
-            </header>
-
-            {status.state !== 'none' && (
-              <div className={`product-top-countdown ${expired ? 'is-expired' : ''}`}>
-                {expired ? <AlertCircle size={21} /> : <CalendarClock size={21} />}
-                <div>
-                  <strong>{active ? (status.daysLeft ? `Quedan ${status.daysLeft} ${status.daysLeft === 1 ? 'día' : 'días'}` : 'Insignia activa') : 'Sin días disponibles'}</strong>
-                  <span>{topExpiryDateLabel(status) ? `${active ? 'Vence' : 'Venció'} el ${topExpiryDateLabel(status)}` : 'Vigencia de 30 días'}</span>
-                </div>
-              </div>
-            )}
-
-            <button type="button" className="product-top-primary-action" disabled={saving || loading || atLimit || missingCoins > 0} onClick={activate}>
-              {saving || loading ? <Loader2 size={19} className="spin-icon" /> : <Trophy size={19} />}
-              <span>{loading ? 'Consultando cupos Top…' : saving ? 'Procesando…' : actionLabel}</span>
+        <HojaVista
+          titulo={active ? 'Tu repuesto está destacado' : expired ? 'Tu repuesto dejó de estar destacado' : 'Destacar este repuesto'}
+          bajada={nombre}
+          icono={<span className="vr-hoja-icono"><Trophy size={22} aria-hidden="true" /></span>}
+          fijo={saving}
+          onCerrar={onClose}
+          pie={(
+            <button type="button" className="vp-boton" disabled={saving || loading || atLimit || missingCoins > 0} onClick={activate}>
+              {saving || loading ? <Loader2 size={18} className="spin-icon" /> : <Trophy size={18} aria-hidden="true" />}
+              {loading ? 'Revisando…' : saving ? 'Guardando…' : actionLabel}
             </button>
-
-            {missingCoins > 0 && !loading && (
-              <button type="button" className="product-top-insufficient" onClick={() => setRechargeOpen(true)}>
-                <RepuestopCoin size={26} face="front" />
-                <span><strong>Te faltan {missingCoins.toLocaleString('es-CL')} monedas</strong>Recarga para activar el botón.</span>
-              </button>
-            )}
-
-            {error && <div className="product-top-error"><AlertCircle size={16} /> {error}</div>}
-
-            <div className="product-top-rules">
-              <strong>{loading ? 'Consultando cupos Top…' : `${summary.activos} de ${summary.maximo} productos Top activos`}</strong>
-              {Number(summary.incluidosMes) > 0 && (
-                <p>• Tu plan: {summary.incluidosDisponibles} de {summary.incluidosMes} Top por usar este mes. No se acumulan.</p>
-              )}
-              <p>• Los primeros {summary.cuposGratuitos} productos tienen gratis su primera activación.</p>
-              <p>• Toda renovación cuesta {summary.costoMonedas} monedas ({coinsToPesos(summary.costoMonedas)} CLP), igual que activar del producto 3 al 10.</p>
-              <p>• La insignia dura {summary.duracionDias} días y al vencer pierde la prioridad automáticamente.</p>
-              <p>• Si renuevas antes, los {summary.duracionDias} días se suman a los que te quedan.</p>
-              <div className="product-top-balance"><span><RepuestopCoin size={25} face="front" /> Saldo: <b>{Number(summary.saldoMonedas || 0).toLocaleString('es-CL')} monedas</b></span><button type="button" onClick={() => setRechargeOpen(true)}>Recargar</button></div>
-            </div>
-          </section>
-        </div>
+          )}
+        >
+          <div className="vr-destacar">
+            <ProductTopBadge compact />
+            <strong>{active ? (status.daysLeft ? `${status.daysLeft === 1 ? 'Queda 1 día' : `Quedan ${status.daysLeft} días`}` : 'Destacado') : `${summary.duracionDias} días`}</strong>
+            <span>{vence ? `${active ? 'Hasta' : 'Terminó'} el ${vence}` : 'Sale primero en las búsquedas y con una insignia.'}</span>
+          </div>
+          {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
+          <div className="vr-saldo">
+            <RepuestopCoin size={28} face="front" />
+            <span>Tienes <b>{Number(summary.saldoMonedas || 0).toLocaleString('es-CL')} monedas</b></span>
+            <button type="button" className={`vp-boton ${missingCoins > 0 && !loading ? '' : 'is-suave'}`} onClick={() => setRechargeOpen(true)}>Cargar monedas</button>
+          </div>
+          <h4>{loading ? 'Cómo funciona' : `Llevas ${summary.activos} de ${summary.maximo} destacados`}</h4>
+          <ul className="vr-reglas">
+            {Number(summary.incluidosMes) > 0 && <li>Tu plan trae {summary.incluidosMes} al mes y te quedan {summary.incluidosDisponibles}. No se acumulan.</li>}
+            <li>Los primeros {summary.cuposGratuitos} repuestos que destacas son gratis la primera vez.</li>
+            <li>Después, y cada vez que renuevas, cuesta {summary.costoMonedas} monedas ({coinsToPesos(summary.costoMonedas)} CLP).</li>
+            <li>Dura {summary.duracionDias} días y termina solo. Si renuevas antes, los días se suman.</li>
+          </ul>
+        </HojaVista>
       )}
 
       <RechargeTokensModal
@@ -143,8 +128,6 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
         onClose={() => setRechargeOpen(false)}
         onRechargeSuccess={(balance) => setSummary((current) => ({ ...current, saldoMonedas: balance }))}
       />
-    </>,
-    document.body
+    </>
   );
 }
-

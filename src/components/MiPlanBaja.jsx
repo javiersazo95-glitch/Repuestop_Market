@@ -1,16 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { CalendarClock, EyeOff, Gift, Loader2, Wallet, X } from 'lucide-react';
+import { AlertCircle, CalendarClock, EyeOff, Gift, Loader2, Wallet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../routes/paths';
 import { getAccountClosureSummaryApi, pedirGarantiaTiendaApi, reactivateAccountApi, requestAccountClosureApi } from '../services/api';
 import { fechaLarga } from '../utils/activacionTienda';
 import { useLista } from '../remoteConfig/hooks';
+import { Aviso, HojaVista } from './vista';
 
 const MINIMO_MOTIVO = 10;
 const OTRO = 'otro';
 
-/** Cabecera de cada paso del popup. */
+/** Cabecera de cada paso de la ventana. */
 const PASOS = {
   motivo: { titulo: '¿Por qué quieres darte de baja?', bajada: 'Tu respuesta nos ayuda a mejorar.' },
   oferta: { titulo: 'Antes de irte', bajada: 'Tenemos algo para ti.' },
@@ -88,18 +88,18 @@ export default function MiPlanBaja({ datos, sellerId, onCambio }) {
     await onCambio();
   });
 
-  const alerta = error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>;
+  const alerta = error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>;
 
   if (datos.bajaEnCurso) {
     return (
-      <section className="at-plan-caja at-baja">
+      <section className="vp-caja vd-baja">
         <div>
-          <h2>Tu baja está en curso</h2>
+          <h3>Tu baja está en curso</h3>
           <p>Tu tienda ya no se muestra. Los 30 días para eliminar la cuenta empiezan cuando termines lo pendiente; mientras tengas pedidos por entregar, la mensualidad se cobra.</p>
         </div>
         <Pendientes resumen={resumen} />
         {alerta}
-        <button type="button" className="at-boton at-boton-principal" onClick={arrepentirse} disabled={ocupado}>Cancelar mi baja y seguir vendiendo</button>
+        <button type="button" className="vp-boton" onClick={arrepentirse} disabled={ocupado}>Cancelar mi baja y seguir vendiendo</button>
       </section>
     );
   }
@@ -111,77 +111,72 @@ export default function MiPlanBaja({ datos, sellerId, onCambio }) {
     setEscrito('');
     setError('');
   };
-  const girando = ocupado && <Loader2 size={16} className="spin" />;
+  const girando = ocupado && <Loader2 size={16} className="spin-icon" aria-hidden="true" />;
 
   return (
     <>
-      <button type="button" className="at-boton at-boton-baja" onClick={() => { setError(''); setPaso('motivo'); }}>
+      <button type="button" className="vp-enlace is-peligro" onClick={() => { setError(''); setPaso('motivo'); }}>
         Dar de baja mi servicio
       </button>
-      {paso !== 'inicio' && createPortal(
-        <div className="commission-modal-backdrop at-popup-fondo" onClick={cerrar}>
-          <div className="commission-modal-card at-popup" role="dialog" aria-modal="true" aria-labelledby="at-popup-titulo" onClick={(e) => e.stopPropagation()}>
-            <header className="at-popup-cabecera">
-              <h2 id="at-popup-titulo">{PASOS[paso].titulo}</h2>
-              <p>{PASOS[paso].bajada}</p>
-              <button type="button" className="at-popup-cerrar" aria-label="Cerrar" onClick={cerrar} disabled={ocupado}><X size={18} aria-hidden="true" /></button>
-            </header>
-
-            <div className="at-popup-cuerpo">
-              {paso === 'motivo' && (
-                <>
-                  <label className="at-popup-campo">
-                    <span>Motivo</span>
-                    <select value={elegido} onChange={(e) => setElegido(e.target.value)} aria-label="Motivo de la baja">
-                      <option value="">Elige un motivo</option>
-                      {motivos.map((m) => <option key={m.valor} value={m.valor}>{m.etiqueta}</option>)}
-                      <option value={OTRO}>Otro (escribirlo)</option>
-                    </select>
-                  </label>
-                  {elegido === OTRO && (
-                    <label className="at-popup-campo">
-                      <span>Cuéntanos qué pasó</span>
-                      <textarea rows={3} maxLength={500} value={escrito} onChange={(e) => setEscrito(e.target.value)}
-                        aria-label="Escribe el motivo" placeholder={`Mínimo ${MINIMO_MOTIVO} letras`} />
-                    </label>
-                  )}
-                </>
-              )}
-              {paso === 'oferta' && (
-                <div className="at-popup-oferta">
-                  <Gift size={30} aria-hidden="true" />
-                  <strong>{datos.plan.garantiaMeses} meses más sin mensualidad</strong>
-                  <p>Tu primer cobro pasaría al {fechaLarga(datos.primerCobroConGarantia)}. Se puede aceptar una sola vez.</p>
-                </div>
-              )}
-              {paso === 'confirmar' && (
-                <>
-                  <ul className="at-popup-efectos">
-                    <li><span><EyeOff size={17} aria-hidden="true" /></span>Tu catálogo deja de mostrarse de inmediato.</li>
-                    <li><span><Wallet size={17} aria-hidden="true" /></span>{resumen?.items?.length
-                      ? 'Tienes cosas pendientes: la cuenta sigue abierta hasta que las termines y la mensualidad se cobra mientras tengas pedidos por entregar.'
-                      : datos.estadoSuscripcion === 'PRUEBA'
-                        ? 'No se te cobra nada. Si vuelves, conservas los días sin mensualidad que te queden.'
-                        : 'No se te cobra más y no se devuelven los días no usados del mes pagado.'}</li>
-                    <li><span><CalendarClock size={17} aria-hidden="true" /></span>Tienes 30 días para volver pagando solo la mensualidad. Después se elimina la cuenta y volver cuesta la implementación otra vez.</li>
-                  </ul>
-                  <Pendientes resumen={resumen} />
-                </>
-              )}
-              {alerta}
-            </div>
-
-            <footer className="at-popup-pie">
+      {paso !== 'inicio' && (
+        <HojaVista
+          titulo={PASOS[paso].titulo}
+          bajada={PASOS[paso].bajada}
+          fijo={ocupado}
+          onCerrar={cerrar}
+          pie={(
+            <>
               {paso === 'oferta'
-                ? <button type="button" className="btn-auth-secondary" onClick={() => setPaso('confirmar')} disabled={ocupado}>No, seguir con la baja</button>
-                : <button type="button" className="btn-auth-secondary" onClick={cerrar} disabled={ocupado}>Volver sin cambios</button>}
-              {paso === 'motivo' && <button type="button" className="btn-auth-primary" onClick={revisar} disabled={ocupado || !motivoListo}>{girando}Continuar</button>}
-              {paso === 'oferta' && <button type="button" className="btn-auth-primary" onClick={aceptarOferta} disabled={ocupado}>{girando}Quedarme con {datos.plan.garantiaMeses} meses gratis</button>}
-              {paso === 'confirmar' && <button type="button" className="btn-auth-danger" onClick={confirmar} disabled={ocupado}>{girando}Dar de baja mi servicio</button>}
-            </footer>
-          </div>
-        </div>,
-        document.body,
+                ? <button type="button" className="vp-boton is-suave" onClick={() => setPaso('confirmar')} disabled={ocupado}>No, seguir con la baja</button>
+                : <button type="button" className="vp-boton is-suave" onClick={cerrar} disabled={ocupado}>Volver sin cambios</button>}
+              {paso === 'motivo' && <button type="button" className="vp-boton" onClick={revisar} disabled={ocupado || !motivoListo}>{girando}Continuar</button>}
+              {paso === 'oferta' && <button type="button" className="vp-boton is-verde" onClick={aceptarOferta} disabled={ocupado}>{girando}Quedarme con {datos.plan.garantiaMeses} meses gratis</button>}
+              {paso === 'confirmar' && <button type="button" className="vp-boton is-peligro" onClick={confirmar} disabled={ocupado}>{girando}Dar de baja mi servicio</button>}
+            </>
+          )}
+        >
+          {paso === 'motivo' && (
+            <>
+              <label className="vp-campo">
+                <span>Motivo</span>
+                <select value={elegido} onChange={(e) => setElegido(e.target.value)} aria-label="Motivo de la baja">
+                  <option value="">Elige un motivo</option>
+                  {motivos.map((m) => <option key={m.valor} value={m.valor}>{m.etiqueta}</option>)}
+                  <option value={OTRO}>Otro (escribirlo)</option>
+                </select>
+              </label>
+              {elegido === OTRO && (
+                <label className="vp-campo">
+                  <span>Cuéntanos qué pasó</span>
+                  <textarea rows={3} maxLength={500} value={escrito} onChange={(e) => setEscrito(e.target.value)}
+                    aria-label="Escribe el motivo" placeholder={`Mínimo ${MINIMO_MOTIVO} letras`} />
+                </label>
+              )}
+            </>
+          )}
+          {paso === 'oferta' && (
+            <div className="vd-oferta">
+              <Gift size={30} aria-hidden="true" />
+              <strong>{datos.plan.garantiaMeses} meses más sin mensualidad</strong>
+              <p>Tu primer cobro pasaría al {fechaLarga(datos.primerCobroConGarantia)}. Se puede aceptar una sola vez.</p>
+            </div>
+          )}
+          {paso === 'confirmar' && (
+            <>
+              <ul className="vd-efectos">
+                <li><EyeOff size={20} aria-hidden="true" /> <span>Tu catálogo deja de mostrarse de inmediato.</span></li>
+                <li><Wallet size={20} aria-hidden="true" /> <span>{resumen?.items?.length
+                  ? 'Tienes cosas pendientes: la cuenta sigue abierta hasta que las termines y la mensualidad se cobra mientras tengas pedidos por entregar.'
+                  : datos.estadoSuscripcion === 'PRUEBA'
+                    ? 'No se te cobra nada. Si vuelves, conservas los días sin mensualidad que te queden.'
+                    : 'No se te cobra más y no se devuelven los días no usados del mes pagado.'}</span></li>
+                <li><CalendarClock size={20} aria-hidden="true" /> <span>Tienes 30 días para volver pagando solo la mensualidad. Después se elimina la cuenta y volver cuesta la implementación otra vez.</span></li>
+              </ul>
+              <Pendientes resumen={resumen} />
+            </>
+          )}
+          {alerta}
+        </HojaVista>
       )}
     </>
   );
@@ -190,7 +185,7 @@ export default function MiPlanBaja({ datos, sellerId, onCambio }) {
 function Pendientes({ resumen }) {
   if (!resumen?.items?.length) return null;
   return (
-    <ul className="at-pendientes">
+    <ul className="vd-pendientes">
       {resumen.items.map((item) => <li key={item.id}>{item.detail}</li>)}
     </ul>
   );

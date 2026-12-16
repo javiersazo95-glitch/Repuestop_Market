@@ -8,10 +8,8 @@ import { X } from 'lucide-react';
  * necesitarlo tambien el chat de mediacion. Los dos hilos son equivalentes para el
  * usuario y tienen que verse igual.
  *
- * El boton de quitar lleva `padding: 0` en su regla a proposito: vive dentro de
- * `.quote-ws-composer` y de `.dispute-composer`, y ambos definen un `button` con
- * `padding: 9px 16px`. Sin anularlo, sobre un boton de 26px el padding heredado deja el
- * icono en cero de ancho y la caja se ve VACIA -que fue exactamente lo que paso-.
+ * El boton de quitar lleva `padding: 0` en su regla a proposito: con el padding de los botones del
+ * compositor, uno de 26px deja el icono sin ancho y la caja se ve vacia.
  */
 export default function ChatImagePreview({ previewUrl, fileName, fileSize, hint, onRemove }) {
   if (!previewUrl) return null;

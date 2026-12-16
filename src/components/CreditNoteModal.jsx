@@ -1,18 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { FileMinus, FileSearch, FileUp, Loader2, X } from 'lucide-react';
 import { getSellerCreditNotesApi, getSellerCreditNoteUrlApi, uploadSellerCreditNoteApi } from '../services/api';
 import { validateUpload, FILE_LIMITS } from '../utils/fileValidation';
 import { orderDisplayCode } from '../data/orderIdentity';
 import PrivateDocumentViewerModal from './PrivateDocumentViewerModal';
+import { Estado, HojaVista } from './vista';
+import '../styles/vista-pedidos.css';
 
 /** IVA de la nota: el monto es el total, IVA incluido. */
 const IVA = 0.19;
 
 const ESTADO = {
-  PENDIENTE: { text: 'Pendiente', tone: 'pending' },
-  RECHAZADA: { text: 'Rechazada', tone: 'error' },
-  REGISTRADA: { text: 'Registrada', tone: 'ok' },
+  PENDIENTE: { text: 'Por subir', tone: 'ambar' },
+  RECHAZADA: { text: 'Rechazada', tone: 'rojo' },
+  REGISTRADA: { text: 'Registrada', tone: 'verde' },
 };
 
 function formatCLP(value) {
@@ -59,12 +60,11 @@ export function CreditNoteHeaderButton({ order }) {
   const [open, setOpen] = useState(false);
   if (!notas || notas.length === 0) return null;
   const faltan = notas.filter((nota) => nota.estado !== 'REGISTRADA').length;
-  const label = faltan > 0 ? `Nota de crédito: ${faltan} por subir` : 'Notas de crédito de la venta';
+  const label = faltan > 0 ? `Subir nota de crédito${faltan > 1 ? ` (${faltan})` : ''}` : 'Ver la nota de crédito';
   return (
     <>
-      <button type="button" className={`order-credit-note-icon${faltan > 0 ? ' has-pending' : ''}`}
-        onClick={() => setOpen(true)} aria-label={label} title={label}>
-        <FileMinus size={18} />
+      <button type="button" className={`vp-boton ${faltan > 0 ? '' : 'is-suave'}`} onClick={() => setOpen(true)}>
+        <FileMinus size={18} aria-hidden="true" /> {label}
       </button>
       {open && <CreditNoteModal order={order} onClose={() => setOpen(false)} onChanged={recargar} />}
     </>
@@ -87,12 +87,6 @@ export default function CreditNoteModal({ order, onClose, onChanged }) {
     if (porSubir.length === 1) setSeleccionada(porSubir[0].pagoReembolsoId);
   }, [notas]);
 
-  useEffect(() => {
-    const onKey = (event) => { if (event.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const orderCode = orderDisplayCode(order, 'seller');
   const factura = String(order?.tipoDocumentoTributario || order?.tipoDocumento || '').toUpperCase() === 'FACTURA';
   const documento = factura ? 'factura' : 'boleta';
@@ -100,21 +94,10 @@ export default function CreditNoteModal({ order, onClose, onChanged }) {
   const reembolsados = (order?.items || []).filter((item) => Number(item.montoReembolsado ?? item.refundedAmount ?? 0) > 0
     || (item.estado && String(item.estado).toUpperCase() !== 'ACTIVO'));
 
-  return createPortal(
+  return (
     <>
-    <div className="commission-modal-backdrop order-subdialog-backdrop" onClick={onClose}>
-      <div className="commission-modal-card order-subdialog-card order-subdialog-card--wide credit-note-modal" role="dialog" aria-modal="true" aria-label="Nota de crédito" onClick={(e) => e.stopPropagation()}>
-        <div className="commission-modal-header">
-          <div className="commission-icon-badge credit-note-badge">
-            <FileMinus size={22} />
-          </div>
-          <div className="order-subdialog-heading">
-            <h3>Nota de crédito</h3>
-            <span>Pedido {orderCode} · anula tu {documento} por lo reembolsado</span>
-          </div>
-          <button type="button" className="credit-note-close" onClick={onClose} aria-label="Cerrar"><X size={18} /></button>
-        </div>
-
+    <HojaVista titulo="Nota de crédito" bajada={`Venta ${orderCode} · anula tu ${documento} por lo que se devolvió`} onCerrar={onClose}>
+      <div className="vped-formulario vped-boleta">
         {notas === null ? (
           <p className="order-subdialog-hint"><Loader2 size={16} className="spin-icon" /> Cargando…</p>
         ) : notas.length === 0 ? (
@@ -163,11 +146,9 @@ export default function CreditNoteModal({ order, onClose, onChanged }) {
           </>
         )}
       </div>
-    </div>
-    {/* Fuera del velo: los clics del visor no deben cerrar este popup. */}
+    </HojaVista>
     {viendo && <VerNotaModal orderId={order.id} orderCode={orderCode} nota={viendo} onClose={() => setViendo(null)} />}
-    </>,
-    document.body,
+    </>
   );
 }
 
@@ -176,28 +157,25 @@ function NotaCard({ orderId, nota, abierta, onToggle, onVer, onGuardada }) {
   const propuesto = nota.montoPropuesto != null ? Math.round(nota.montoPropuesto) : null;
   const netoPropuesto = propuesto != null ? Math.round(propuesto / (1 + IVA)) : null;
   return (
-    <section className="credit-note-card">
+    <section className="vp-caja">
       <header>
         <div>
           <strong>Reembolso {formatCLP(nota.montoReembolso)}</strong>
           <small>{nota.origen}{nota.fechaReembolso ? ` · ${fechaVisible(nota.fechaReembolso)}` : ''}</small>
         </div>
-        <em className={`credit-note-chip is-${estado.tone}`}>{estado.text}</em>
+        <Estado tono={estado.tone}>{estado.text}</Estado>
       </header>
 
       {nota.estado === 'REGISTRADA' ? (
         <>
           <p className="order-subdialog-hint">Folio {nota.folio} · {formatCLP(nota.monto)} · emitida el {fechaVisible(nota.fechaEmision)}</p>
-          <button type="button" className="btn-auth-secondary credit-note-action" onClick={onVer}>
+          <button type="button" className="vp-boton is-suave" onClick={onVer}>
             <FileSearch size={16} /> Ver nota de crédito
           </button>
         </>
       ) : (
         <>
-          <div className="credit-note-amount">
-            <span>Monto a acreditar</span>
-            <strong>{propuesto != null ? formatCLP(propuesto) : 'Lo reembolsado'}</strong>
-          </div>
+          <p className="credit-note-amount"><span>Monto de la nota</span><strong>{propuesto != null ? formatCLP(propuesto) : 'Lo reembolsado'}</strong></p>
           {propuesto != null && <small className="order-subdialog-hint">Neto {formatCLP(netoPropuesto)} · IVA {formatCLP(propuesto - netoPropuesto)}</small>}
           <p className={`order-subdialog-hint${nota.vencida ? ' order-credit-note-warning' : ''}`}>
             {nota.vencida
@@ -210,7 +188,7 @@ function NotaCard({ orderId, nota, abierta, onToggle, onVer, onGuardada }) {
           {abierta ? (
             <SubirNotaForm orderId={orderId} nota={nota} onSaved={onGuardada} />
           ) : (
-            <button type="button" className="btn-auth-secondary credit-note-action" onClick={onToggle}>
+            <button type="button" className="vp-boton is-suave" onClick={onToggle}>
               <FileUp size={16} /> {nota.estado === 'RECHAZADA' ? 'Subir de nuevo' : 'Cargar nota de crédito'}
             </button>
           )}
@@ -289,16 +267,16 @@ function SubirNotaForm({ orderId, nota, onSaved }) {
 
   return (
     <form className="credit-note-form" onSubmit={guardar}>
-      <label className="order-subdialog-field">
+      <label className="vp-campo">
         <span>Folio *</span>
         <input type="text" inputMode="numeric" required placeholder="Número que asignó el SII"
           value={folio} onChange={(e) => setFolio(e.target.value.replace(/\D/g, ''))} />
       </label>
-      <label className="order-subdialog-field">
+      <label className="vp-campo">
         <span>Fecha de emisión *</span>
         <input type="date" required max={hoyIso()} value={fecha} onChange={(e) => setFecha(e.target.value)} />
       </label>
-      <label className="order-subdialog-field">
+      <label className="vp-campo">
         <span>Monto total (IVA incluido) *</span>
         <input type="text" inputMode="numeric" required value={monto}
           onChange={(e) => setMonto(e.target.value.replace(/\D/g, ''))} />
@@ -308,23 +286,21 @@ function SubirNotaForm({ orderId, nota, onSaved }) {
       {distinto && !superaTope && (
         <p className="order-subdialog-hint order-credit-note-warning">El monto es distinto de lo reembolsado. Revisa que coincida con el PDF.</p>
       )}
-      <div className="order-subdialog-field">
+      <div className="vp-campo">
         <span>PDF de la nota de crédito *</span>
-        <div className={`order-subdialog-filedrop${archivo ? ' is-filled' : ''}`}>
-          <label>
+        <div className="vped-archivo">
+          <label className="vp-boton is-suave">
             <FileUp size={20} />
             <span>{archivo ? archivo.name : 'Adjuntar PDF · máximo 10 MB'}</span>
             <input type="file" accept="application/pdf,.pdf" onChange={elegirArchivo} />
           </label>
           {archivo && (
-            <button type="button" className="order-subdialog-fileclear" aria-label="Quitar archivo" title="Quitar archivo" onClick={() => setArchivo(null)}>
-              <X size={15} />
-            </button>
+            <button type="button" className="vp-enlace" onClick={() => setArchivo(null)}><X size={16} aria-hidden="true" /> Quitar</button>
           )}
         </div>
       </div>
       {error && <p className="confirm-dialog-error">{error}</p>}
-      <button type="submit" className="btn-auth-primary credit-note-action" disabled={!listo || guardando}>
+      <button type="submit" className="vp-boton" disabled={!listo || guardando}>
         {guardando && <Loader2 size={16} className="spin-icon" />}
         {guardando ? 'Guardando...' : 'Guardar nota de crédito'}
       </button>

@@ -1,10 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronUp, ClipboardList } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { APPOINTMENTS_UPDATED_EVENT, fetchMyAppointments } from '../../services/talleresStorage';
+import { HojaVista } from '../vista';
 import { AppointmentResultForm } from './AppointmentResult';
-import '../../styles/appointment-result.css';
 
 const when = (appointment) => {
   const date = new Date(`${appointment.date}T12:00:00`);
@@ -40,37 +39,29 @@ export default function PendingResultsPrompt() {
   const signature = pending.map((item) => item.id).sort().join(',');
   if (!enabled || pending.length === 0 || dismissed === signature) return null;
 
-  return createPortal(
-    <div className="prp-backdrop" role="dialog" aria-modal="true" aria-label="Citas por cerrar">
-      <div className="prp">
-        <div className="prp-head">
-          <span><ClipboardList size={22} /></span>
-          <div>
-            <h2>{pending.length === 1 ? 'Tienes una cita por cerrar' : `Tienes ${pending.length} citas por cerrar`}</h2>
-            <p>Registra el resultado: queda en el historial y el cliente podrá evaluar tu atención.</p>
-          </div>
-        </div>
-        <div className="prp-list">
-          {pending.map((item) => {
-            const open = openId === item.id;
-            return (
-              <div key={item.id} className="prp-item">
-                <button type="button" className="prp-item-head" aria-expanded={open} onClick={() => setOpenId(open ? null : item.id)}>
-                  <span>
-                    <strong>{item.customerName || 'Cliente'}</strong>
-                    <small>{`${when(item)} · ${item.services?.length ? item.services.join(', ') : item.service}`}</small>
-                  </span>
-                  <em>{open ? 'Cerrar' : 'Registrar'}</em>
-                  {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-                </button>
-                {open && <div className="prp-item-body"><AppointmentResultForm appointment={item} onDone={() => { setOpenId(null); load(); }} /></div>}
-              </div>
-            );
-          })}
-        </div>
-        <button type="button" className="prp-later" onClick={() => setDismissed(signature)}>Más tarde</button>
-      </div>
-    </div>,
-    document.body,
+  return (
+    <HojaVista
+      titulo={pending.length === 1 ? 'Tienes una cita por cerrar' : `Tienes ${pending.length} citas por cerrar`}
+      bajada="Registra el resultado: queda en el historial y el cliente podrá evaluar tu atención."
+      icono={<span className="vg-hoja-icono"><ClipboardList size={24} aria-hidden="true" /></span>}
+      onCerrar={() => setDismissed(signature)}
+      pie={<button type="button" className="vp-boton is-suave" onClick={() => setDismissed(signature)}>Más tarde</button>}
+    >
+      {pending.map((item) => {
+        const open = openId === item.id;
+        return (
+          <section key={item.id} className="vg-por-cerrar">
+            <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : item.id)}>
+              <span>
+                <strong>{item.customerName || 'Cliente'}</strong>
+                <small>{`${when(item)} · ${item.services?.length ? item.services.join(', ') : item.service}`}</small>
+              </span>
+              <b>{open ? 'Cerrar' : 'Registrar'} {open ? <ChevronUp size={17} aria-hidden="true" /> : <ChevronDown size={17} aria-hidden="true" />}</b>
+            </button>
+            {open && <AppointmentResultForm appointment={item} onDone={() => { setOpenId(null); load(); }} />}
+          </section>
+        );
+      })}
+    </HojaVista>
   );
 }

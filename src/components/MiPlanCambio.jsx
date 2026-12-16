@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { Check, Clock, Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import { cambiarPlanTiendaApi } from '../services/api';
 import { fechaLarga, montoCLP } from '../utils/activacionTienda';
-import { beneficiosDelPlan } from '../utils/planBeneficios';
 import { explicarCambio } from '../utils/cambioPlan';
-import PlanPopup from './PlanPopup';
+import { PlanesTienda } from './MiPlanPartes';
+import { Aviso, HojaVista } from './vista';
 
 /**
- * «Cambiar de plan» desde la cabecera de «Mi plan», más el aviso de un cambio ya programado. El popup muestra
+ * «Cambiar de plan», más el aviso de un cambio ya programado. La ventana muestra
  * todos los planes: el actual marcado, los que se venden con su botón y los demás como «Pronto». El botón solo
  * aparece si hay otro plan a la venta. Subir rige al momento y cobra ese día la diferencia (en los meses sin
  * mensualidad, además cada mes); bajar rige desde el próximo cobro. Sin prorrateo.
@@ -46,83 +46,60 @@ export default function MiPlanCambio({ datos, planes, sellerId, onCambio }) {
   const cargo = sube ? cargoDe(elegido.codigo) : 0;
   const base = planes.find((p) => p.codigo === 'BASICO')?.mensualidad;
   const explicacion = elegido && explicarCambio({ datos, destino: elegido, base, sube, cargo });
-  const alerta = error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>;
+  const alerta = error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>;
 
   return (
-    <div className="at-plan-cambio">
-      {hayOtro && (
-        <button type="button" className="at-plan-boton" onClick={() => setAbierto(true)}>Cambiar de plan</button>
-      )}
-      {datos.descuentoHasta && (
-        <p className="at-plan-descuento">Descuento de lanzamiento hasta el {fechaLarga(datos.descuentoHasta)}.</p>
-      )}
+    <div className="vd-cambio">
+      {hayOtro && <button type="button" className="vp-boton" onClick={() => setAbierto(true)}>Cambiar de plan</button>}
+      {datos.descuentoHasta && <p>Descuento de lanzamiento hasta el {fechaLarga(datos.descuentoHasta)}.</p>}
       {pendiente && (
-        <div className="at-plan-pendiente" role="status">
+        <div className="vd-cambio-pendiente" role="status">
           <span>El {fechaLarga(pendiente.desde)} pasas al plan {pendiente.nombre}.</span>
-          <button type="button" disabled={ocupado} onClick={() => confirmar(actual)}>
-            {ocupado && <Loader2 size={16} className="spin" />} Mantener {datos.plan.nombre}
+          <button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => confirmar(actual)}>
+            {ocupado && <Loader2 size={16} className="spin-icon" aria-hidden="true" />} Mantener {datos.plan.nombre}
           </button>
         </div>
       )}
       {!abierto && alerta}
       {abierto && (
-        <PlanPopup
+        <HojaVista
           titulo={elegido ? `${sube ? 'Subir' : 'Bajar'} al plan ${elegido.nombre}` : 'Elige tu plan'}
-          ancho={!elegido}
-          bloqueado={ocupado}
+          ancha
+          className="vd-hoja-planes"
+          fijo={ocupado}
           onCerrar={cerrar}
           pie={elegido && (
             <>
-              <button type="button" className="btn-auth-secondary" disabled={ocupado} onClick={() => setElegido(null)}>Volver</button>
-              <button type="button" className="btn-auth-primary" disabled={ocupado} onClick={() => confirmar(elegido.codigo)}>
-                {ocupado && <Loader2 size={16} className="spin" />} {cargo ? `Pagar ${montoCLP(cargo)}` : 'Confirmar'}
+              <button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => setElegido(null)}>Volver</button>
+              <button type="button" className="vp-boton" disabled={ocupado} onClick={() => confirmar(elegido.codigo)}>
+                {ocupado && <Loader2 size={16} className="spin-icon" aria-hidden="true" />} {cargo ? `Pagar ${montoCLP(cargo)}` : 'Confirmar'}
               </button>
             </>
           )}
         >
           {!elegido && (
-            <div className="at-planes">
-              {planes.map((p) => {
-                const esActual = p.codigo === actual;
-                const programado = pendiente?.nombre === p.nombre;
-                return (
-                  <section key={p.codigo} className={`at-planes-tarjeta${esActual ? ' actual' : ''}`} aria-label={`Plan ${p.nombre}`}>
-                    <h3>{p.nombre}</h3>
-                    <p className="at-planes-precio"><strong>{montoCLP(p.mensualidad)}</strong> al mes</p>
-                    <ul>
-                      {beneficiosDelPlan(p.beneficios).map(({ texto, pronto }) => (
-                        <li key={texto} className={pronto ? 'pronto' : undefined}>
-                          {pronto ? <Clock size={14} aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
-                          <span>{texto}{pronto && ' · Pronto'}</span>
-                        </li>
-                      ))}
-                    </ul>
-                    {esActual ? <span className="at-planes-marca">Tu plan</span>
-                      : programado ? <span className="at-planes-marca">Programado</span>
-                        : !p.disponible ? <span className="at-planes-marca apagada">Pronto</span>
-                          : <button type="button" className="at-planes-elegir" onClick={() => setElegido(p)}>Elegir {p.nombre}</button>}
-                  </section>
-                );
-              })}
-            </div>
+            <PlanesTienda
+              planes={planes}
+              actual={actual}
+              marcaDe={(p) => (p.codigo === actual ? 'Tu plan' : pendiente?.nombre === p.nombre && 'Programado')}
+              onElegir={setElegido}
+            />
           )}
           {elegido && (
             <>
-              <p className="at-plan-explica">{explicacion.intro}</p>
-              <dl className="at-plan-datos">
+              <p className="vp-hoja-para">{explicacion.intro}</p>
+              <dl className="vp-cuentas">
                 {explicacion.filas.map(([cuando, cuanto]) => (
                   <div key={cuando}><dt>{cuando}</dt><dd>{cuanto}</dd></div>
                 ))}
               </dl>
               {cargo > 0 && datos.tarjetaUltimos4 && (
-                <p className="at-plan-tarjeta">
-                  Se cobra a tu {datos.tarjetaTipo === 'AmericanExpress' ? 'Amex' : datos.tarjetaTipo || 'tarjeta'} •••• {datos.tarjetaUltimos4}.
-                </p>
+                <p>Se cobra a tu {datos.tarjetaTipo === 'AmericanExpress' ? 'Amex' : datos.tarjetaTipo || 'tarjeta'} •••• {datos.tarjetaUltimos4}.</p>
               )}
             </>
           )}
           {alerta}
-        </PlanPopup>
+        </HojaVista>
       )}
     </div>
   );

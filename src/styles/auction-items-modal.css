@@ -13,7 +13,7 @@
 .aim-item-main { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
 .aim-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: #eaf2ff; color: #0052cc; font-size: 12px; font-weight: 800; flex-shrink: 0; }
 .aim-item-title { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.aim-item-title strong { font-size: 15.5px; font-weight: 800; color: #243442; overflow-wrap: anywhere; }
+.aim-item-title strong { font-size: 16px; font-weight: 800; color: #243442; overflow-wrap: anywhere; }
 .aim-item-title small { font-size: 12px; color: #8a97a5; }
 .aim-qty { font-size: 13px; font-weight: 800; color: #0066ff; white-space: nowrap; }
 .aim-status { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
@@ -25,7 +25,7 @@
 .aim-icon-spacer { width: 30px; flex-shrink: 0; }
 .aim-specs { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 10px 16px; margin: 0; padding: 10px 14px; background: #f8fafd; border-top: 1px solid #e6eaef; }
 .aim-specs dt { font-size: 11px; font-weight: 600; color: #8a97a5; }
-.aim-specs dd { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; font-size: 12.5px; font-weight: 700; color: #243442; overflow-wrap: anywhere; }
+.aim-specs dd { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; font-size: 13px; font-weight: 700; color: #243442; overflow-wrap: anywhere; }
 .aim-specs dd em { font-style: normal; font-size: 11px; font-weight: 700; color: #9a5a00; background: #fff7e6; padding: 1px 8px; border-radius: 999px; }
 .aim-specs .is-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.02em; }
 .aim-message { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid #e6eaef; background: #fffbf0; color: #7a4a00; }
@@ -39,7 +39,7 @@
   .aim-chassis { grid-column: 1 / -1; }
 }
 
-.aim-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px; border-top: 1px solid #e6eaef; background: #f8fafd; font-size: 12.5px; color: #5a6b7a; }
+.aim-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 18px; border-top: 1px solid #e6eaef; background: #f8fafd; font-size: 13px; color: #5a6b7a; }
 .aim-offer { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border: 0; border-radius: 12px; background: #0066ff; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .aim-offer:hover { background: #0052cc; }
 

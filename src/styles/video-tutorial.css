@@ -30,13 +30,13 @@
 
 .video-tutorial-header h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: var(--l-seccion);
   color: #0f172a;
 }
 
 .video-tutorial-header p {
   margin: 4px 0 0;
-  font-size: 0.9rem;
+  font-size: var(--l-apoyo);
   color: #64748b;
 }
 
@@ -74,7 +74,7 @@
 .video-tutorial-external {
   display: inline-block;
   margin-top: 12px;
-  font-size: 0.85rem;
+  font-size: var(--l-mini);
   color: #0066ff;
 }
 

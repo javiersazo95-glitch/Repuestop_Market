@@ -73,3 +73,11 @@ export function claimReasonPairs(...codes) {
 function remoteClaimReasons() {
   return remoteConfig.lista('MOTIVO_RECLAMO', null);
 }
+
+/** Algunos textos del caso traen el motivo como código («COMPRADOR_NO_RESPONDE»): lo cambia por sus palabras. */
+export function sinCodigos(texto) {
+  return texto ? String(texto).replace(/\b[A-Z]+(?:_[A-Z]+)+\b/g, (codigo) => {
+    const frase = claimReasonLabel(codigo);
+    return frase === codigo ? codigo.replaceAll('_', ' ').toLowerCase() : frase;
+  }) : texto;
+}

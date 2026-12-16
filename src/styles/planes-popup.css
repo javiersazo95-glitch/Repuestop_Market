@@ -14,21 +14,21 @@
 .pp h2, .pp p, .pp ul { margin: 0; padding: 0; }
 .pp-mensaje { padding-inline: 2.5rem; animation: pp-decir .3s ease; }
 .pp h2 { color: #fff; font-size: 1.85rem; font-style: italic; font-weight: 800; line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
-.pp-mensaje p { max-width: 25rem; margin: .6rem auto 0; color: #e3edff; font-size: 1.02rem; line-height: 1.45; }
+.pp-mensaje p { max-width: 25rem; margin: .6rem auto 0; color: #e3edff; font-size: var(--l-texto); line-height: 1.45; }
 .pp-perfiles { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; padding: .3rem; border-radius: 999px; background: rgba(4, 20, 60, .45); }
-.pp-perfiles button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .4rem .6rem; border: 0; border-radius: 999px; background: none; color: #fff; font-size: .95rem; font-weight: 700; transition: background .2s, color .2s; }
+.pp-perfiles button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .4rem .6rem; border: 0; border-radius: 999px; background: none; color: #fff; font-size: var(--l-apoyo); font-weight: 700; transition: background .2s, color .2s; }
 .pp-perfiles button[aria-pressed='true'] { background: #fff; color: #06307A; }
-.pp ul { display: grid; gap: .55rem; padding: 1rem 1.2rem; border-radius: 20px; background: #fff; color: #0b1736; font-size: 1rem; font-weight: 700; text-align: left; list-style: none; }
+.pp ul { display: grid; gap: .55rem; padding: 1rem 1.2rem; border-radius: 20px; background: #fff; color: #0b1736; font-size: var(--l-texto); font-weight: 700; text-align: left; list-style: none; }
 .pp li { display: flex; align-items: center; gap: .75rem; animation: pp-decir .35s ease calc(.1s + var(--i) * 70ms) backwards; }
 .pp li i { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: #0e8a52; color: #fff; }
-.pp-oferta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem .7rem; font-size: .98rem; }
-.pp-oferta small { padding: .15rem .75rem; border-radius: 999px; background: #c8141b; color: #fff; font-size: .8rem; font-weight: 800; }
+.pp-oferta { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3rem .7rem; font-size: var(--l-texto); }
+.pp-oferta small { padding: .15rem .75rem; border-radius: 999px; background: #c8141b; color: #fff; font-size: var(--l-mini); font-weight: 800; }
 .pp-oferta b { color: #ffd43b; font-weight: 800; }
-.pp .pp-ver { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 58px; border: 0; border-radius: 999px; background: #ffd43b; color: #1c1600; font-size: 1.15rem; font-weight: 800; transition: transform .18s, background .18s; animation: pp-llamar 2.4s ease-out 1.4s infinite; }
+.pp .pp-ver { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 58px; border: 0; border-radius: 999px; background: #ffd43b; color: #1c1600; font-size: var(--l-seccion); font-weight: 800; transition: transform .18s, background .18s; animation: pp-llamar 2.4s ease-out 1.4s infinite; }
 .pp .pp-ver:hover { background: #ffe07a; transform: translateY(-2px); }
 .pp-ver svg { transition: transform .18s; }
 .pp-ver:hover svg { transform: translateX(5px); }
-.pp .pp-luego { justify-self: center; min-height: 44px; margin-top: -.5rem; padding: 0 1.2rem; border: 0; background: none; color: #e3edff; font-size: .95rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.pp .pp-luego { justify-self: center; min-height: 44px; margin-top: -.5rem; padding: 0 1.2rem; border: 0; background: none; color: #e3edff; font-size: var(--l-apoyo); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 .pp .pp-luego:hover { color: #fff; }
 
 /* Con poca altura Repuestín se achica para que la tarjeta quepa entera. */
@@ -43,10 +43,10 @@
   .pp { width: 100%; border-radius: 26px 26px 0 0; animation-name: pp-subir; }
   .pp-repuestin { top: -138px; height: 192px; margin-left: -93px; }
   .pp-cuerpo { gap: .8rem; padding: 1.4rem 1.1rem calc(.4rem + env(safe-area-inset-bottom, 0px)); }
-  .pp h2 { font-size: 1.5rem; }
-  .pp-mensaje p { margin-top: .4rem; font-size: .94rem; }
-  .pp ul { gap: .45rem; padding: .8rem .9rem; font-size: .93rem; }
-  .pp-perfiles button { font-size: .88rem; }
+  .pp h2 { font-size: var(--l-cifra); }
+  .pp-mensaje p { margin-top: .4rem; font-size: var(--l-apoyo); }
+  .pp ul { gap: .45rem; padding: .8rem .9rem; font-size: var(--l-apoyo); }
+  .pp-perfiles button { font-size: var(--l-mini); }
   .pp .pp-ver { min-height: 54px; }
 }
 
@@ -67,8 +67,8 @@
   .pp-repuestin { top: -78px; height: 112px; margin-left: -54px; }
   .pp-cuerpo { gap: .55rem; padding-top: .9rem; }
   .pp-mensaje { padding-inline: 1.9rem; }
-  .pp-mensaje h2 { font-size: 1.4rem; }
-  .pp-mensaje p { margin-top: .25rem; font-size: .88rem; line-height: 1.35; }
+  .pp-mensaje h2 { font-size: var(--l-cifra); }
+  .pp-mensaje p { margin-top: .25rem; font-size: var(--l-mini); line-height: 1.35; }
   .pp-cuerpo ul { gap: .4rem; padding-block: .65rem; }
-  .pp-oferta { font-size: .88rem; }
+  .pp-oferta { font-size: var(--l-mini); }
 }

@@ -1,30 +1,33 @@
 import React, { useEffect, useState } from 'react';
-import { Loader2, MessageSquare, Send, Star } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, MessageSquareHeart, Send, Star } from 'lucide-react';
 import { createSystemFeedbackApi, getMySystemFeedbackApi } from '../services/api';
+import { Aviso, Cargando, ErrorVista, VistaPerfil } from './vista';
+import { fechaCorta } from './conversacion/Conversacion';
 
-/**
- * Pestaña "Dejar feedback" del panel de perfil. Extraida de ProfileDashboard:
- * dueña de todo su propio estado (calificacion, comentario, pestana
- * nuevo/historial). Antes el boton del sidebar llamaba loadFeedbackHistory()
- * a mano al entrar; ahora el propio montaje del componente (React lo
- * desmonta/remonta al cambiar de pestana, igual que las demas piezas
- * extraidas) carga el historial una vez.
- */
+const NOTAS = ['', 'Muy mala', 'Mala', 'Más o menos', 'Buena', 'Muy buena'];
+
+function Estrellas({ cuantas }) {
+  return <span className="vc-estrellas is-chica" role="img" aria-label={`${cuantas} de 5 estrellas`}>{[1, 2, 3, 4, 5].map((n) => <Star key={n} size={18} fill="currentColor" className={n <= cuantas ? 'is-on' : ''} aria-hidden="true" />)}</span>;
+}
+
+/** «Danos tu opinión»: estrellas y comentario sobre RepuesTop, y abajo lo que ya mandó. */
 export default function ProfileFeedbackPanel() {
-  const [tab, setTab] = useState('nuevo');
   const [rating, setRating] = useState(0);
   const [text, setText] = useState('');
+  const [marcada, setMarcada] = useState(0);
   const [history, setHistory] = useState([]);
   const [status, setStatus] = useState(null);
   const [isSending, setIsSending] = useState(false);
-  const [isLoadingHistory, setIsLoadingHistory] = useState(false);
+  const [isLoadingHistory, setIsLoadingHistory] = useState(true);
+  const [falloHistorial, setFalloHistorial] = useState('');
 
   const loadHistory = async () => {
     setIsLoadingHistory(true);
+    setFalloHistorial('');
     try {
       setHistory(await getMySystemFeedbackApi());
     } catch (error) {
-      setStatus({ type: 'error', message: error?.message || 'No pudimos cargar tu historial de feedback.' });
+      setFalloHistorial(error?.message || 'No pudimos cargar lo que nos has dicho.');
     } finally {
       setIsLoadingHistory(false);
     }
@@ -43,34 +46,48 @@ export default function ProfileFeedbackPanel() {
       await createSystemFeedbackApi({ calificacion: rating, comentario: text.trim() });
       setRating(0);
       setText('');
-      setStatus({ type: 'success', message: 'Gracias por tu feedback. Lo recibimos correctamente.' });
+      setStatus({ type: 'success', message: 'Gracias, ya recibimos tu opinión.' });
       await loadHistory();
     } catch (error) {
-      setStatus({ type: 'error', message: error?.message || 'No pudimos enviar tu feedback. Inténtalo nuevamente.' });
+      setStatus({ type: 'error', message: error?.message || 'No pudimos enviar tu opinión. Inténtalo otra vez.' });
     } finally {
       setIsSending(false);
     }
   };
 
   return (
-    <section className="profile-panel profile-feedback-panel" aria-labelledby="profile-feedback-title">
-      <div className="profile-panel-header-row"><div><h2 id="profile-feedback-title" className="profile-panel-title"><MessageSquare size={19} /> Dejar feedback</h2><p>Tu opinión nos ayuda a mejorar RepuesTop.</p></div></div>
-      <div className="profile-feedback-tabs" role="tablist" aria-label="Feedback del sistema">
-        <button type="button" role="tab" aria-selected={tab === 'nuevo'} className={tab === 'nuevo' ? 'active' : ''} onClick={() => setTab('nuevo')}>Dejar comentario</button>
-        <button type="button" role="tab" aria-selected={tab === 'historial'} className={tab === 'historial' ? 'active' : ''} onClick={() => setTab('historial')}>Mi historial</button>
-      </div>
-      {tab === 'nuevo' ? (
-        <form className="profile-feedback-form" onSubmit={handleSendFeedback}>
-          <fieldset className="profile-feedback-rating"><legend>¿Cómo calificarías el sistema?</legend><div>{[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" className={value <= rating ? 'selected' : ''} onClick={() => setRating(value)} aria-label={`${value} de 5 estrellas`}><Star size={22} fill="currentColor" /></button>)}</div></fieldset>
-          <label htmlFor="profile-feedback-message">Tu comentario<textarea id="profile-feedback-message" value={text} onChange={(event) => setText(event.target.value)} placeholder="Escribe aquí tu sugerencia, comentario o problema que encontraste..." maxLength={1500} required /></label>
-          <div className="profile-feedback-footer"><span>{text.length}/1500</span><button type="submit" className="btn-auth-primary" disabled={!rating || !text.trim() || isSending}>{isSending ? <Loader2 size={16} className="spin-icon" /> : <Send size={16} />}{isSending ? 'Enviando...' : 'Enviar feedback'}</button></div>
-        </form>
-      ) : (
-        <div className="profile-feedback-history">
-          {isLoadingHistory ? <p> Cargando tu historial…</p> : history.length === 0 ? <p>Aún no has registrado feedback.</p> : history.map((item) => <article key={item.id}><div><span className="profile-feedback-stars">{'★'.repeat(item.calificacion)}{'☆'.repeat(5 - item.calificacion)}</span><time>{item.fechaCreacion ? new Date(item.fechaCreacion).toLocaleDateString('es-CL') : ''}</time></div><p>{item.comentario}</p></article>)}
-        </div>
+    <VistaPerfil vista="feedback" icono={MessageSquareHeart}>
+      <form className="vp-caja" onSubmit={handleSendFeedback}>
+        <fieldset className="vc-nota-estrellas">
+          <legend>¿Cómo ha sido usar RepuesTop?</legend>
+          <div className="vc-estrellas" onMouseLeave={() => setMarcada(0)}>
+            {[1, 2, 3, 4, 5].map((value) => (
+              <button key={value} type="button" className={value <= (marcada || rating) ? 'is-on' : ''} aria-pressed={value === rating} onMouseEnter={() => setMarcada(value)} onClick={() => setRating(value)} aria-label={`${value} de 5 estrellas: ${NOTAS[value]}`}><Star size={34} fill="currentColor" aria-hidden="true" /></button>
+            ))}
+          </div>
+          <strong aria-live="polite">{NOTAS[marcada || rating] || 'Toca una estrella'}</strong>
+        </fieldset>
+        <label className="vp-campo">Cuéntanos por qué
+          <textarea rows="5" value={text} onChange={(event) => setText(event.target.value)} placeholder="Qué te gustó, qué te costó o qué te falta" maxLength={1500} required />
+          <small>{text.length}/1500</small>
+        </label>
+        <div className="vp-ficha-acciones"><button type="submit" className="vp-boton" disabled={!rating || !text.trim() || isSending}>{isSending ? <Loader2 size={18} className="spin-icon" aria-hidden="true" /> : <Send size={18} aria-hidden="true" />} {isSending ? 'Enviando…' : 'Enviar mi opinión'}</button></div>
+        {status && <Aviso tono={status.type === 'error' ? 'rojo' : 'verde'} icono={status.type === 'error' ? AlertTriangle : CheckCircle2}>{status.message}</Aviso>}
+      </form>
+
+      {isLoadingHistory && history.length === 0 ? <Cargando filas={1} texto="Cargando lo que nos has dicho…" /> : falloHistorial ? <ErrorVista onReintentar={loadHistory}>{falloHistorial}</ErrorVista> : history.length > 0 && (
+        <>
+          <h3 className="vp-subtitulo">Lo que ya nos dijiste</h3>
+          <div className="vp-lista">
+            {history.map((item) => (
+              <article className="vp-ficha" key={item.id}>
+                <div className="vc-dicho"><Estrellas cuantas={item.calificacion} /><time>{fechaCorta(item.fechaCreacion)}</time></div>
+                <p className="vc-siguiente">{item.comentario}</p>
+              </article>
+            ))}
+          </div>
+        </>
       )}
-      {status && <p className={`profile-feedback-status ${status.type}`}>{status.message}</p>}
-    </section>
+    </VistaPerfil>
   );
 }

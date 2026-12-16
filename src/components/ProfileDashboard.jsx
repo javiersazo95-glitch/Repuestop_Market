@@ -4,12 +4,12 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Palette, Users,
   ArrowLeft, LayoutGrid, Package, Heart, UserCog, Store, ShoppingBag,
-  MessageSquare, LogOut, Star, TrendingUp, Truck, Check, Save, X,
-  Clock, ShieldCheck, PackageCheck, Loader2, Inbox, Search,
+  MessageSquare, LogOut, Check, Save, X,
+  ShieldCheck, Loader2, Search,
   ArrowUpRight, Sparkles, Camera, Upload, Image as ImageIcon,
-  AlertTriangle, ReceiptText, Plus, MessageCircleQuestion, Headphones, Wallet,
-  Menu, ChevronRight, Home, Car, MapPin, PlayCircle, Gavel, PackageSearch, Wrench, CalendarClock,
-  Cog, Gauge, Telescope, Box, QrCode, CreditCard, LifeBuoy, Settings
+  AlertTriangle, ReceiptText, MessageCircleQuestion, Headphones, Wallet,
+  Menu, Home, PlayCircle, Gavel, PackageSearch, Wrench, CalendarClock,
+  Telescope, QrCode, CreditCard, LifeBuoy, Settings
 } from 'lucide-react';
 import EngineIcon from './EngineIcon';
 import ProfileMoreMenu from './ProfileMoreMenu';
@@ -31,6 +31,7 @@ import { getActivacionTiendaApi } from '../services/api';
 import '../styles/assistant.css';
 import '../styles/assistant-visibility.css';
 import { MOBILE_APP_TABS } from '../data/mobileAppTabs';
+import { nombreVista, perfilDeRol } from '../data/guiasPerfil';
 import VideoTutorialModal from './VideoTutorialModal';
 import { useAuth } from '../context/AuthContext';
 import RepuesTopLogo from './RepuesTopLogo';
@@ -39,22 +40,20 @@ import SuspensionPanel from './account-suspension/SuspensionPanel';
 import SuspensionBanner from './account-suspension/SuspensionBanner';
 import AccountClosureModal from './AccountClosureModal';
 import MisDatosPerfil from './mis-datos/MisDatosPerfil';
-import ProfileSummaryPanel from './ProfileSummaryPanel';
-import WorkshopHomeSummary from './workshop/WorkshopHomeSummary';
-import SellerHomeSummary from './seller/SellerHomeSummary';
 import SellerSettingsScreen from './seller/SellerSettingsScreen';
 import { SELLER_SETTINGS } from '../data/sellerSettings';
+import { Cargando } from './vista';
+import ResumenCuenta from './resumen/ResumenCuenta';
 import ProfileFeedbackPanel from './ProfileFeedbackPanel';
 import ProfileOrdersPanel from './ProfileOrdersPanel';
 import ProfileQuotesPanel from './ProfileQuotesPanel';
-import AuctionsPage from '../pages/AuctionsPage';
+import AtenderEncargos from './encargos/AtenderEncargos';
 import CatalogPage from '../pages/CatalogPage';
 import { useIsMobile } from '../hooks/useIsMobile';
 import ProfileAuctionManagementPanel from './ProfileAuctionManagementPanel';
 import ProfileMyAuctions from './ProfileMyAuctions';
 import ProfileCatalogPanel from './ProfileCatalogPanel';
 import ProfileMyQuestionsPanel from './ProfileMyQuestionsPanel';
-import ProfileStoreSummaryPanel from './ProfileStoreSummaryPanel';
 import {
   getBuyerOrdersApi, getSellerOrdersApi, getFavoritesApi,
   confirmOrderPaymentApi,
@@ -64,8 +63,6 @@ import {
   getStoreCoverTemplatesApi, selectStoreCoverTemplateApi,
   saveConversationQuoteApi, sendConversationMessageApi,
   pauseSellerProductApi, resumeSellerProductApi, deleteSellerProductApi, getSellerFullInventoryApi,
-  getSellerVerificationStatusApi, submitSellerVerificationApi, appealSellerVerificationApi, acceptSellerAdhesionApi,
-  getSellerPendingWithdrawalsApi,
   getAutomotiveServiceAccreditationApi,
 } from '../services/api';
 import { useMarketplace } from '../context/MarketplaceContext';
@@ -93,7 +90,7 @@ import { DEFAULT_STORE_COVER } from '../services/adapters';
 import WorkshopAppointmentsSection from './talleres/WorkshopAppointmentsSection';
 import WorkshopReferralsPanel from './workshop/WorkshopReferralsPanel';
 import ProfileFavoritesPanel from './ProfileFavoritesPanel';
-import FaultsList from './faults/FaultsList';
+import MisFallas from './faults/MisFallas';
 import AutomotiveServiceAccreditation from './AutomotiveServiceAccreditation';
 import ProfileServicioTallerPanel from './workshop/ProfileServicioTallerPanel';
 import WorkshopBookingStatus from './workshop/WorkshopBookingStatus';
@@ -101,9 +98,9 @@ import PlanTallerAviso from './workshop/PlanTallerAviso';
 import WorkshopActiveAppointments from './workshop/WorkshopActiveAppointments';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ROUTES, productPath, storePath } from '../routes/paths';
+import { ROUTES, storePath } from '../routes/paths';
 import { seccionTallerPath } from '../utils/estudioTaller';
-import { orderDisplayCode } from '../data/orderIdentity';
+import { situacionRepuesto } from '../utils/situacionRepuesto';
 import { deliveryTermsLabel, isConversationPaused, quoteChargeBase, quoteShippingCost } from '../utils/quoteFlow';
 import { founderDaysLeft, founderShortLabel } from '../utils/founderBenefit';
 import FounderBenefitInfo from './FounderBenefitInfo';
@@ -119,21 +116,6 @@ import { normalizeOrderStatus } from '../data/orderStatusFlow';
 const ORDER_CLOSED_STATES = new Set(['ENTREGADO', 'FINALIZADO', 'CANCELADO', 'REEMBOLSADO', 'RECHAZADO']);
 // Pedidos que no suman a lo comprado ni a las ventas del mes: no se pagaron o se cancelaron.
 const ORDER_NOT_PAID_STATES = new Set(['PENDIENTE', 'CANCELADO', 'RECHAZADO']);
-
-/** Titulo de la actividad reciente segun el estado del pedido (antes decia "Pedido realizado" siempre). */
-function recentOrderTitle(order, isSeller) {
-  const status = normalizeOrderStatus(order);
-  if (status === 'CANCELADO' || status === 'RECHAZADO') return 'Pedido cancelado';
-  if (status === 'PENDIENTE') return 'Pago pendiente';
-  return isSeller ? 'Nuevo pedido' : 'Pedido realizado';
-}
-
-function recentOrderBadge(order) {
-  const status = normalizeOrderStatus(order);
-  if (status === 'CANCELADO' || status === 'RECHAZADO') return 'badge-red';
-  if (status === 'PENDIENTE') return 'badge-amber';
-  return 'badge-emerald';
-}
 
 export const CATALOG_PAGE_SIZE_OPTIONS = [12, 24, 48];
 
@@ -164,40 +146,41 @@ const SELLER_SIDEBAR_GROUPS = [
   {
     title: null,
     items: [
-      { id: 'resumen', label: 'Resumen', icon: LayoutGrid }
+      { id: 'resumen', label: nombreVista('seller', 'resumen'), icon: LayoutGrid }
     ]
   },
   {
     title: 'VENTAS',
     flag: 'market.perfil.vendedor.ventas',
     items: [
-      { id: 'pedidos', label: 'Pedidos recibidos', icon: ShoppingBag },
-      { id: 'productos', label: 'Productos', icon: Package },
-      { id: 'cotizaciones', label: 'Cotizaciones', icon: ReceiptText },
-      { id: 'gestion_subastas', label: 'Mis ofertas', icon: Gavel },
-      { id: 'preguntas_productos', label: 'Preguntas de productos', icon: MessageCircleQuestion },
-      { id: 'chats_compradores', label: 'Chats con compradores', icon: MessageSquare }
+      { id: 'pedidos', label: nombreVista('seller', 'pedidos'), icon: ShoppingBag },
+      { id: 'productos', label: nombreVista('seller', 'productos'), icon: Package },
+      { id: 'cotizaciones', label: nombreVista('seller', 'cotizaciones'), icon: ReceiptText },
+      { id: 'buscan', label: nombreVista('seller', 'buscan'), icon: Telescope },
+      { id: 'gestion_subastas', label: nombreVista('seller', 'gestion_subastas'), icon: Gavel },
+      { id: 'preguntas_productos', label: nombreVista('seller', 'preguntas_productos'), icon: MessageCircleQuestion },
+      { id: 'chats_compradores', label: nombreVista('seller', 'chats_compradores'), icon: MessageSquare }
     ]
   },
   {
     title: 'MI TIENDA',
     flag: 'market.perfil.vendedor.mi-tienda',
     items: [
-      { id: 'tienda_datos', label: 'Mi tienda: datos y diseño', icon: Store },
-      { id: 'retiros', label: 'Retirar dinero', icon: Wallet },
+      { id: 'tienda_datos', label: nombreVista('seller', 'tienda_datos'), icon: Store },
+      { id: 'retiros', label: nombreVista('seller', 'retiros'), icon: Wallet },
       // Solo para tiendas con el modelo de suscripcion.
-      { id: 'mi_plan', label: 'Mi plan', icon: CreditCard, href: ROUTES.activateStore, soloConPlan: true },
+      { id: 'mi_plan', label: nombreVista('seller', 'mi_plan'), icon: CreditCard, href: ROUTES.activateStore, soloConPlan: true },
       // Acceso asistido: sale a produccion con el flag `global.acceso-asistido` (apagado si no hay bootstrap).
-      { id: 'ayuda_carga', label: 'Ayuda con la carga', icon: LifeBuoy, flag: 'global.acceso-asistido', flagFallback: false },
+      { id: 'ayuda_carga', label: nombreVista('seller', 'ayuda_carga'), icon: LifeBuoy, flag: 'global.acceso-asistido', flagFallback: false },
       // Una sola vista con sus funciones (`utils/configuracionTienda.js`), de Repuestín a Favoritos.
-      { id: 'configuracion', label: 'Configuración', icon: Settings }
+      { id: 'configuracion', label: nombreVista('seller', 'configuracion'), icon: Settings }
     ]
   },
   {
     title: 'SOPORTE',
     flag: 'market.perfil.vendedor.soporte',
     items: [
-      { id: 'consultas', label: 'Reportes/Soporte', icon: MessageSquare },
+      { id: 'consultas', label: nombreVista('seller', 'consultas'), icon: MessageSquare },
       { id: 'soporte', label: 'Centro de ayuda', icon: Headphones, href: ROUTES.support },
       // 19-oct: video tutorial para tiendas; abre una ventana, no es una pestana.
       { id: 'video_tutorial', label: 'Video tutorial', icon: PlayCircle, action: 'video_tutorial' }
@@ -221,6 +204,7 @@ const SELLER_BLOCKED_HIDDEN_TABS = [
   'productos',
   'tienda_asistente',
   'cotizaciones',
+  'buscan',
   'gestion_subastas',
   'preguntas_productos',
   'tienda_datos',
@@ -234,9 +218,10 @@ const SELLER_BLOCKED_HIDDEN_TABS = [
   'feedback',
 ];
 
-// El comprador suspendido no reclama ni reporta: "Reportes/Soporte" tambien se oculta. El Centro
+// El comprador suspendido no reclama ni reporta: «Hablar con soporte» tambien se oculta. El Centro
 // de ayuda sigue (es una ruta propia, no una pestana del panel).
 const BUYER_BLOCKED_HIDDEN_TABS = [
+  'fallas_taller',
   'cotizaciones',
   'subastas',
   'mis_preguntas',
@@ -251,35 +236,35 @@ const BUYER_SIDEBAR_GROUPS = [
   {
     title: null,
     items: [
-      { id: 'resumen', label: 'Resumen', icon: LayoutGrid }
+      { id: 'resumen', label: nombreVista('buyer', 'resumen'), icon: LayoutGrid }
     ]
   },
   {
     title: 'MIS COMPRAS',
     flag: 'market.perfil.comprador.mis-compras',
     items: [
-      { id: 'pedidos', label: 'Mis pedidos', icon: Package },
-      { id: 'cotizaciones', label: 'Mis cotizaciones', icon: ReceiptText },
-      { id: 'subastas', label: 'Encargar repuesto', icon: PackageSearch },
-      { id: 'mis_fallas', label: 'Mis fallas', icon: EngineIcon },
-      { id: 'mis_preguntas', label: 'Mis preguntas', icon: MessageCircleQuestion },
-      { id: 'chats_vendedor', label: 'Chats con vendedor', icon: MessageSquare },
-      { id: 'favoritos', label: 'Favoritos', icon: Heart }
+      { id: 'pedidos', label: nombreVista('buyer', 'pedidos'), icon: Package },
+      { id: 'cotizaciones', label: nombreVista('buyer', 'cotizaciones'), icon: ReceiptText },
+      { id: 'subastas', label: nombreVista('buyer', 'subastas'), icon: PackageSearch },
+      { id: 'mis_fallas', label: nombreVista('buyer', 'mis_fallas'), icon: EngineIcon },
+      { id: 'mis_preguntas', label: nombreVista('buyer', 'mis_preguntas'), icon: MessageCircleQuestion },
+      { id: 'chats_vendedor', label: nombreVista('buyer', 'chats_vendedor'), icon: MessageSquare },
+      { id: 'favoritos', label: nombreVista('buyer', 'favoritos'), icon: Heart }
     ]
   },
   {
     title: 'MI CUENTA',
     flag: 'market.perfil.comprador.mi-cuenta',
     items: [
-      { id: 'datos', label: 'Mis datos y perfil', icon: UserCog },
-      { id: 'mi_taller', label: 'Mis citas', icon: CalendarClock }
+      { id: 'datos', label: nombreVista('buyer', 'datos'), icon: UserCog },
+      { id: 'mi_taller', label: nombreVista('buyer', 'mi_taller'), icon: CalendarClock }
     ]
   },
   {
     title: 'SOPORTE',
     flag: 'market.perfil.comprador.soporte',
     items: [
-      { id: 'consultas', label: 'Reportes/Soporte', icon: MessageSquare },
+      { id: 'consultas', label: nombreVista('buyer', 'consultas'), icon: MessageSquare },
       { id: 'soporte', label: 'Centro de ayuda', icon: Headphones, href: ROUTES.support }
     ]
   }
@@ -291,67 +276,46 @@ const WORKSHOP_SIDEBAR_GROUPS = [
   {
     title: null,
     items: [
-      { id: 'resumen', label: 'Resumen', icon: LayoutGrid }
+      { id: 'resumen', label: nombreVista('workshop', 'resumen'), icon: LayoutGrid }
     ]
   },
   {
     title: 'MI TALLER',
     flag: 'market.perfil.taller.mi-taller',
     items: [
-      { id: 'mural_fallas', label: 'Fallas automotrices', icon: EngineIcon, href: ROUTES.faults },
-      { id: 'mi_taller', label: 'Mi taller: datos y diseño', icon: Wrench },
+      { id: 'mural_fallas', label: nombreVista('workshop', 'mural_fallas'), icon: EngineIcon, href: ROUTES.faults },
+      { id: 'fallas_taller', label: nombreVista('workshop', 'fallas_taller'), icon: MessageSquare },
+      { id: 'mi_taller', label: nombreVista('workshop', 'mi_taller'), icon: Wrench },
       // Como en la app: solo con el plan de talleres encendido.
-      { id: 'diagnostico', label: 'Mi plan', icon: CreditCard, soloPlanTaller: true },
-      { id: 'citas_taller', label: 'Citas del taller', icon: CalendarClock },
-      { id: 'clientes_taller', label: 'Mis clientes', icon: Users },
-      { id: 'invitar_compradores', label: 'Invitar compradores', icon: QrCode }
+      { id: 'diagnostico', label: nombreVista('workshop', 'diagnostico'), icon: CreditCard, soloPlanTaller: true },
+      { id: 'citas_taller', label: nombreVista('workshop', 'citas_taller'), icon: CalendarClock },
+      { id: 'clientes_taller', label: nombreVista('workshop', 'clientes_taller'), icon: Users },
+      { id: 'invitar_compradores', label: nombreVista('workshop', 'invitar_compradores'), icon: QrCode }
     ]
   },
   {
     title: 'MIS COMPRAS',
     flag: 'market.perfil.taller.mis-compras',
     items: [
-      { id: 'pedidos', label: 'Mis pedidos', icon: Package },
-      { id: 'cotizaciones', label: 'Mis cotizaciones', icon: ReceiptText },
-      { id: 'subastas', label: 'Encargar repuesto', icon: PackageSearch },
-      { id: 'mis_preguntas', label: 'Mis preguntas', icon: MessageCircleQuestion },
-      { id: 'chats_vendedor', label: 'Chats con vendedor', icon: MessageSquare },
-      { id: 'favoritos', label: 'Favoritos', icon: Heart }
+      { id: 'pedidos', label: nombreVista('workshop', 'pedidos'), icon: Package },
+      { id: 'cotizaciones', label: nombreVista('workshop', 'cotizaciones'), icon: ReceiptText },
+      { id: 'subastas', label: nombreVista('workshop', 'subastas'), icon: PackageSearch },
+      { id: 'mis_preguntas', label: nombreVista('workshop', 'mis_preguntas'), icon: MessageCircleQuestion },
+      { id: 'chats_vendedor', label: nombreVista('workshop', 'chats_vendedor'), icon: MessageSquare },
+      { id: 'favoritos', label: nombreVista('workshop', 'favoritos'), icon: Heart }
     ]
   },
   {
     title: 'SOPORTE',
     flag: 'market.perfil.taller.soporte',
     items: [
-      { id: 'consultas', label: 'Reportes/Soporte', icon: MessageSquare },
+      { id: 'consultas', label: nombreVista('workshop', 'consultas'), icon: MessageSquare },
       { id: 'soporte', label: 'Centro de ayuda', icon: Headphones, href: ROUTES.support }
     ]
   }
 ];
 
 // Pestañas de la barra inferior del celular por perfil: ver `data/mobileAppTabs.js` (la comparte la barra global).
-
-const ORDER_STATUS_LABELS = {
-  PENDIENTE: 'Pendiente de pago',
-  PAGADO: 'Pagado',
-  EN_PREPARACION: 'En preparación',
-  ENVIADO: 'Enviado',
-  ENTREGADO: 'Entregado',
-  CANCELADO: 'Cancelado',
-  EN_MEDIACION: 'En mediación',
-  FINALIZADO: 'Finalizado',
-};
-
-const ORDER_STATUS_STYLES = {
-  PENDIENTE: 'status-pending',
-  PAGADO: 'status-pending',
-  EN_PREPARACION: 'status-pending',
-  ENVIADO: 'status-shipping',
-  ENTREGADO: 'status-done',
-  FINALIZADO: 'status-done',
-  CANCELADO: 'status-cancelled',
-  EN_MEDIACION: 'status-cancelled',
-};
 
 function initialsFromName(name) {
   if (!name) return 'RT';
@@ -364,42 +328,12 @@ export function formatCLP(value) {
   return Number(value || 0).toLocaleString('es-CL');
 }
 
-function orderTitle(order) {
-  const items = order.items || [];
-  if (items.length === 0) return `Pedido ${orderDisplayCode(order)}`;
-  if (items.length === 1) return items[0].nombre || items[0].name;
-  return `${items[0].nombre || items[0].name} y ${items.length - 1} más`;
+/** Foto o logo del encabezado; si falta o no carga, las iniciales. */
+function FotoPortada({ src, nombre }) {
+  const [rota, setRota] = useState(null);
+  return src && rota !== src ? <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setRota(src)} /> : initialsFromName(nombre);
 }
 
-function OrderStatusIcon({ estado }) {
-  const statusClass = ORDER_STATUS_STYLES[estado] || 'status-pending';
-  const Icon = estado === 'ENTREGADO' || estado === 'FINALIZADO' ? PackageCheck : estado === 'ENVIADO' ? Truck : Clock;
-  return (
-    <div className={`order-icon-badge ${statusClass}`}>
-      <Icon size={17} />
-    </div>
-  );
-}
-
-export function LoadingRow() {
-  return (
-    <div className="profile-loading-state">
-      <Loader2 size={18} className="spin-icon" />
-      <span>Cargando datos desde el servidor...</span>
-    </div>
-  );
-}
-
-export function EmptyState({ label }) {
-  return (
-    <div className="profile-empty-state">
-      <Inbox size={22} />
-      <span>{label}</span>
-    </div>
-  );
-}
-
-// Datos del producto que usan los filtros del inventario (marca del repuesto, del vehículo y años).
 const partBrandOf = (product) => String(product.marcaRepuesto || product.brand || product.marca || '').trim();
 const vehicleBrandOf = (product) => String(product.compatibilidadMarca || product.vehicleBrand || '').trim();
 function yearsOf(product) {
@@ -605,6 +539,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // Datos del perfil y rol
   const isSeller = role === 'SELLER';
   const isWorkshop = role === 'WORKSHOP';
+  const perfil = perfilDeRol(role);
   // El comprador tiene «Mis datos y perfil»; el taller, la sección que corresponda de su vista única.
   const abrirDatos = (enTaller, enComprador = null) => {
     if (isWorkshop) { navigate(seccionTallerPath(enTaller)); return; }
@@ -782,7 +717,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   };
 
   // Se ocultan las pestanas de operacion, no la navegacion entera: resumen y
-  // Reportes/Soporte siguen accesibles (para el vendedor ademas pedidos en solo
+  // Hablar con soporte siguen accesibles (para el vendedor ademas pedidos en solo
   // lectura). Soporte es justamente donde vive la mediacion que suele originar el
   // bloqueo.
   // Grupos que el dueno oculto desde el Mantenedor comun. Se leen los flags del bootstrap (no un
@@ -825,19 +760,15 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   ), [sidebarItems, isSeller, isSellerBlocked]);
   const pestanasDisponibles = new Set([...sidebarItems.map((item) => item.id), ...funcionesVisibles, 'repuestos', 'buscan']);
   const mobilePrimaryTabs = useMemo(() => (
-    MOBILE_APP_TABS[isSeller ? 'seller' : isWorkshop ? 'workshop' : 'buyer']
+    MOBILE_APP_TABS[perfil]
       // Una cuenta bloqueada no ve las secciones que el sidebar oculta.
       .filter((item) => !item.tab || item.virtual || sidebarItems.some((entry) => entry.id === item.tab))
   ), [sidebarItems, isSeller, isWorkshop]);
   const mobileSectionTitle = useMemo(() => {
-    if (activeTab === 'feedback') return 'Dejar feedback';
     if (activeTab === 'repuestos') return 'Repuestos';
-    if (activeTab === 'fallas_taller') return 'Fallas automotrices';
-    if (activeTab === 'buscan') return 'Atender encargos';
     if (SELLER_SETTINGS[activeTab]) return SELLER_SETTINGS[activeTab].title;
-    return sidebarItems.find((item) => item.id === activeTab)?.label
-      || (isSeller && FUNCIONES.find((funcion) => funcion.id === activeTab)?.titulo) || 'Mi cuenta';
-  }, [sidebarItems, activeTab, isSeller]);
+    return nombreVista(perfil, activeTab) || (isSeller && FUNCIONES.find((funcion) => funcion.id === activeTab)?.titulo) || 'Mi cuenta';
+  }, [perfil, activeTab, isSeller]);
 
   // Hoja "Mas" abierta: se bloquea el scroll del body por CLASE (no por style inline,
   // para no pisar el guardado/restaurado de `body.style.overflow` que hacen los modales)
@@ -892,18 +823,6 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     enabled: Boolean(isSeller && effectiveSellerId),
     staleTime: 60 * 1000,
   });
-
-  // Saldo listo para retirar, solo para el boton "Retirar dinero" del hero movil en Resumen.
-  // Misma fuente que SellerWithdrawalsPanel (`/retiros/pendientes` -> totalARetirar).
-  const pendingWithdrawalsQuery = useQuery({
-    queryKey: ['seller', effectiveSellerId, 'withdrawals', 'pending-hero'],
-    queryFn: () => getSellerPendingWithdrawalsApi(effectiveSellerId),
-    enabled: Boolean(isSeller && effectiveSellerId && activeTab === 'resumen'),
-    staleTime: 60 * 1000,
-  });
-  const withdrawableAmount = Number(
-    pendingWithdrawalsQuery.data?.totalARetirar ?? pendingWithdrawalsQuery.data?.disponibleRetiro ?? 0
-  );
 
   // Vehiculo con el que el comprador busca (guardado en el navegador por el marketplace).
   const { activeVehicle } = useMarketplace();
@@ -991,6 +910,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   const buyerConversations = isSeller ? (buyerConversationsQuery.data || []) : conversations;
   const quotesAsBuyer = !isSeller || activeTab === 'mis_cotizaciones';
   const activeQuoteSource = quotesAsBuyer && isSeller ? buyerConversations : conversations;
+  const quotesQuery = quotesAsBuyer && isSeller ? buyerConversationsQuery : conversationsQuery;
 
   // Notificación de cotización: abre el detalle/chat apenas la lista esté cargada.
   const openedQuoteDeepLinkRef = useRef(null);
@@ -1000,8 +920,9 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       return;
     }
     if (openedQuoteDeepLinkRef.current === deepLinkQuoteId) return;
-    const matches = (c) => (
-      String(c.id) === String(deepLinkQuoteId) ||
+    // Primero por el número de la conversación, que es el del enlace: el del precio puede coincidir con el de otra.
+    const esConversacion = (c) => String(c.id) === String(deepLinkQuoteId);
+    const matches = [...conversations, ...buyerConversations].some(esConversacion) ? esConversacion : (c) => (
       String(c.cotizacion?.id) === String(deepLinkQuoteId) ||
       String(c.cotizacionId) === String(deepLinkQuoteId)
     );
@@ -1030,7 +951,6 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     const term = String(catalogSearchTerm || '').toLowerCase().trim();
     const stockOf = (product) => Number(product.stock ?? product.stockDisponible ?? 0);
     const priceOf = (product) => Number(product.precio ?? product.precioVenta ?? product.price ?? 0);
-    const pausedOf = (product) => Boolean(product.pausado || product.isPaused || product.activo === false);
     const filtered = (fullInventoryQuery.data || []).filter((product) => {
       if (catalogCategoryId && String(product.categoriaId) !== String(catalogCategoryId)) return false;
       if (term) {
@@ -1041,12 +961,9 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       if (catalogPartBrand && partBrandOf(product) !== catalogPartBrand) return false;
       if (catalogVehicleBrand && vehicleBrandOf(product) !== catalogVehicleBrand) return false;
       if (catalogYear && !yearsOf(product).includes(Number(catalogYear))) return false;
-      const paused = pausedOf(product);
-      const stock = stockOf(product);
-      if (catalogStatusFilter === 'active') return !paused && stock > 0;
-      if (catalogStatusFilter === 'paused') return paused;
-      if (catalogStatusFilter === 'out') return !paused && stock <= 0;
-      if (catalogStatusFilter === 'low') return !paused && stock > 0 && stock <= 3;
+      const situacion = situacionRepuesto(product);
+      if (catalogStatusFilter === 'active') return situacion === 'active' || situacion === 'low';
+      if (catalogStatusFilter !== 'all') return situacion === catalogStatusFilter;
       return true;
     });
     const nameOf = (product) => String(product.nombrePublicado || product.repuestoNombre || product.nombre || '');
@@ -1086,7 +1003,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   const productQuestionsLoading = productQuestionsQuery.isLoading;
   const productQuestionsError = productQuestionsQuery.error?.message || '';
 
-  const isLoadingData = isSeller ? (ordersQuery.isLoading || storeInfoQuery.isLoading) : ordersQuery.isLoading;
+  // El Resumen y los pedidos muestran su propia carga.
+  const isLoadingData = (isSeller && storeInfoQuery.isLoading) || (ordersQuery.isLoading && !['resumen', 'pedidos'].includes(activeTab));
   const dataError = ordersQuery.error?.message || null;
 
   const displayName = user?.userName || user?.nombre || (isSeller ? user?.storeName : null) || 'Usuario Repuestop';
@@ -1098,18 +1016,6 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       : BUYER_PROFILE_COVER_URL;
   // Version corta para la pildora del encabezado: "sep. 2026".
   const memberSinceShort = user?.createdAt ? new Date(user.createdAt).toLocaleDateString('es-CL', { year: 'numeric', month: 'short' }) : null;
-
-  /**
-   * `proveedorId` acota la transicion a UNA tienda: es como el comprador confirma la
-   * recepcion y finaliza tienda por tienda. Nulo mantiene el alcance de siempre (todas las
-   * subordenes vivas), que es lo que usan el pedido de una sola tienda y el listado.
-   */
-  const handleSaveCatalogProduct = async (productId, updatedFields) => {
-    queryClient.invalidateQueries({ queryKey: qk.sellerInventory(user?.sellerId, { page: catalogPage, size: catalogPageSize, texto: catalogSearchTerm, categoriaId: catalogCategoryId }) });
-    setSelectedCatalogProduct((prev) =>
-      prev && prev.id === productId ? { ...prev, ...updatedFields } : prev
-    );
-  };
 
   const handleSendQuoteResponse = async (quoteId, responseData) => {
     const savedQuote = await saveConversationQuoteApi(quoteId, responseData);
@@ -1285,10 +1191,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // podia pausar y un producto que ya no se vende quedaba para siempre en el catalogo.
   const handleDeleteProduct = async (product) => {
     if (!user?.sellerId || !product?.id || deletingProductId) return;
-    const title = product.nombrePublicado || product.repuestoNombre || product.nombre || 'este producto';
-    if (!window.confirm(`¿Eliminar "${title}"?\n\nDejará de aparecer en tu catálogo y en las búsquedas. Los pedidos y cotizaciones anteriores se conservan. Si solo quieres ocultarlo un tiempo, usa Pausar.`)) {
-      return;
-    }
+    // La confirmación la pide ProfileCatalogPanel.
     setDeletingProductId(product.id);
     setCatalogActionError(null);
     setCatalogTopFeedback('');
@@ -1329,18 +1232,11 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     return sum;
   }, 0);
 
-  const shippingOrdersCount = (orders || []).filter((o) => o.estado === 'ENVIADO').length;
-
-  // Contadores del hero movil (solo Resumen). Vendedor: lo que pide accion hoy. Comprador:
-  // lo que todavia esta en curso. Se calculan sobre la misma pagina de pedidos ya cargada.
-  const ordersToDispatchCount = (orders || []).filter((o) => {
-    const status = normalizeOrderStatus(o);
-    return status === 'PAGADO' || status === 'EN_PREPARACION';
-  }).length;
-  const lowStockCount = Number(inventorySummary?.bajoStock ?? 0);
   const openOrdersCount = (orders || []).filter((o) => !ORDER_CLOSED_STATES.has(normalizeOrderStatus(o))).length;
+  const fundador = isSeller && storeInfo?.founder && !storeInfo.conSuscripcion
+    ? { desde: storeInfo.founderSince ?? user?.founderSince ?? null, hasta: storeInfo.founderUntil ?? user?.founderUntil ?? null }
+    : null;
   const hasActiveVehicle = Boolean(activeVehicle?.marca || activeVehicle?.patente);
-  const deliveryComuna = user?.deliveryComuna || user?.comuna || '';
 
   // Checklist de puesta a punto de la cuenta. El vendedor completa su tienda;
   // el comprador completa los datos que necesita para comprar y recibir.
@@ -1425,145 +1321,6 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     ];
   }, [isSeller, user, storeInfo, bankAccountQuery.data, inventorySummary, sellerProducts, orders, guiaInicio]);
 
-  const completedOnboardingCount = useMemo(
-    () => onboardingSteps.filter((step) => step.completed).length,
-    [onboardingSteps]
-  );
-
-  // KPIs del Resumen. Mismo layout para ambos roles, métricas distintas: el
-  // vendedor ve su tienda, el comprador ve sus compras.
-  const overviewStats = useMemo(() => {
-    if (isSeller) {
-      return [
-        {
-          id: 'productos', tone: 'blue', icon: Package, label: 'Productos publicados',
-          value: inventorySummary?.total ?? sellerProducts?.length ?? 0,
-          actionLabel: 'Ver catálogo', onClick: () => setActiveTab('productos'),
-        },
-        {
-          id: 'pedidos', tone: 'emerald', icon: ShoppingBag, label: 'Pedidos recibidos',
-          value: orders?.length ?? 0,
-          actionLabel: 'Ver pedidos', onClick: () => setActiveTab('pedidos'),
-        },
-        {
-          id: 'rating', tone: 'amber', icon: Star, label: 'Calificación promedio',
-          value: storeInfo?.rating ? Number(storeInfo.rating).toFixed(1) : '—',
-          // "Ver opiniones" llevaba a Datos de la tienda, donde no hay opiniones: la calificacion
-          // se ve en la tienda publica, que es lo que ven los compradores.
-          actionLabel: 'Ver mi tienda',
-          onClick: () => (user?.sellerId ? navigate(storePath({ id: user.sellerId, nombre: storeInfo?.storeName || user?.storeName })) : setActiveTab('tienda_datos')),
-        },
-        {
-          id: 'ventas', tone: 'purple', icon: TrendingUp, label: 'Ventas este mes',
-          value: `$${formatCLP(ordersThisMonthTotal)}`,
-          actionLabel: 'Ver estadísticas', onClick: () => setActiveTab('pedidos'),
-        },
-      ];
-    }
-    return [
-      {
-        id: 'pedidos', tone: 'blue', icon: Package, label: 'Pedidos realizados',
-        value: orders?.length ?? 0,
-        actionLabel: 'Ver pedidos', onClick: () => setActiveTab('pedidos'),
-      },
-      {
-        id: 'envios', tone: 'emerald', icon: Truck, label: 'Envíos en camino',
-        value: shippingOrdersCount,
-        actionLabel: 'Seguir envíos', onClick: () => setActiveTab('pedidos'),
-      },
-      {
-        id: 'cotizaciones', tone: 'amber', icon: ReceiptText, label: 'Cotizaciones activas',
-        value: quoteSummary.total,
-        actionLabel: 'Ver cotizaciones', onClick: () => setActiveTab('cotizaciones'),
-      },
-      {
-        id: 'favoritos', tone: 'purple', icon: Heart, label: 'Favoritos guardados',
-        value: favoritesTotal,
-        actionLabel: 'Ver favoritos', onClick: () => setActiveTab('favoritos'),
-      },
-    ];
-  }, [isSeller, inventorySummary, sellerProducts, orders, storeInfo, ordersThisMonthTotal,
-      shippingOrdersCount, quoteSummary.total, favoritesTotal, setActiveTab, navigate, user?.sellerId, user?.storeName]);
-
-  // Mismo orden en todos los perfiles: primero lo que se usa a diario. Descripciones de una línea.
-  const overviewActions = useMemo(() => {
-    if (isSeller) {
-      return [
-        { id: 'pedidos', tone: 'blue', icon: ShoppingBag, title: 'Gestionar pedidos', description: 'Despacha y actualiza', onClick: () => setActiveTab('pedidos') },
-        { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Responder cotizaciones', description: 'Atiende a tus clientes', onClick: () => openFilteredTab('cotizaciones', 'pending') },
-        { id: 'nuevo', tone: 'emerald', icon: Plus, title: 'Agregar producto', description: 'Publica un repuesto', onClick: () => openNewProductModalRef.current() },
-        { id: 'retiros', tone: 'emerald', icon: Wallet, title: 'Retirar dinero', description: 'Pide tu depósito', onClick: () => setActiveTab('retiros') },
-        { id: 'tienda', tone: 'sky', icon: Store, title: 'Mi tienda', description: 'Datos y diseño', onClick: () => setActiveTab('tienda_datos') },
-        { id: 'video_tutorial', tone: 'blue', icon: PlayCircle, title: 'Aprende a usar RepuesTop', description: 'Video para tiendas', onClick: () => setVideoTutorialOpen(true) },
-      ];
-    }
-    if (isWorkshop) {
-      return [
-        { id: 'fallas', tone: 'amber', icon: EngineIcon, title: 'Fallas automotrices', description: 'Deja tu diagnóstico', onClick: () => navigate(ROUTES.faults) },
-        planTallerActivo
-          ? { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Plan del taller', description: 'Buscador y citas', onClick: () => setActiveTab('diagnostico') }
-          : { id: 'diagnostico', tone: 'purple', icon: CalendarClock, title: 'Servicio de agendamiento', description: 'Citas en línea', onClick: () => setActiveTab('diagnostico') },
-        { id: 'mi_taller', tone: 'sky', icon: Wrench, title: 'Mi taller', description: 'Datos y diseño', onClick: () => setActiveTab('mi_taller') },
-        { id: 'subastas', tone: 'blue', icon: PackageSearch, title: 'Encargar repuesto', description: 'Recibe ofertas', onClick: () => setActiveTab('subastas') },
-        { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Respuestas de tiendas', onClick: () => setActiveTab('cotizaciones') },
-        { id: 'soporte', tone: 'blue', icon: Headphones, title: 'Centro de ayuda', description: 'Dudas y reportes', onClick: () => navigate(ROUTES.support) },
-      ];
-    }
-    return [
-      { id: 'pedidos', tone: 'blue', icon: Package, title: 'Mis pedidos', description: 'Estado de tus compras', onClick: () => setActiveTab('pedidos') },
-      { id: 'cotizaciones', tone: 'purple', icon: ReceiptText, title: 'Mis cotizaciones', description: 'Compara respuestas', onClick: () => setActiveTab('cotizaciones') },
-      { id: 'favoritos', tone: 'amber', icon: Heart, title: 'Repuestos favoritos', description: 'Los que guardaste', onClick: () => setActiveTab('favoritos') },
-      { id: 'mi_taller', tone: 'emerald', icon: CalendarClock, title: 'Mis citas', description: 'Tus visitas a talleres', onClick: () => setActiveTab('mi_taller') },
-      { id: 'datos', tone: 'sky', icon: UserCog, title: 'Mis datos y perfil', description: 'Datos y direcciones', onClick: () => setActiveTab('datos') },
-      { id: 'soporte', tone: 'blue', icon: Headphones, title: 'Centro de ayuda', description: 'Dudas y reportes', onClick: () => navigate(ROUTES.support) },
-    ];
-  }, [isSeller, isWorkshop, planTallerActivo, setActiveTab, openFilteredTab, navigate]);
-
-  const recentActivities = useMemo(() => {
-    const list = [];
-
-    (orders || []).slice(0, 4).forEach((ord) => {
-      list.push({
-        id: `ord-${ord.id}`,
-        type: 'order',
-        title: recentOrderTitle(ord, isSeller),
-        detail: `Pedido ${orderDisplayCode(ord, isSeller ? 'seller' : 'buyer')} - ${orderTitle(ord)}`,
-        date: ord.createdAt || ord.fecha || Date.now() - 86400000,
-        badgeClass: recentOrderBadge(ord),
-        action: () => setActiveTab('pedidos')
-      });
-    });
-
-    (conversations || []).slice(0, 3).forEach((conv) => {
-      list.push({
-        id: `conv-${conv.id}`,
-        type: 'quote',
-        title: 'Cotización respondida',
-        detail: conv.partName ? `Cotización ${conv.partName}` : `Cotización #${conv.id}`,
-        date: conv.updatedAt || conv.createdAt || Date.now() - 172800000,
-        badgeClass: 'badge-purple',
-        action: () => setActiveTab('cotizaciones')
-      });
-    });
-
-    if (isSeller && (sellerProducts || []).length > 0) {
-      (sellerProducts || []).slice(0, 2).forEach((prod) => {
-        list.push({
-          id: `prod-${prod.id}`,
-          type: 'product',
-          title: 'Producto publicado',
-          detail: prod.nombre || prod.name || 'Repuesto en catálogo',
-          date: prod.createdAt || Date.now() - 7200000,
-          badgeClass: 'badge-blue',
-          action: () => setActiveTab('productos')
-        });
-      });
-    }
-
-    list.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-    return list.slice(0, 5);
-  }, [orders, conversations, isSeller, sellerProducts]);
-
   if (workshopPendingApproval) {
     return (
       <div className="profile-dashboard buyer-profile-dashboard">
@@ -1591,7 +1348,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   }
 
   return (
-    <div className={`profile-dashboard ${isSeller ? 'seller-profile-dashboard' : 'buyer-profile-dashboard'}`} data-active-tab={activeTab} data-role={isSeller ? 'seller' : isWorkshop ? 'workshop' : 'buyer'}>
+    <div className={`profile-dashboard ${isSeller ? 'seller-profile-dashboard' : 'buyer-profile-dashboard'}`} data-active-tab={activeTab} data-role={perfil}>
       {/* Top Bar */}
       <div className="profile-topbar">
         <div className="profile-topbar-inner">
@@ -1684,11 +1441,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         <div className="facebook-hero-bar">
           <div className="facebook-avatar-wrapper">
             <div className="profile-hero-avatar facebook-avatar-circle">
-              {user?.userProfileUrl || storeInfo?.logoUrl ? (
-                <img src={user?.userProfileUrl || storeInfo?.logoUrl} alt="" referrerPolicy="no-referrer" />
-              ) : (
-                initialsFromName(displayName)
-              )}
+              <FotoPortada src={user?.userProfileUrl || storeInfo?.logoUrl} nombre={displayName} />
             </div>
             <button
               className="btn-change-avatar-camera"
@@ -1742,92 +1495,6 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             </div>
           </div>
 
-          {/* Solo movil (<=768px) y solo en Resumen: llena la franja bajo la portada con lo
-              que la persona necesita ver primero. Vendedor: calificacion y accesos con lo
-              pendiente de hoy. Comprador: su vehiculo, lo que tiene en curso y donde recibe.
-              En escritorio no existe (ver profile-mobile.css). */}
-          {activeTab === 'resumen' && (
-            <div className="hero-mobile-extras">
-              {isSeller ? (
-                <>
-                  <div className="hero-mobile-badges">
-                    <span className="hero-tag tag-contrast hero-tag-rating">
-                      <Star size={12} strokeWidth={2.4} />
-                      {storeInfo?.rating ? Number(storeInfo.rating).toFixed(1) : 'Sin calificar'}
-                      {storeInfo?.reviewCount > 0 && (
-                        <em>({Number(storeInfo.reviewCount).toLocaleString('es-CL')} {Number(storeInfo.reviewCount) === 1 ? 'opinión' : 'opiniones'})</em>
-                      )}
-                    </span>
-                    {inventorySummary?.total != null && (
-                      <span className="hero-tag tag-contrast">
-                        <Package size={12} /> {Number(inventorySummary.publicados ?? inventorySummary.total).toLocaleString('es-CL')} publicados
-                      </span>
-                    )}
-                  </div>
-                  <div className="hero-mobile-counters" role="list">
-                    <button type="button" role="listitem" className={`hero-counter ${ordersToDispatchCount > 0 ? 'is-alert' : ''}`} onClick={() => openFilteredTab('pedidos', ['pending', 'preparing'])}>
-                      <Truck size={16} />
-                      <strong>{ordersToDispatchCount}</strong>
-                      <span>Por despachar</span>
-                    </button>
-                    <button type="button" role="listitem" className={`hero-counter ${quoteSummary.pending > 0 ? 'is-alert' : ''}`} onClick={() => openFilteredTab('cotizaciones', 'pending')}>
-                      <ReceiptText size={16} />
-                      <strong>{quoteSummary.pending}</strong>
-                      <span>Cotizaciones por responder</span>
-                    </button>
-                    <button type="button" role="listitem" className={`hero-counter ${lowStockCount > 0 ? 'is-warn' : ''}`} onClick={() => setActiveTab('productos')}>
-                      <AlertTriangle size={16} />
-                      <strong>{lowStockCount}</strong>
-                      <span>Bajo stock</span>
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <button type="button" className={`hero-vehicle-card ${hasActiveVehicle ? '' : 'is-empty'}`} onClick={() => navigate(ROUTES.home)}>
-                    <span className="hero-vehicle-ic"><Car size={20} /></span>
-                    <span className="hero-vehicle-body">
-                      {hasActiveVehicle ? (
-                        <>
-                          <strong>{[activeVehicle.marca, activeVehicle.modelo, activeVehicle.anio].filter(Boolean).join(' ')}</strong>
-                          <em>{activeVehicle.patente ? `Patente ${activeVehicle.patente}` : 'Tu vehículo'} · Cambiar</em>
-                        </>
-                      ) : (
-                        <>
-                          <strong>Ingresa tu patente</strong>
-                          <em>Para ver solo repuestos compatibles con tu auto</em>
-                        </>
-                      )}
-                    </span>
-                    <ChevronRight size={16} className="hero-vehicle-arrow" />
-                  </button>
-                  <div className="hero-mobile-counters" role="list">
-                    <button type="button" role="listitem" className="hero-counter" onClick={() => setActiveTab('pedidos')}>
-                      <Package size={16} />
-                      <strong>{openOrdersCount}</strong>
-                      <span>Pedidos en curso</span>
-                    </button>
-                    <button type="button" role="listitem" className={`hero-counter ${shippingOrdersCount > 0 ? 'is-alert' : ''}`} onClick={() => setActiveTab('pedidos')}>
-                      <Truck size={16} />
-                      <strong>{shippingOrdersCount}</strong>
-                      <span>Envíos en camino</span>
-                    </button>
-                    <button type="button" role="listitem" className={`hero-counter ${quoteSummary.unread > 0 ? 'is-alert' : ''}`} onClick={() => setActiveTab('cotizaciones')}>
-                      <ReceiptText size={16} />
-                      <strong>{quoteSummary.sent}</strong>
-                      <span>Cotizaciones respondidas</span>
-                    </button>
-                  </div>
-                  <button type="button" className="hero-delivery-line" onClick={() => abrirDatos('compras', 'direcciones')}>
-                    <MapPin size={13} />
-                    <span>{deliveryComuna ? `Entregas en ${deliveryComuna}` : 'Agrega tu dirección de entrega'}</span>
-                    <em>{deliveryComuna ? 'Editar' : 'Completar'}</em>
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-
           {/* El hero es compartido por todas las pestañas: este CTA solo va en
               Resumen para no repetirse en cada pantalla (ya está en el sidebar
               y en Acciones rápidas del Resumen). */}
@@ -1840,8 +1507,6 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             >
               <Wallet size={16} />
               <span>Retirar dinero</span>
-              {/* Solo movil: el monto listo para retirar, dentro del mismo boton. */}
-              {withdrawableAmount > 0 && <span className="hero-cta-amount">${formatCLP(withdrawableAmount)}</span>}
             </button>
           )}
 
@@ -1862,7 +1527,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
       <div className="profile-body">
         <ProfileSidebar
-          perfil={isSeller ? 'seller' : isWorkshop ? 'workshop' : 'buyer'}
+          perfil={perfil}
           grupos={sidebarGroups}
           activa={lugar}
           pendientes={{ configuracion: faltanConfiguracion }}
@@ -1882,7 +1547,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
         {/* Main Content */}
         <main className="profile-main" ref={mainRef}>
-          {dataError && (
+          {dataError && !['resumen', 'pedidos'].includes(activeTab) && (
             <div className="auth-alert alert-error">
               <X size={16} />
               <span>{dataError}</span>
@@ -1894,7 +1559,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
           )}
 
           {isLoadingData ? (
-            <div className="profile-panel"><LoadingRow /></div>
+            <div className="vp"><Cargando /></div>
           ) : (
             <>
               {activeTab === 'resumen' && (isSellerBlocked || isBuyerBlocked) && (
@@ -1909,76 +1574,61 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   onHelp={() => navigate(ROUTES.support)}
                 />
               )}
-              {(activeTab === 'resumen' || activeTab === 'mi_taller') && isWorkshop && !isBuyerBlocked && planTallerActivo && (
+              {activeTab === 'mi_taller' && isWorkshop && !isBuyerBlocked && planTallerActivo && (
                 <PlanTallerAviso onOpenPlan={() => setActiveTab('diagnostico')} />
               )}
-              {activeTab === 'resumen' && isWorkshop && !isBuyerBlocked && (
-                <WorkshopActiveAppointments onOpenAppointments={() => setActiveTab('citas_taller')} />
-              )}
-              {activeTab === 'resumen' && isWorkshop && !isBuyerBlocked && !isMobileView && (
-                <WorkshopBookingStatus onOpenWorkshop={() => setActiveTab('mi_taller')} onOpenService={() => setActiveTab('diagnostico')} />
-              )}
-              {activeTab === 'resumen' && isWorkshop && isMobileView && !isBuyerBlocked && (
-                <WorkshopHomeSummary
-                  onOpenAppointments={() => setActiveTab('citas_taller')}
-                  onOpenFaults={() => setActiveTab('fallas_taller')}
-                  onOpenOrders={() => setActiveTab('pedidos')}
-                  onOpenNeeds={() => setActiveTab('subastas')}
-                  onNewNeed={() => setActiveTab('subastas')}
-                  onOpenWorkshop={() => setActiveTab('mi_taller')}
-                  onOpenService={() => setActiveTab('diagnostico')}
-                />
-              )}
-              {/* Modelo con suscripcion: sin activar, la tienda no se ve. Va antes que todo lo demas. */}
-              {activeTab === 'resumen' && isSeller && !isSellerBlocked && !isBuyerBlocked && (
-                <ActivacionTiendaAviso sellerId={effectiveSellerId} />
-              )}
-              {/* Acceso asistido: si soporte pide entrar (o ya está dentro), lo primero que ve el vendedor, con el contador. */}
-              {activeTab === 'resumen' && isSeller && accesoAsistidoHabilitado && !isSellerBlocked && !isBuyerBlocked && (
-                <AccesoAsistidoResumen sellerId={effectiveSellerId} onVerDetalle={() => setActiveTab('ayuda_carga')} />
-              )}
-              {/* Arriba de todo mientras el perfil para Repuestín esté incompleto (como el inicio de la tienda en la app). */}
-              {activeTab === 'resumen' && isSeller && !isSellerBlocked && !isBuyerBlocked && (
-                <AssistantVisibilityCard sellerId={effectiveSellerId} onOpen={openAssistantScreen} />
-              )}
-              {/* En el celular no hay portada: la invitación encabeza el resumen. */}
-              {isMobileView && invitacion}
-              {activeTab === 'resumen' && isSeller && isMobileView && !isSellerBlocked && !isBuyerBlocked && (
-                <SellerHomeSummary
-                  sellerId={effectiveSellerId}
-                  storeName={storeInfo?.storeName || user?.storeName}
-                  city={storeInfo?.ciudad || storeInfo?.comuna || user?.city}
-                  isOpen={storeInfo?.isOpen ?? storeInfo?.abierto ?? null}
-                  logo={resolveMediaUrl(user?.userProfileUrl || storeInfo?.logoUrl || '')}
-                  founder={storeInfo?.founder && !storeInfo.conSuscripcion ? { since: storeInfo.founderSince ?? user?.founderSince ?? null, until: storeInfo.founderUntil ?? user?.founderUntil ?? null } : null}
-                  orders={orders || []}
-                  loading={ordersQuery.isLoading}
-                  openChats={(conversations || []).filter((conversation) => (
-                    (!conversation.tipo || String(conversation.tipo).toLowerCase() === 'cotizacion')
-                    && (!conversation.cotizacion || isConversationPaused(conversation))
-                  ))}
-                  quoteSentCount={quoteSummary.sent}
-                  onOpenOrders={() => setActiveTab('pedidos')}
-                  onOpenChats={() => openFilteredTab('cotizaciones', 'pending')}
-                  onOpenProducts={() => setActiveTab('productos')}
-                  onPersonalizar={() => setActiveTab('tienda_datos')}
-                  personalizacion={personalizacion}
-                  onOpenWithdrawals={() => setActiveTab('retiros')}
-                  onPublish={() => openNewProductModalRef.current()}
-                  onOpenProduct={(productId) => navigate(productPath({ id: productId }))}
-                />
-              )}
-              {activeTab === 'resumen' && !(isWorkshop && isMobileView) && !(isSeller && isMobileView) && !isSellerBlocked && !isBuyerBlocked && (
-                <ProfileSummaryPanel
-                  isSeller={isSeller}
-                  user={user}
-                  overviewStats={overviewStats}
-                  overviewActions={overviewActions}
-                  recentActivities={recentActivities}
-                  onboardingSteps={onboardingSteps}
-                  completedOnboardingCount={completedOnboardingCount}
-                  onViewAllActivity={() => setActiveTab('pedidos')}
-                />
+              {activeTab === 'resumen' && !isSellerBlocked && !isBuyerBlocked && (
+                <ResumenCuenta
+                  perfil={perfil}
+                  nombre={isSeller ? (storeInfo?.storeName || user?.storeName || displayName) : isWorkshop ? (user?.workshopName || user?.businessName || displayName) : displayName}
+                  foto={resolveMediaUrl(user?.userProfileUrl || storeInfo?.logoUrl || '')}
+                  iniciales={initialsFromName(displayName)}
+                  etiquetas={isSeller && (
+                    <span className="vp-etiquetas">
+                      {storeInfo?.status && <span>{STORE_STATUS_CHIP[storeInfo.status]?.label || 'Tienda en revisión'}</span>}
+                      {(storeInfo?.isOpen ?? storeInfo?.abierto) != null && <span>{(storeInfo.isOpen ?? storeInfo.abierto) ? 'Abierta ahora' : 'Cerrada ahora'}</span>}
+                      {fundador && <span>Fundador · {founderShortLabel(fundador.hasta)} <FounderBenefitInfo founderSince={fundador.desde} founderUntil={fundador.hasta} /></span>}
+                    </span>
+                  )}
+                  userId={effectiveUserId}
+                  sellerId={isSeller ? effectiveSellerId : null}
+                  pedidos={orders}
+                  cotizaciones={quoteSummary}
+                  conversaciones={(conversations || []).filter(isQuotesMenuConversation)}
+                  favoritos={favoritesTotal}
+                  ventasMes={ordersThisMonthTotal}
+                  calificacion={{ nota: storeInfo?.rating, opiniones: Number(storeInfo?.reviewCount || 0) }}
+                  vehiculo={hasActiveVehicle ? activeVehicle : null}
+                  pasos={onboardingSteps}
+                  captador={isSeller ? user?.captadorCasaRepuestos : null}
+                  planTaller={planTallerActivo}
+                  cargando={ordersQuery.isLoading}
+                  error={ordersQuery.error}
+                  onReintentar={() => ordersQuery.refetch()}
+                  onIr={(tab, filtro) => {
+                    if (tab === 'productos' && filtro) { setCatalogStatusFilter(filtro); setCatalogPage(0); setActiveTab(tab); }
+                    else if (filtro) openFilteredTab(tab, filtro);
+                    else setActiveTab(tab);
+                  }}
+                  onPublicar={() => openNewProductModalRef.current()}
+                  onVideo={() => setVideoTutorialOpen(true)}
+                  onVerTienda={() => (user?.sellerId ? navigate(storePath({ id: user.sellerId, nombre: storeInfo?.storeName || user?.storeName })) : setActiveTab('tienda_datos'))}
+                  antes={(
+                    <>
+                      {isWorkshop && planTallerActivo && <PlanTallerAviso onOpenPlan={() => setActiveTab('diagnostico')} />}
+                      {isWorkshop && <WorkshopActiveAppointments onOpenAppointments={() => setActiveTab('citas_taller')} />}
+                      {isWorkshop && <WorkshopBookingStatus onOpenWorkshop={() => setActiveTab('mi_taller')} onOpenService={() => setActiveTab('diagnostico')} />}
+                      {/* Modelo con suscripción: sin activar, la tienda no se ve. Va antes que todo lo demás. */}
+                      {isSeller && <ActivacionTiendaAviso sellerId={effectiveSellerId} />}
+                      {/* Si soporte pide entrar (o ya está dentro), el contador va a la vista. */}
+                      {isSeller && accesoAsistidoHabilitado && <AccesoAsistidoResumen sellerId={effectiveSellerId} onVerDetalle={() => setActiveTab('ayuda_carga')} />}
+                      {/* En el celular no hay portada: la invitación va aquí. */}
+                      {isMobileView && invitacion}
+                    </>
+                  )}
+                >
+                  {isSeller && <AssistantVisibilityCard sellerId={effectiveSellerId} onOpen={openAssistantScreen} />}
+                </ResumenCuenta>
               )}
 
               <ProfileOrdersPanel
@@ -1995,6 +1645,9 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                 orders={orders}
                 purchases={purchases}
                 ordersLoading={ordersQuery.isLoading}
+                ordersError={ordersQuery.error}
+                onReintentar={() => ordersQuery.refetch()}
+                onIr={setActiveTab}
                 purchasesLoading={purchasesQuery.isLoading}
                 detailOrderId={detailOrderId}
                 detailPurchaseId={detailPurchaseId}
@@ -2006,8 +1659,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
               {/* Se monta cuando la URL ya es /perfil/repuestos: el catálogo escribe sus filtros en la URL y con la ruta vieja la devolvía a la pestaña anterior. */}
               {activeTab === 'repuestos' && location.pathname.endsWith('/repuestos') && <CatalogPage />}
-              {activeTab === 'buscan' && <AuctionsPage embedded initialTab="MURAL" />}
-              {activeTab === 'subastas' && (isMobileView ? <AuctionsPage embedded initialTab="MIS" /> : <ProfileMyAuctions />)}
+              {activeTab === 'buscan' && <AtenderEncargos />}
+              {activeTab === 'subastas' && <ProfileMyAuctions />}
               {activeTab === 'gestion_subastas' && isSeller && <ProfileAuctionManagementPanel />}
 
               {activeTab === 'mis_preguntas' && (
@@ -2023,17 +1676,11 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                 />
               )}
 
-              {activeTab === 'tienda' && isSeller && (
-                <ProfileStoreSummaryPanel
-                  storeInfo={storeInfo}
-                  displayName={displayName}
-                  inventorySummary={inventorySummary}
-                  storeUrl={user?.sellerId ? storePath({ id: user.sellerId, nombre: storeInfo?.storeName || user?.storeName }) : null}
-                />
-              )}
-
               {activeTab === 'productos' && isSeller && (
                 <ProfileCatalogPanel
+                  inventario={fullInventoryQuery.data}
+                  onReintentar={() => { catalogQuery.refetch(); fullInventoryQuery.refetch(); }}
+                  onClearSearch={() => { setCatalogSearchInput(''); setCatalogSearchTerm(''); setCatalogPage(0); }}
                   sellerProducts={sellerProducts}
                   catalogTotalElements={catalogTotalElements}
                   catalogTotalPages={catalogTotalPages}
@@ -2091,6 +1738,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   error={productQuestionsError}
                   initialProductId={questionsProductFilter}
                   onClearProduct={() => setQuestionsProductFilter(null)}
+                  onReintentar={() => productQuestionsQuery.refetch()}
                   onQuestionAnswered={() => queryClient.invalidateQueries({ queryKey: qk.sellerProductQuestions(effectiveSellerId) })}
                 />
               )}
@@ -2100,7 +1748,9 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   key={presetFor(activeTab)?.nonce ?? 'quotes'}
                   initialFilter={presetFor(activeTab)?.filter}
                   quotesAsBuyer={quotesAsBuyer}
-                  quoteSummary={quoteSummary}
+                  cargando={quotesQuery.isLoading}
+                  error={quotesQuery.isError && !quotesQuery.data}
+                  onReintentar={() => quotesQuery.refetch()}
                   activeQuoteSource={activeQuoteSource}
                   onSelectQuote={(conversation, options) => { setQuoteOpenReport(Boolean(options?.openReport)); setSelectedQuote(conversation); }}
                 />
@@ -2142,7 +1792,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
               {activeTab === 'clientes_taller' && isWorkshop && <WorkshopClientsSection />}
               {activeTab === 'citas_taller' && (isWorkshop || isSeller) && <WorkshopAppointmentsSection />}
               {activeTab === 'invitar_compradores' && isWorkshop && <WorkshopReferralsPanel />}
-              {(activeTab === 'mis_fallas' || activeTab === 'fallas_taller') && <FaultsList heading={false} />}
+              {(activeTab === 'mis_fallas' || activeTab === 'fallas_taller') && <MisFallas />}
               {activeTab === 'diagnostico' && isWorkshop && <ProfileServicioTallerPanel onOpenAds={() => abrirDatos('horario')} />}
 
               {activeTab === 'retiros' && isSeller && (
@@ -2257,7 +1907,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
           <button type="button" className="profile-sheet-backdrop" aria-label="Cerrar menú" onClick={() => setProfileNavOpen(false)} />
           <div id="profile-more-sheet" className="profile-sheet">
             <ProfileMoreMenu
-              profile={isSeller ? 'seller' : isWorkshop ? 'workshop' : 'buyer'}
+              profile={perfil}
               displayName={isSeller ? (storeInfo?.storeName || user?.storeName || displayName) : displayName}
               email={user?.email}
               avatarUrl={user?.userProfileUrl || storeInfo?.logoUrl}
@@ -2474,7 +2124,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                 </div>
               </div>
 
-              <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)', lineHeight: 1.5, margin: 0 }}>
+              <p style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: 1.5, margin: 0 }}>
                 {showMediaModal === 'avatar'
                   ? 'Sube tu logo o foto de perfil. Para una visualización óptima en la plataforma y en las tarjetas del Home, utiliza una imagen cuadrada de al menos 400x400 píxeles.'
                   : 'Sube la imagen de portada de tu tienda. Para un encuadre perfecto en la cabecera estilo Facebook, utiliza una imagen panorámica de al menos 1200x450 píxeles.'}
@@ -2503,7 +2153,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
               {mediaInput && (
                 <div style={{ background: '#f8fafc', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
-                  <span style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '8px', textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: '8px', textTransform: 'uppercase' }}>
                     Vista Previa en Vivo:
                   </span>
                   {showMediaModal === 'avatar' ? (

@@ -1,454 +1,183 @@
+import React, { useMemo, useState } from 'react';
+import { ArrowUpRight, Boxes, CheckCircle2, Package, PackageX, Pause, Plus, TriangleAlert, Trophy } from 'lucide-react';
 import AvisoCupoProductos from './AvisoCupoProductos';
-import React, { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
-import {
-  ArrowUpDown, ArrowUpRight, Boxes, CheckCircle, ChevronLeft, ChevronRight, Plus, RotateCcw, Search, SlidersHorizontal, X,
-} from 'lucide-react';
 import CatalogCard from './CatalogCard';
-import ProductTopBadge from './ProductTopBadge';
-import { EmptyState, LoadingRow, CATALOG_PAGE_SIZE_OPTIONS } from './ProfileDashboard';
+import ConfirmDialog from './ConfirmDialog';
+import PaginationBar from './PaginationBar';
+import { consejoRepuestos, plural, POCAS_UNIDADES } from '../utils/consejosPerfil';
+import { situacionRepuesto } from '../utils/situacionRepuesto';
+import { Aviso, BarraBuscar, Cargando, Contadores, Elegir, ErrorVista, SinResultados, Vacio, VistaPerfil } from './vista';
+import '../styles/vista-repuestos.css';
 
-const STATUS_OPTIONS = [
-  { key: 'all', label: 'Todos' },
-  { key: 'active', label: 'Activos' },
-  { key: 'paused', label: 'Pausados' },
-  { key: 'low', label: 'Stock bajo' },
-  { key: 'out', label: 'Sin stock' },
+const POR_PAGINA = [12, 24, 48];
+const ORDENES = [
+  { id: 'default', texto: 'Por categoría' },
+  { id: 'name', texto: 'Nombre (A a Z)' },
+  { id: 'price-asc', texto: 'Más baratos primero' },
+  { id: 'price-desc', texto: 'Más caros primero' },
+  { id: 'stock-asc', texto: 'Menos unidades primero' },
 ];
+const conTodas = (texto, valores) => [{ id: '', texto }, ...valores.map((v) => ({ id: String(v), texto: String(v) }))];
 
 /**
- * Pestaña "Catálogo Publicado" (productos) del panel de perfil. Extraccion
- * SOLO presentacional, a diferencia del resto de las piezas del refactor: el
- * estado del catalogo (pagina, busqueda, query) y el modal de "Agregar
- * producto" siguen en ProfileDashboard porque el checklist y las acciones
- * rapidas de Resumen TAMBIEN los disparan (setShowNewProductModal se llama
- * desde ahi), asi que no se pueden mover sin romper esa integracion. Aun asi
- * saca ~110 lineas de JSX del archivo principal.
+ * «Mis repuestos» de la tienda. El estado (página, búsqueda, filtros) y las ventanas viven en ProfileDashboard, porque el
+ * Resumen también los abre. `inventario` es la lista completa: de ahí salen las cifras.
  */
 export default function ProfileCatalogPanel({
-  sellerProducts,
-  catalogTotalElements,
-  catalogTotalPages,
-  isCatalogLoading,
-  catalogError,
-  catalogTopFeedback,
-  catalogSearchInput,
-  setCatalogSearchInput,
-  catalogSearchTerm,
-  catalogCategories,
-  catalogTotalInventory,
-  catalogCategoryId,
-  onCategoryChange,
-  onSearchSubmit,
-  catalogPage,
-  setCatalogPage,
-  catalogPageSize,
-  onPageSizeChange,
-  inventoryPanelUrl,
-  questionCountForProduct,
-  onSelectProduct,
-  onOpenQuestionsForProduct,
-  onAddProduct,
-  onToggleTop,
-  updatingTopProductId,
-  onTogglePause,
-  updatingPauseProductId,
-  onDeleteProduct,
-  deletingProductId,
-  catalogStatusFilter = 'all',
-  onStatusFilterChange,
-  catalogSort = 'default',
-  onSortChange,
-  catalogPartBrand = '',
-  onPartBrandChange,
-  catalogPartBrands = [],
-  catalogVehicleBrand = '',
-  onVehicleBrandChange,
-  catalogVehicleBrands = [],
-  catalogYear = '',
-  onYearChange,
-  catalogYears = [],
-  onClearFilters,
+  inventario, sellerProducts, catalogTotalElements, catalogTotalPages, isCatalogLoading, catalogError, onReintentar, catalogTopFeedback,
+  catalogSearchInput, setCatalogSearchInput, catalogSearchTerm, onClearSearch, catalogCategories, catalogTotalInventory, catalogCategoryId, onCategoryChange,
+  onSearchSubmit, catalogPage, setCatalogPage, catalogPageSize, onPageSizeChange, inventoryPanelUrl, questionCountForProduct, onSelectProduct,
+  onOpenQuestionsForProduct, onAddProduct, onToggleTop, updatingTopProductId, onTogglePause, updatingPauseProductId, onDeleteProduct, deletingProductId,
+  catalogStatusFilter = 'all', onStatusFilterChange, catalogSort = 'default', onSortChange, catalogPartBrand = '', onPartBrandChange, catalogPartBrands = [],
+  catalogVehicleBrand = '', onVehicleBrandChange, catalogVehicleBrands = [], catalogYear = '', onYearChange, catalogYears = [], onClearFilters,
 }) {
-  const categories = Array.isArray(catalogCategories) ? catalogCategories : [];
-  const activeCategory = categories.find(
-    (category) => String(category.categoriaId) === String(catalogCategoryId)
-  );
-  // El contador de "Todas" es el inventario completo, NO `catalogTotalElements`: ese ya viene
-  // acotado por el filtro activo, asi que al elegir una categoria "Todas" mostraba el mismo
-  // numero que la categoria elegida. Si el resumen aun no llego, se suma lo de las fichas.
-  const totalTodasCategorias = catalogTotalInventory
-    ?? categories.reduce((total, category) => total + Number(category.total || 0), 0);
-  const hasActiveFilters = Boolean(
-    catalogSearchTerm || catalogCategoryId || catalogPartBrand || catalogVehicleBrand || catalogYear
-    || catalogStatusFilter !== 'all' || catalogSort !== 'default'
-  );
+  const [porEliminar, setPorEliminar] = useState(null);
+  const categorias = Array.isArray(catalogCategories) ? catalogCategories : [];
+  const productos = sellerProducts || [];
 
-  // Filtros avanzados: viven en una barra lateral y aquí se resumen como etiquetas removibles.
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  useEffect(() => {
-    if (!filtersOpen) return undefined;
-    const onKey = (event) => { if (event.key === 'Escape') setFiltersOpen(false); };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [filtersOpen]);
+  const cuenta = useMemo(() => {
+    if (!inventario) return null;
+    const n = { all: inventario.length, active: 0, low: 0, out: 0, paused: 0 };
+    inventario.forEach((p) => { n[situacionRepuesto(p)] += 1; });
+    // «A la venta» son todos los que se pueden comprar; los que se acaban también.
+    n.active += n.low;
+    return n;
+  }, [inventario]);
 
-  const activeFilterTags = [
-    activeCategory && { key: 'category', label: `Categoría: ${activeCategory.categoriaNombre}`, onRemove: () => onCategoryChange(null) },
-    catalogPartBrand && { key: 'part', label: `Marca: ${catalogPartBrand}`, onRemove: () => onPartBrandChange?.('') },
-    catalogVehicleBrand && { key: 'vehicle', label: `Vehículo: ${catalogVehicleBrand}`, onRemove: () => onVehicleBrandChange?.('') },
-    catalogYear && { key: 'year', label: `Año: ${catalogYear}`, onRemove: () => onYearChange?.('') },
-    catalogStatusFilter !== 'all' && {
-      key: 'status',
-      label: `Estado: ${STATUS_OPTIONS.find((option) => option.key === catalogStatusFilter)?.label || catalogStatusFilter}`,
-      onRemove: () => onStatusFilterChange?.('all'),
-    },
-  ].filter(Boolean);
-  const advancedCount = activeFilterTags.length;
-  const clearAdvanced = () => activeFilterTags.forEach((tag) => tag.onRemove());
+  const consejo = useMemo(() => {
+    if (!cuenta) return null;
+    const { filtro, accion, ...resto } = consejoRepuestos({ total: cuenta.all, agotados: cuenta.out, pocas: cuenta.low, pausados: cuenta.paused });
+    return { ...resto, alTocar: accion === 'publicar' ? onAddProduct : () => onStatusFilterChange?.(filtro) };
+  }, [cuenta, onAddProduct, onStatusFilterChange]);
 
-  /**
-   * Productos de la pagina agrupados por categoria, en secciones.
-   *
-   * El backend ya ordena el inventario por nombre de categoria, asi que cada grupo sale
-   * contiguo y no hay que reordenar nada aca: basta con recorrer la pagina en orden y abrir
-   * una seccion cada vez que cambia la categoria. Los productos sin categoria van al final,
-   * juntos, en vez de repartirse en secciones sueltas.
-   */
-  const productSections = useMemo(() => {
-    const sections = [];
-    const byKey = new Map();
+  const filtrosPuestos = [catalogCategoryId, catalogPartBrand, catalogVehicleBrand, catalogYear].filter(Boolean).length;
+  const hayFiltros = Boolean(catalogSearchTerm || filtrosPuestos || catalogStatusFilter !== 'all');
+  const quitarFiltros = () => { onCategoryChange(null); onPartBrandChange?.(''); onVehicleBrandChange?.(''); onYearChange?.(''); };
 
-    (sellerProducts || []).forEach((product) => {
-      const id = product.categoriaId ?? null;
-      const key = id === null ? 'sin-categoria' : String(id);
-      let section = byKey.get(key);
-      if (!section) {
-        section = {
-          key,
-          categoriaId: id,
-          nombre: product.categoria || 'Sin categoria asignada',
-          products: [],
-        };
-        byKey.set(key, section);
-        sections.push(section);
-      }
-      section.products.push(product);
+  // El servidor los manda ordenados por categoría. Con otro orden van seguidos: agruparlos lo desarmaría.
+  const grupos = useMemo(() => {
+    if (catalogSort !== 'default') return [{ id: 'todos', productos: sellerProducts || [] }];
+    const porCategoria = new Map();
+    (sellerProducts || []).forEach((p) => {
+      const id = String(p.categoriaId ?? 'sin');
+      if (!porCategoria.has(id)) porCategoria.set(id, { id, nombre: p.categoria || 'Sin categoría', productos: [] });
+      porCategoria.get(id).productos.push(p);
     });
-
-    return sections;
-  }, [sellerProducts]);
+    return [...porCategoria.values()];
+  }, [sellerProducts, catalogSort]);
 
   return (
-    <div className="profile-panel">
+    <VistaPerfil className="vr" vista="productos" perfil="seller" icono={Package} consejo={consejo} accion={<button type="button" className="vp-boton" onClick={onAddProduct}><Plus size={18} aria-hidden="true" /> Publicar repuesto</button>}>
       <AvisoCupoProductos />
-      <div className="profile-panel-header-row">
-        <h2 className="profile-panel-title">
-          Catálogo Publicado {catalogTotalElements > 0 && <span className="catalog-total-badge">{catalogTotalElements}</span>}
-        </h2>
-        <div className="catalog-header-actions">
-          <button type="button" className="catalog-add-product-button" onClick={onAddProduct}>
-            <Plus size={16} /> Agregar producto
-          </button>
-        </div>
-      </div>
 
-      <div className="catalog-bulk-inventory-notice">
-        <div className="catalog-bulk-inventory-icon"><Boxes size={19} /></div>
-        <p><strong>¿Necesitas cargar o editar muchos productos?</strong><span>Para cargas masivas y ediciones masivas de tu inventario, ingresa al Panel de inventario.</span></p>
-        <a href={inventoryPanelUrl} target="_blank" rel="noreferrer">Ir al panel <ArrowUpRight size={15} /></a>
-      </div>
+      <Contadores
+        etiqueta="Filtrar mis repuestos"
+        activo={catalogStatusFilter}
+        onElegir={(id) => onStatusFilterChange?.(id)}
+        items={[
+          { id: 'all', valor: cuenta?.all ?? catalogTotalInventory ?? '—', texto: 'Todos', icono: Package },
+          { id: 'active', valor: cuenta?.active ?? '—', texto: 'A la venta', icono: CheckCircle2, tono: 'verde' },
+          { id: 'low', valor: cuenta?.low ?? '—', texto: 'Por acabarse', icono: TriangleAlert, tono: 'ambar', detalle: `Quedan ${POCAS_UNIDADES} o menos` },
+          { id: 'out', valor: cuenta?.out ?? '—', texto: 'Agotados', icono: PackageX, tono: 'rojo' },
+          { id: 'paused', valor: cuenta?.paused ?? '—', texto: 'En pausa', icono: Pause, tono: 'gris' },
+        ]}
+      />
 
-      <div className="catalog-top-info">
-        <ProductTopBadge compact className="catalog-top-info-badge" />
-        <p><strong>Destaca tus productos Top Ventas</strong><span>Las primeras 2 activaciones son gratis. Puedes mantener hasta 10 productos Top; la insignia y la prioridad duran 30 días y luego puedes renovarlas con Monedas.</span></p>
-      </div>
-
-      {catalogTopFeedback && (
-        <div className="catalog-top-feedback"><CheckCircle size={15} /> {catalogTopFeedback}</div>
-      )}
-
-      {/* Escritorio: buscador y desplegables en una fila, como el inventario del Panel de vendedor.
-          Celular: buscador, orden y "Filtros avanzados", que abre los mismos filtros en una barra
-          lateral para no llenar la pantalla de desplegables. */}
-      <div className="inventory-filter-bar">
-        <form className="catalog-control-search" onSubmit={onSearchSubmit} role="search">
-          <Search size={14} />
-          <input
-            type="text"
-            placeholder="Buscar por nombre o SKU..."
-            value={catalogSearchInput}
-            onChange={(e) => setCatalogSearchInput(e.target.value)}
-            aria-label="Buscar en el inventario"
-          />
-        </form>
-
-        <select
-          className="catalog-control-select catalog-control-desktop"
-          value={catalogCategoryId ?? ''}
-          onChange={(event) => onCategoryChange(event.target.value || null)}
-          aria-label="Filtrar por categoría"
-        >
-          <option value="">Categoría: Todas ({totalTodasCategorias})</option>
-          {categories.map((category) => (
-            <option key={category.categoriaId} value={category.categoriaId}>
-              {category.categoriaNombre} ({category.total})
-            </option>
-          ))}
-        </select>
-        <select
-          className="catalog-control-select catalog-control-desktop"
-          value={catalogPartBrand}
-          onChange={(event) => onPartBrandChange?.(event.target.value)}
-          aria-label="Filtrar por marca del repuesto"
-        >
-          <option value="">Marca: Todas</option>
-          {catalogPartBrands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
-        </select>
-        <select
-          className="catalog-control-select catalog-control-desktop"
-          value={catalogVehicleBrand}
-          onChange={(event) => onVehicleBrandChange?.(event.target.value)}
-          aria-label="Filtrar por marca del vehículo"
-        >
-          <option value="">Vehículo: Todos</option>
-          {catalogVehicleBrands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
-        </select>
-        <select
-          className="catalog-control-select catalog-control-desktop"
-          value={catalogYear}
-          onChange={(event) => onYearChange?.(event.target.value)}
-          aria-label="Filtrar por año del vehículo"
-        >
-          <option value="">Año: Todos</option>
-          {catalogYears.map((year) => <option key={year} value={year}>{year}</option>)}
-        </select>
-        {onStatusFilterChange && (
-          <select
-            className="catalog-control-select catalog-control-desktop"
-            value={catalogStatusFilter}
-            onChange={(event) => onStatusFilterChange(event.target.value)}
-            aria-label="Filtrar por estado"
-          >
-            {STATUS_OPTIONS.map((option) => (
-              <option key={option.key} value={option.key}>{option.key === 'all' ? 'Estado: Todos' : option.label}</option>
-            ))}
-          </select>
+      <BarraBuscar
+        valor={catalogSearchInput}
+        onCambio={(valor) => { setCatalogSearchInput(valor); if (!valor && catalogSearchTerm) onClearSearch?.(); }}
+        onBuscar={onSearchSubmit}
+        placeholder="Busca por nombre o código"
+        activos={filtrosPuestos}
+        onLimpiar={quitarFiltros}
+        filtros={(
+          <div className="vp-campos">
+            <Elegir
+              etiqueta="Categoría"
+              valor={String(catalogCategoryId ?? '')}
+              onCambio={(id) => onCategoryChange(id || null)}
+              opciones={[
+                { id: '', texto: `Todas (${catalogTotalInventory ?? categorias.reduce((n, c) => n + Number(c.total || 0), 0)})` },
+                ...categorias.map((c) => ({ id: String(c.categoriaId), texto: `${c.categoriaNombre} (${c.total})` })),
+              ]}
+            />
+            <Elegir etiqueta="Marca" valor={catalogPartBrand} onCambio={(v) => onPartBrandChange?.(v)} opciones={conTodas('Todas', catalogPartBrands)} />
+            <Elegir etiqueta="Para autos" valor={catalogVehicleBrand} onCambio={(v) => onVehicleBrandChange?.(v)} opciones={conTodas('Todos', catalogVehicleBrands)} />
+            <Elegir etiqueta="Año" valor={String(catalogYear)} onCambio={(v) => onYearChange?.(v)} opciones={conTodas('Todos', catalogYears)} />
+          </div>
         )}
+      >
+        <Elegir etiqueta="Orden" valor={catalogSort} onCambio={(v) => onSortChange?.(v)} opciones={ORDENES} />
+      </BarraBuscar>
 
-        {onSortChange && (
-          // En celular es un botón con ícono (el desplegable nativo va encima, invisible) para
-          // que buscador, orden y filtros quepan en una sola fila.
-          <label className={`catalog-control-sort ${catalogSort !== 'default' ? 'is-active' : ''}`} title="Ordenar productos">
-            <ArrowUpDown size={17} aria-hidden="true" />
-            <select
-              className="catalog-control-select"
-              value={catalogSort}
-              onChange={(event) => onSortChange(event.target.value)}
-              aria-label="Ordenar productos"
-            >
-              <option value="default">Orden: por categoría</option>
-              <option value="name">Nombre (A-Z)</option>
-              <option value="price-asc">Precio: menor a mayor</option>
-              <option value="price-desc">Precio: mayor a menor</option>
-              <option value="stock-asc">Stock: menor primero</option>
-            </select>
-          </label>
-        )}
+      {catalogTopFeedback && <div role="status"><Aviso tono="verde" icono={CheckCircle2}>{catalogTopFeedback}</Aviso></div>}
+      {catalogError && productos.length > 0 && <Aviso tono="rojo" icono={TriangleAlert}>{catalogError}</Aviso>}
 
-        <button
-          type="button"
-          className={`catalog-control-advanced ${advancedCount > 0 ? 'has-filters' : ''}`}
-          onClick={() => setFiltersOpen(true)}
-          aria-haspopup="dialog"
-          aria-expanded={filtersOpen}
-          aria-label="Filtros avanzados"
-          title="Filtros avanzados"
-        >
-          <SlidersHorizontal size={17} /> <span className="catalog-control-advanced-text">Filtros avanzados</span>
-          {advancedCount > 0 && <span className="catalog-control-count">{advancedCount}</span>}
-        </button>
-
-        {hasActiveFilters && (
-          <button type="button" className="catalog-control-clear" onClick={onClearFilters} title="Limpiar filtros">
-            <RotateCcw size={14} /> Limpiar
-          </button>
-        )}
-      </div>
-
-      {activeFilterTags.length > 0 && (
-        <div className="catalog-active-filters" aria-label="Filtros aplicados">
-          {activeFilterTags.map((tag) => (
-            <button key={tag.key} type="button" onClick={tag.onRemove} title={`Quitar filtro ${tag.label}`}>
-              {tag.label} <X size={12} />
-            </button>
-          ))}
-        </div>
-      )}
-
-      {filtersOpen && createPortal(
-        <div className="catalog-filter-backdrop" onClick={() => setFiltersOpen(false)}>
-          <aside
-            className="catalog-filter-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Filtros avanzados del inventario"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <header>
-              <div><SlidersHorizontal size={18} /><strong>Filtros avanzados</strong></div>
-              <button type="button" onClick={() => setFiltersOpen(false)} aria-label="Cerrar filtros"><X size={18} /></button>
-            </header>
-
-            <div className="catalog-filter-body">
-              <label>
-                <span>Categoría</span>
-                <select value={catalogCategoryId ?? ''} onChange={(event) => onCategoryChange(event.target.value || null)}>
-                  <option value="">Todas ({totalTodasCategorias})</option>
-                  {categories.map((category) => (
-                    <option key={category.categoriaId} value={category.categoriaId}>
-                      {category.categoriaNombre} ({category.total})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <span>Marca del repuesto</span>
-                <select value={catalogPartBrand} onChange={(event) => onPartBrandChange?.(event.target.value)}>
-                  <option value="">Todas</option>
-                  {catalogPartBrands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
-                </select>
-              </label>
-              <label>
-                <span>Marca del vehículo</span>
-                <select value={catalogVehicleBrand} onChange={(event) => onVehicleBrandChange?.(event.target.value)}>
-                  <option value="">Todas</option>
-                  {catalogVehicleBrands.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
-                </select>
-              </label>
-              <label>
-                <span>Año del vehículo</span>
-                <select value={catalogYear} onChange={(event) => onYearChange?.(event.target.value)}>
-                  <option value="">Todos</option>
-                  {catalogYears.map((year) => <option key={year} value={year}>{year}</option>)}
-                </select>
-              </label>
-              {onStatusFilterChange && (
-                <label>
-                  <span>Estado</span>
-                  <select value={catalogStatusFilter} onChange={(event) => onStatusFilterChange(event.target.value)}>
-                    {STATUS_OPTIONS.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
-                  </select>
-                </label>
-              )}
-            </div>
-
-            <footer>
-              <button type="button" className="secondary" onClick={clearAdvanced} disabled={advancedCount === 0}>
-                <RotateCcw size={14} /> Limpiar
-              </button>
-              <button type="button" onClick={() => setFiltersOpen(false)}>
-                Ver {catalogTotalElements} {catalogTotalElements === 1 ? 'producto' : 'productos'}
-              </button>
-            </footer>
-          </aside>
-        </div>,
-        document.body
-      )}
-
-      <div className="catalog-range-filter">
-        <span>Mostrar por página:</span>
-        {CATALOG_PAGE_SIZE_OPTIONS.map((size) => (
-          <button
-            key={size}
-            type="button"
-            className={`catalog-range-pill ${catalogPageSize === size ? 'active' : ''}`}
-            onClick={() => onPageSizeChange(size)}
-          >
-            {size}
-          </button>
-        ))}
-      </div>
-
-      {catalogError && (
-        <div className="auth-alert alert-error" style={{ margin: '0 0 16px' }}>
-          <X size={16} />
-          <span>{catalogError}</span>
-        </div>
-      )}
-
-      {isCatalogLoading ? (
-        <LoadingRow />
-      ) : (sellerProducts || []).length === 0 ? (
-        <EmptyState label={
-          catalogSearchTerm
-            ? `Sin resultados para "${catalogSearchTerm}"${activeCategory ? ` en ${activeCategory.categoriaNombre}` : ''}.`
-            : activeCategory
-              ? `No tienes productos en ${activeCategory.categoriaNombre}.`
-              : 'Aún no has publicado productos en tu catálogo.'
-        } />
-      ) : (
-        <>
-          {productSections.map((section) => (
-            <section className="catalog-category-section" key={section.key}>
-              <header className="catalog-category-section-header">
-                <h3>{section.nombre}</h3>
-                <span className="catalog-category-section-count">
-                  {section.products.length} {section.products.length === 1 ? 'producto' : 'productos'}
-                </span>
-              </header>
-
-              <div className="profile-orders-cards-grid seller-catalog-grid">
-                {section.products.map((p) => (
-                  <CatalogCard
-                    key={p.id}
-                    product={p}
-                    questionCount={questionCountForProduct(p)}
-                    onSelectProduct={onSelectProduct}
-                    onQuickEditStock={onSelectProduct}
-                    onOpenQuestions={(item) => onOpenQuestionsForProduct(item.id)}
-                    onToggleTop={onToggleTop}
-                    isUpdatingTop={updatingTopProductId === p.id}
-                    onTogglePause={onTogglePause}
-                    isUpdatingPause={updatingPauseProductId === p.id}
-                    onDelete={onDeleteProduct}
-                    isDeleting={deletingProductId === p.id}
-                  />
+      {isCatalogLoading ? <Cargando texto="Cargando tus repuestos" />
+        : catalogError && !productos.length ? <ErrorVista onReintentar={onReintentar}>{catalogError}</ErrorVista>
+          : !productos.length && hayFiltros ? <SinResultados que="repuestos" onLimpiar={onClearFilters} />
+            : !productos.length ? (
+              <Vacio icono={Package} titulo="Aún no publicas repuestos" accion={<button type="button" className="vp-boton" onClick={onAddProduct}><Plus size={18} aria-hidden="true" /> Publicar el primero</button>}>
+                Con una foto, el precio y cuántos tienes ya puedes vender.
+              </Vacio>
+            ) : (
+              <>
+                {grupos.map((grupo) => (
+                  <section className="vr-grupo" key={grupo.id} aria-label={grupo.nombre}>
+                    {grupo.nombre && <header className="vp-subtitulo"><h3>{grupo.nombre}</h3><small>{plural(grupo.productos.length, 'repuesto', 'repuestos')}</small></header>}
+                    <div className="vp-lista is-doble">
+                      {grupo.productos.map((p) => (
+                        <CatalogCard
+                          key={p.id}
+                          product={p}
+                          questionCount={questionCountForProduct(p)}
+                          onSelectProduct={onSelectProduct}
+                          onOpenQuestions={(item) => onOpenQuestionsForProduct(item.id)}
+                          onToggleTop={onToggleTop}
+                          isUpdatingTop={updatingTopProductId === p.id}
+                          onTogglePause={onTogglePause}
+                          isUpdatingPause={updatingPauseProductId === p.id}
+                          onDelete={setPorEliminar}
+                          isDeleting={deletingProductId === p.id}
+                        />
+                      ))}
+                    </div>
+                  </section>
                 ))}
-              </div>
-            </section>
-          ))}
+                {catalogTotalElements > POR_PAGINA[0] && (
+                  <PaginationBar
+                    currentPage={catalogPage + 1}
+                    totalPages={catalogTotalPages}
+                    onPageChange={(pagina) => { setCatalogPage(pagina - 1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                    rangeStart={catalogPage * catalogPageSize + 1}
+                    rangeEnd={Math.min((catalogPage + 1) * catalogPageSize, catalogTotalElements)}
+                    totalItems={catalogTotalElements}
+                    itemLabel="repuestos"
+                    itemsPerPage={catalogPageSize}
+                    onItemsPerPageChange={onPageSizeChange}
+                    perPageOptions={POR_PAGINA}
+                  />
+                )}
+              </>
+            )}
 
-          {catalogTotalPages > 1 && (
-            <div className="catalog-pagination">
-              <button
-                type="button"
-                className="catalog-page-btn"
-                disabled={catalogPage === 0}
-                onClick={() => setCatalogPage((p) => Math.max(0, p - 1))}
-              >
-                <ChevronLeft size={16} /> Anterior
-              </button>
-              <span className="catalog-page-indicator">
-                Página {catalogPage + 1} de {catalogTotalPages}
-              </span>
-              <button
-                type="button"
-                className="catalog-page-btn"
-                disabled={catalogPage >= catalogTotalPages - 1}
-                onClick={() => setCatalogPage((p) => Math.min(catalogTotalPages - 1, p + 1))}
-              >
-                Siguiente <ChevronRight size={16} />
-              </button>
-            </div>
-          )}
-        </>
-      )}
-    </div>
+      <div className="vr-atajos">
+        <Aviso icono={Boxes} titulo="¿Tienes muchos repuestos?" accion={<a className="vp-enlace" href={inventoryPanelUrl} target="_blank" rel="noreferrer">Ir al panel <ArrowUpRight size={16} aria-hidden="true" /></a>}>
+          Súbelos o cámbialos todos juntos en el Panel de inventario.
+        </Aviso>
+        <Aviso tono="ambar" icono={Trophy} titulo="Destaca los que más vendes">
+          Aparecen primero durante 30 días. Los 2 primeros son gratis y puedes tener hasta 10; después se pagan con monedas. Está en «Más opciones» de cada repuesto.
+        </Aviso>
+      </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(porEliminar)}
+        title="¿Eliminar este repuesto?"
+        message={`«${porEliminar?.nombrePublicado || porEliminar?.repuestoNombre || porEliminar?.nombre || 'Este repuesto'}» dejará de aparecer en tu catálogo y en las búsquedas. Los pedidos y cotizaciones anteriores se conservan. Si solo quieres esconderlo un tiempo, páusalo.`}
+        confirmLabel="Sí, eliminar"
+        onConfirm={() => { onDeleteProduct(porEliminar); setPorEliminar(null); }}
+        onCancel={() => setPorEliminar(null)}
+      />
+    </VistaPerfil>
   );
 }

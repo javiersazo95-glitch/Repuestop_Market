@@ -54,24 +54,24 @@
   .pdd-section { display: grid; gap: 12px; padding: 18px 20px; }
   .pdd-section > h2 { margin: 0; display: flex; align-items: center; gap: 8px; color: #0d1b33; font-size: 15px; font-weight: 800; }
   .pdd-section > h2 svg { color: #0066ff; }
-  .pdd-muted { margin: 0; color: #5d6b82; font-size: 13.5px; line-height: 1.5; }
-  .pdd-link-btn { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: #0066ff; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+  .pdd-muted { margin: 0; color: #5d6b82; font-size: 14px; line-height: 1.5; }
+  .pdd-link-btn { justify-self: start; display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: #0066ff; font-size: 14px; font-weight: 700; cursor: pointer; }
   .pdd-link-btn:hover { text-decoration: underline; }
 
   .pdd-specs { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .pdd-specs > div { min-width: 0; padding: 9px 12px; display: grid; gap: 3px; border: 1px solid #eef2f7; border-radius: 10px; background: #f8fafc; }
   .pdd-specs dt { color: #8a97ab; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-  .pdd-specs dd { margin: 0; color: #0d1b33; font-size: 13.5px; font-weight: 700; overflow-wrap: anywhere; }
+  .pdd-specs dd { margin: 0; color: #0d1b33; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
   .pdd-brand-link { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: transparent; color: #0066ff; font: inherit; font-weight: 700; cursor: pointer; }
   .pdd-brand-link:hover { text-decoration: underline; }
 
   .pdd-match { margin: 0; display: inline-flex; align-items: center; gap: 7px; justify-self: start; padding: 8px 12px; border-radius: 10px; color: #167149; background: #e8f8f0; font-size: 13px; font-weight: 800; }
-  .pdd-note { margin: 0; display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid #bfd6f7; border-radius: 10px; color: #1f3b63; background: #eaf2ff; font-size: 13.5px; line-height: 1.5; }
+  .pdd-note { margin: 0; display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border: 1px solid #bfd6f7; border-radius: 10px; color: #1f3b63; background: #eaf2ff; font-size: 14px; line-height: 1.5; }
   .pdd-note svg { flex-shrink: 0; margin-top: 2px; color: #0066ff; }
   .pdd-compat-chips { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
   .pdd-compat-chips li { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 11px; border: 1px solid #e1e7ef; border-radius: 999px; background: #fff; color: #0d1b33; font-size: 13px; }
   .pdd-compat-chips li strong { font-weight: 800; }
-  .pdd-compat-chips li span { padding: 2px 7px; border-radius: 6px; color: #167149; background: #e8f8f0; font-size: 11.5px; font-weight: 800; }
+  .pdd-compat-chips li span { padding: 2px 7px; border-radius: 6px; color: #167149; background: #e8f8f0; font-size: 12px; font-weight: 800; }
   .pdd-compat-chips li.is-more { color: #5d6b82; background: #f8fafc; font-weight: 700; }
 
   .pdd-description p { margin: 0; color: #42516a; font-size: 14px; line-height: 1.6; white-space: pre-line; }
@@ -88,23 +88,23 @@
   .pdd-main .product-marketplace-questions label:focus-within { border-color: #0066ff; box-shadow: 0 0 0 3px rgba(0, 102, 255, .12); }
   .pdd-main .product-marketplace-questions label svg { width: 16px; height: 16px; }
   .pdd-main .product-marketplace-questions input { color: #0d1b33; font-size: 14px; }
-  .pdd-main .product-marketplace-questions form button { min-height: 44px; padding: 0 18px; border-radius: 10px; background: #0066ff; font-size: 13.5px; font-weight: 800; }
+  .pdd-main .product-marketplace-questions form button { min-height: 44px; padding: 0 18px; border-radius: 10px; background: #0066ff; font-size: 14px; font-weight: 800; }
   .pdd-main .product-marketplace-questions form button:hover { background: #0049a3; }
   .pdd-main .product-marketplace-questions form button svg { width: 15px; height: 15px; }
   .pdd-main .product-marketplace-question-error { font-size: 13px; }
   .pdd-main .product-marketplace-question-list { margin-top: 14px; grid-template-columns: 1fr; gap: 10px; }
   .pdd-main .product-marketplace-question-list article { min-height: 0; padding: 14px 16px; gap: 6px; border: 1px solid #e1e7ef; border-radius: 12px; }
-  .pdd-main .product-marketplace-question-list span { color: #0066ff; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+  .pdd-main .product-marketplace-question-list span { color: #0066ff; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
   .pdd-main .product-marketplace-question-list strong { color: #0d1b33; font-size: 14px; line-height: 1.45; }
-  .pdd-main .product-marketplace-question-list p { padding: 9px 12px; border-radius: 10px; color: #42516a; background: #f8fafc; font-size: 13.5px; line-height: 1.5; }
+  .pdd-main .product-marketplace-question-list p { padding: 9px 12px; border-radius: 10px; color: #42516a; background: #f8fafc; font-size: 14px; line-height: 1.5; }
   .pdd-main .product-marketplace-question-list article p b { color: #167149; }
-  .pdd-main .product-marketplace-answer-form input { border-radius: 10px; font-size: 13.5px; }
+  .pdd-main .product-marketplace-answer-form input { border-radius: 10px; font-size: 14px; }
   .pdd-main .product-marketplace-answer-form button { display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; background: #0066ff; font-size: 13px; cursor: pointer; }
   .pdd-main .product-marketplace-answer-form button svg { width: 14px; height: 14px; }
   .pdd-main .product-marketplace-no-questions { margin-top: 14px; min-height: 72px; color: #0066ff; border-color: #dfe6f0; background: #f8fafc; }
   .pdd-main .product-marketplace-no-questions > svg { width: 24px; height: 24px; }
-  .pdd-main .product-marketplace-no-questions strong { color: #0d1b33; font-size: 13.5px; }
-  .pdd-main .product-marketplace-no-questions small { color: #5d6b82; font-size: 12.5px; }
+  .pdd-main .product-marketplace-no-questions strong { color: #0d1b33; font-size: 14px; }
+  .pdd-main .product-marketplace-no-questions small { color: #5d6b82; font-size: 13px; }
 
   /* ---- Panel de compra ---- */
   .pdd-panel { display: grid; gap: 12px; padding: 18px 20px; }
@@ -132,12 +132,12 @@
   .pdd-price small { color: #8a97ab; font-size: 14px; font-weight: 600; letter-spacing: 0; }
   .pdd-price-old { display: flex; align-items: center; gap: 8px; color: #8a97ab; font-size: 13px; }
   .pdd-price-old em { padding: 1px 6px; border-radius: 6px; color: #b3261e; background: #fdecea; font-size: 11px; font-style: normal; font-weight: 800; }
-  .pdd-price-note { color: #5d6b82; font-size: 12.5px; }
+  .pdd-price-note { color: #5d6b82; font-size: 13px; }
   .pdd-price-label { font-family: var(--font-display, inherit); color: #0d1b33; font-size: 24px; font-weight: 800; }
   .pdd-own-notice { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid #bfd6f7; border-radius: 12px; background: #eaf2ff; color: #0d1b33; }
   .pdd-own-notice svg { flex-shrink: 0; margin-top: 2px; color: #0066ff; }
   .pdd-own-notice strong { display: block; font-size: 14px; }
-  .pdd-own-notice p { margin: 3px 0 0; color: #42516a; font-size: 12.5px; line-height: 1.45; }
+  .pdd-own-notice p { margin: 3px 0 0; color: #42516a; font-size: 13px; line-height: 1.45; }
 
   /* La card de entrega es la misma de la app, plana dentro del panel. Se conserva un borde de
      1px (transparente) para que `.is-focused` lo pinte ámbar al intentar comprar sin elegir. */
@@ -161,7 +161,7 @@
   .pdd-delivery-info svg { flex-shrink: 0; margin-top: 2px; color: #0066ff; }
   .pdd-delivery-info strong { color: #0d1b33; }
 
-  .pdd-trust { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; color: #5d6b82; font-size: 12.5px; font-weight: 600; }
+  .pdd-trust { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; color: #5d6b82; font-size: 13px; font-weight: 600; }
   .pdd-trust li { display: inline-flex; align-items: center; gap: 5px; }
   .pdd-trust svg { color: #167149; }
 
@@ -174,7 +174,7 @@
   .pdd-seller-copy small { color: #8a97ab; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
   .pdd-seller-copy strong { display: flex; align-items: center; gap: 4px; color: #0d1b33; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pdd-seller-copy strong svg { flex-shrink: 0; color: #0066ff; }
-  .pdd-seller-rating { display: inline-flex; align-items: center; gap: 4px; color: #0d1b33; font-size: 12.5px; font-weight: 800; }
+  .pdd-seller-rating { display: inline-flex; align-items: center; gap: 4px; color: #0d1b33; font-size: 13px; font-weight: 800; }
   .pdd-seller-rating svg { color: #f0a30a; }
   .pdd-seller-rating em { color: #8a97ab; font-style: normal; font-weight: 600; }
   .pdd-seller-place { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; color: #5d6b82; font-size: 12px; }
@@ -183,7 +183,7 @@
 
   .pdd-panel-foot { display: flex; justify-content: center; }
   .pdd-panel-foot:empty { display: none; }
-  .pdd-panel-foot .btn-product-report-link { color: #8a97ab; font-size: 12.5px; }
+  .pdd-panel-foot .btn-product-report-link { color: #8a97ab; font-size: 13px; }
 
   /* ---- Lightbox ---- */
   .pdd-lightbox { position: fixed; inset: 0; z-index: 1300; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: rgba(5, 10, 20, .94); color: #fff; animation: pdd-fade .16s ease; }

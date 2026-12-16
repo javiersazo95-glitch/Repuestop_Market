@@ -18,9 +18,8 @@ export default function OrderSupportButton({ order, mode = 'buyer', orderCode, p
 
   return (
     <>
-      <button type="button" className="order-support-icon" onClick={() => setOpen(true)}
-        aria-label="Soporte con este pedido" title="Soporte con este pedido">
-        <Headphones size={18} />
+      <button type="button" className="vp-boton is-suave" onClick={() => setOpen(true)}>
+        <Headphones size={18} aria-hidden="true" /> Preguntas sobre este pedido
       </button>
       <InfoSheet open={open} title="Dudas sobre tu pedido" onClose={() => setOpen(false)}>
         {support && (

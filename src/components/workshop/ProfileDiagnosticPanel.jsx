@@ -1,14 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CalendarClock, CheckCircle2, Gift, Loader2, QrCode } from 'lucide-react';
+import { CalendarCheck, CalendarClock, Clock, Gift, Loader2, QrCode, Wallet } from 'lucide-react';
 import {
   activateDiagnostic, coinsToPesos, daysLeft, getDiagnosticStatus, getReferralsSummary, prizeProgress, referralsInCycle, referralsProgress,
 } from '../../services/workshopApi';
 import { fetchTokensBalance } from '../../services/walletStorage';
 import { ROUTES, profilePath } from '../../routes/paths';
-import ConfirmDialog from '../ConfirmDialog';
-import '../../styles/faults.css';
-import '../talleres/taller-profile.css';
+import { consejoServicioTaller } from '../../utils/consejosPerfil';
+import { Aviso, Cargando, Contadores, ErrorVista, HojaVista, Palabra, VistaPerfil } from '../vista';
+import Avance from './Avance';
+import '../../styles/vista-agenda.css';
 
 function formatDate(iso) {
   return new Date(iso).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -16,7 +17,7 @@ function formatDate(iso) {
 
 /**
  * Servicio de agendamiento (en el backend, «Diagnóstico»): cuánto cuesta, cómo activarlo paso a paso y cómo conseguirlo
- * gratis con búsquedas de repuestos. Mismo contenido que `mobile/components/workshop/BookingServiceGuide.tsx`.
+ * gratis con encargos de repuestos. Mismo contenido que `mobile/components/workshop/BookingServiceGuide.tsx`.
  */
 export default function ProfileDiagnosticPanel({ onOpenAds }) {
   const [status, setStatus] = useState(null);
@@ -39,7 +40,7 @@ export default function ProfileDiagnosticPanel({ onOpenAds }) {
     return () => { active = false; };
   }, []);
 
-  // window.confirm no abre nada en un navegador embebido y dejaba el boton mudo: se confirma con ConfirmDialog.
+  // window.confirm no abre nada en un navegador embebido y dejaba el boton mudo: se confirma en una ventana.
   // El saldo se vuelve a leer: pudo recargar en el monedero sin salir de esta pantalla.
   const requestActivate = async () => {
     if (!status) return;
@@ -66,8 +67,13 @@ export default function ProfileDiagnosticPanel({ onOpenAds }) {
     try { setStatus(await activateDiagnostic()); setConfirming(false); fetchTokensBalance().catch(() => {}); } catch (err) { setError(err?.message || 'No pudimos activar el servicio.'); } finally { setBusy(false); }
   };
 
-  if (error && !status) return <div className="ft-empty" role="alert"><AlertCircle size={20} /><strong>No pudimos cargar el servicio</strong>{error}<br /><button type="button" className="ft-btn ft-btn-outline" style={{ marginTop: 10 }} onClick={load}>Reintentar</button></div>;
-  if (!status) return <div className="ft-empty"><Loader2 size={20} className="spin-icon" /> Cargando…</div>;
+  if (!status) {
+    return (
+      <VistaPerfil vista="diagnostico" icono={CalendarClock}>
+        {error ? <ErrorVista titulo="No pudimos cargar el servicio" onReintentar={load}>{error}</ErrorVista> : <Cargando filas={2} />}
+      </VistaPerfil>
+    );
+  }
 
   const days = daysLeft(status);
   const done = status.necesidadesPorGratis - status.necesidadesParaProximoGratis;
@@ -75,65 +81,74 @@ export default function ProfileDiagnosticPanel({ onOpenAds }) {
   const actionLabel = status.activo ? `Agregar ${status.vigenciaDias} días` : 'Activar servicio';
 
   return (
-    <div className="ft-page" style={{ background: 'transparent', minHeight: 0, paddingBottom: 0 }}>
-      <div className="ft-shell" style={{ padding: 0 }}>
-        <div className="ft-head"><div><h2>Servicio de agendamiento</h2><p>Recibe citas en línea desde tu perfil y ofrece agendar en tus comentarios de fallas, con el horario principal de tu taller.</p></div></div>
+    <VistaPerfil vista="diagnostico" className="vg" icono={CalendarClock}
+      bajada="Recibe citas en línea desde tu perfil y ofrece agendar en tus comentarios de fallas, con el horario principal de tu taller."
+      consejo={{ ...consejoServicioTaller(status, days), alTocar: onOpenAds }}>
+      <Contadores etiqueta="Tu servicio" items={[
+        status.activo
+          ? { id: 'estado', valor: days === 1 ? '1 día' : `${days} días`, texto: days === 1 ? 'te queda' : 'te quedan', icono: CalendarCheck, tono: 'verde', detalle: status.venceEn ? `Vence el ${formatDate(status.venceEn)}` : null }
+          : { id: 'estado', valor: 'Apagado', texto: 'Citas en línea', icono: CalendarClock, tono: 'gris', detalle: 'Tus clientes aún no pueden agendar contigo.' },
+        { id: 'precio', valor: price, texto: `por ${status.vigenciaDias} días`, icono: Clock, tono: 'azul', detalle: `Equivale a ${status.costoMonedas} monedas (cada moneda vale $50).` },
+        { id: 'saldo', valor: status.saldoMonedas, texto: 'monedas tienes', icono: Wallet, tono: status.saldoMonedas < status.costoMonedas ? 'ambar' : 'verde', detalle: status.saldoMonedas < status.costoMonedas ? 'Recarga en el monedero, arriba a la derecha.' : 'Te alcanza.' },
+      ]} />
 
-        <section className="ft-card">
-          <div className="ft-card-top">
-            <h3 style={{ display: 'flex', gap: 8, alignItems: 'center' }}>{status.activo ? <CheckCircle2 size={20} color="#0e7038" /> : <CalendarClock size={20} />} {status.activo ? 'Servicio activo' : 'Servicio apagado'}</h3>
-            <span className={`ft-badge ${status.activo ? '' : 'is-closed'}`}>{status.activo ? 'Activo' : 'Apagado'}</span>
-          </div>
-          <p className="ft-sub">
-            {status.activo
-              ? `${days === 1 ? 'Te queda 1 día' : `Te quedan ${days} días`}${status.venceEn ? ` (vence el ${formatDate(status.venceEn)})` : ''}. Puedes apagar las citas en Mi taller cuando quieras.`
-              : 'Tus clientes aún no pueden agendar contigo.'}
-          </p>
-          <p><strong>{price} por {status.vigenciaDias} días.</strong> Equivale a {status.costoMonedas} monedas (cada moneda vale $50). Tienes {status.saldoMonedas} monedas.</p>
+      <section className="vp-caja">
+        <h3>{status.activo ? 'Agregar más días' : 'Cómo activarlo'}</h3>
+        {status.activo && <p>Puedes apagar las citas en Mi taller cuando quieras.</p>}
+        <ol className="vp-pasos" aria-label={status.activo ? 'Cómo agregar más días' : 'Cómo activarlo'}>
+          <li><span>Registra tu horario para recibir citas en Mi taller › Horario y citas.</span></li>
+          <li><span>Ten {status.costoMonedas} <Palabra id="monedas">monedas</Palabra> en tu saldo: si te faltan, recarga en el monedero, con la moneda de arriba a la derecha.</span></li>
+          <li><span>Toca «{actionLabel}» y confirma: se descuentan las monedas y se suman {status.vigenciaDias} días. {status.activo ? '' : '«Recibir citas en línea» queda encendido en Mi taller.'}</span></li>
+        </ol>
+        {!status.agendaConfigurada && (
+          <Aviso tono="ambar" icono={Clock} titulo="Falta tu horario" accion={onOpenAds && <button type="button" className="vp-boton is-suave" onClick={onOpenAds}>Registrar horario</button>}>
+            Antes de activarlo registra el horario de tu taller: es la agenda de tus citas.
+          </Aviso>
+        )}
+        {error && !confirming && <Aviso tono="rojo">{error}</Aviso>}
+        <div className="vp-ficha-acciones">
+          <button type="button" className="vp-boton" onClick={requestActivate} disabled={busy || !status.agendaConfigurada}>
+            {busy && <Loader2 size={17} className="spin-icon" aria-hidden="true" />} {busy ? 'Procesando…' : actionLabel}
+          </button>
+        </div>
+      </section>
 
-          {/* Ya activo, los pasos sobran salvo para renovar: quedan plegados. */}
-          <details open={!status.activo}>
-            <summary style={{ fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>{status.activo ? 'Cómo agregar más días' : 'Cómo activarlo'}</summary>
-            <ol className="taller-profile__steps" aria-label="Cómo activarlo">
-              <li><span>1</span>Registra tu horario para recibir citas en Mi taller › Horario y citas.</li>
-              <li><span>2</span>Ten {status.costoMonedas} monedas en tu saldo: si te faltan, recarga en el monedero, con la moneda de arriba a la derecha.</li>
-              <li><span>3</span>Toca «{actionLabel}» y confirma: se descuentan las monedas y se suman {status.vigenciaDias} días. {status.activo ? '' : '«Recibir citas en línea» queda encendido en Mi taller.'}</li>
-            </ol>
-          </details>
-
-          {!status.agendaConfigurada && <p className="ft-note">Antes de activarlo registra el horario de tu taller: es la agenda de tus citas.{onOpenAds && <> <button type="button" className="ft-btn ft-btn-outline" style={{ marginLeft: 8 }} onClick={onOpenAds}>Registrar horario</button></>}</p>}
-          {error && !confirming && <p className="ft-error" role="alert"><AlertCircle size={15} /> {error}</p>}
-          <div className="ft-actions"><button type="button" className="ft-btn ft-btn-primary" onClick={requestActivate} disabled={busy || !status.agendaConfigurada}>{busy ? 'Procesando…' : actionLabel}</button></div>
+      <div className="vp-subtitulo"><h3>O consíguelo gratis</h3></div>
+      <div className="vg-dos is-iguales">
+        <section className="vp-caja">
+          <h3><Gift size={20} aria-hidden="true" /> Con encargos de repuestos</h3>
+          <p>Cuando se completan {status.necesidadesPorGratis} pedidos pagados por encargos de repuestos, se agregan {status.vigenciaDias} días a tu contador.</p>
+          <Avance valor={done} meta={status.necesidadesPorGratis} parte={prizeProgress(status)} que="pedidos pagados">Te faltan {status.necesidadesParaProximoGratis}</Avance>
+          <p className="vg-nota-pie">Premios ganados: {status.periodosGanados}</p>
+          <div className="vp-ficha-acciones"><Link className="vp-boton is-suave" to={ROUTES.auctions}>Encargar un repuesto</Link></div>
         </section>
-        <section className="ft-card">
-          <h3 style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Gift size={20} /> O consíguelo gratis</h3>
-          <p className="ft-sub">Cuando se completan {status.necesidadesPorGratis} pedidos pagados por búsquedas de repuestos, se agregan {status.vigenciaDias} días a tu contador.</p>
-          <div className="ft-progress" role="progressbar" aria-valuemin={0} aria-valuemax={status.necesidadesPorGratis} aria-valuenow={done}><div style={{ width: `${Math.round(prizeProgress(status) * 100)}%` }} /></div>
-          <p className="ft-sub">{done}/{status.necesidadesPorGratis} · te faltan {status.necesidadesParaProximoGratis} · {status.periodosGanados} premios ganados</p>
-          <div className="ft-actions"><Link className="ft-btn ft-btn-outline" to={ROUTES.auctions}>Publicar una búsqueda de repuestos</Link></div>
-        </section>
-
         {referrals && (
-          <section className="ft-card">
-            <h3 style={{ display: 'flex', gap: 8, alignItems: 'center' }}><QrCode size={20} /> O invita compradores</h3>
-            <p className="ft-sub">Por cada {referrals.porPremio} compradores que se registren con el código de tu taller, se agregan {referrals.diasPorPeriodo} días a tu contador.</p>
-            <div className="ft-progress" role="progressbar" aria-valuemin={0} aria-valuemax={referrals.porPremio} aria-valuenow={referralsInCycle(referrals)}><div style={{ width: `${Math.round(referralsProgress(referrals) * 100)}%` }} /></div>
-            <p className="ft-sub">{referralsInCycle(referrals)}/{referrals.porPremio} · te faltan {referrals.paraProximo} · {referrals.periodosGanados} premios ganados</p>
-            <div className="ft-actions"><Link className="ft-btn ft-btn-outline" to={profilePath('invitar_compradores')}>Ver mi código QR</Link></div>
+          <section className="vp-caja">
+            <h3><QrCode size={20} aria-hidden="true" /> Invitando clientes</h3>
+            <p>Por cada {referrals.porPremio} compradores que se registren con el código de tu taller, se agregan {referrals.diasPorPeriodo} días a tu contador.</p>
+            <Avance valor={referralsInCycle(referrals)} meta={referrals.porPremio} parte={referralsProgress(referrals)} que="compradores">Te faltan {referrals.paraProximo}</Avance>
+            <p className="vg-nota-pie">Premios ganados: {referrals.periodosGanados}</p>
+            <div className="vp-ficha-acciones"><Link className="vp-boton is-suave" to={profilePath('invitar_compradores')}>Ver mi código QR</Link></div>
           </section>
         )}
       </div>
-      <ConfirmDialog
-        isOpen={confirming}
-        tone="primary"
-        title={status.activo ? `Agregar ${status.vigenciaDias} días` : 'Activar servicio de agendamiento'}
-        message={`Se descontarán ${status.costoMonedas} monedas (${price}) por ${status.vigenciaDias} días${status.activo ? ', que se suman a los que ya tienes' : ''}.`}
-        confirmLabel={status.activo ? 'Sí, agregar' : 'Sí, activar'}
-        isBusy={busy}
-        error={confirming ? error : ''}
-        onConfirm={activate}
-        onCancel={() => setConfirming(false)}
-      />
-    </div>
+
+      {confirming && (
+        <HojaVista
+          titulo={status.activo ? `Agregar ${status.vigenciaDias} días` : 'Activar servicio de agendamiento'}
+          fijo={busy}
+          onCerrar={() => setConfirming(false)}
+          pie={(
+            <>
+              <button type="button" className="vp-boton is-suave" onClick={() => setConfirming(false)} disabled={busy}>No, volver</button>
+              <button type="button" className="vp-boton" onClick={activate} disabled={busy}>{busy && <Loader2 size={17} className="spin-icon" aria-hidden="true" />} {status.activo ? 'Sí, agregar' : 'Sí, activar'}</button>
+            </>
+          )}
+        >
+          <p className="vp-hoja-para">{`Se descontarán ${status.costoMonedas} monedas (${price}) por ${status.vigenciaDias} días${status.activo ? ', que se suman a los que ya tienes' : ''}.`}</p>
+          {error && <Aviso tono="rojo">{error}</Aviso>}
+        </HojaVista>
+      )}
+    </VistaPerfil>
   );
 }

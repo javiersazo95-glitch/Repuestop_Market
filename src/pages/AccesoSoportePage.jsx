@@ -68,7 +68,7 @@ export default function AccesoSoportePage() {
           <AlertCircle size={28} aria-hidden="true" />
           <h1>Este enlace ya no sirve</h1>
           <p>{error}</p>
-          <p>Si necesitas ayuda con la carga, puedes pedirla desde tu perfil en <strong>Ayuda con la carga</strong>.</p>
+          <p>Si necesitas ayuda con la carga, puedes pedirla desde tu perfil en <strong>Ayuda para publicar</strong>.</p>
         </section>
       </main>
     );
@@ -85,7 +85,7 @@ export default function AccesoSoportePage() {
           <CheckCircle2 size={28} aria-hidden="true" />
           <h1>Acceso autorizado</h1>
           <p>Soporte puede cargar tus repuestos ({tituloNivel(vista.nivel)}) hasta el <strong>{fechaHora(vista.expiraEn).replace(/\.$/, '')}</strong>.</p>
-          <p>Puedes cortarlo cuando quieras desde tu perfil, en <strong>Ayuda con la carga</strong>. Al terminar te enviaremos un resumen de lo que se cargó.</p>
+          <p>Puedes cortarlo cuando quieras desde tu perfil, en <strong>Ayuda para publicar</strong>. Al terminar te enviaremos un resumen de lo que se cargó.</p>
         </section>
       </main>
     );

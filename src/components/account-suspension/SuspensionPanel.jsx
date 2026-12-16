@@ -138,7 +138,7 @@ export default function SuspensionPanel({
 
       <div className="suspension-footer">
         <button type="button" className="suspension-btn suspension-btn-primary" onClick={onPrimary}>
-          {esComprador ? 'Ver mis pedidos' : 'Ver mis ventas'}
+          {esComprador ? 'Ver mis compras' : 'Ver mis ventas'}
         </button>
         {!esComprador ? (
           <button type="button" className="suspension-btn suspension-btn-secondary" onClick={onSecondary}>

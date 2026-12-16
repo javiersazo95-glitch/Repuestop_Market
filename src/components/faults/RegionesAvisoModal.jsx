@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Check, Circle, Home, MapPin, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Check, Circle, Home, MapPin } from 'lucide-react';
+import { HojaVista } from '../vista';
 import { REGION_MAP, REGION_MAP_VIEWBOX, regionDelMapa } from '../../data/chileRegionsMap';
 
 /** [A, B, C] -> "A, B y C". */
@@ -21,12 +21,6 @@ export default function RegionesAvisoModal({ regions, originId, neighborIds = []
   const [picked, setPicked] = useState(() => new Set(selected));
   const [hover, setHover] = useState('');
 
-  useEffect(() => {
-    const onKey = (event) => { if (event.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const isOrigin = (item) => String(item.id) === String(originId);
   const toggle = (item) => {
     if (isOrigin(item)) return;
@@ -44,64 +38,56 @@ export default function RegionesAvisoModal({ regions, originId, neighborIds = []
   const zonas = [];
   items.forEach((item) => { const zona = item.mapa?.zona || 'Otras'; if (zonas[zonas.length - 1] !== zona) zonas.push(zona); });
 
-  return createPortal(
-    <div className="ft-modal-backdrop ft-page" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="ft-modal rg-modal" role="dialog" aria-modal="true" aria-label="A qué regiones avisar">
-        <div className="ft-modal-head">
-          <div>
-            <h2>¿A qué regiones avisar?</h2>
-            <p className="ft-sub" style={{ margin: '2px 0 0' }}>{origin ? 'Tu región va siempre. ' : ''}Suma las que quieras: las verán los talleres de ahí.</p>
-          </div>
-          <button type="button" className="ft-icon-btn" onClick={onClose} aria-label="Cerrar"><X size={20} /></button>
-        </div>
-        <div className="rg-actions">
-          <button type="button" className="ft-link" onClick={() => setPicked(new Set())} disabled={picked.size === 0}>Quitar elegidas</button>
-          {neighbors.length > 0 && (
-            <button type="button" className="ft-btn ft-btn-outline" onClick={() => setPicked((current) => new Set([...current, ...neighbors.map((item) => item.nombre)]))}>
-              <MapPin size={15} /> Sumar vecinas
-            </button>
-          )}
-        </div>
-        <div className="rg-body">
-          <div className="rg-map">
-            <svg viewBox={REGION_MAP_VIEWBOX} role="img" aria-label="Mapa de Chile por regiones">
-              {items.filter((item) => item.mapa).map((item) => (
-                <path key={item.id} d={item.mapa.d} className={`${stateOf(item)} ${hover === item.id ? 'is-hover' : ''}`}
-                  onClick={() => toggle(item)} onMouseEnter={() => setHover(item.id)} onMouseLeave={() => setHover('')}>
-                  <title>{item.mapa.label}</title>
-                </path>
-              ))}
-            </svg>
-          </div>
-          <div className="rg-list" role="group" aria-label="Regiones, de norte a sur">
-            {zonas.map((zona) => (
-              <React.Fragment key={zona}>
-                <div className="rg-zone">{zona}</div>
-                {items.filter((item) => (item.mapa?.zona || 'Otras') === zona).map((item) => (
-                  <button key={item.id} type="button" className={`rg-row ${stateOf(item)} ${hover === item.id ? 'is-hover' : ''}`}
-                    aria-pressed={isOrigin(item) || picked.has(item.nombre)}
-                    onClick={() => toggle(item)} onMouseEnter={() => setHover(item.id)} onMouseLeave={() => setHover('')}>
-                    {isOrigin(item) ? <Home size={15} /> : picked.has(item.nombre) ? <Check size={15} /> : <Circle size={15} />}
-                    <span>{item.mapa?.label || item.nombre}</span>
-                    {isOrigin(item) && <em>Tu región</em>}
-                  </button>
-                ))}
-              </React.Fragment>
+  return (
+    <HojaVista
+      ancha className="rg-hoja" titulo="¿A qué regiones avisamos?" bajada={`${origin ? 'Tu región va siempre. ' : ''}Suma las que quieras.`} onCerrar={onClose}
+      pie={(
+        <>
+          <p className="vr-pie-texto">{extra.length
+            ? `La verán en ${extra.length + 1} regiones: ${listar([origin, ...extra].filter(Boolean).map((item) => item.mapa?.label || item.nombre))}.`
+            : `La verán solo en ${origin ? (origin.mapa?.label || origin.nombre) : 'tu región'}. Suma al menos otra.`}</p>
+          <button type="button" className="vp-boton is-suave" onClick={onClose}>Cancelar</button>
+          <button type="button" className="vp-boton" onClick={() => onApply(extra.map((item) => item.nombre))}>Listo</button>
+        </>
+      )}
+    >
+      <div className="rg-actions">
+        <button type="button" className="vp-enlace" onClick={() => setPicked(new Set())} disabled={picked.size === 0}>Quitar las elegidas</button>
+        {neighbors.length > 0 && (
+          <button type="button" className="vp-boton is-suave" onClick={() => setPicked((current) => new Set([...current, ...neighbors.map((item) => item.nombre)]))}>
+            <MapPin size={18} aria-hidden="true" /> Sumar las vecinas
+          </button>
+        )}
+      </div>
+      <div className="rg-body">
+        <div className="rg-map">
+          <svg viewBox={REGION_MAP_VIEWBOX} role="img" aria-label="Mapa de Chile por regiones">
+            {items.filter((item) => item.mapa).map((item) => (
+              <path key={item.id} d={item.mapa.d} className={`${stateOf(item)} ${hover === item.id ? 'is-hover' : ''}`}
+                onClick={() => toggle(item)} onMouseEnter={() => setHover(item.id)} onMouseLeave={() => setHover('')}>
+                <title>{item.mapa.label}</title>
+              </path>
             ))}
-          </div>
+          </svg>
         </div>
-        <div className="rg-legend"><span><b className="is-origin" />Tu región</span><span><b className="is-on" />Elegida</span><span><b />Sin elegir</span></div>
-        <div className="rg-foot">
-          <span>{extra.length
-            ? `Tu falla será visible en ${extra.length + 1} regiones: ${listar([origin, ...extra].filter(Boolean).map((item) => item.mapa?.label || item.nombre))}.`
-            : `Tu falla será visible solo en ${origin ? (origin.mapa?.label || origin.nombre) : 'tu región'}. Suma al menos otra para usar «Varias regiones».`}</span>
-          <div className="ft-actions">
-            <button type="button" className="ft-btn ft-btn-outline" onClick={onClose}>Cancelar</button>
-            <button type="button" className="ft-btn ft-btn-primary" onClick={() => onApply(extra.map((item) => item.nombre))}>Listo</button>
-          </div>
+        <div className="rg-list" role="group" aria-label="Regiones, de norte a sur">
+          {zonas.map((zona) => (
+            <React.Fragment key={zona}>
+              <div className="rg-zone">{zona}</div>
+              {items.filter((item) => (item.mapa?.zona || 'Otras') === zona).map((item) => (
+                <button key={item.id} type="button" className={`rg-row ${stateOf(item)} ${hover === item.id ? 'is-hover' : ''}`}
+                  aria-pressed={isOrigin(item) || picked.has(item.nombre)}
+                  onClick={() => toggle(item)} onMouseEnter={() => setHover(item.id)} onMouseLeave={() => setHover('')}>
+                  {isOrigin(item) ? <Home size={18} /> : picked.has(item.nombre) ? <Check size={18} /> : <Circle size={18} />}
+                  <span>{item.mapa?.label || item.nombre}</span>
+                  {isOrigin(item) && <em>Tu región</em>}
+                </button>
+              ))}
+            </React.Fragment>
+          ))}
         </div>
       </div>
-    </div>,
-    document.body,
+      <div className="rg-legend"><span><b className="is-origin" />Tu región</span><span><b className="is-on" />Elegida</span><span><b />Sin elegir</span></div>
+    </HojaVista>
   );
 }

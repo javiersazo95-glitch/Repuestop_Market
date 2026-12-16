@@ -1,25 +1,26 @@
 import React, { useMemo, useState } from 'react';
-import { Clock, Inbox, ReceiptText, Search, Send, Sliders, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, Clock, Inbox, Lock, MailOpen, ReceiptText, Search } from 'lucide-react';
 import QuoteCard from './QuoteCard';
-import usePagedList from '../hooks/usePagedList';
+import InquiryCard from './inquiry/InquiryCard';
 import ListPager from './ListPager';
-import { EmptyState } from './ProfileDashboard';
+import usePagedList from '../hooks/usePagedList';
+import { BarraBuscar, Cargando, Contadores, Elegir, ErrorVista, SinResultados, Vacio, VistaPerfil, usePerfil } from './vista';
+import { RepuestinAvatar } from './assistant/AssistantBits';
+import { ROUTES } from '../routes/paths';
+import { consejoCotizaciones } from '../utils/consejosPerfil';
 import { isConversationPaused } from '../utils/quoteFlow';
-import InquiryCard, { RepuestinAvatar } from './inquiry/InquiryCard';
 import {
   countInquiryNews, inquiryBuyerState, inquirySellerState, isInquiryConversation, isQuotesMenuConversation,
 } from '../utils/inquiry';
+import '../styles/vista-conversaciones.css';
 
 /**
- * Pestaña "Cotizaciones"/"Mis cotizaciones" del panel de perfil. Extraida de
- * ProfileDashboard: el buscador, el filtro y el orden (quoteSearch/quoteFilter/
- * quoteSort) solo alimentaban esta pestaña, asi que se mueven enteros junto con
- * el useMemo que arma la lista filtrada. `quotesAsBuyer` y `quoteSummary` siguen
- * viniendo del padre porque Resumen tambien los usa para sus KPIs.
+ * «Mis cotizaciones» (comprador y taller) y «Cotizaciones de clientes» (tienda): quién espera qué, con su buscador. Las
+ * preguntas de disponibilidad de Repuestín van en la misma lista. `quotesAsBuyer` dice de qué lado se mira.
  */
 // Vista del comprador (igual que `mobile/app/(buyer)/messages.tsx`): cada conversación es una solicitud, una cotización
 // recibida (también si pidió una modificación) o un acuerdo (conversación cerrada).
-const BUYER_FILTERS = [['all', 'Todos'], ['requests', 'Solicitudes'], ['quotes', 'Cotizaciones recibidas'], ['agreements', 'Acuerdos']];
 // Las preguntas de disponibilidad de Repuestín (`consulta_repuesto`) van en esta misma lista, como en la app.
 const buyerThreadState = (conversation) => {
   if (isInquiryConversation(conversation)) return inquiryBuyerState(conversation);
@@ -29,7 +30,6 @@ const buyerThreadState = (conversation) => {
 
 // Vista del vendedor (igual que `mobile/app/(seller)/mensajes.tsx`): sin responder (también con modificación pendiente),
 // respondidas (cotización enviada vigente) y cerradas.
-const SELLER_FILTERS = [['all', 'Todas'], ['pending', 'Sin responder'], ['sent', 'Respondidas'], ['closed', 'Cerradas']];
 const sellerThreadState = (conversation) => {
   if (isInquiryConversation(conversation)) return inquirySellerState(conversation);
   if (conversation.estado === 'CERRADA') return 'closed';
@@ -38,11 +38,16 @@ const sellerThreadState = (conversation) => {
 
 export default function ProfileQuotesPanel({
   quotesAsBuyer,
-  quoteSummary,
   activeQuoteSource,
   onSelectQuote,
   initialFilter,
+  cargando,
+  error,
+  onReintentar,
 }) {
+  const navigate = useNavigate();
+  const perfil = usePerfil();
+  const esTienda = !quotesAsBuyer;
   // `initialFilter`: "pending" cuando se llega desde "Cotizaciones por responder" (U6).
   const [quoteFilter, setQuoteFilter] = useState(initialFilter || 'all');
   const [quoteSearch, setQuoteSearch] = useState('');
@@ -76,78 +81,62 @@ export default function ProfileQuotesPanel({
         return quoteSort === 'newest' ? rightTime - leftTime : leftTime - rightTime;
       });
   }, [activeQuoteSource, quoteFilter, quoteSearch, quoteSort, quotesAsBuyer]);
-  const sellerCounts = useMemo(() => {
-    const quoteOnly = (activeQuoteSource || []).filter(isQuotesMenuConversation);
-    return SELLER_FILTERS.reduce((counts, [value]) => ({ ...counts, [value]: value === 'all' ? quoteOnly.length : quoteOnly.filter((conversation) => sellerThreadState(conversation) === value).length }), {});
-  }, [activeQuoteSource]);
-  const buyerCounts = useMemo(() => {
-    const quoteOnly = (activeQuoteSource || []).filter(isQuotesMenuConversation);
-    return BUYER_FILTERS.reduce((counts, [value]) => ({ ...counts, [value]: value === 'all' ? quoteOnly.length : quoteOnly.filter((conversation) => buyerThreadState(conversation) === value).length }), {});
-  }, [activeQuoteSource]);
+  const cuentas = useMemo(() => {
+    const lista = (activeQuoteSource || []).filter(isQuotesMenuConversation);
+    const estado = quotesAsBuyer ? buyerThreadState : sellerThreadState;
+    const contar = (valor) => lista.filter((conversation) => estado(conversation) === valor).length;
+    return { total: lista.length, unread: lista.filter((c) => Number(c.mensajesNoLeidos || 0) > 0).length, requests: contar('requests'), quotes: contar('quotes'), agreements: contar('agreements'), pending: contar('pending'), sent: contar('sent'), closed: contar('closed') };
+  }, [activeQuoteSource, quotesAsBuyer]);
   const inquiryNews = useMemo(() => (quotesAsBuyer ? 0 : countInquiryNews(activeQuoteSource)), [activeQuoteSource, quotesAsBuyer]);
   const { pageItems, pagerProps } = usePagedList(quoteConversations, JSON.stringify([quoteFilter, quoteSearch, quoteSort, quotesAsBuyer]));
 
+  const limpiar = () => { setQuoteFilter('all'); setQuoteSearch(''); };
+  const consejo = cargando || error ? null : consejoCotizaciones({ total: cuentas.total, sinResponder: cuentas.pending, respondidas: quotesAsBuyer ? cuentas.quotes : cuentas.sent, sinLeer: cuentas.unread }, esTienda);
+  const cifras = [
+    ...(esTienda
+      ? [{ id: 'pending', valor: cuentas.pending, texto: 'Por responder', icono: Clock, tono: 'ambar' }, { id: 'sent', valor: cuentas.sent, texto: 'Respondidas', icono: CheckCircle2, tono: 'azul' }, { id: 'closed', valor: cuentas.closed, texto: 'Cerradas', icono: Lock, tono: 'gris' }]
+      : [{ id: 'quotes', valor: cuentas.quotes, texto: 'Con precio', icono: CheckCircle2, tono: 'verde' }, { id: 'requests', valor: cuentas.requests, texto: 'Esperando respuesta', icono: Clock, tono: 'azul' }, { id: 'agreements', valor: cuentas.agreements, texto: 'Cerradas', icono: Lock, tono: 'gris' }]),
+    cuentas.unread > 0 && { id: 'unread', valor: cuentas.unread, texto: 'Sin leer', icono: MailOpen, tono: 'rojo' },
+    { id: 'all', valor: cuentas.total, texto: 'Todas', icono: ReceiptText, tono: 'morado' },
+  ];
+
   return (
-    <div className="profile-panel seller-quotes-panel">
-      <div className="seller-quotes-heading">
-        <div>
-          <span className="seller-quotes-eyebrow"><ReceiptText size={14} /> {quotesAsBuyer ? 'Conversaciones de cotización' : 'Centro de cotizaciones'}</span>
-          <h2 className="profile-panel-title">{quotesAsBuyer ? 'Cotizaciones' : 'Cotizaciones de compradores'}</h2>
-          <p>{quotesAsBuyer ? 'Gestiona solicitudes, revisa ofertas y confirma acuerdos con vendedores.' : 'Revisa solicitudes, responde con tus condiciones comerciales y mantén cada oferta vinculada a su conversación.'}</p>
-        </div>
-        <div className="seller-quotes-heading-actions">
-          {!quotesAsBuyer && <span className="seller-quotes-total-badge">{quoteSummary.total} {quoteSummary.total === 1 ? 'solicitud' : 'solicitudes'}</span>}
-          <button type="button" className="seller-quotes-sort" onClick={() => setQuoteSort((current) => current === 'newest' ? 'oldest' : 'newest')}>
-            <Sliders size={15} /> {quoteSort === 'newest' ? 'Más recientes' : 'Más antiguas'}
-          </button>
-        </div>
-      </div>
-
-      {!quotesAsBuyer && <div className="seller-quotes-summary">
-        <article className={quoteFilter === 'pending' ? 'is-pending' : ''}><Clock size={18} /><span><strong>{sellerCounts.pending}</strong>Sin responder</span></article>
-        <article className="is-sent"><Send size={18} /><span><strong>{sellerCounts.sent}</strong>Respondidas</span></article>
-        <article><Inbox size={18} /><span><strong>{sellerCounts.closed}</strong>Cerradas</span></article>
-      </div>}
-
-      {inquiryNews > 0 && (
-        <div className="inq-inbox-banner" role="status">
-          <RepuestinAvatar size={32} />
-          <span><strong>{inquiryNews === 1 ? 'Tienes 1 pregunta de disponibilidad nueva' : `Tienes ${inquiryNews} preguntas de disponibilidad nuevas`}</strong> de compradores que Repuestín te recomendó. Respóndelas primero: van arriba de la lista.</span>
-        </div>
-      )}
-
-      <div className="seller-quotes-toolbar">
-        <label className="seller-quotes-search"><Search size={15} /><input value={quoteSearch} onChange={(event) => setQuoteSearch(event.target.value)} placeholder={quotesAsBuyer ? 'Buscar vendedor, repuesto o SKU' : 'Buscar comprador, producto o cotización...'} />{quoteSearch && <button type="button" onClick={() => setQuoteSearch('')} aria-label="Limpiar búsqueda"><X size={13} /></button>}</label>
-        <div className="seller-quotes-filters" role="group" aria-label="Filtrar cotizaciones">
-          {(quotesAsBuyer ? BUYER_FILTERS : SELLER_FILTERS).map(([value, label]) => (
-            <button key={value} type="button" className={quoteFilter === value ? 'active' : ''} onClick={() => setQuoteFilter(value)}>{label} ({(quotesAsBuyer ? buyerCounts : sellerCounts)[value] ?? 0})</button>
-          ))}
-        </div>
-      </div>
-
-      {quoteSummary.total === 0 ? (
-        <EmptyState label={quotesAsBuyer ? 'Aún no has pedido cotizaciones a otras tiendas.' : 'Aún no tienes solicitudes de cotización.'} />
-      ) : quoteConversations.length === 0 ? (
-        <EmptyState label={quotesAsBuyer ? 'No encontramos conversaciones. Prueba otro filtro o busca un vendedor o repuesto.' : 'No encontramos cotizaciones con esos filtros.'} />
+    <VistaPerfil
+      vista="cotizaciones" className="vc-cotizaciones" perfil={quotesAsBuyer && perfil === 'seller' ? 'buyer' : undefined} icono={ReceiptText}
+      consejo={consejo && { ...consejo, ...(consejo.boton ? {} : !esTienda && cuentas.unread > 0 ? { boton: 'Leer', filtro: 'unread' } : {}), alTocar: () => (consejo.destino === 'catalogo' ? navigate(ROUTES.catalog) : setQuoteFilter(consejo.filtro || 'unread')) }}
+    >
+      {cargando ? <Cargando texto="Cargando tus cotizaciones…" /> : error ? <ErrorVista onReintentar={onReintentar} /> : cuentas.total === 0 ? (
+        <Vacio
+          icono={Inbox} titulo={esTienda ? 'Aún no te preguntan precios' : 'Aún no has pedido un precio'}
+          accion={!esTienda && <button type="button" className="vp-boton" onClick={() => navigate(ROUTES.catalog)}><Search size={18} aria-hidden="true" /> Buscar repuestos</button>}
+        >
+          {esTienda ? 'Cuando un cliente te pregunte por un repuesto, lo verás aquí y podrás responderle con tu precio.' : 'Entra a un repuesto y pide su precio. La respuesta de la tienda queda aquí.'}
+        </Vacio>
       ) : (
         <>
-        <div className="profile-orders-cards-grid seller-quotes-grid">
-          {pageItems.map((c) => (isInquiryConversation(c) ? (
-            <InquiryCard key={c.id} conversation={c} mode={quotesAsBuyer ? 'buyer' : 'seller'} onOpen={onSelectQuote} />
-          ) : (
-            <QuoteCard
-              key={c.id}
-              quote={c}
-              mode={quotesAsBuyer ? 'buyer' : 'seller'}
-              onSelectQuote={onSelectQuote}
-              onQuickRespond={onSelectQuote}
-              onOpenReport={(conversation) => onSelectQuote(conversation, { openReport: true })}
-            />
-          )))}
-        </div>
-        <ListPager pagerProps={pagerProps} itemLabel="cotizaciones" />
+          <Contadores items={cifras} activo={quoteFilter} onElegir={setQuoteFilter} etiqueta="Filtrar cotizaciones" />
+          {inquiryNews > 0 && (
+            <div className="vp-aviso is-azul" role="status">
+              <RepuestinAvatar size={38} />
+              <div><strong>{inquiryNews === 1 ? '1 persona te pregunta si tienes un repuesto' : `${inquiryNews} personas te preguntan si tienes un repuesto`}</strong><p>Repuestín les recomendó tu tienda. Van arriba de la lista: respóndelas primero.</p></div>
+            </div>
+          )}
+          <BarraBuscar valor={quoteSearch} onCambio={setQuoteSearch} placeholder={esTienda ? 'Busca por cliente o repuesto' : 'Busca por tienda o repuesto'}>
+            <Elegir etiqueta="Ver primero" valor={quoteSort} onCambio={setQuoteSort} opciones={[{ id: 'newest', texto: 'Las más nuevas' }, { id: 'oldest', texto: 'Las más antiguas' }]} />
+          </BarraBuscar>
+          {quoteConversations.length === 0 ? <SinResultados que="cotizaciones" onLimpiar={limpiar} /> : (
+            <>
+              <div className="vp-lista is-doble">
+                {pageItems.map((c) => (isInquiryConversation(c)
+                  ? <InquiryCard key={c.id} conversation={c} mode={quotesAsBuyer ? 'buyer' : 'seller'} onOpen={onSelectQuote} />
+                  : <QuoteCard key={c.id} quote={c} mode={quotesAsBuyer ? 'buyer' : 'seller'} onSelectQuote={onSelectQuote} onOpenReport={(conversation) => onSelectQuote(conversation, { openReport: true })} />
+                ))}
+              </div>
+              <ListPager pagerProps={pagerProps} itemLabel="cotizaciones" />
+            </>
+          )}
         </>
       )}
-    </div>
+    </VistaPerfil>
   );
 }

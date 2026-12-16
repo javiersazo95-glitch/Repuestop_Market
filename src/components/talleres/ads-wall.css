@@ -2180,51 +2180,7 @@
   transform: translateY(-1px);
 }
 
-.btn-mgmt-edit {
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  color: #334155;
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.btn-mgmt-edit:hover {
-  background: #e2e8f0;
-  color: #0f172a;
-}
-
-.btn-mgmt-delete {
-  background: #fee2e2;
-  border: 1px solid #fca5a5;
-  color: #dc2626;
-  padding: 8px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.15s ease;
-}
-
-.btn-mgmt-delete:hover {
-  background: #fecaca;
-}
-
 /* Fuera de plazo (24 horas antes de la cita): a la vista, pero en gris y sin acción. */
-.btn-mgmt-edit.is-locked, .btn-mgmt-delete.is-locked,
-.btn-mgmt-edit.is-locked:hover, .btn-mgmt-delete.is-locked:hover {
-  background: #f1f5f9;
-  border-color: #e2e8f0;
-  color: #94a3b8;
-  cursor: not-allowed;
-}
 
 
 /* ==========================================================================
@@ -2363,11 +2319,6 @@
 
 .mgmt-tier-select { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 9px; background: #ffffff; color: #334155; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 
-.mgmt-status-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .02em; }
-.mgmt-status-pill.tone-success { background: #ecfdf5; color: #047857; }
-.mgmt-status-pill.tone-warning { background: #fffbeb; color: #b45309; }
-.mgmt-status-pill.tone-danger { background: #fef2f2; color: #b91c1c; }
-
 .mgmt-ad-expiry { display: inline-flex; align-items: center; gap: 4px; color: #64748b; font-size: 11px; font-weight: 600; }
 .mgmt-ad-expiry.is-urgent { color: #b45309; }
 
@@ -2390,9 +2341,6 @@
 .ads-mgmt-state .btn-ad-phone, .ads-mgmt-state .btn-post-ad { display: inline-flex; align-items: center; gap: 7px; }
 
 .btn-mgmt-upgrade:disabled { background: #e2e8f0; color: #94a3b8; box-shadow: none; cursor: not-allowed; transform: none; }
-
-
-.mgmt-status-pill.tone-muted { background: #f1f5f9; color: #475569; }
 
 /* --- Editor de agenda (AdForm) --- */
 .agenda-editor { margin-top: 12px; padding: 14px; border: 1px solid #d1fae5; border-radius: 12px; background: #f8fffc; }
@@ -2451,60 +2399,18 @@
 .booking-blocked-state > svg { color: #94a3b8; }
 
 /* --- Agenda del propietario (AdAgendaModal) --- */
-.agenda-modal-card { max-width: 760px; }
-.agenda-appointments-list { display: flex; flex-direction: column; gap: 10px; }
-.agenda-appointments-list.is-history { margin-top: 10px; opacity: .82; }
-
-.agenda-appointment { display: flex; flex-wrap: wrap; gap: 13px; padding: 12px; border-radius: 12px; background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #cbd5e1; }
 /* Codigo de colores unico de la agenda (regla del 4-oct), igual que la app: amarillo =
    pendiente de aceptar, verde = aceptada, rojo = cancelada o rechazada, gris = ya paso.
    Lo comparten el punto del calendario, la pildora de estado y el tono de la tarjeta. */
-.agenda-appointment.tone-warning { border-color: #fde3a7; border-left-color: #f59e0b; background: #fffaf0; }
-.agenda-appointment.tone-success { border-color: #bbf7d0; border-left-color: #18a957; background: #f3fcf6; }
-.agenda-appointment.tone-danger { border-color: #fecaca; border-left-color: #d92d20; background: #fff6f6; }
-.agenda-appointment.tone-muted { border-color: #e2e8f0; border-left-color: #94a3b8; background: #f8fafc; }
-.agenda-appointment.is-focused { box-shadow: 0 0 0 3px rgba(0, 102, 255, .22); }
-.agenda-appointment-state { margin: 6px 0 0; font-size: 12px; font-weight: 600; line-height: 1.4; }
-.agenda-appointment-state.tone-danger { color: #b42318; }
-.agenda-appointment-state.tone-muted { color: #475569; }
-.agenda-appointment-state.tone-warning { color: #9a5a00; }
-.agenda-appointment-state.tone-success { color: #0e7038; }
 
 .appt-dot { display: inline-block; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
 .appt-dot.tone-warning { background: #f59e0b; }
 .appt-dot.tone-success { background: #18a957; }
 .appt-dot.tone-danger { background: #d92d20; }
 .appt-dot.tone-muted { background: #94a3b8; }
-.mgmt-status-pill .appt-dot { margin-right: 2px; }
 .appt-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 11.5px; font-weight: 600; color: #475569; }
 .appt-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .appt-legend .appt-dot { width: 10px; height: 10px; }
-
-.agenda-appointment-when { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 0 0 66px; padding: 6px; border-radius: 10px; background: #f8fafc; text-align: center; }
-.agenda-appointment-when strong { font-size: 20px; font-weight: 900; color: #0f172a; line-height: 1; }
-.agenda-appointment-when span { font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700; }
-.agenda-appointment-when em { margin-top: 3px; font-size: 10.5px; font-style: normal; font-weight: 700; color: #047857; }
-
-.agenda-appointment-body { flex: 1; min-width: 0; }
-.agenda-appointment-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 5px; }
-.agenda-appointment-eta { font-size: 11px; font-weight: 700; color: #64748b; }
-.agenda-appointment-body h5 { font-size: 13.5px; font-weight: 800; color: #0f172a; margin-bottom: 5px; }
-.agenda-appointment-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: #64748b; }
-.agenda-appointment-meta span, .agenda-appointment-meta a { display: inline-flex; align-items: center; gap: 4px; }
-.agenda-appointment-meta a { color: #047857; font-weight: 600; }
-.agenda-appointment-meta a:hover { text-decoration: underline; }
-.agenda-appointment-notes { display: flex; align-items: flex-start; gap: 5px; margin-top: 7px; padding: 7px 9px; border-radius: 8px; background: #f8fafc; font-size: 11.5px; line-height: 1.45; color: #475569; }
-.agenda-appointment-notes svg { flex-shrink: 0; margin-top: 2px; }
-.agenda-appointment-notes.is-home { background: #EAF2FF; color: #0066ff; font-weight: 600; }
-
-.agenda-appointment-actions { display: flex; flex-direction: row; justify-content: center; gap: 7px; width: 100%; flex-shrink: 0; }
-.agenda-appointment-actions > button { flex: 1; min-width: 0; justify-content: center; padding-inline: 8px; white-space: nowrap; }
-.btn-agenda-accept { display: inline-flex; align-items: center; gap: 5px; padding: 8px 13px; border: none; border-radius: 8px; background: linear-gradient(135deg, #059669, #047857); color: #ffffff; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .15s ease; }
-.btn-agenda-accept:hover { transform: translateY(-1px); }
-.btn-agenda-accept:disabled { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; transform: none; }
-.btn-agenda-reject { display: inline-flex; align-items: center; gap: 5px; padding: 8px 13px; border: 1px solid #fca5a5; border-radius: 8px; background: #fee2e2; color: #dc2626; font-size: 12px; font-weight: 700; cursor: pointer; transition: all .15s ease; }
-.btn-agenda-reject:hover { background: #fecaca; }
-.btn-agenda-reject:disabled { opacity: .55; cursor: not-allowed; }
 
 .agenda-closed-block { margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0; }
 
@@ -2512,38 +2418,9 @@
 .btn-mgmt-agenda:hover { background: #d1fae5; }
 
 /* Chat privado disponible solo mientras la cita esta vigente. */
-.appointment-chat-overlay { position: fixed; inset: 0; z-index: 100002; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(15, 23, 42, .68); backdrop-filter: blur(4px); }
-.appointment-chat-card { display: flex; flex-direction: column; width: min(100%, 520px); height: min(680px, 88vh); overflow: hidden; border-radius: 18px; background: #fff; box-shadow: 0 24px 70px rgba(15, 23, 42, .3); }
-.appointment-chat-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid #e2e8f0; }
-.appointment-chat-header > div { display: flex; align-items: center; gap: 10px; color: #0066ff; }
-.appointment-chat-header span { display: flex; flex-direction: column; }
-.appointment-chat-header strong { color: #0f172a; font-size: 14px; }
-.appointment-chat-header small { color: #64748b; font-size: 11px; }
-.appointment-chat-header button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: #f1f5f9; color: #334155; cursor: pointer; }
-.appointment-chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 16px; background: #f8fafc; }
-.appointment-chat-state { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 9px; max-width: 280px; text-align: center; color: #64748b; font-size: 13px; }
-.appointment-chat-row { display: flex; align-items: flex-end; gap: 8px; max-width: 86%; align-self: flex-start; }
-.appointment-chat-row.is-mine { align-self: flex-end; }
-.appointment-chat-avatar { flex: 0 0 28px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: #eaf2ff; color: #0066ff; font-size: 12px; font-weight: 700; }
-.appointment-chat-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.appointment-chat-message { align-self: flex-start; max-width: 78%; padding: 9px 11px 6px; border: 1px solid #e2e8f0; border-radius: 12px 12px 12px 3px; background: #fff; color: #1e293b; }
-.appointment-chat-message.is-mine { align-self: flex-end; border-color: #bfd6f7; border-radius: 12px 12px 3px 12px; background: #eaf2ff; }
-.appointment-chat-message strong { display: block; margin-bottom: 3px; color: #0066ff; font-size: 10.5px; }
-.appointment-chat-message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.4; }
-.appointment-chat-message time { display: block; margin-top: 3px; text-align: right; color: #94a3b8; font-size: 9.5px; }
-.appointment-chat-error { margin: 0; padding: 8px 16px; background: #fef2f2; color: #b91c1c; font-size: 11.5px; }
-.appointment-chat-closed { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 14px; border-top: 1px solid #e2e8f0; background: #f8fafc; color: #64748b; font-size: 12px; font-weight: 700; }
-.appointment-chat-form { display: flex; align-items: flex-end; gap: 9px; padding: 12px; border-top: 1px solid #e2e8f0; }
-.appointment-chat-form textarea { flex: 1; min-height: 42px; max-height: 110px; resize: vertical; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 11px; outline: none; font: inherit; font-size: 13px; }
-.appointment-chat-form textarea:focus { border-color: #0066ff; box-shadow: 0 0 0 3px rgba(0, 102, 255, .14); }
-.appointment-chat-form button { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border: 0; border-radius: 50%; background: #0066ff; color: #fff; cursor: pointer; }
-.appointment-chat-form button:disabled { background: #cbd5e1; cursor: not-allowed; }
-.appointment-chat-hint { margin: 0; padding: 0 16px 10px; color: #64748b; font-size: 11px; }
 
 @media (max-width: 640px) {
   .agenda-preview-grid { grid-template-columns: repeat(4, 1fr); }
-  .agenda-appointment { flex-wrap: wrap; }
-  .agenda-appointment-actions { width: 100%; }
 }
 
 /* --- Historial del Monedero de Monedas (fase D) --- */
@@ -2603,7 +2480,6 @@
    ============================================================ */
 /* La cabecera sigue siendo una fila: contenido a la izquierda y la tarjeta del
    captador en su columna de 230px a la derecha, TAL CUAL estaba. */
-.ads-mgmt-h2-ic { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; background: #f1f5f9; color: #475569; }
 .ads-mgmt-tutorial { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 12px; border: 1px dashed #bfd3f5; border-radius: 10px; background: #f5f9ff; color: #0066ff; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
 .ads-mgmt-tutorial:hover { background: #eaf2ff; border-color: #0066ff; }
 .ads-mgmt-tutorial svg { flex-shrink: 0; }
@@ -2684,29 +2560,10 @@
   width: 38px; height: 38px; border: none; border-radius: 11px;
   background: var(--ads-primary, #0066ff); color: #fff; cursor: pointer; flex-shrink: 0;
 }
-.agenda-cfg-row {
-  display: flex; align-items: center; gap: 10px;
-  padding: 11px 12px; border: 1px solid var(--ads-border, #D9E0E7); border-radius: 12px; background: #F7F9FB;
-}
-.agenda-cfg-row-ic {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px; border-radius: 11px;
-  background: var(--ads-primary-light, #EAF2FF); color: var(--ads-primary, #0066ff); flex-shrink: 0;
-}
-.agenda-cfg-row-main {
-  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
-  border: none; background: none; text-align: left; cursor: pointer; padding: 0;
-}
-.agenda-cfg-row-title {
-  display: flex; align-items: center; gap: 7px;
-  font-size: 13.5px; font-weight: 800; color: #0f172a;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
 .agenda-cfg-inuse {
   font-style: normal; font-size: 10px; font-weight: 800;
   padding: 2px 7px; border-radius: 999px; background: #ecfdf5; color: #059669;
 }
-.agenda-cfg-row-summary { font-size: 11.5px; color: #64748b; line-height: 1.35; }
 .agenda-cfg-icon {
   display: inline-flex; align-items: center; justify-content: center;
   width: 36px; height: 36px; border: none; border-radius: 10px;
@@ -2848,7 +2705,6 @@
 .appt-rating-card .appt-reason-confirm { background: #0066ff; }
 .appt-rated { display: inline-flex; align-items: center; gap: 5px; padding: 7px 12px; border-radius: 999px; background: #fff7e6; color: #9a5a00; font-size: 12.5px; font-weight: 800; }
 .appt-rated svg { fill: #f5a524; color: #f5a524; }
-.btn-mgmt-rate { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid #0066ff; border-radius: 10px; background: #0066ff; color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer; }
 
 /* Acceso "Mis citas" junto a la campana, y notificaciones de cita */
 .profile-bell-count.is-pending { background: #f59e0b; color: #1f1300; }
@@ -2877,7 +2733,6 @@
 .appt-cal-cell.is-past { opacity: .55; }
 .appt-cal-cell.is-today { border-color: #0066ff; }
 .appt-cal-cell.is-selected { border-color: #0066ff; box-shadow: 0 0 0 2px rgba(0, 102, 255, .18); }
-.appt-cal-cell.has-items { background: #f8fafc; }
 .appt-cal-num { font-size: 12px; font-weight: 700; color: #0f172a; }
 .appt-cal-dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
 .appt-cal-dots .appt-dot { width: 7px; height: 7px; }
@@ -3091,9 +2946,8 @@
 /* 4. Escala de radios unica en la vista. */
 .mgmt-ad-item { border-radius: 12px; }
 .ads-mgmt-state { border-radius: 12px; }
-.btn-mgmt-upgrade, .btn-mgmt-edit, .btn-mgmt-delete, .btn-mgmt-agenda,
-.btn-post-ad, .btn-ad-phone, .mgmt-tier-select, .mgmt-search-box input { border-radius: 10px; }
-.my-appointment-item, .agenda-appointment { border-radius: 12px; }
+.btn-mgmt-upgrade, .btn-mgmt-agenda, .btn-post-ad, .btn-ad-phone, .mgmt-tier-select, .mgmt-search-box input { border-radius: 10px; }
+.my-appointment-item { border-radius: 12px; }
 .mgmt-ad-thumb { border-radius: 10px; }
 
 /* Un poco mas de aire entre las filas y dentro de ellas: el reclamo original era
@@ -4309,7 +4163,6 @@
 }
 
 .wallet-top-sales-badge { width: 38px !important; height: 38px !important; margin: -9px 2px -9px -7px; flex: 0 0 auto; }
-.catalog-top-info-badge { width: 46px !important; height: 46px !important; margin: -8px 0 -8px -8px; flex: 0 0 auto; }
 .catalog-showcase-block-header h2 { display: flex; align-items: center; gap: 7px; }
 .catalog-showcase-top-badge { width: 40px !important; height: 40px !important; margin: -8px 0; flex: 0 0 auto; }
 
@@ -4904,11 +4757,8 @@
 .next-steps-warning { display: flex; gap: 8px; align-items: flex-start; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font: inherit; font-size: 12.5px; text-align: left; cursor: pointer; }
 
 /* Mensaje de la cita con mensajes sin leer: el botón se ilumina y muestra cuántos son. */
-.btn-mgmt-edit.has-unread { position: relative; border-color: #0066ff; background: #eaf2ff; color: #0066ff; box-shadow: 0 0 0 3px rgba(0, 102, 255, .16); animation: appt-unread-pulse 1.8s ease-in-out infinite; }
-.btn-mgmt-edit.has-unread:hover { background: #dbe9ff; color: #0052cc; }
 .appt-unread-count { min-width: 18px; height: 18px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: #d92d20; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; }
 @keyframes appt-unread-pulse { 0%, 100% { box-shadow: 0 0 0 3px rgba(0, 102, 255, .16); } 50% { box-shadow: 0 0 0 6px rgba(0, 102, 255, .06); } }
-@media (prefers-reduced-motion: reduce) { .btn-mgmt-edit.has-unread { animation: none; } }
 /* ¿Dónde quieres la atención?: dos tarjetas elegibles (taller / domicilio) antes del calendario. */
 .bk-where-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .bk-where-opt { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid #d9e0e7; border-radius: 12px; background: #ffffff; text-align: left; cursor: pointer; font: inherit; }

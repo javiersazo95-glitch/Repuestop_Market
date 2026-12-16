@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Clock, FileText, Loader2, UploadCloud } from 'lucide-react';
 import { getSellerCertificadoCumplimientoApi, uploadSellerCertificadoCumplimientoApi } from '../services/api';
+import { Aviso, Cargando } from './vista';
 
 function fechaCorta(iso) {
   const [anio, mes, dia] = String(iso || '').slice(0, 10).split('-');
@@ -67,53 +68,37 @@ export default function CertificadoCumplimientoCard({ sellerId }) {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="details-card-block store-section-card">
-        <p className="verification-loading"><Loader2 size={16} className="spin-icon" /> Cargando tu certificado…</p>
-      </div>
-    );
-  }
+  if (loading) return <Cargando filas={1} texto="Cargando tu certificado…" />;
   if (!estado) return null;
 
   const ultimo = estado.ultimo;
   const enRevision = ultimo?.estado === 'PENDIENTE' && ultimo.semestre === estado.semestreActual;
   const rechazado = ultimo?.estado === 'RECHAZADO';
   const meta = estado.alDia
-    ? { Icon: CheckCircle2, color: '#15803d', titulo: `Al día · semestre ${estado.semestreActual}`,
+    ? { Icon: CheckCircle2, tono: 'verde', titulo: `Al día · semestre ${estado.semestreActual}`,
         texto: 'Tu certificado de cumplimiento está revisado para este semestre. No necesitas hacer nada hasta la próxima revisión de enero o julio.' }
     : enRevision
-      ? { Icon: Clock, color: '#b45309', titulo: 'En revisión',
+      ? { Icon: Clock, tono: 'ambar', titulo: 'En revisión',
           texto: `Recibimos tu certificado el ${fechaCorta(ultimo.subidoAt)}. Te avisaremos cuando lo revisemos.` }
       : rechazado
-        ? { Icon: AlertTriangle, color: '#b91c1c', titulo: 'Sube un certificado nuevo',
+        ? { Icon: AlertTriangle, tono: 'rojo', titulo: 'Sube un certificado nuevo',
             texto: `No pudimos validar el anterior: ${ultimo?.motivoRechazo || 'revisa el archivo'}.` }
-        : { Icon: FileText, color: '#b45309', titulo: 'Sube tu certificado actualizado',
+        : { Icon: FileText, tono: 'ambar', titulo: 'Sube tu certificado actualizado',
             texto: `El SII nos pide verificar en enero y julio que cada tienda esté al día. Descarga tu certificado de cumplimiento desde tu sitio personal en sii.cl y súbelo aquí${estado.mesDeReverificacion ? ` antes del ${fechaCorta(estado.plazoHasta)}` : ''}. No afecta tus ventas.` };
-  const { Icon } = meta;
-
   return (
-    <div className="details-card-block store-section-card">
-      <div className="details-card-header-row">
-        <h3 className="section-subtitle">
-          <span className="section-subtitle-icon"><FileText size={16} /></span>
-          <span>Certificado de cumplimiento tributario</span>
-        </h3>
-      </div>
-      <p style={{ display: 'flex', alignItems: 'center', gap: 6, color: meta.color, fontWeight: 600, margin: '4px 0' }}>
-        <Icon size={16} /> {meta.titulo}
-      </p>
-      <p style={{ color: '#64748b', margin: '0 0 12px' }}>{meta.texto}</p>
+    <section className="vd-bloque">
+      <div><h3>Certificado de cumplimiento tributario</h3><p>Se renueva dos veces al año, aparte de tus documentos.</p></div>
+      <Aviso tono={meta.tono} icono={meta.Icon} titulo={meta.titulo}>{meta.texto}</Aviso>
       {(estado.debeSubir || rechazado) && (
         <>
           <input ref={inputRef} type="file" accept=".pdf,application/pdf" hidden onChange={subir} />
-          <button type="button" className="btn-auth-primary" disabled={subiendo} onClick={() => inputRef.current?.click()}>
-            {subiendo ? <Loader2 size={16} className="spin-icon" /> : <UploadCloud size={16} />}
+          <button type="button" className="vp-boton vd-guardar" disabled={subiendo} onClick={() => inputRef.current?.click()}>
+            {subiendo ? <Loader2 size={17} className="spin-icon" aria-hidden="true" /> : <UploadCloud size={17} aria-hidden="true" />}
             {subiendo ? ' Subiendo…' : ' Subir certificado (PDF)'}
           </button>
         </>
       )}
-      {error && <p className="confirm-dialog-error"><AlertTriangle size={15} /> {error}</p>}
-    </div>
+      {error && <Aviso tono="rojo" icono={AlertTriangle}>{error}</Aviso>}
+    </section>
   );
 }

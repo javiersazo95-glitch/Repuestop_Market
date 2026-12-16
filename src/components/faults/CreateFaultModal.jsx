@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AuctionManualVehicle from '../AuctionManualVehicle';
-import { createPortal } from 'react-dom';
-import { AlertCircle, Camera, Car, CheckCircle2, Home, LocateFixed, Loader2, Lock, MapPin, Pencil, Search, Trash2, Truck, Wrench, X } from 'lucide-react';
+import { AlertCircle, Camera, Car, Check, CheckCircle2, Home, LocateFixed, Loader2, Lock, MapPin, Pencil, Search, Trash2, Truck, Wrench } from 'lucide-react';
 import AddressAutocompleteInput from '../AddressAutocompleteInput';
 import RegionesAvisoModal from './RegionesAvisoModal';
 import { regionDelMapa } from '../../data/chileRegionsMap';
@@ -17,7 +16,9 @@ import { MAX_MILEAGE, MIN_VEHICLE_YEAR, maxVehicleYear } from '../../utils/input
 import CharCount from './CharCount';
 import { PlateBenefitHint, RecommendedBadge } from '../PlateRecommended';
 import { maskPlate } from '../../utils/usePlateLookup';
+import { Aviso, HojaVista } from '../vista';
 import '../../styles/faults.css';
+import '../../styles/vista-repuestos.css';
 
 const TITLE_MAX = 160;
 const DESCRIPTION_MAX = 2000;
@@ -438,18 +439,25 @@ export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated
     }
   };
 
-  return createPortal(
-    <div className="ft-modal-backdrop ft-page" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}>
-      <form className="ft-modal ft-form" role="dialog" aria-modal="true" aria-label={isEditing ? 'Editar falla' : 'Registrar falla'} onSubmit={submit}>
-        <div className="ft-modal-head">
-          <h2>{isEditing ? 'Editar falla' : 'Registrar falla'}</h2>
-          <button type="button" className="ft-icon-btn" onClick={onClose} aria-label="Cerrar"><X size={20} /></button>
-        </div>
-        <p className="ft-sub">{isEditing ? 'Actualiza la información de tu falla para que los talleres tengan los antecedentes correctos.' : 'Cuéntanos qué le pasa a tu vehículo. Los talleres acreditados te enviarán su diagnóstico y tú decides con cuál agendar.'}</p>
+  return (
+    <HojaVista
+      ancha titulo={isEditing ? 'Editar la falla' : 'Cuéntanos qué le pasa a tu auto'}
+      bajada={isEditing ? 'Corrige lo que haga falta para que los talleres tengan los datos al día.' : 'Los talleres te mandan su diagnóstico y tú eliges con cuál agendar.'}
+      icono={<span className="vr-hoja-icono"><Wrench size={22} aria-hidden="true" /></span>}
+      fijo={saving} onCerrar={onClose}
+      pie={(
+        <>
+          {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
+          <button type="button" className="vp-boton is-suave" onClick={onClose} disabled={saving}>Cancelar</button>
+          <button type="submit" form="vr-falla" className="vp-boton" disabled={saving || uploading}>{saving ? (isEditing ? 'Guardando…' : 'Publicando…') : isEditing ? 'Guardar cambios' : 'Pedir diagnóstico'}</button>
+        </>
+      )}
+    >
+      <div className="ft-page vr-encargo">
+      <form id="vr-falla" className="ft-form" onSubmit={submit} noValidate>
+        {majorLocked && <Aviso tono="ambar" icono={Lock}>{fault.motivoEdicion}</Aviso>}
 
-        {majorLocked && <p className="ft-edit-note" role="note"><Lock size={14} /> {fault.motivoEdicion}</p>}
-
-        <FormSection number={1} locked={majorLocked} title="Tu vehículo" hint={resolved ? 'Verifica que los datos de tu vehículo estén correctos.' : 'Indícalo con la patente o ingrésalo a mano.'}>
+        <FormSection number={1} locked={majorLocked} title="¿Qué auto es?" hint={resolved ? 'Revisa que los datos estén bien.' : 'Con la patente completamos los datos por ti.'}>
         {resolved ? (
           <div className="ft-vehicle-card">
             <div className="ft-vehicle-head">
@@ -499,26 +507,26 @@ export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated
         </>)}
         </FormSection>
 
-        <FormSection number={2} title="Qué le pasa" hint="Cuéntalo con tus palabras y suma una foto: así el diagnóstico es más preciso.">
-        <label className="ft-field"><span>Título de la falla</span><input value={title} maxLength={TITLE_MAX} placeholder="Ej: Ruido metálico al frenar" onChange={(e) => setTitle(e.target.value)} /><CharCount value={title} max={TITLE_MAX} /></label>
-        <label className="ft-field"><span>Qué pasó</span><textarea rows={4} value={description} maxLength={DESCRIPTION_MAX} placeholder="Describe lo que notas y cuándo ocurre" onChange={(e) => setDescription(e.target.value)} /><CharCount value={description} max={DESCRIPTION_MAX} /></label>
+        <FormSection number={2} title="¿Qué le pasa?" hint="Cuéntalo con tus palabras. Con una foto, el diagnóstico es más preciso.">
+        <label className="ft-field"><span>En una frase</span><input value={title} maxLength={TITLE_MAX} placeholder="Ej: Ruido metálico al frenar" onChange={(e) => setTitle(e.target.value)} /><CharCount value={title} max={TITLE_MAX} /></label>
+        <label className="ft-field"><span>¿Qué notas y cuándo pasa?</span><textarea rows={4} value={description} maxLength={DESCRIPTION_MAX} placeholder="Ej: Suena al frenar fuerte, desde hace una semana" onChange={(e) => setDescription(e.target.value)} /><CharCount value={description} max={DESCRIPTION_MAX} /></label>
         {SHOW_ADVANCED_FIELDS && (
         <label className="ft-field"><span>Qué pasaba antes del fallo <small>Opcional</small></span><textarea rows={3} value={before} maxLength={BEFORE_MAX} placeholder="Mantenciones recientes, golpes, luces encendidas…" onChange={(e) => setBefore(e.target.value)} /><CharCount value={before} max={BEFORE_MAX} /></label>
         )}
         <div className="ft-field">
-          <span>Foto de la falla <small>Obligatoria · {evidencePhotos.length}/{MAX_EVIDENCE_PHOTOS}</small></span>
-          <div className="ft-photos">
-            {evidencePhotos.map((photo) => (
-              <div key={photo} style={{ position: 'relative' }}>
-                <img src={resolveMediaUrl(photo)} alt="Foto de la falla" />
-                <button type="button" className="ft-icon-btn" style={{ position: 'absolute', top: 2, right: 2, background: '#fff', borderRadius: 6 }}
-                  onClick={() => removePhoto(photo)} aria-label="Quitar foto"><Trash2 size={14} /></button>
+          <span>Fotos <small>Al menos una, hasta {MAX_EVIDENCE_PHOTOS}</small></span>
+          <div className="vr-fotos">
+            {evidencePhotos.map((photo, index) => (
+              <div key={photo}>
+                <img src={resolveMediaUrl(photo)} alt={`Foto ${index + 1} de la falla`} />
+                <button type="button" onClick={() => removePhoto(photo)} aria-label={`Quitar la foto ${index + 1}`}><Trash2 size={17} aria-hidden="true" /></button>
               </div>
             ))}
             {evidencePhotos.length < MAX_EVIDENCE_PHOTOS && (
-              <label className="ft-btn ft-btn-outline" style={{ cursor: 'pointer' }}>
-                {uploading ? <Loader2 size={16} className="spin-icon" /> : <Camera size={16} />} {evidencePhotos.length === 0 ? 'Agregar foto' : 'Agregar otra foto'}
-                <input type="file" accept="image/*" hidden disabled={uploading} onChange={addPhoto} />
+              <label>
+                {uploading ? <Loader2 size={26} className="spin-icon" aria-hidden="true" /> : <Camera size={26} aria-hidden="true" />}
+                <span>{uploading ? 'Subiendo…' : evidencePhotos.length === 0 ? 'Agregar foto' : 'Otra foto'}</span>
+                <input type="file" accept="image/*" disabled={uploading} onChange={addPhoto} />
               </label>
             )}
           </div>
@@ -569,12 +577,15 @@ export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated
         </FormSection>
         )}
 
-        <FormSection number={3} locked={majorLocked} title="Estado y ubicación" hint="Así el taller sabe si necesita grúa y qué talleres cercanos te sirven.">
+        <FormSection number={3} locked={majorLocked} title="¿Dónde está y cómo lo atienden?" hint="Así sabemos si necesita grúa y a qué talleres avisar.">
         <div className="ft-field">
-          <span>¿El vehículo se puede mover?</span>
-          <div className="ft-chips">
-            <button type="button" className={`ft-chip is-toggle ${canMove === true ? 'is-on' : ''}`} aria-pressed={canMove === true} onClick={() => setCanMove(canMove === true ? null : true)}>Sí, se puede mover</button>
-            <button type="button" className={`ft-chip is-toggle ${canMove === false ? 'is-on' : ''}`} aria-pressed={canMove === false} onClick={() => setCanMove(canMove === false ? null : false)}>No, necesita grúa</button>
+          <span>¿Se puede mover?</span>
+          <div className="vr-elige" role="radiogroup" aria-label="¿Se puede mover?">
+            {[[true, 'Sí, se puede mover', 'Puedes manejarlo o trasladarlo'], [false, 'No, necesita grúa', 'Hay que ir a buscarlo o verlo ahí']].map(([value, label, hint]) => (
+              <button key={label} type="button" role="radio" aria-checked={canMove === value} onClick={() => setCanMove(value)}>
+                <i aria-hidden="true"><Check size={13} strokeWidth={3.5} /></i><span><strong>{label}</strong><small>{hint}</small></span>
+              </button>
+            ))}
           </div>
         </div>
         <div className="ft-field ft-attention">
@@ -709,8 +720,8 @@ export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated
         )}
         </>)}
         <div className="ft-field">
-          <span>¿En qué regiones llevarías tu vehículo a reparar?</span>
-          <small className="ft-hint">Solo los talleres de las regiones que elijas verán tu falla y recibirán el aviso. Así no le llega a un taller que te queda lejos.</small>
+          <span>¿Hasta dónde lo llevarías a reparar?</span>
+          <small className="ft-hint">Solo les avisamos a los talleres de las zonas que elijas.</small>
           <div className="ft-chips">
             {[['COMUNA', comuna ? `Solo ${comuna}` : 'Solo mi comuna'], ['REGION', 'Toda mi región'], ['REGIONES', 'Varias regiones']].map(([value, label]) => (
               <button key={value} type="button" className={`ft-chip is-toggle is-pick ${scope === value ? 'is-on' : ''}`} aria-pressed={scope === value} onClick={() => { setScope(value); if (value === 'REGIONES' && extraRegions.length === 0 && regions.length) setRegionPickerOpen(true); }}>{label}</button>
@@ -748,13 +759,8 @@ export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated
             onApply={(names) => { setExtraRegions(names); if (names.length === 0) setScope('REGION'); setRegionPickerOpen(false); }}
           />
         )}
-        {error && <p className="ft-error" role="alert"><AlertCircle size={15} /> {error}</p>}
-        <div className="ft-actions">
-          <button type="submit" className="ft-btn ft-btn-primary" disabled={saving}>{saving ? (isEditing ? 'Guardando…' : 'Registrando…') : (isEditing ? 'Guardar cambios' : 'Registrar falla')}</button>
-          <button type="button" className="ft-btn ft-btn-outline" onClick={onClose} disabled={saving}>Cancelar</button>
-        </div>
       </form>
-    </div>,
-    document.body,
+      </div>
+    </HojaVista>
   );
 }

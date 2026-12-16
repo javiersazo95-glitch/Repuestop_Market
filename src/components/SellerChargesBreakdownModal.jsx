@@ -1,6 +1,7 @@
 import React from 'react';
-import { createPortal } from 'react-dom';
-import { Info, Receipt, Percent, Landmark, CreditCard, RotateCcw, Wallet } from 'lucide-react';
+import { Percent, Landmark, CreditCard, RotateCcw } from 'lucide-react';
+import { HojaVista } from './vista';
+import '../styles/vista-pedidos.css';
 
 import { founderOfferLabel, standardRateLabel } from '../utils/pricing';
 import { useRemoteData } from '../remoteConfig/hooks';
@@ -44,28 +45,28 @@ export default function SellerChargesBreakdownModal({
     {
       key: 'comision',
       icon: Percent,
-      label: 'Comisión RepuesTop',
+      label: 'Tarifa de RepuesTop',
       detail: `${rateLabel}% sobre ${formatCLP(commissionBase)}`,
       amount: commissionNet,
     },
     {
       key: 'iva',
       icon: Landmark,
-      label: 'IVA de la comisión',
-      detail: '19% sobre la comisión',
+      label: 'IVA de la tarifa',
+      detail: '19% sobre la tarifa',
       amount: commissionIva,
     },
     {
       key: 'pasarela',
       icon: CreditCard,
-      label: 'Procesador de pago',
-      detail: 'Costo de la pasarela que cobró al comprador',
+      label: 'Costo del pago con tarjeta',
+      detail: 'Lo que cobra la empresa que recibió el pago',
       amount: paymentProcessingFee,
     },
     {
       key: 'reembolso',
       icon: RotateCcw,
-      label: 'Reembolso al comprador',
+      label: 'Devolución al comprador',
       detail: 'Por productos cancelados o mediación',
       amount: refundAmount,
     },
@@ -74,7 +75,7 @@ export default function SellerChargesBreakdownModal({
     {
       key: 'cargo-reembolso',
       icon: CreditCard,
-      label: 'Cargo de Flow por el reembolso',
+      label: 'Cargo de Flow por la devolución',
       detail: 'Costo fijo de la pasarela por devolver el pago',
       amount: refundCharge,
     },
@@ -85,87 +86,44 @@ export default function SellerChargesBreakdownModal({
   // comision de RepuesTop; solo el costo de la pasarela, si lo hubo), no el reembolso en si.
   const assumedCost = commissionWithIva + paymentProcessingFee + refundCharge;
 
-  return createPortal(
-    <div className="commission-modal-backdrop order-subdialog-backdrop" onClick={onClose}>
-      <div
-        className="commission-modal-card charges-breakdown-card"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="charges-breakdown-title"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="commission-modal-header">
-          <div className="commission-icon-badge">
-            <Info size={22} />
-          </div>
-          <div className="order-subdialog-heading">
-            <h3 id="charges-breakdown-title">Desglose de cobros</h3>
-            <span>{orderCode ? `Pedido ${orderCode} · ` : ''}lo que se descuenta de esta venta</span>
-          </div>
-        </div>
+  const linea = (nombre, monto, resta, clase = '') => <div className={clase}><dt>{nombre}</dt><dd>{resta ? '−' : ''}{formatCLP(monto)}</dd></div>;
 
-        <section className="charges-breakdown-section">
-          <h4><Receipt size={14} />Venta</h4>
-          <dl className="charges-breakdown-rows">
-            <div><dt>Productos</dt><dd>{formatCLP(subtotal)}</dd></div>
-            {shippingFee > 0 && <div><dt>Envío</dt><dd>{formatCLP(shippingFee)}</dd></div>}
-            {discount > 0 && <div><dt>Descuento</dt><dd className="is-negative">-{formatCLP(discount)}</dd></div>}
-            <div className="charges-breakdown-subtotal"><dt>Total de la venta</dt><dd>{formatCLP(saleTotal)}</dd></div>
-          </dl>
-        </section>
-
-        <section className="charges-breakdown-section">
-          <h4><Wallet size={14} />Cobros descontados</h4>
-          {charges.length === 0 ? (
-            <p className="charges-breakdown-empty">Este pedido no tiene cobros.</p>
-          ) : (
-            <ol className="charges-breakdown-list">
-              {charges.map(({ key, icon: Icono, label, detail, amount }, index) => (
-                <li key={key}>
-                  <span className="charges-breakdown-index">{index + 1}</span>
-                  <span className="charges-breakdown-icon"><Icono size={15} /></span>
-                  <span className="charges-breakdown-label">
-                    <strong>{label}</strong>
-                    <small>{detail}</small>
-                  </span>
-                  <span className="charges-breakdown-amount">-{formatCLP(amount)}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-          <div className="charges-breakdown-total">
-            <span>Total descontado</span>
-            <strong>-{formatCLP(totalCharges)}</strong>
-          </div>
-        </section>
-
-        <div className="charges-breakdown-net">
-          <span>
-            <strong>Neto a recibir</strong>
-            <small>Total de la venta menos los cobros</small>
-          </span>
-          <strong>{formatCLP(netAmount)}</strong>
-        </div>
-
-        {fullyRefunded && (
-          <p className="commission-footer-note">
-            {assumedCost > 0
-              ? `Venta reembolsada: RepuesTop no cobra comisión y tu tienda asume solo el costo de la pasarela (${formatCLP(assumedCost)}).`
-              : 'Venta reembolsada: no hay descuentos para tu tienda.'}
-          </p>
-        )}
-
-        <p className="commission-footer-note">
+  return (
+    <HojaVista titulo="Cuánto recibes y por qué" bajada={orderCode ? `Venta ${orderCode}` : undefined} onCerrar={onClose} pie={<button type="button" className="vp-boton" onClick={onClose}>Entendido</button>}>
+      <h4>Lo que pagó el comprador</h4>
+      <dl className="vp-cuentas">
+        {linea('Productos', subtotal)}
+        {shippingFee > 0 && linea('Envío', shippingFee)}
+        {discount > 0 && linea('Descuento', discount, true)}
+        {linea('Total de la venta', saleTotal, false, 'is-total')}
+      </dl>
+      <h4>Lo que se descuenta</h4>
+      {charges.length === 0 ? <p>Este pedido no tiene cobros.</p> : (
+        <ul className="vped-cobro-lista">
+          {charges.map(({ key, icon: Icono, label, detail, amount }) => (
+            <li key={key}><i><Icono size={18} aria-hidden="true" /></i><span><strong>{label}</strong><small>{detail}</small></span><b>−{formatCLP(amount)}</b></li>
+          ))}
+        </ul>
+      )}
+      <dl className="vp-cuentas">
+        {charges.length > 1 && linea('Total descontado', totalCharges, true)}
+        {linea('Recibes', netAmount, false, 'is-total')}
+      </dl>
+      {fullyRefunded && (
+        <p>
+          {assumedCost > 0
+            ? `Venta devuelta: RepuesTop no cobra comisión y tu tienda asume solo el costo del pago (${formatCLP(assumedCost)}).`
+            : 'Venta devuelta: no hay descuentos para tu tienda.'}
+        </p>
+      )}
+      <details className="vped-pasos">
+        <summary>Cómo se calcula la tarifa</summary>
+        <p>
           La tarifa de servicio estándar de RepuesTop es {standardRateLabel()} + IVA sobre cada venta, sin tramos ni tope.
           Las Tiendas Fundadoras tienen una marcha blanca con tarifa 0% desde su aprobación ({founderOfferLabel()} si postularon desde el 11 de noviembre de 2026; 2 meses si postularon antes)
           (solo pagan Flow); después rige el {standardRateLabel()} + IVA.
         </p>
-
-        <button type="button" className="btn-auth-primary" onClick={onClose}>
-          Entendido
-        </button>
-      </div>
-    </div>,
-    document.body,
+      </details>
+    </HojaVista>
   );
 }

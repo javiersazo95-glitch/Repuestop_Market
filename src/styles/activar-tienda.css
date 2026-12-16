@@ -3,46 +3,28 @@
 /* Pantallas simples del plan (PlanVista): cuerpo entre la cabecera azul y la franja de acciones. */
 .at-vista-cuerpo { display: grid; gap: 1rem; padding: 1.4rem 1.75rem; }
 .at-vista-cuerpo p { margin: 0; line-height: 1.55; }
-.at-vista-girando { justify-self: center; color: #0066ff; }
-.at-acepto { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.9rem 1rem; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 0.92rem; line-height: 1.5; cursor: pointer; }
-.at-acepto input { width: 18px; height: 18px; margin-top: 2px; flex: 0 0 auto; accent-color: #0066ff; }
 .at-aviso { padding: 0.8rem 1rem; border-radius: 12px; background: #fef3c7; color: #78350f; }
 .at-aviso-error { background: #fee2e2; color: #991b1b; }
 .at-boton { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 46px; padding: 0.6rem 1.2rem; border: 1px solid transparent; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
 .at-boton-principal { background: #0066ff; border-color: #0066ff; color: #fff; }
 .at-boton-principal:hover:not(:disabled) { background: #0052cc; border-color: #0052cc; color: #fff; }
-.at-boton-secundario { background: #fff; border-color: #cbd5e1; color: #0f172a; }
-.at-boton-secundario:hover:not(:disabled) { border-color: #0066ff; color: #0052cc; }
 .at-boton-peligro { background: #dc2626; border-color: #dc2626; color: #fff; }
 .at-boton-peligro:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; }
 /* Visible y separado del resto, sin competir con las acciones principales. */
-.at-boton-baja { margin-top: 0.5rem; background: #fff; border-color: #fca5a5; color: #b91c1c; }
-.at-boton-baja:hover:not(:disabled) { border-color: #dc2626; background: #fef2f2; }
-.at-enlace { justify-self: center; border: 0; background: none; padding: 0.4rem; color: #475569; font: inherit; font-size: 0.9rem; text-decoration: underline; cursor: pointer; }
+.at-enlace { justify-self: center; border: 0; background: none; padding: 0.4rem; color: #475569; font: inherit; font-size: var(--l-apoyo); text-decoration: underline; cursor: pointer; }
 .at-popup-fondo { padding: 1rem; }
 /* Misma cabecera azul de «Mi plan», cuerpo blanco y los botones en una franja al pie. */
 .commission-modal-card.at-popup { max-width: 480px; max-height: 90vh; max-height: 90dvh; gap: 0; padding: 0; overflow-y: auto; border-radius: 20px; text-align: left; }
 .at-popup-cabecera { position: relative; padding: 1.4rem 3.5rem 1.3rem 1.6rem; background: #071b45; }
-.at-popup-cabecera h2 { margin: 0; font-size: 1.25rem; line-height: 1.25; color: #fff; }
-.at-popup-cabecera p { margin: 0.35rem 0 0; font-size: 0.9rem; color: rgba(255, 255, 255, 0.8); }
+.at-popup-cabecera h2 { margin: 0; font-size: var(--l-seccion); line-height: 1.25; color: #fff; }
+.at-popup-cabecera p { margin: 0.35rem 0 0; font-size: var(--l-apoyo); color: rgba(255, 255, 255, 0.8); }
 .at-popup-cerrar { position: absolute; top: 1.1rem; right: 1rem; display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.12); color: #fff; cursor: pointer; }
 .at-popup-cerrar:hover:not(:disabled) { background: rgba(255, 255, 255, 0.24); }
 .at-popup-cerrar:focus-visible { outline: 2px solid #ffd558; outline-offset: 2px; }
 .at-popup-cuerpo { display: grid; gap: 1rem; padding: 1.5rem 1.6rem; }
-.at-popup-campo { display: grid; gap: 0.4rem; }
-.at-popup-campo > span { font-size: 0.85rem; font-weight: 700; color: #243442; }
-.at-popup-campo select, .at-popup-campo textarea { width: 100%; box-sizing: border-box; min-height: 52px; padding: 0.75rem 0.9rem; border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff; font: inherit; font-size: 1rem; color: #172b45; }
-.at-popup-campo select { appearance: none; padding-right: 2.8rem; cursor: pointer; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230052cc' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.85rem center; }
-.at-popup-campo textarea { resize: vertical; }
-.at-popup-campo select:hover, .at-popup-campo textarea:hover { border-color: #94a3b8; }
-.at-popup-campo select:focus, .at-popup-campo textarea:focus { outline: none; border-color: #0066ff; box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.15); }
 .at-popup-efectos { display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
-.at-popup-efectos li { display: flex; gap: 0.8rem; font-size: 0.92rem; line-height: 1.45; color: #334155; }
+.at-popup-efectos li { display: flex; gap: 0.8rem; font-size: var(--l-apoyo); line-height: 1.45; color: #334155; }
 .at-popup-efectos span { display: grid; flex: 0 0 34px; place-items: center; height: 34px; border-radius: 10px; background: #eef4ff; color: #0052cc; }
-.at-popup-oferta { display: grid; justify-items: center; gap: 0.5rem; padding: 1.3rem 1.1rem; border-radius: 14px; background: #fff8e1; text-align: center; color: #8a5a00; }
-.at-popup-oferta strong { font-size: 1.2rem; color: #071b45; }
-.at-popup-oferta p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: #334155; }
-.at-popup ul.at-pendientes { display: grid; gap: 0.3rem; margin: 0; padding: 0.8rem 0.9rem 0.8rem 2rem; border-radius: 12px; background: #fff8e1; font-size: 0.9rem; color: #78350f; }
 .at-popup-pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; padding: 1rem 1.6rem; border-top: 1px solid #e8edf5; background: #f8fafc; }
 .at-popup-pie button { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; width: auto; min-height: 46px; margin: 0; padding: 0.7rem 1.2rem; }
 .at-popup-pie .btn-auth-secondary { background: #fff; border: 1px solid #cbd5e1; }
@@ -52,11 +34,10 @@
   .at-popup-pie { flex-direction: column-reverse; }
   .at-popup-pie button { width: 100%; }
 }
-.at-pendientes { color: #78350f; }
 .at-boton:disabled { opacity: 0.5; cursor: not-allowed; }
 .at-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; padding: 1rem 1.2rem; margin-bottom: 1rem; border: 1px solid #fcd34d; border-radius: 14px; background: #fffbeb; color: #78350f; }
 .at-banner > div { flex: 1; min-width: 220px; }
-.at-banner p { margin: 0.2rem 0 0; font-size: 0.92rem; }
+.at-banner p { margin: 0.2rem 0 0; font-size: var(--l-apoyo); }
 @media (max-width: 640px) {
   .at-banner .at-boton { width: 100%; }
 }
@@ -64,257 +45,73 @@
 /* Tienda en revision: cabecera de la marca y el recorrido de la postulacion como una sola linea. */
 .at-rev { width: 100%; max-width: 560px; align-self: flex-start; border: 1px solid #dbe3ef; border-radius: 18px; overflow: hidden; background: #fff; color: #0f172a; }
 .at-rev-cabecera { padding: 1.6rem 1.75rem; background: #071b45; color: #fff; }
-.at-rev-cabecera h1 { margin: 0 0 0.5rem; font-size: 1.45rem; line-height: 1.2; color: #fff; }
+.at-rev-cabecera h1 { margin: 0 0 0.5rem; font-size: var(--l-cifra); line-height: 1.2; color: #fff; }
 .at-rev-cabecera p { margin: 0; line-height: 1.55; color: rgba(255, 255, 255, 0.82); }
 .at-rev-cabecera strong { color: #fff; overflow-wrap: anywhere; }
-.at-rev-cabecera .at-rev-tienda { margin-bottom: 0.9rem; font-weight: 700; font-size: 0.9rem; color: #ffd558; }
-.at-rev-pasos { margin: 0; padding: 1.5rem 1.75rem 0.4rem; list-style: none; }
-.at-rev-pasos > li { position: relative; padding: 0 0 1.35rem 2.5rem; }
-.at-rev-pasos > li::before { content: ''; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: #dbe3ef; }
-.at-rev-pasos > li.hecho::before { background: #0066ff; }
-.at-rev-pasos > li:last-child::before { display: none; }
-.at-rev-marca { position: absolute; left: 0; top: 0; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid #cbd5e1; border-radius: 50%; background: #fff; }
-.at-rev-pasos > li.hecho .at-rev-marca { border-color: #0066ff; background: #0066ff; color: #fff; }
-.at-rev-pasos > li.actual .at-rev-marca { border: 7px solid #0066ff; box-shadow: 0 0 0 5px #e8f1ff; }
-.at-rev-pasos h2 { margin: 0; font-size: 1rem; line-height: 24px; }
-.at-rev-pasos > li:not(.hecho):not(.actual) h2 { color: #64748b; }
-.at-rev-pasos p { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.5; color: #475569; }
-.at-rev-pasos summary { margin-top: 0.3rem; font-size: 0.9rem; font-weight: 700; color: #0052cc; cursor: pointer; }
-.at-rev-pasos details ul { margin: 0.4rem 0 0; padding-left: 1.1rem; font-size: 0.88rem; line-height: 1.7; color: #475569; }
-.at-rev-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 1.75rem 1.5rem; border-top: 1px solid #eef2f7; }
-.at-rev-ayuda { font-size: 0.92rem; color: #475569; text-decoration: underline; }
+.at-rev-cabecera .at-rev-tienda { margin-bottom: 0.9rem; font-weight: 700; font-size: var(--l-apoyo); color: #ffd558; }
 @media (max-width: 640px) {
-  .at-rev-cabecera, .at-rev-pasos, .at-rev-pie { padding-left: 1.15rem; padding-right: 1.15rem; }
-  .at-rev-cabecera h1 { font-size: 1.25rem; }
-  .at-rev-pie .at-boton { width: 100%; }
+  .at-rev-cabecera { padding-left: 1.15rem; padding-right: 1.15rem; }
+  .at-rev-cabecera h1 { font-size: var(--l-seccion); }
 }
 
 /* Activacion: el recorrido de cobros usa la misma linea que la vista en revision. */
-.at-act-aviso:not(:empty) { padding: 1.25rem 1.75rem 0; }
-.at-act-aviso p { margin: 0; line-height: 1.55; }
-.at-rev-pasos h2.at-act-fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; }
-.at-act-fila strong { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #071b45; }
-.at-rev-pasos.at-act-pasos > li:not(.actual) h2 { color: #0f172a; }
-.at-act-detalle { padding: 0 1.75rem 1.2rem; font-size: 0.88rem; line-height: 1.55; color: #475569; }
-.at-act-detalle p { margin: 0; }
-.at-act-detalle summary { margin-top: 0.7rem; font-size: 0.9rem; font-weight: 700; color: #0052cc; cursor: pointer; }
-.at-act-detalle ul { margin: 0.4rem 0 0; padding-left: 1.1rem; line-height: 1.7; }
 .at-act-pie { display: grid; gap: 0.75rem; padding: 1.25rem 1.75rem 1.4rem; border-top: 1px solid #eef2f7; background: #f7f9fc; }
-.at-act-pie .at-acepto { background: #fff; }
 .at-act-pie .at-enlace { justify-self: start; margin-top: -0.4rem; padding-left: 0; }
 .at-act-pie .at-aviso { margin: 0; }
-.at-act-seguro { display: flex; justify-content: center; align-items: flex-start; gap: 0.4rem; margin: 0; font-size: 0.82rem; line-height: 1.45; color: #64748b; }
-.at-act-seguro svg { flex: 0 0 auto; margin-top: 2px; }
 /* A lo ancho: los planes lado a lado y, debajo, los cobros junto a la aceptacion. */
 .at-rev.at-activar { max-width: 1100px; }
 /* «Mi plan» del taller sin activar: los cobros y la aceptacion van bajo la cabecera del plan. */
-.at-act-columnas.at-act-taller { padding: 0; }
-.at-act-taller > div { background: #fff; }
 /* Paso «Elige tu plan» del registro. */
 .at-paso-plan { display: grid; gap: 0.9rem; }
 .at-paso-nota { margin: 0; line-height: 1.5; color: #334155; }
-.at-act-planes { display: grid; gap: 0.75rem; padding: 1.4rem 1.75rem 0; }
-.at-act-planes .at-aviso { margin: 0; }
 .at-activar button.at-planes-elegir:disabled { opacity: 0.5; cursor: not-allowed; }
 /* Misma rejilla de las tarjetas: los cobros ocupan dos planes y la aceptacion el tercero. */
-.at-act-columnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; padding: 0.9rem 1.75rem 1.4rem; }
-.at-act-columnas > * { border: 1px solid #dbe3ef; border-radius: 14px; }
-.at-act-columnas.cambiando { opacity: 0.45; pointer-events: none; }
-.at-act-columnas > div { grid-column: span 2; display: flex; flex-direction: column; justify-content: space-between; }
-.at-act-columnas .at-rev-pasos { padding: 1.25rem 1.25rem 0; }
-.at-act-columnas .at-act-detalle { padding: 0 1.25rem 1.25rem; }
-.at-act-columnas .at-act-pie { align-content: space-between; padding: 1.25rem 1rem; }
-@media (max-width: 860px) {
-  .at-act-columnas { grid-template-columns: minmax(0, 1fr); }
-  .at-act-columnas > div { grid-column: auto; }
-}
 @media (max-width: 640px) {
-  .at-act-planes, .at-act-columnas { padding-left: 1.15rem; padding-right: 1.15rem; }
-}
-@media (max-width: 640px) {
-  .at-act-detalle, .at-act-pie, .at-vista-cuerpo { padding-left: 1.15rem; padding-right: 1.15rem; }
-  .at-act-aviso:not(:empty) { padding-left: 1.15rem; padding-right: 1.15rem; }
+  .at-act-pie, .at-vista-cuerpo { padding-left: 1.15rem; padding-right: 1.15rem; }
 }
 
 /* Mi plan (tienda activada): cabecera a todo el ancho, cobros a la izquierda y el plan a la derecha. */
-.at-rev-pasos.at-act-pasos > li.hecho .at-rev-marca { color: #fff; }
-.at-plan { width: 100%; max-width: 1200px; align-self: flex-start; display: grid; gap: 1rem; color: #0f172a; }
-.at-plan-cabecera { border-radius: 18px; }
-.at-plan-aviso { margin: 0; }
-.at-plan-caja { border: 1px solid #dbe3ef; border-radius: 18px; background: #fff; }
-.at-rev-pasos.at-plan-pasos { display: grid; grid-template-columns: repeat(var(--pasos, 3), minmax(0, 1fr)); gap: 0 1.5rem; padding-top: 1.25rem; padding-bottom: 0; }
-.at-rev-pasos.at-plan-pasos > li::before { display: none; }
-.at-plan-columnas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: stretch; }
-.at-plan-cobros, .at-plan-resumen { display: flex; flex-direction: column; padding: 1.25rem 1.5rem; }
-.at-plan-cobros h2, .at-plan-resumen h2 { margin: 0 0 0.4rem; font-size: 1rem; }
-.at-plan-vacio { margin: 0; color: #64748b; font-size: 0.92rem; }
-.at-plan-cobros ul { margin: 0; padding: 0; list-style: none; }
-.at-plan-cobros li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr) 90px 90px minmax(0, 1.4fr); align-items: center; gap: 0.75rem; min-height: 48px; border-top: 1px solid #eef2f7; font-size: 0.92rem; }
-.at-plan-cobros li:first-child { border-top: 0; }
-.at-cobro-fecha, .at-cobro-documento { font-size: 0.85rem; color: #64748b; }
-.at-cobro-documento { text-align: right; }
-.at-cobro-documento .at-enlace { padding: 0; }
-.at-cobro-monto { text-align: right; font-variant-numeric: tabular-nums; }
-.at-plan-franja { display: grid; grid-template-columns: repeat(var(--datos, 3), minmax(0, 1fr)); margin: 0; padding: 0; }
-.at-plan-franja > div { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.1rem 1.5rem; }
-.at-plan-franja > div + div { border-left: 1px solid #dbe3ef; }
-.at-plan-franja dt { color: #475569; font-size: 0.85rem; }
-.at-plan-franja dd { margin: 0; color: #071b45; font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.at-plan-franja dd.at-franja-detalle { color: #475569; font-size: 0.85rem; font-weight: 400; }
-.at-franja-estado { display: inline-block; padding: 0.15rem 0.75rem; border-radius: 999px; font-size: 0.95rem; }
-.at-franja-estado.bien { background: #dcfce7; color: #166534; }
-.at-franja-estado.aviso { background: #fef3c7; color: #92400e; }
-.at-franja-estado.mal { background: #fee2e2; color: #991b1b; }
-.at-plan-franja dd.at-franja-detalle .at-plan-cambiar { align-self: flex-start; padding-left: 0; }
-.at-plan-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
-.at-plan-titulo .at-franja-estado { font-weight: 800; }
-.at-plan-cabecera p.at-plan-precio { margin: 0.25rem 0 0.5rem; font-size: 1.15rem; font-weight: 700; color: #fff; }
-.at-plan-boton { margin-top: 0.9rem; padding: 0.65rem 1.2rem; border: 0; border-radius: 10px; background: #0066ff; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-.at-plan-cabecera p.at-plan-descuento { margin: 0.6rem 0 0; color: #ffd558; }
-.at-plan-pendiente { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; margin-top: 0.9rem; padding: 0.7rem 0.9rem; border-radius: 12px; background: #fff3cd; color: #78350f; font-size: 0.95rem; }
-.at-plan-pendiente button { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.9rem; border: 1px solid #d97706; border-radius: 9px; background: #fff; color: #78350f; font: inherit; font-weight: 700; cursor: pointer; }
-.at-plan-incluye { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.45rem 1rem; margin: 1rem 0 0; padding: 0.9rem 0 0; border-top: 1px solid rgba(255, 255, 255, 0.18); list-style: none; color: #fff; font-size: 0.92rem; }
-.at-plan-incluye li { display: flex; align-items: center; gap: 0.45rem; }
-.at-plan-incluye li.pronto { color: #a8b6d3; }
-.at-plan-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
-.at-plan-historial-boton { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.65rem 1.1rem; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #0052cc; font: inherit; font-weight: 700; cursor: pointer; }
+.at-plan-vacio { margin: 0; color: #64748b; font-size: var(--l-apoyo); }
 .commission-modal-card.at-popup.at-popup-ancho { max-width: 560px; }
 .commission-modal-card.at-popup.at-popup-ancho:has(.at-planes) { max-width: 860px; }
-.at-plan-historial { margin: 0; padding: 0; list-style: none; }
-.at-plan-historial li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.2rem 1rem; padding: 0.75rem 0; border-top: 1px solid #eef2f7; font-size: 0.92rem; }
-.at-plan-historial li:first-child { border-top: 0; padding-top: 0; }
-.at-plan-historial .at-cobro-monto, .at-plan-historial .at-plan-estado { justify-self: end; }
-.at-plan-historial .at-cobro-documento { grid-column: 1 / -1; text-align: left; }
 .at-planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem; }
 .at-planes-tarjeta { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.1rem 1rem; border: 1px solid #dbe3ef; border-radius: 14px; }
 .at-planes-tarjeta.actual { border: 2px solid #0066ff; background: #f5f9ff; }
-.at-planes-tarjeta h3 { margin: 0; font-size: 1.1rem; color: #071b45; }
-.at-planes-precio { margin: 0; color: #475569; font-size: 0.9rem; }
-.at-planes-precio strong { font-size: 1.35rem; color: #071b45; }
-.at-planes-lanzamiento { align-self: flex-start; margin: 0; padding: 3px 10px; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: 0.82rem; font-weight: 700; }
-.at-popup .at-planes-tarjeta ul, .at-activar .at-planes-tarjeta ul { flex: 1; display: grid; align-content: start; gap: 0.45rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: #1e293b; }
+.at-planes-tarjeta h3 { margin: 0; font-size: var(--l-ficha); color: #071b45; }
+.at-planes-precio { margin: 0; color: #475569; font-size: var(--l-apoyo); }
+.at-planes-precio strong { font-size: var(--l-cifra); color: #071b45; }
+.at-planes-lanzamiento { align-self: flex-start; margin: 0; padding: 3px 10px; border-radius: 999px; background: #ecfdf5; color: #047857; font-size: var(--l-mini); font-weight: 700; }
+.at-popup .at-planes-tarjeta ul, .at-activar .at-planes-tarjeta ul { flex: 1; display: grid; align-content: start; gap: 0.45rem; margin: 0; padding: 0; list-style: none; font-size: var(--l-mini); color: #1e293b; }
 .at-planes-tarjeta li { display: flex; gap: 0.4rem; align-items: flex-start; }
 .at-planes-tarjeta li svg { flex: 0 0 auto; margin-top: 2px; color: #0066ff; }
 .at-planes-tarjeta li.pronto, .at-planes-tarjeta li.pronto svg { color: #94a3b8; }
-.at-planes-marca, .at-popup button.at-planes-elegir, .at-activar button.at-planes-elegir { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; margin: 0; border-radius: 10px; font: inherit; font-weight: 700; }
-.at-planes-marca { gap: 0.4rem; background: #e0ecff; color: #0052cc; }
-.at-planes-marca.apagada { background: #f1f5f9; color: #64748b; }
+.at-popup button.at-planes-elegir, .at-activar button.at-planes-elegir { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; margin: 0; border-radius: 10px; font: inherit; font-weight: 700; }
 .at-popup button.at-planes-elegir, .at-activar button.at-planes-elegir { gap: 0.4rem; border: 0; background: #0066ff; color: #fff; cursor: pointer; }
-.at-plan-explica { margin: 0; line-height: 1.5; }
-.commission-modal-card.at-popup.at-popup-ancho:has(.at-plan-cambia) { max-width: 720px; }
-.at-plan-cambia { font-size: 1rem; line-height: 1.55; }
-.at-plan-cambia p { margin: 0; }
-.at-plan-cambia h4 { margin: 18px 0 8px; font-size: 1rem; }
-.at-popup .at-plan-cambia ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 20px; margin: 0 0 8px; padding: 0; list-style: none; }
-.at-plan-cambia li { display: flex; align-items: flex-start; gap: 8px; }
-.at-plan-cambia li svg { flex: none; margin-top: 4px; }
-.at-plan-cambia ul.gana svg { color: #15803d; }
-.at-plan-cambia ul.pierde svg { color: #dc2626; }
-.at-planes-descuento { margin: 6px 0 0; color: #15803d; font-size: 0.85rem; font-weight: 700; }
-@media (max-width: 860px) {
-  .at-plan-franja { grid-template-columns: minmax(0, 1fr); padding: 0 1.1rem; }
-  .at-plan-franja > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; align-items: center; padding: 0.8rem 0; }
-  .at-plan-franja > div + div { border-left: 0; border-top: 1px solid #dbe3ef; }
-  .at-plan-franja dd { font-size: 1.05rem; text-align: right; }
-  .at-plan-franja dd.at-franja-detalle { grid-column: 1 / -1; text-align: left; }
-}
-.at-plan-estado { justify-self: start; padding: 0.1rem 0.55rem; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
-.at-plan-estado.pagado { background: #dcfce7; color: #166534; }
-.at-plan-estado.impago { background: #fee2e2; color: #991b1b; }
-.at-plan-paginas { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; padding-top: 0.5rem; font-size: 0.85rem; color: #475569; }
-.at-plan-paginas button { display: inline-flex; padding: 0.3rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a; cursor: pointer; }
-.at-plan-paginas button:disabled { opacity: 0.4; cursor: default; }
-.at-plan-pagar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 1rem 1.5rem; }
-.at-plan-pagar p { display: grid; margin: 0; font-size: 0.9rem; color: #475569; }
-.at-plan-pagar strong { font-size: 1.4rem; color: #071b45; font-variant-numeric: tabular-nums; }
-.at-plan-pagar small { font-size: 0.8rem; }
-.at-plan-pagar .at-boton { min-width: 220px; }
-.at-rev-cabecera p.at-gracias { display: flex; align-items: flex-start; gap: 0.5rem; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: 0.92rem; color: #ffd558; }
-.at-gracias svg { flex: 0 0 auto; margin-top: 2px; }
-.at-plan-contrato { display: grid; gap: 0.75rem; justify-items: start; }
-.at-plan-contrato p { margin: 0; font-size: 0.88rem; line-height: 1.55; color: #475569; }
-.at-plan-contrato .at-enlace { justify-self: start; padding-left: 0; }
-.at-plan-caja.at-plan-contrato { padding: 1.25rem 1.4rem; }
-.at-plan-pie > .at-plan-perfil:only-child { margin: 0 auto; }
-.at-plan-tarjeta { margin: 0.6rem 0 0; color: #475569; font-size: 0.85rem; }
-.at-plan-datos { margin: 0; }
-.at-plan-datos > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid #eef2f7; font-size: 0.95rem; }
-.at-plan-datos > div:first-child { border-top: 0; }
-.at-plan-datos dt { color: #475569; }
-.at-plan-datos dd { margin: 0; font-weight: 700; text-align: right; }
-.at-plan-cambiar { display: flex; align-items: center; gap: 0.4rem; align-self: flex-end; padding-right: 0; font-weight: 700; color: #0052cc; text-decoration: none; }
-.at-plan-acciones { display: grid; gap: 0.75rem; margin-top: auto; padding-top: 1rem; border-top: 1px solid #eef2f7; }
-.at-plan-acciones .at-aviso { margin: 0; }
-.at-plan-perfil { justify-self: start; font-weight: 700; font-size: 0.92rem; color: #0052cc; text-decoration: none; }
 /* La baja queda a la vista pero sin competir con el pago: enlace gris; el rojo aparece al confirmar. */
-.at-plan-acciones .at-boton-baja { justify-self: start; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: #64748b; font-size: 0.85rem; font-weight: 400; text-decoration: underline; }
-.at-plan-acciones .at-boton-baja:hover:not(:disabled) { background: none; color: #b91c1c; }
 /* Baja en curso: que pasa a la izquierda, lo pendiente al centro y como cancelarla a la derecha. */
-.at-baja { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; padding: 1.1rem 1.5rem; }
-.at-baja > div { flex: 1 1 320px; }
-.at-baja h2 { margin: 0 0 0.25rem; font-size: 1rem; color: #071b45; }
-.at-baja p { margin: 0; font-size: 0.9rem; line-height: 1.5; color: #475569; }
-.at-baja .at-pendientes { margin: 0; padding: 0.7rem 1rem 0.7rem 2rem; border-radius: 12px; background: #fff8e1; font-size: 0.9rem; }
-.at-baja .at-aviso { flex-basis: 100%; }
-@media (max-width: 860px) {
-  .at-baja { padding: 1.1rem 1.15rem; }
-  .at-baja .at-boton { width: 100%; }
-}
-@media (max-width: 860px) {
-  .at-plan-columnas, .at-rev-pasos.at-plan-pasos { grid-template-columns: minmax(0, 1fr); }
-  .at-plan-cobros, .at-plan-resumen, .at-plan-pagar { padding: 1.1rem 1.15rem; }
-  .at-plan-cobros li { grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 0.75rem; padding: 0.7rem 0; }
-  .at-cobro-fecha { grid-column: 1; grid-row: 2; }
-  .at-cobro-monto { grid-column: 2; grid-row: 1; }
-  .at-plan-cobros li .at-plan-estado { grid-column: 2; grid-row: 2; justify-self: end; }
-  .at-cobro-documento { grid-column: 1 / -1; text-align: left; }
-  .at-cobro-documento:empty { display: none; }
-  .at-plan-pagar .at-boton { width: 100%; }
-  /* En celular el pago queda fijo al pie mientras se recorre la pagina. */
-  .at-plan-pagar { position: sticky; bottom: 0; box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08); }
-}
 /* Plan del taller: premios que corren el primer cobro. */
-.at-premios { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.9rem 1.5rem; padding: 1.1rem 1.5rem; }
-.at-premios h2 { margin: 0 0 0.25rem; font-size: 1rem; }
-.at-premios p { margin: 0.35rem 0 0; font-size: 0.88rem; line-height: 1.5; color: #475569; }
-.at-premios a { color: #0052cc; font-weight: 700; }
-.at-barra { height: 8px; overflow: hidden; border-radius: 999px; background: #eef2f7; }
-.at-barra > div { height: 100%; background: #0066ff; }
 a.at-enlace { text-decoration: underline; }
 
 /* Cambio de plan en «Mi plan» */
-.at-plan-cambio { display: flex; flex-direction: column; align-items: flex-start; }
-.at-plan-cambio .at-plan-pendiente { align-self: stretch; }
-.at-plan-botones { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-top: 0.9rem; }
-.at-plan-botones > .at-boton, .at-plan-botones .at-plan-boton { margin: 0; min-height: 44px; }
-.at-plan-botones > a + .at-plan-cambio .at-plan-boton { background: transparent; border: 1px solid rgba(255, 255, 255, 0.45); }
-.at-plan-botones .at-plan-cambio:has(.at-plan-pendiente) { flex-basis: 100%; }
 .at-popup ul.at-plan-opciones button.at-plan-elegir { width: auto; height: auto; min-width: 96px; min-height: 40px; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; border: 0; margin: 0 0 1rem; padding: 0; }
 .at-plan-elegir legend { font-weight: 700; padding: 0; margin-bottom: 0.4rem; }
 .at-plan-elegir label { display: flex; align-items: center; gap: 0.4rem; }
 
-.at-visitas { margin: 1rem 0 0; padding: 1rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; color: #0f172a; }
-.at-visitas p { margin: 0; }
-.at-visitas p b { color: #0F4EC2; font-size: 1.25rem; }
-.at-visitas-lista h3 { margin: 0.8rem 0 0.3rem; font-size: 0.92rem; }
-.at-visitas-lista ul { margin: 0; padding: 0; list-style: none; }
-.at-visitas-lista li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; font-size: 0.9rem; }
-
 /* Registro de tienda, fase 1: lo incluido en todos los planes y los costos fijos. */
 .at-paso-plan .at-incluido { margin: 0 0 1rem; padding: 0.8rem 1rem; border-radius: 12px; background: #f1f5f9; }
-.at-paso-plan .at-incluido h3, .at-paso-plan .at-cambia { margin: 0 0 0.5rem; font-size: 0.92rem; color: #071b45; }
-.at-paso-plan .at-incluido ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.3rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: #334155; }
+.at-paso-plan .at-incluido h3, .at-paso-plan .at-cambia { margin: 0 0 0.5rem; font-size: var(--l-apoyo); color: #071b45; }
+.at-paso-plan .at-incluido ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.3rem 1rem; margin: 0; padding: 0; list-style: none; font-size: var(--l-mini); color: #334155; }
 .at-paso-plan .at-incluido li { display: flex; gap: 0.4rem; align-items: flex-start; }
 .at-paso-plan .at-incluido li svg { flex: 0 0 auto; margin-top: 2px; color: #15803d; }
-.at-paso-plan .at-costos { margin: 1rem 0 0; padding-top: 0.8rem; border-top: 1px solid #e2e8f0; color: #475569; font-size: 0.85rem; }
+.at-paso-plan .at-costos { margin: 1rem 0 0; padding-top: 0.8rem; border-top: 1px solid #e2e8f0; color: #475569; font-size: var(--l-mini); }
 .at-paso-plan .at-costos strong { color: #071b45; }
 @media (max-width: 640px) { .at-paso-plan .at-incluido ul { grid-template-columns: minmax(0, 1fr); } }
 
 /* Registro, fase 1 (9-dic): franja de fundadora, sello del plan recomendado y «Todo lo de…, más». */
-.at-paso-plan .at-fundadora { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-radius: 10px; background: #fff7e0; color: #7a4f00; font-size: 0.85rem; }
+.at-paso-plan .at-fundadora { display: flex; gap: 0.5rem; align-items: flex-start; margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-radius: 10px; background: #fff7e0; color: #7a4f00; font-size: var(--l-mini); }
 .at-paso-plan .at-fundadora svg { flex: 0 0 auto; margin-top: 2px; }
 .at-paso-plan .at-fundadora strong { color: #5c3b00; }
 .at-paso-plan .at-planes-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.at-paso-plan .at-planes-sello { padding: 2px 8px; border-radius: 6px; background: #e0ecff; color: #0052cc; font-size: 0.75rem; font-weight: 700; }
+.at-paso-plan .at-planes-sello { padding: 2px 8px; border-radius: 6px; background: #e0ecff; color: #0052cc; font-size: var(--l-mini); font-weight: 700; }
 .at-paso-plan .at-planes-tarjeta.recomendado:not(.actual) { border: 2px solid #0066ff; }
-.at-paso-plan .at-planes-incluye { margin: 0.2rem 0 0; color: #071b45; font-size: 0.82rem; font-weight: 700; }
+.at-paso-plan .at-planes-incluye { margin: 0.2rem 0 0; color: #071b45; font-size: var(--l-mini); font-weight: 700; }

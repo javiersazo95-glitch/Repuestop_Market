@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { AlertTriangle, ShoppingCart } from 'lucide-react';
+import { AlertTriangle, CalendarClock } from 'lucide-react';
 import {
   getBuyerOrderByRefApi, getSellerOrderByNumberApi, retryOrderPaymentApi, confirmOrderPaymentApi, updateOrderStatusApi,
   cancelSellerOrderApi, cancelBuyerSubOrderApi, registerOrderDispatchApi, registerSaleReceiptApi,
@@ -10,7 +10,7 @@ import {
 import { qk } from '../services/queryKeys';
 import OrderDetailView from './OrderDetailView';
 import SellerOrdersPanel from './SellerOrdersPanel';
-import { EmptyState } from './ProfileDashboard';
+import { Aviso, Cargando, Vacio } from './vista';
 import BuyerOrdersBrowser from './BuyerOrdersBrowser';
 import { currentPathForBack, profileOrderPath, profilePurchasePath, ROUTES } from '../routes/paths';
 import { normalizeOrderNumber, orderMatchesRef, orderNumberRef } from '../data/orderIdentity';
@@ -40,6 +40,9 @@ export default function ProfileOrdersPanel({
   orders,
   purchases,
   ordersLoading,
+  ordersError,
+  onReintentar,
+  onIr,
   purchasesLoading,
   detailOrderId,
   detailPurchaseId,
@@ -202,6 +205,12 @@ export default function ProfileOrdersPanel({
   const handleCancelOrder = async (order) => {
     if (!order?.id) return;
     await handleUpdateOrderStatus(order.id, 'CANCELADO');
+  };
+
+  // Una compra de la tienda: refresca las compras, no las ventas.
+  const handleCancelPurchase = async (order) => {
+    if (!order?.id) return;
+    await handlePurchaseUpdateStatus(order.id, 'CANCELADO');
   };
 
   // Abrir un pedido es NAVEGAR, no levantar un popup: asi el "atras" del navegador vuelve al
@@ -495,7 +504,6 @@ export default function ProfileOrdersPanel({
             const asBuyerView = detailIsPurchase || !isSeller;
             return (
               <OrderDetailView
-                layout="page"
                 order={detailOrder}
                 mode={asBuyerView ? 'buyer' : 'seller'}
                 sellerId={effectiveSellerId}
@@ -507,7 +515,7 @@ export default function ProfileOrdersPanel({
                 }}
                 onUpdateStatus={detailIsPurchase ? handlePurchaseUpdateStatus : handleUpdateOrderStatus}
                 onRetryPayment={asBuyerView && !isBuyerBlocked ? handleRetryPayment : undefined}
-                onCancelOrder={asBuyerView ? handleCancelOrder : undefined}
+                onCancelOrder={asBuyerView ? (detailIsPurchase ? handleCancelPurchase : handleCancelOrder) : undefined}
                 // Comprador suspendido: sigue su pedido y conversa con la tienda, pero no cancela su
                 // compra a la tienda, no reclama ni vetea la entrega (pruebas en dev, 2026-10-09).
                 onCancelBuyerSubOrder={asBuyerView && !isBuyerBlocked ? handleCancelBuyerSubOrder : undefined}
@@ -537,10 +545,12 @@ export default function ProfileOrdersPanel({
             );
           })()
         ) : (
-          <div className="profile-panel">
-            {(detailListLoading || detailFetching)
-              ? <EmptyState label={detailIsPurchase ? 'Cargando la compra…' : 'Cargando el pedido…'} />
-              : <EmptyState label="No encontramos ese pedido en tu cuenta." />}
+          <div className="vp">
+            {(detailListLoading || detailFetching) ? <Cargando texto="Cargando el pedido…" /> : (
+              <Vacio titulo="No encontramos ese pedido en tu cuenta" accion={<button type="button" className="vp-boton" onClick={() => navigate(detailIsPurchase ? `${ROUTES.profile}/compras` : `${ROUTES.profile}/pedidos`)}>Volver a la lista</button>}>
+                Puede ser de otra cuenta tuya o el enlace puede estar incompleto.
+              </Vacio>
+            )}
           </div>
         )
       ) : activeTab === 'pedidos' && (
@@ -549,6 +559,10 @@ export default function ProfileOrdersPanel({
             key={sellerOrdersPreset?.nonce ?? 'seller-orders'}
             initialStatuses={sellerOrdersPreset?.filter}
             orders={orders || []}
+            loading={ordersLoading}
+            error={ordersError}
+            onReintentar={onReintentar}
+            onIr={onIr}
             sellerId={user?.sellerId}
             onSelectOrder={openOrderDetail}
             onUpdateStatus={handleUpdateOrderStatus}
@@ -556,68 +570,40 @@ export default function ProfileOrdersPanel({
             readOnly={sellerActionsLocked}
           />
         ) : (
-          <div className="profile-panel">
-            {paymentStatus && paymentStatus !== 'success' && (
-              <div
-                style={{
-                  display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 20,
-                  padding: '14px 16px', borderRadius: 12,
-                  background: paymentStatus === 'pending' ? '#fffbeb' : '#fef2f2',
-                  border: `1px solid ${paymentStatus === 'pending' ? '#fcd34d' : '#fca5a5'}`,
-                }}
-              >
-                <AlertTriangle size={18} color={paymentStatus === 'pending' ? '#b45309' : '#b91c1c'} style={{ flexShrink: 0, marginTop: 2 }} />
-                <div style={{ flex: 1 }}>
-                  <strong>{paymentStatus === 'pending' ? 'Estamos confirmando tu pago' : 'Tu pago no pudo procesarse'}</strong>
-                  <p style={{ margin: '4px 0 0', fontSize: '0.9rem', color: '#4b5563' }}>
-                    {paymentStatus === 'pending'
-                      ? 'En unos minutos verás el estado actualizado en este pedido.'
-                      : 'Revisa el detalle del pedido para reintentar el pago.'}
-                  </p>
-                </div>
-                {paymentBannerOrder && (
-                  <button
-                    type="button"
-                    className="btn-view-details"
-                    onClick={() => setSelectedOrder(paymentBannerOrder)}
-                  >
-                    Ver pedido
-                  </button>
-                )}
-              </div>
+          <BuyerOrdersBrowser
+            orders={orders || []}
+            loading={ordersLoading}
+            error={ordersError}
+            onReintentar={onReintentar}
+            emptyLabel="Aún no has comprado nada"
+            onSelectOrder={openOrderDetail}
+            onUpdateStatus={handleUpdateOrderStatus}
+            onRetryPayment={isBuyerBlocked ? undefined : handleRetryPayment}
+            onCancelOrder={handleCancelOrder}
+            antes={paymentStatus && paymentStatus !== 'success' && (
+              <Aviso tono={paymentStatus === 'pending' ? 'ambar' : 'rojo'} icono={AlertTriangle} titulo={paymentStatus === 'pending' ? 'Estamos confirmando tu pago' : 'Tu pago no pudo procesarse'}
+                accion={paymentBannerOrder && <button type="button" className="vp-boton is-suave" onClick={() => openOrderDetail(paymentBannerOrder)}>Ver compra</button>}>
+                {paymentStatus === 'pending' ? 'En unos minutos verás el estado actualizado en esta compra.' : 'Abre la compra para intentar el pago otra vez.'}
+              </Aviso>
             )}
-            <h2 className="profile-panel-title">Mis Pedidos</h2>
-            <BuyerOrdersBrowser
-              orders={orders || []}
-              loading={ordersLoading}
-              emptyLabel="Aún no has realizado pedidos."
-              onSelectOrder={openOrderDetail}
-              onUpdateStatus={handleUpdateOrderStatus}
-              onRetryPayment={isBuyerBlocked ? undefined : handleRetryPayment}
-              onCancelOrder={handleCancelOrder}
-            />
-          </div>
+          />
         )
       )}
 
       {/* "Mis compras" del vendedor: los pedidos donde ES el comprador, con la MISMA
           vista que un comprador (tarjetas + detalle en modo buyer). */}
       {activeTab === 'compras' && isSeller && !activeDetailId && (
-        <div className="profile-panel">
-          <h2 className="profile-panel-title"><ShoppingCart size={20} /> Mis compras</h2>
-          <p style={{ margin: '4px 0 16px', color: '#64748b', fontSize: '13.5px' }}>
-            Los repuestos que has comprado a otras tiendas. Se gestionan igual que cualquier compra.
-          </p>
-          <BuyerOrdersBrowser
-            orders={purchases || []}
-            loading={purchasesLoading}
-            emptyLabel="Aún no has comprado repuestos a otras tiendas."
-            onSelectOrder={openPurchaseDetail}
-            onUpdateStatus={handlePurchaseUpdateStatus}
-            onRetryPayment={handleRetryPayment}
-            onCancelOrder={handleCancelOrder}
-          />
-        </div>
+        <BuyerOrdersBrowser
+          titulo="Mis compras"
+          bajada="Los repuestos que compraste a otras tiendas."
+          orders={purchases || []}
+          loading={purchasesLoading}
+          emptyLabel="Aún no has comprado a otras tiendas"
+          onSelectOrder={openPurchaseDetail}
+          onUpdateStatus={handlePurchaseUpdateStatus}
+          onRetryPayment={handleRetryPayment}
+          onCancelOrder={handleCancelPurchase}
+        />
       )}
     </>
   );
@@ -648,29 +634,20 @@ function ComplianceDeadlinesNotice({ deadlines, orderId }) {
     : deadlines;
   if (orderId != null && visible.length === 0) return null;
   return (
-    <div
-      role="status"
-      style={{
-        marginBottom: 16, padding: '14px 16px', borderRadius: 12,
-        background: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', fontSize: 13.5, lineHeight: 1.45,
-      }}
-    >
-      <strong style={{ display: 'block', marginBottom: 4 }}>Completa tus ventas ya pagadas</strong>
-      {visible.length === 0 ? (
-        <span>No tienes ventas pendientes de despacho o retiro.</span>
-      ) : (
-        <>
-          <span>Si no se cumple el plazo, la venta se cancela y se le devuelve el pago al comprador.</span>
-          <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+    <div className="vp">
+      <Aviso tono="ambar" icono={CalendarClock} titulo="Completa tus ventas ya pagadas">
+        {visible.length === 0 ? 'No tienes ventas pendientes de despacho o retiro.' : (
+          <>
+            Si no se cumple el plazo, la venta se cancela y se le devuelve el pago al comprador.
             {visible.map((d) => (
-              <li key={`${d.orderId}-${d.type}`}>
-                {orderId == null && <strong>{d.orderNumber}: </strong>}
+              <span key={`${d.orderId}-${d.type}`} className="vped-plazo">
+                {orderId == null && <b>{d.orderNumber}: </b>}
                 {DEADLINE_LABELS[d.type] || 'Plazo:'} {formatDeadline(d.deadline)}
-              </li>
+              </span>
             ))}
-          </ul>
-        </>
-      )}
+          </>
+        )}
+      </Aviso>
     </div>
   );
 }

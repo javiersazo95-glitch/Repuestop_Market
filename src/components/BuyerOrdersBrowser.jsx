@@ -1,7 +1,10 @@
-import React, { useMemo, useState } from 'react';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { CheckCircle2, CreditCard, PackageCheck, ShieldAlert, ShoppingBag, Truck, XCircle } from 'lucide-react';
 import OrderCard from './OrderCard';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { ROUTES } from '../routes/paths';
+import { consejoCompras } from '../utils/consejosPerfil';
+import { BarraBuscar, Cargando, Contadores, Elegir, ErrorVista, FiltroOpciones, SinResultados, Vacio, VistaPerfil } from './vista';
 import usePagedList, { recentOrdersNote } from '../hooks/usePagedList';
 import { useRestoredState } from '../routes/useRestoredState';
 import { useScrollMemory } from '../routes/useScrollMemory';
@@ -15,26 +18,26 @@ import { buyerClaimState, normalizeOrderStatus } from '../data/orderStatusFlow';
  * obligaba a recorrerlos todos.
  */
 const STATUS_FILTERS = [
-  { key: 'all', label: 'Todos' },
-  { key: 'pending', label: 'Pendientes de pago' },
-  { key: 'active', label: 'En curso' },
-  { key: 'delivered', label: 'Entregados' },
-  { key: 'finished', label: 'Finalizados' },
-  { key: 'claim', label: 'Con reclamo' },
-  { key: 'cancelled', label: 'Cancelados' },
+  { key: 'all', label: 'Todas', icono: ShoppingBag, tono: 'azul' },
+  { key: 'pending', label: 'Por pagar', icono: CreditCard, tono: 'ambar' },
+  { key: 'active', label: 'En curso', icono: Truck, tono: 'azul' },
+  { key: 'delivered', label: 'Recibidas', icono: PackageCheck, tono: 'verde' },
+  { key: 'finished', label: 'Terminadas', icono: CheckCircle2, tono: 'verde' },
+  { key: 'claim', label: 'Con reclamo', icono: ShieldAlert, tono: 'rojo' },
+  { key: 'cancelled', label: 'Canceladas', icono: XCircle, tono: 'gris' },
 ];
 
 const DATE_FILTERS = [
-  { key: 'all', label: 'Cualquier fecha' },
-  { key: '7', label: 'Últimos 7 días' },
-  { key: '30', label: 'Últimos 30 días' },
-  { key: '90', label: 'Últimos 3 meses' },
+  { id: 'all', texto: 'Cualquier fecha' },
+  { id: '7', texto: 'Últimos 7 días' },
+  { id: '30', texto: 'Últimos 30 días' },
+  { id: '90', texto: 'Últimos 3 meses' },
 ];
 
 const SORTS = [
-  { key: 'recent', label: 'Más recientes' },
-  { key: 'oldest', label: 'Más antiguos' },
-  { key: 'amount', label: 'Mayor monto' },
+  { id: 'recent', texto: 'Más nuevas' },
+  { id: 'oldest', texto: 'Más antiguas' },
+  { id: 'amount', texto: 'Mayor monto' },
 ];
 
 // Sin tildes ni mayusculas: "preparacion" encuentra "preparación".
@@ -76,9 +79,10 @@ function orderTime(order) {
   return Number.isFinite(time) ? time : 0;
 }
 
-export default function BuyerOrdersBrowser({ orders, loading = false, emptyLabel, onSelectOrder, onUpdateStatus, onRetryPayment, onCancelOrder }) {
+export default function BuyerOrdersBrowser({ orders, loading = false, error, onReintentar, emptyLabel, titulo, bajada, antes, onSelectOrder, onUpdateStatus, onRetryPayment, onCancelOrder }) {
   // Filtros y pagina se recuperan al volver del detalle de un pedido (la lista se desmonta al abrirlo).
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const viewId = `pedidos-comprador:${pathname}`;
   const [query, setQuery] = useRestoredState(viewId, 'query', '');
   const [status, setStatus] = useRestoredState(viewId, 'status', 'all');
@@ -87,7 +91,6 @@ export default function BuyerOrdersBrowser({ orders, loading = false, emptyLabel
   // Categoría y vendedor (selección múltiple), igual que el filtro de la app.
   const [categories, setCategories] = useRestoredState(viewId, 'categories', []);
   const [sellers, setSellers] = useRestoredState(viewId, 'sellers', []);
-  const [moreFilters, setMoreFilters] = useState(false);
 
   const list = useMemo(() => (Array.isArray(orders) ? orders : []), [orders]);
   const counts = useMemo(() => Object.fromEntries(
@@ -118,108 +121,43 @@ export default function BuyerOrdersBrowser({ orders, loading = false, emptyLabel
   const { pageItems, pagerProps } = usePagedList(visible, JSON.stringify([query, status, date, sort, categories, sellers]), undefined, viewId);
   useScrollMemory(list.length > 0);
 
-  // Mientras carga no se dice "Aún no has realizado pedidos": eso confundia a quien si tenia.
-  if (loading && list.length === 0) {
-    return <div className="profile-empty-state"><p>Cargando tus pedidos…</p></div>;
-  }
-  if (list.length === 0) {
-    return <div className="profile-empty-state"><p>{emptyLabel}</p></div>;
-  }
-
-  const hasFilters = Boolean(query) || status !== 'all' || date !== 'all' || categories.length > 0 || sellers.length > 0;
+  const limpiar = () => { setQuery(''); setStatus('all'); setDate('all'); setCategories([]); setSellers([]); };
+  const consejo = loading && !list.length ? null : consejoCompras(list);
+  const tocarConsejo = () => {
+    if (consejo.destino) navigate(ROUTES.catalog);
+    else { limpiar(); setStatus(consejo.filtro); }
+  };
 
   return (
-    <div className="buyer-orders-browser">
-      <div className="buyer-orders-toolbar">
-        <label className="buyer-orders-search">
-          <Search size={15} />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar pedido, repuesto o vendedor"
-            aria-label="Buscar pedidos"
-          />
-          {query && (
-            <button type="button" aria-label="Limpiar búsqueda" onClick={() => setQuery('')}><X size={14} /></button>
-          )}
-        </label>
-        <select value={date} onChange={(event) => setDate(event.target.value)} aria-label="Filtrar por fecha">
-          {DATE_FILTERS.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
-        </select>
-        <select value={sort} onChange={(event) => setSort(event.target.value)} aria-label="Ordenar pedidos">
-          {SORTS.map((option) => <option key={option.key} value={option.key}>{option.label}</option>)}
-        </select>
-        {(categoryOptions.length > 0 || sellerOptions.length > 0) && (
-          <button type="button" className="buyer-orders-more" aria-expanded={moreFilters} onClick={() => setMoreFilters((value) => !value)}>
-            <SlidersHorizontal size={14} /> Filtros{categories.length + sellers.length > 0 ? ` (${categories.length + sellers.length})` : ''}
-          </button>
-        )}
-      </div>
-
-      {moreFilters && (
-        <div className="buyer-orders-extra">
-          <div>
-            <strong>Categoría</strong>
-            <div className="buyer-orders-extra-chips">
-              {categoryOptions.length === 0 ? <small>Sin categorías registradas</small> : categoryOptions.map((category) => (
-                <button key={category} type="button" className={`buyer-orders-chip ${categories.includes(category) ? 'is-active' : ''}`} aria-pressed={categories.includes(category)} onClick={() => toggleIn(setCategories)(category)}>{category}</button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <strong>Vendedor</strong>
-            <div className="buyer-orders-extra-chips">
-              {sellerOptions.length === 0 ? <small>Sin vendedores registrados</small> : sellerOptions.map((seller) => (
-                <button key={seller} type="button" className={`buyer-orders-chip ${sellers.includes(seller) ? 'is-active' : ''}`} aria-pressed={sellers.includes(seller)} onClick={() => toggleIn(setSellers)(seller)}>{seller}</button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="buyer-orders-chips" role="tablist" aria-label="Filtrar por estado">
-        {STATUS_FILTERS.filter((filter) => filter.key === 'all' || counts[filter.key] > 0).map((filter) => (
-          <button
-            key={filter.key}
-            type="button"
-            role="tab"
-            aria-selected={status === filter.key}
-            className={`buyer-orders-chip ${status === filter.key ? 'is-active' : ''}`}
-            onClick={() => setStatus(filter.key)}
-          >
-            {filter.label} <span>{counts[filter.key]}</span>
-          </button>
-        ))}
-      </div>
-
-      {visible.length === 0 ? (
-        <div className="profile-empty-state">
-          <p>Ningún pedido coincide con la búsqueda.</p>
-          {hasFilters && (
-            <button type="button" className="btn-view-details" onClick={() => { setQuery(''); setStatus('all'); setDate('all'); setCategories([]); setSellers([]); }}>
-              Limpiar filtros
-            </button>
-          )}
-        </div>
+    <VistaPerfil vista="pedidos" icono={ShoppingBag} titulo={titulo} bajada={bajada} consejo={consejo && { ...consejo, alTocar: tocarConsejo }}>
+      {antes}
+      {loading && !list.length ? <Cargando texto="Cargando tus compras…" /> : error && !list.length ? <ErrorVista onReintentar={onReintentar} /> : !list.length ? (
+        <Vacio icono={ShoppingBag} titulo={emptyLabel} accion={<button type="button" className="vp-boton" onClick={() => navigate(ROUTES.catalog)}>Buscar repuestos</button>}>
+          Cuando compres un repuesto, aquí verás por dónde va.
+        </Vacio>
       ) : (
         <>
-        <div className="profile-orders-cards-grid">
-          {pageItems.map((order) => (
-            <OrderCard
-              key={order.id}
-              order={order}
-              mode="buyer"
-              onSelectOrder={onSelectOrder}
-              onUpdateStatus={onUpdateStatus}
-              onRetryPayment={onRetryPayment}
-              onCancelOrder={onCancelOrder}
-            />
-          ))}
-        </div>
-        <ListPager pagerProps={pagerProps} itemLabel="pedidos" note={recentOrdersNote(list.length)} />
+          <Contadores activo={status} onElegir={setStatus} items={STATUS_FILTERS.filter((filter) => filter.key === 'all' || filter.key === status || counts[filter.key] > 0).map((filter) => ({ id: filter.key, valor: counts[filter.key], texto: filter.label, icono: filter.icono, tono: filter.tono }))} />
+          <BarraBuscar valor={query} onCambio={setQuery} placeholder="Busca por repuesto, tienda o número" activos={categories.length + sellers.length + (date === 'all' ? 0 : 1)} onLimpiar={() => { setDate('all'); setCategories([]); setSellers([]); }}
+            filtros={(
+              <>
+                <FiltroOpciones titulo="Cuándo compraste" opciones={DATE_FILTERS} elegidas={date} onElegir={setDate} />
+                <FiltroOpciones titulo="Tienda" opciones={sellerOptions.map((x) => ({ id: x, texto: x }))} elegidas={sellers} onElegir={toggleIn(setSellers)} />
+                <FiltroOpciones titulo="Tipo de repuesto" opciones={categoryOptions.map((x) => ({ id: x, texto: x }))} elegidas={categories} onElegir={toggleIn(setCategories)} />
+              </>
+            )}>
+            <Elegir etiqueta="Orden" valor={sort} opciones={SORTS} onCambio={setSort} />
+          </BarraBuscar>
+          {visible.length === 0 ? <SinResultados que="compras" onLimpiar={limpiar} /> : (
+            <>
+              <div className="vp-lista is-doble">
+                {pageItems.map((order) => <OrderCard key={order.id} order={order} mode="buyer" onSelectOrder={onSelectOrder} onUpdateStatus={onUpdateStatus} onRetryPayment={onRetryPayment} onCancelOrder={onCancelOrder} />)}
+              </div>
+              <ListPager pagerProps={pagerProps} itemLabel="compras" note={recentOrdersNote(list.length)} />
+            </>
+          )}
         </>
       )}
-    </div>
+    </VistaPerfil>
   );
 }

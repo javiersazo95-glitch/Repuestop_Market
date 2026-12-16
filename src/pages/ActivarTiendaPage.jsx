@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { BadgeCheck, Store } from 'lucide-react';
 import { acceptSellerAdhesionApi, activarTiendaApi, cambiarTarjetaTiendaApi, getActivacionTiendaApi, getDocumentoCobroTiendaApi, getSellerAdhesionPreviewApi, getStoreDocumentUrlApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../routes/paths';
@@ -9,10 +9,10 @@ import { useAlVolver } from '../hooks/useAlVolver';
 import MiPlanActivo from '../components/MiPlanActivo';
 import RevisionTienda from '../components/RevisionTienda';
 import ActivacionNueva from '../components/ActivacionNueva';
-import PlanVista from '../components/PlanVista';
+import { PlanMarco } from '../components/MiPlanPartes';
+import { Cargando, ErrorVista, Vacio } from '../components/vista';
 import MiPlanSinMensualidad from '../components/MiPlanSinMensualidad';
 import { useParametro } from '../remoteConfig/hooks';
-import '../styles/activar-tienda.css';
 
 /** Lo que Flow o el backend informan al volver (`?resultado=`). */
 const AVISOS = {
@@ -174,35 +174,24 @@ export default function ActivarTiendaPage() {
 
   if (!sellerId) {
     return (
-      <PlanVista
-        titulo="Esta página es para tiendas"
-        estado="Ingresa con la cuenta de tu casa de repuestos para activarla."
-        pie={<Link className="at-boton at-boton-principal" to={ROUTES.home}>Ir al inicio</Link>}
-      />
+      <PlanMarco sinPerfil consejo={{ texto: 'Esta página es para tiendas.' }}>
+        <Vacio icono={Store} titulo="Esta página es para tiendas" accion={<Link className="vp-boton" to={ROUTES.home}>Ir al inicio</Link>}>Ingresa con la cuenta de tu casa de repuestos para activarla.</Vacio>
+      </PlanMarco>
     );
   }
   if (!datos) {
-    return error ? (
-      <PlanVista
-        titulo="No pudimos cargar tu activación"
-        pie={<button type="button" className="at-boton at-boton-principal" onClick={() => { setError(''); cargar(); }}>Reintentar</button>}
-      >
-        <p className="at-aviso at-aviso-error" role="alert">{error}</p>
-      </PlanVista>
-    ) : (
-      <PlanVista titulo="Cargando…">
-        <Loader2 size={28} className="spin at-vista-girando" aria-hidden="true" />
-      </PlanVista>
+    return (
+      <PlanMarco>
+        {error ? <ErrorVista titulo="No pudimos cargar tu activación" onReintentar={() => { setError(''); cargar(); }}>{error}</ErrorVista> : <Cargando filas={2} />}
+      </PlanMarco>
     );
   }
   if (!datos.plan) {
     return (
-      <PlanVista
-        tienda={user?.storeName}
-        titulo="Tu tienda no necesita activación"
-        estado="Mantienes las condiciones con las que te incorporaste."
-        pie={<Link className="at-boton at-boton-principal" to={ROUTES.profile}>Ir a mi perfil</Link>}
-      />
+      <PlanMarco consejo={{ texto: 'Tu tienda ya está lista: aquí no tienes que hacer nada.' }}>
+        {user?.storeName && <p className="vd-tienda">{user.storeName}</p>}
+        <Vacio icono={BadgeCheck} titulo="Tu tienda no necesita activación">Mantienes las condiciones con las que te incorporaste.</Vacio>
+      </PlanMarco>
     );
   }
 

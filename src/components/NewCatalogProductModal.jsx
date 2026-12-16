@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Check, CircleDollarSign, ClipboardList, Image as ImageIcon, Images, Info, ListChecks, Loader2, PackagePlus, Plus, Search, ShieldCheck, Tag, Trash2, Upload, X } from 'lucide-react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, ImagePlus, Info, ListChecks, Loader2, PackagePlus, Plus, Search, Trash2, X } from 'lucide-react';
 import CommissionSummaryCard from './CommissionSummaryCard';
 import SearchableDropdown from './SearchableDropdown';
 import {
@@ -19,7 +19,9 @@ import {
 import { compressImageFile } from '../utils/imageCompression';
 import { PRODUCT_WARRANTY_MAX, PRODUCT_WARRANTY_OTHER, resolveWarranty, useWarrantyOptions, warrantyToForm } from '../utils/productWarranty';
 import { isPreOwned, SELLER_PRE_OWNED_NOTICE, toProductCondition, usePartConditions } from '../data/productConditions';
+import { Aviso, HojaVista, Palabra } from './vista';
 import '../styles/product-condition.css';
+import '../styles/vista-repuestos.css';
 
 const MAX_PHOTOS = 4;
 const CURRENT_YEAR = new Date().getFullYear() + 2;
@@ -176,15 +178,15 @@ const initialForm = (product = null, prefill = null) => {
 
 /** Obligatorios en el orden del formulario: al registrar con algo pendiente se lleva al primero que falta. */
 const REQUIRED_FIELD_ORDER = ['condition', 'name', 'sku', 'category', 'partBrand', 'price', 'stock', 'warranty'];
-const FIELD_LABELS = { condition: 'condición', name: 'nombre', sku: 'SKU', category: 'categoría', partBrand: 'marca', price: 'precio', stock: 'stock', warranty: 'garantía' };
+const FIELD_LABELS = { condition: 'condición', name: 'nombre', sku: 'código', category: 'categoría', partBrand: 'marca', price: 'precio', stock: 'cuántos tienes', warranty: 'garantía' };
 const FIELD_MESSAGES = {
-  condition: 'Indica la condición del repuesto.',
-  name: 'Ingresa el nombre del producto.',
-  sku: 'Ingresa el SKU.',
+  condition: 'Elige si es nuevo o usado.',
+  name: 'Escribe el nombre del repuesto.',
+  sku: 'Escribe un código para reconocerlo.',
   category: 'Selecciona una categoría.',
   partBrand: 'Selecciona o escribe la marca del repuesto.',
-  price: 'Ingresa el precio o elige «Solo cotizar».',
-  stock: 'Ingresa el stock disponible.',
+  price: 'Escribe el precio o elige «Que me pidan el precio».',
+  stock: 'Dinos cuántos tienes.',
   warranty: 'Selecciona la garantía.',
 };
 
@@ -203,13 +205,40 @@ function missingProductFields(form, { isEditing = false } = {}) {
   return REQUIRED_FIELD_ORDER.filter((key) => !solved[key]);
 }
 
-function CatalogField({ label, optional, children, field, error }) {
+/** Los pasos del formulario y los campos obligatorios de cada uno. */
+const PASOS = [
+  { id: 'que', corto: 'Qué es', titulo: '¿Qué repuesto es?', campos: ['condition', 'name', 'sku', 'category', 'partBrand'] },
+  { id: 'venta', corto: 'Precio', titulo: '¿A cuánto lo vendes y cuántos tienes?', campos: ['price', 'stock', 'warranty'] },
+  { id: 'fotos', corto: 'Fotos', titulo: 'Fotos y descripción', campos: [] },
+  { id: 'autos', corto: 'Autos', titulo: '¿Para qué autos sirve?', campos: [] },
+];
+const pasoDe = (campo) => PASOS.findIndex((paso) => paso.campos.includes(campo));
+
+function Campo({ label, opcional, children, field, error, nota }) {
   return (
-    <label className={`catalog-product-field${error ? ' has-error' : ''}`} data-field={field}>
-      <span>{label}{optional && <small>Opcional</small>}</span>
+    <label className={`vp-campo vr-campo${error ? ' is-mal' : ''}`} data-field={field}>
+      <span>{label}{opcional && <em>Opcional</em>}</span>
       {children}
-      {error && <em className="catalog-field-error" role="alert"><AlertTriangle size={13} />{error}</em>}
+      {nota && <small>{nota}</small>}
+      {error && <small className="is-mal" role="alert">{error}</small>}
     </label>
+  );
+}
+
+/** Dos o más opciones grandes, con su explicación. `opciones`: { valor, texto, nota }. */
+function Opciones({ etiqueta, valor, opciones, onElegir, error, field }) {
+  return (
+    <div className="vr-opcion-grupo" data-field={field}>
+      <div className={`vr-elige ${error ? 'is-mal' : ''}`} role="radiogroup" aria-label={etiqueta}>
+        {opciones.map((o) => (
+          <button key={String(o.valor)} type="button" role="radio" aria-checked={valor === o.valor} onClick={() => onElegir(o.valor)}>
+            <i aria-hidden="true">{valor === o.valor && <Check size={13} strokeWidth={3.5} />}</i>
+            <span><strong>{o.texto}</strong>{o.nota && <small>{o.nota}</small>}</span>
+          </button>
+        ))}
+      </div>
+      {error && <small className="vr-mal" role="alert">{error}</small>}
+    </div>
   );
 }
 
@@ -233,6 +262,8 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
   const [files, setFiles] = useState([]);
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [paso, setPaso] = useState(() => Math.max(0, PASOS.findIndex((item) => item.id === product?.pasoInicial)));
+  const formId = useId();
 
   useEffect(() => {
     Promise.all([getPartCategoriesApi(), getPartBrandsApi(), getVehicleBrandsApi()])
@@ -456,17 +487,41 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
     setExistingPhotos((previous) => previous.filter((_, itemIndex) => itemIndex !== index));
   };
 
+  // Va al paso del primer campo que falta, lo muestra y lo deja listo para escribir.
+  const enfocarRef = useRef(null);
+  const marcarFaltantes = (faltan) => {
+    setFieldErrors(Object.fromEntries(faltan.map((key) => [key, FIELD_MESSAGES[key]])));
+    setError(`Falta completar: ${faltan.map((key) => FIELD_LABELS[key]).join(', ')}.`);
+    enfocarRef.current = faltan[0];
+    setPaso(pasoDe(faltan[0]));
+  };
+  useEffect(() => {
+    const campo = enfocarRef.current && formRef.current?.querySelector(`[data-field="${enfocarRef.current}"]`);
+    enfocarRef.current = null;
+    if (!campo) return;
+    campo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    campo.querySelector('input:not([disabled]), textarea, button')?.focus({ preventScroll: true });
+  }, [paso, fieldErrors]);
+
+  const irAPaso = (indice) => {
+    setPaso(indice);
+    formRef.current?.parentElement?.scrollTo({ top: 0 });
+  };
+  const ultimo = paso === PASOS.length - 1;
+  const siguiente = () => {
+    const faltan = missingFields.filter((key) => PASOS[paso].campos.includes(key));
+    if (faltan.length) { marcarFaltantes(faltan); return; }
+    setError(null);
+    irAPaso(paso + 1);
+  };
+
   const submit = async (event) => {
     event.preventDefault();
+    // Al crear, Enter avanza de paso; publica solo desde el último.
+    if (!isEditing && !ultimo) { siguiente(); return; }
     if (!canSave) {
       // El botón no se bloquea: marca en rojo lo que falta y lleva al primer campo, así no hay que buscarlo.
-      setFieldErrors(Object.fromEntries(missingFields.map((key) => [key, FIELD_MESSAGES[key]])));
-      setError(`Falta completar: ${missingFields.map((key) => FIELD_LABELS[key]).join(', ')}.`);
-      const first = formRef.current?.querySelector(`[data-field="${missingFields[0]}"]`);
-      if (first) {
-        first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        first.querySelector('input:not([disabled]), textarea, button')?.focus({ preventScroll: true });
-      }
+      marcarFaltantes(missingFields);
       return;
     }
     setSaving(true);
@@ -580,99 +635,135 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
       onCreated(savedProduct);
       onClose();
     } catch (requestError) {
-      setError(requestError.message || 'No se pudo registrar el producto.');
+      setError(requestError.message || 'No se pudo guardar el repuesto.');
     } finally {
       setSaving(false);
     }
   };
 
+  const versionesDe = versionsModalIndex === null ? null : form.compatibilities[versionsModalIndex];
+  const versiones = versionesDe ? versionOptions[`${versionesDe.brand}|${versionesDe.model}|${versionesDe.yearFrom}|${versionesDe.yearTo}`] || [] : [];
+  const buscada = versionSearch.trim().toLocaleLowerCase('es');
+  const versionesVisibles = versiones.filter((version) => version.nombre.toLocaleLowerCase('es').includes(buscada));
+  const elegidas = versionesDe?.vehicleCatalogIds || [];
+
   return (
-    <div className="catalog-product-modal-backdrop" onMouseDown={onClose}>
-      <section className="catalog-product-modal" role="dialog" aria-modal="true" aria-label="Agregar producto al catálogo" onMouseDown={(event) => event.stopPropagation()}>
-        <header className="catalog-product-modal-header">
-          <div className="catalog-product-modal-title"><span className="catalog-product-header-icon"><PackagePlus size={22} /></span><div><h2>{isEditing ? 'Editar producto' : 'Nuevo producto'}</h2><p>{isEditing ? 'Actualiza la información publicada en tu catálogo.' : 'Completa la información para publicarlo en tu catálogo.'}</p></div></div>
-          <span className="catalog-product-header-badge">{isEditing ? 'Edición de producto' : 'Carga individual'}</span>
-          <button type="button" onClick={onClose} aria-label="Cerrar"><X size={20} /></button>
-        </header>
-        <form ref={formRef} onSubmit={submit} className="catalog-product-form" noValidate>
-          <nav className="catalog-product-steps" aria-label="Secciones del formulario">
-            <a href="#catalog-condition"><ShieldCheck size={14} /><span>Condición</span></a>
-            <a href="#catalog-basic"><Tag size={14} /><span>Datos</span></a>
-            <a href="#catalog-pricing"><CircleDollarSign size={14} /><span>Venta</span></a>
-            <a href="#catalog-compatibility"><ClipboardList size={14} /><span>Compatibilidad</span></a>
-            <a href="#catalog-media"><Images size={14} /><span>Fotos</span></a>
-          </nav>
-          {error && <div className="catalog-product-alert"><AlertTriangle size={17} />{error}</div>}
-          <section className="catalog-product-section" id="catalog-condition" data-field="condition">
-            <h3><b>1</b> ¿En qué condición está el repuesto?</h3>
-            <div className={`pcond-options${fieldErrors.condition ? ' has-error' : ''}`} role="radiogroup" aria-label="Condición del repuesto">
-              {partConditions.filter((option) => toProductCondition(option.value)).map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={form.condition === option.value}
-                  className={`pcond-option${form.condition === option.value ? ' active' : ''}`}
-                  onClick={() => update('condition', option.value)}
-                >
-                  <strong>{form.condition === option.value && <Check size={14} />}{option.label}</strong>
-                  <span>{option.hint}</span>
+    <>
+      <HojaVista
+        ancha
+        fijo={saving}
+        className="vr-repuesto-hoja"
+        titulo={isEditing ? 'Editar repuesto' : 'Publicar un repuesto'}
+        bajada={isEditing ? form.name || 'Cambia lo que necesites' : `Paso ${paso + 1} de ${PASOS.length}`}
+        icono={<span className="vr-hoja-icono"><PackagePlus size={22} aria-hidden="true" /></span>}
+        onCerrar={onClose}
+        pie={(
+          <>
+            {paso > 0 && !isEditing
+              ? <button type="button" className="vp-boton is-suave" onClick={() => irAPaso(paso - 1)} disabled={saving}><ArrowLeft size={17} aria-hidden="true" /> Atrás</button>
+              : <button type="button" className="vp-boton is-suave" onClick={onClose} disabled={saving}>Cancelar</button>}
+            <button type="submit" form={formId} className="vp-boton" disabled={saving}>
+              {saving ? <><Loader2 size={17} className="spin-icon" /> Guardando…</>
+                : isEditing ? <><Check size={17} aria-hidden="true" /> Guardar cambios</>
+                  : ultimo ? <><Plus size={17} aria-hidden="true" /> Publicar repuesto</>
+                    : <>Siguiente <ArrowRight size={17} aria-hidden="true" /></>}
+            </button>
+          </>
+        )}
+      >
+        <form ref={formRef} id={formId} onSubmit={submit} className="vr-form" noValidate>
+          <nav className="vr-pasos" aria-label="Pasos del formulario">
+            {PASOS.map((item, i) => {
+              const conError = item.campos.some((campo) => fieldErrors[campo]);
+              const listo = item.campos.length > 0 && !item.campos.some((campo) => missingFields.includes(campo));
+              return (
+                <button key={item.id} type="button" className={conError ? 'is-mal' : listo ? 'is-listo' : ''} aria-current={paso === i ? 'step' : undefined} onClick={() => irAPaso(i)}>
+                  <i aria-hidden="true">{listo && paso !== i ? <Check size={14} strokeWidth={3.5} /> : i + 1}</i> {item.corto}
                 </button>
-              ))}
+              );
+            })}
+          </nav>
+          {error && <Aviso tono="rojo" icono={AlertTriangle}>{error}</Aviso>}
+          <h4>{PASOS[paso].titulo}</h4>
+
+          <section hidden={PASOS[paso].id !== 'que'}>
+            <Opciones
+              etiqueta="¿Es nuevo o usado?"
+              field="condition"
+              error={fieldErrors.condition}
+              valor={form.condition}
+              onElegir={(valor) => update('condition', valor)}
+              opciones={partConditions.filter((option) => toProductCondition(option.value)).map((option) => ({ valor: option.value, texto: option.label, nota: option.hint }))}
+            />
+            {isPreOwned(form.condition) && <Aviso icono={Info}>{SELLER_PRE_OWNED_NOTICE}</Aviso>}
+            <Campo label="Nombre del repuesto" field="name" error={fieldErrors.name}>
+              <input value={form.name} onChange={(e) => update('name', e.target.value)} maxLength="120" placeholder="Ej. Pastillas de freno delanteras" required />
+            </Campo>
+            <div className="vp-campos">
+              <Campo label="Categoría" field="category" error={fieldErrors.category}>
+                <SearchableDropdown value={form.category} options={categories.map((item) => ({ value: item.nombre, label: item.nombre }))} placeholder="Elige o busca" onChange={changeCategory} allowCustom emptyText="No encontramos esa categoría." />
+              </Campo>
+              <Campo label="Subcategoría" opcional>
+                <SearchableDropdown value={form.subcategory} options={subcategories.map((item) => ({ value: item.nombre, label: item.nombre }))} placeholder={!form.category ? 'Primero elige la categoría' : subcategories.length ? 'Elige una' : 'Esta categoría no tiene'} onChange={(subcategory) => update('subcategory', String(subcategory))} disabled={!form.category || !subcategories.length} emptyText="No hay subcategorías." />
+              </Campo>
+              <Campo label="Marca del repuesto" field="partBrand" error={fieldErrors.partBrand}>
+                {isCustomPartBrand ? (
+                  <div className="vr-junto">
+                    <input autoFocus value={form.partBrand} maxLength="80" onChange={(event) => update('partBrand', event.target.value)} placeholder="Escribe la marca" required />
+                    <button type="button" className="vp-boton is-suave" onClick={() => { setIsCustomPartBrand(false); update('partBrand', ''); }}>Ver marcas</button>
+                  </div>
+                ) : (
+                  <SearchableDropdown value={form.partBrand} options={partBrands.map((item) => ({ value: item.nombre, label: item.nombre }))} placeholder="Elige o busca" onChange={(partBrand) => update('partBrand', String(partBrand))} emptyText="No encontramos esa marca." customOptionLabel="Otra: escribir la marca" onCustomOption={() => { setIsCustomPartBrand(true); update('partBrand', ''); }} />
+                )}
+              </Campo>
+              <Campo label={<Palabra id="sku">Tu código</Palabra>} field="sku" error={fieldErrors.sku} nota="El que usas en tu tienda para reconocerlo.">
+                <input value={form.sku} onChange={(e) => update('sku', e.target.value.replace(/\s+/g, '').toUpperCase().slice(0, 30))} maxLength="30" placeholder="Ej. PFD1234" required />
+              </Campo>
             </div>
-            {fieldErrors.condition && <p className="pcond-error">{fieldErrors.condition}</p>}
-            {isPreOwned(form.condition) && (
-              <div className="pcond-notice pcond-form-notice" role="note"><Info size={17} /><span>{SELLER_PRE_OWNED_NOTICE}</span></div>
-            )}
           </section>
-          <section className="catalog-product-section" id="catalog-basic">
-            <h3><b>2</b> Información básica</h3>
-            <div className="catalog-product-grid">
-              <CatalogField label="Nombre del producto" field="name" error={fieldErrors.name}><input autoFocus value={form.name} onChange={(e) => update('name', e.target.value)} maxLength="120" placeholder="Ej. Pastillas de freno delanteras" required /></CatalogField>
-              <CatalogField label="SKU (código interno)" field="sku" error={fieldErrors.sku}><input value={form.sku} onChange={(e) => update('sku', e.target.value.replace(/\s+/g, '').toUpperCase().slice(0, 30))} maxLength="30" placeholder="Ej. PFD1234" required /></CatalogField>
-              <CatalogField label="Categoría" field="category" error={fieldErrors.category}><SearchableDropdown value={form.category} options={categories.map((item) => ({ value: item.nombre, label: item.nombre }))} placeholder="Selecciona o busca una categoría" onChange={changeCategory} allowCustom emptyText="No encontramos esa categoría." /></CatalogField>
-              <CatalogField label="Subcategoría" optional><SearchableDropdown value={form.subcategory} options={subcategories.map((item) => ({ value: item.nombre, label: item.nombre }))} placeholder={form.category ? 'Selecciona una subcategoría' : 'Selecciona primero una categoría'} onChange={(subcategory) => update('subcategory', String(subcategory))} disabled={!form.category || !subcategories.length} emptyText="No hay subcategorías disponibles." /></CatalogField>
-              <CatalogField label="Marca del repuesto" field="partBrand" error={fieldErrors.partBrand}>{isCustomPartBrand ? <div className="catalog-custom-brand-entry"><input autoFocus value={form.partBrand} maxLength="80" onChange={(event) => update('partBrand', event.target.value)} placeholder="Escribe la marca del repuesto" required /><button type="button" onClick={() => { setIsCustomPartBrand(false); update('partBrand', ''); }}>Ver marcas</button></div> : <SearchableDropdown value={form.partBrand} options={partBrands.map((item) => ({ value: item.nombre, label: item.nombre }))} placeholder="Selecciona o busca una marca" onChange={(partBrand) => update('partBrand', String(partBrand))} emptyText="No encontramos esa marca." customOptionLabel="Otro: registrar una marca" onCustomOption={() => { setIsCustomPartBrand(true); update('partBrand', ''); }} />}</CatalogField>
-            </div>
-          </section>
-          <section className="catalog-product-section" id="catalog-pricing">
-            <h3><b>3</b> Precio y disponibilidad</h3>
-            <div className="catalog-pricing-options">
-              <button type="button" className={form.pricingMode === 'SHOW_PRICE' ? 'active' : ''} onClick={() => update('pricingMode', 'SHOW_PRICE')}><strong>Mostrar precio</strong><span>El precio será visible</span></button>
-              <button type="button" className={hasQuoteOnly ? 'active' : ''} onClick={() => update('pricingMode', 'QUOTE_ONLY')}><strong>Solo cotizar</strong><span>El comprador solicitará cotización</span></button>
-            </div>
-            <div className="catalog-product-grid compact">
-              <CatalogField label="Precio de venta" optional={hasQuoteOnly} field="price" error={fieldErrors.price}>
+
+          <section hidden={PASOS[paso].id !== 'venta'}>
+            <Opciones
+              etiqueta="Cómo se muestra el precio"
+              valor={form.pricingMode}
+              onElegir={(valor) => update('pricingMode', valor)}
+              opciones={[
+                { valor: 'SHOW_PRICE', texto: 'Mostrar el precio', nota: 'Pueden comprarlo de inmediato.' },
+                { valor: 'QUOTE_ONLY', texto: 'Que me pidan el precio', nota: 'Te escriben y tú respondes.' },
+              ]}
+            />
+            <div className="vp-campos">
+              {!hasQuoteOnly && (
+                <Campo label="Precio de venta" field="price" error={fieldErrors.price}>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    max="99999999"
+                    value={form.price}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+                      update('price', digits === '' ? '' : String(Math.min(Number(digits), 99999999)));
+                    }}
+                    placeholder="Ej. 25000"
+                    required
+                  />
+                </Campo>
+              )}
+              <Campo label="¿Cuántos tienes?" field="stock" error={fieldErrors.stock}>
                 <input
                   type="number"
-                  min="0"
-                  max="99999999"
-                  disabled={hasQuoteOnly}
-                  value={hasQuoteOnly ? '' : form.price}
-                  onChange={(e) => {
-                    const digits = e.target.value.replace(/\D/g, '').slice(0, 8);
-                    const num = digits === '' ? '' : Math.min(Number(digits), 99999999);
-                    update('price', num === '' ? '' : String(num));
-                  }}
-                  placeholder="0"
-                  required={!hasQuoteOnly}
-                />
-              </CatalogField>
-              <CatalogField label="Stock disponible" field="stock" error={fieldErrors.stock}>
-                <input
-                  type="number"
+                  inputMode="numeric"
                   min="0"
                   max="99999"
                   value={form.stock}
                   onChange={(e) => {
                     const digits = e.target.value.replace(/\D/g, '').slice(0, 5);
-                    const num = digits === '' ? '' : Math.min(Number(digits), 99999);
-                    update('stock', num === '' ? '' : String(num));
+                    update('stock', digits === '' ? '' : String(Math.min(Number(digits), 99999)));
                   }}
                   required
                 />
-              </CatalogField>
-              <CatalogField label="¿Requiere chasis?"><SearchableDropdown value={String(form.requiresChassis)} options={[{ value: 'false', label: 'No' }, { value: 'true', label: 'Sí, solo cotizar' }]} placeholder="Selecciona una opción" onChange={(value) => { const requiresChassis = value === 'true'; setForm((previous) => ({ ...previous, requiresChassis, pricingMode: requiresChassis ? 'QUOTE_ONLY' : previous.pricingMode })); }} /></CatalogField>
+              </Campo>
             </div>
             {form.pricingMode === 'SHOW_PRICE' && (
               <CommissionSummaryCard
@@ -681,82 +772,122 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
                 onApplySuggested={(suggestedPrice) => update('price', String(Math.min(suggestedPrice, 99999999)))}
               />
             )}
-          </section>
-          <section className="catalog-product-section" id="catalog-compatibility">
-            <div className="catalog-section-title-row"><h3><b>4</b> Compatibilidad</h3>{!form.isUniversal && <button type="button" className="catalog-add-compatibility" onClick={addCompatibility}><Plus size={15} /> Agregar</button>}</div>
-            <div className="catalog-condition-row"><span>¿Es un repuesto universal?</span>{[false, true].map((value) => <button type="button" key={String(value)} className={form.isUniversal === value ? 'active' : ''} onClick={() => update('isUniversal', value)}><Check size={14} />{value ? 'Sí, sirve para cualquier vehículo' : 'No'}</button>)}</div>
-            {form.isUniversal
-              ? <p className="catalog-universal-hint">Aparecerá en las búsquedas de todos los vehículos, así que no necesita declarar marca ni modelo. Úsalo solo para aceites, lubricantes, accesorios y similares.</p>
-              : form.compatibilities.map((compatibility, index) => <div className="catalog-compatibility" key={index} ref={(node) => { compatibilityRefs.current[index] = node; }}>
-              <div className="catalog-compatibility-heading"><strong>Compatibilidad {index + 1}</strong>{index > 0 && <button type="button" onClick={() => update('compatibilities', form.compatibilities.filter((_, itemIndex) => itemIndex !== index))} aria-label="Eliminar compatibilidad"><Trash2 size={15} /></button>}</div>
-              <div className="catalog-product-grid compact">
-                <CatalogField label="Marca vehículo"><SearchableDropdown value={compatibility.brandId} options={vehicleBrands.map((brand) => ({ value: brand.id, label: brand.nombre }))} placeholder="Selecciona una marca" onChange={(brandId) => changeVehicleBrand(index, String(brandId))} emptyText="No encontramos esa marca." /></CatalogField>
-                <CatalogField label="Modelo"><SearchableDropdown value={compatibility.model} options={(modelOptions[compatibility.brandId] || []).map((model) => ({ value: model.nombre, label: model.nombre }))} placeholder={compatibility.brand ? 'Selecciona un modelo' : 'Selecciona primero una marca'} disabled={!compatibility.brand} onChange={(model) => updateCompatibility(index, { model: String(model), motor: '', vehicleCatalogIds: [] })} emptyText="No encontramos ese modelo." /></CatalogField>
-                <CatalogField label="Año desde"><SearchableDropdown value={compatibility.yearFrom} options={YEARS.map((year) => ({ value: String(year), label: String(year) }))} placeholder="Selecciona un año" onChange={(yearFrom) => updateCompatibility(index, { yearFrom: String(yearFrom), yearTo: compatibility.yearTo && Number(compatibility.yearTo) < Number(yearFrom) ? '' : compatibility.yearTo, vehicleCatalogIds: [] })} /></CatalogField>
-                <CatalogField label="Año hasta"><SearchableDropdown value={compatibility.yearTo} options={YEARS.filter((year) => !compatibility.yearFrom || year >= Number(compatibility.yearFrom)).map((year) => ({ value: String(year), label: String(year) }))} placeholder="Selecciona un año" onChange={(yearTo) => updateCompatibility(index, { yearTo: String(yearTo), vehicleCatalogIds: [] })} /></CatalogField>
-                <CatalogField label="Versiones" optional><button type="button" className="catalog-versions-open-button" onClick={() => openVersions(index)} disabled={!compatibility.brand || !compatibility.model}><ListChecks size={16} /><span>Ver versiones disponibles</span><em>{compatibility.vehicleCatalogIds.length ? `${compatibility.vehicleCatalogIds.length} elegida${compatibility.vehicleCatalogIds.length === 1 ? '' : 's'}` : 'Opcional'}</em></button></CatalogField>
-                <CatalogField label="Motor" optional><SearchableDropdown value={compatibility.motor} options={[{ value: '', label: 'Cualquier motor / Sin especificar' }, ...(motorOptions[`${compatibility.brand}|${compatibility.model}|${compatibility.yearFrom || ''}|${compatibility.yearTo || ''}`] || []).map((m) => ({ value: m.valor, label: m.etiqueta }))]} placeholder={compatibility.model ? 'Selecciona o escribe motor' : 'Selecciona modelo primero'} disabled={!compatibility.brand || !compatibility.model} allowCustom={true} onChange={(motor) => updateCompatibility(index, { motor: String(motor).slice(0, 40) })} emptyText="Escribe el motor si no aparece en la lista." /></CatalogField>
-                <CatalogField label="Referencia OEM" optional><input value={compatibility.oem} maxLength="40" onChange={(e) => updateCompatibility(index, { oem: e.target.value.toUpperCase().slice(0, 40) })} placeholder="Ej. 04465-0K090" /></CatalogField>
-              </div>
-            </div>)}
-          </section>
-          <section className="catalog-product-section" id="catalog-media">
-            <h3><b>5</b> Fotos <small>Opcional · hasta 4</small></h3>
-            <div className="catalog-photo-grid">
-              {existingPhotos.map((photoUrl, index) => (
-                <div className="catalog-photo-preview" key={`existing-${photoUrl}-${index}`}>
-                  <img src={resolveMediaUrl(photoUrl)} alt={`Foto ${index + 1}`} />
-                  <button type="button" onClick={() => removeExistingPhoto(index)} aria-label="Quitar foto"><X size={14} /></button>
-                </div>
-              ))}
-              {files.map(({ preview }, index) => (
-                <div className="catalog-photo-preview" key={preview}>
-                  <img src={preview} alt={`Vista previa ${index + 1}`} />
-                  <button type="button" onClick={() => removeFile(index)} aria-label="Quitar foto"><X size={14} /></button>
-                </div>
-              ))}
-              <label className="catalog-photo-upload">
-                <Upload size={19} />
-                <span>Agregar fotos<br /><small>{totalPhotosCount}/4</small></span>
-                <input type="file" accept="image/*" multiple onChange={handleFiles} disabled={totalPhotosCount >= MAX_PHOTOS} />
-              </label>
-            </div>
-            {totalPhotosCount === 0 && <p className="catalog-photo-note"><ImageIcon size={15} /> Si no agregas fotos, el producto se publicará con la imagen genérica de RepuesTop.</p>}
-          </section>
-          <section className="catalog-product-section">
-            <h3><b>6</b> Descripción y garantía</h3>
-            <CatalogField label="Descripción"><textarea rows="4" maxLength="1000" value={form.description} onChange={(e) => update('description', e.target.value)} placeholder="Describe el producto, sus características y detalles importantes." required /><small className="catalog-char-counter">{form.description.length}/1000</small></CatalogField>
-            <div className="catalog-warranty-field">
-              <CatalogField label="Garantía" field="warranty" error={form.warranty === PRODUCT_WARRANTY_OTHER ? undefined : fieldErrors.warranty}>
-                <SearchableDropdown value={form.warranty} options={warrantyOptions} placeholder="Selecciona la garantía" onChange={(value) => setForm((previous) => ({ ...previous, warranty: value, warrantyOther: value === PRODUCT_WARRANTY_OTHER ? previous.warrantyOther : '' }))} />
-              </CatalogField>
+            <p className="vr-pregunta"><Palabra id="chasis">¿Necesitas el número de chasis para saber si sirve?</Palabra></p>
+            <Opciones
+              etiqueta="¿Necesitas el número de chasis?"
+              valor={form.requiresChassis}
+              onElegir={(requiresChassis) => setForm((previous) => ({ ...previous, requiresChassis, pricingMode: requiresChassis ? 'QUOTE_ONLY' : previous.pricingMode }))}
+              opciones={[{ valor: false, texto: 'No' }, { valor: true, texto: 'Sí', nota: 'El cliente te lo manda y te pide el precio.' }]}
+            />
+            <div className="vp-campos">
+              <Campo label="Garantía" opcional={isEditing} field="warranty" error={form.warranty === PRODUCT_WARRANTY_OTHER ? undefined : fieldErrors.warranty}>
+                <SearchableDropdown value={form.warranty} options={warrantyOptions} placeholder="Elige cuánto dura" onChange={(value) => setForm((previous) => ({ ...previous, warranty: value, warrantyOther: value === PRODUCT_WARRANTY_OTHER ? previous.warrantyOther : '' }))} />
+              </Campo>
               {form.warranty === PRODUCT_WARRANTY_OTHER && (
-                <CatalogField label="Registrar garantía" field="warranty" error={fieldErrors.warranty}>
+                <Campo label="¿Cuál garantía?" field="warranty" error={fieldErrors.warranty}>
                   <input value={form.warrantyOther} maxLength={PRODUCT_WARRANTY_MAX} onChange={(e) => update('warrantyOther', e.target.value)} placeholder="Ej. 18 meses o 50.000 km" required={!isEditing} autoFocus />
-                </CatalogField>
+                </Campo>
               )}
             </div>
           </section>
-          <footer className="catalog-product-footer"><button type="button" className="catalog-cancel-button" onClick={onClose} disabled={saving}>Cancelar</button><button type="submit" className={`catalog-save-button${canSave ? '' : ' is-incomplete'}`} disabled={saving} title={canSave ? undefined : `Falta completar: ${missingFields.map((key) => FIELD_LABELS[key]).join(', ')}`}>{saving ? <><Loader2 size={16} className="spin-icon" /> Guardando…</> : isEditing ? <><Check size={16} /> Guardar cambios</> : <><Plus size={16} /> Registrar producto</>}</button></footer>
+
+          <section hidden={PASOS[paso].id !== 'fotos'}>
+            <p className="vr-nota">Hasta {MAX_PHOTOS} fotos. {totalPhotosCount === 0 && 'Si no agregas ninguna, se muestra la imagen genérica de RepuesTop.'}</p>
+            <div className="vr-fotos">
+              {existingPhotos.map((photoUrl, index) => (
+                <div key={`existing-${photoUrl}-${index}`}>
+                  <img src={resolveMediaUrl(photoUrl)} alt={`Foto ${index + 1}`} />
+                  <button type="button" onClick={() => removeExistingPhoto(index)} aria-label={`Quitar la foto ${index + 1}`}><X size={16} /></button>
+                </div>
+              ))}
+              {files.map(({ preview }, index) => (
+                <div key={preview}>
+                  <img src={preview} alt={`Foto nueva ${index + 1}`} />
+                  <button type="button" onClick={() => removeFile(index)} aria-label={`Quitar la foto nueva ${index + 1}`}><X size={16} /></button>
+                </div>
+              ))}
+              {totalPhotosCount < MAX_PHOTOS && (
+                <label>
+                  <ImagePlus size={26} aria-hidden="true" />
+                  <span>Agregar fotos</span>
+                  <small>{totalPhotosCount} de {MAX_PHOTOS}</small>
+                  <input type="file" accept="image/*" multiple onChange={handleFiles} />
+                </label>
+              )}
+            </div>
+            <Campo label="Descripción" opcional nota={`${form.description.length} de 1000 letras`}>
+              <textarea rows="4" maxLength="1000" value={form.description} onChange={(e) => update('description', e.target.value)} placeholder="Medidas, en qué estado está, qué incluye…" />
+            </Campo>
+          </section>
+
+          <section hidden={PASOS[paso].id !== 'autos'}>
+            <Opciones
+              etiqueta="¿Sirve para cualquier auto?"
+              valor={form.isUniversal}
+              onElegir={(valor) => update('isUniversal', valor)}
+              opciones={[
+                { valor: false, texto: 'Solo para algunos autos', nota: 'Dinos cuáles y te encuentran por la patente.' },
+                { valor: true, texto: 'Sirve para cualquiera', nota: 'Aceites, lubricantes, accesorios y parecidos.' },
+              ]}
+            />
+            {form.isUniversal
+              ? <Aviso icono={Info}>Saldrá en las búsquedas de todos los autos. Úsalo solo si de verdad le sirve a cualquiera.</Aviso>
+              : form.compatibilities.map((compatibility, index) => (
+                <div className="vr-auto" key={index} ref={(node) => { compatibilityRefs.current[index] = node; }}>
+                  <header>
+                    <strong>{[compatibility.brand, compatibility.model].filter(Boolean).join(' ') || `Auto ${index + 1}`}</strong>
+                    {index > 0 && <button type="button" className="vp-enlace is-peligro" onClick={() => update('compatibilities', form.compatibilities.filter((_, itemIndex) => itemIndex !== index))} aria-label="Eliminar compatibilidad"><Trash2 size={16} aria-hidden="true" /> Quitar</button>}
+                  </header>
+                  <div className="vp-campos">
+                    <Campo label="Marca del auto"><SearchableDropdown value={compatibility.brandId} options={vehicleBrands.map((brand) => ({ value: brand.id, label: brand.nombre }))} placeholder="Elige la marca" onChange={(brandId) => changeVehicleBrand(index, String(brandId))} emptyText="No encontramos esa marca." /></Campo>
+                    <Campo label="Modelo"><SearchableDropdown value={compatibility.model} options={(modelOptions[compatibility.brandId] || []).map((model) => ({ value: model.nombre, label: model.nombre }))} placeholder={compatibility.brand ? 'Elige el modelo' : 'Primero elige la marca'} disabled={!compatibility.brand} onChange={(model) => updateCompatibility(index, { model: String(model), motor: '', vehicleCatalogIds: [] })} emptyText="No encontramos ese modelo." /></Campo>
+                    <Campo label="Desde el año"><SearchableDropdown value={compatibility.yearFrom} options={YEARS.map((year) => ({ value: String(year), label: String(year) }))} placeholder="Elige el año" onChange={(yearFrom) => updateCompatibility(index, { yearFrom: String(yearFrom), yearTo: compatibility.yearTo && Number(compatibility.yearTo) < Number(yearFrom) ? '' : compatibility.yearTo, vehicleCatalogIds: [] })} /></Campo>
+                    <Campo label="Hasta el año"><SearchableDropdown value={compatibility.yearTo} options={YEARS.filter((year) => !compatibility.yearFrom || year >= Number(compatibility.yearFrom)).map((year) => ({ value: String(year), label: String(year) }))} placeholder="Elige el año" onChange={(yearTo) => updateCompatibility(index, { yearTo: String(yearTo), vehicleCatalogIds: [] })} /></Campo>
+                    <Campo label="Motor" opcional><SearchableDropdown value={compatibility.motor} options={[{ value: '', label: 'Cualquier motor' }, ...(motorOptions[`${compatibility.brand}|${compatibility.model}|${compatibility.yearFrom || ''}|${compatibility.yearTo || ''}`] || []).map((m) => ({ value: m.valor, label: m.etiqueta }))]} placeholder={compatibility.model ? 'Elige o escribe' : 'Primero elige el modelo'} disabled={!compatibility.brand || !compatibility.model} allowCustom onChange={(motor) => updateCompatibility(index, { motor: String(motor).slice(0, 40) })} emptyText="Escribe el motor si no aparece en la lista." /></Campo>
+                    <Campo label={<Palabra id="oem">Código del fabricante</Palabra>} opcional><input value={compatibility.oem} maxLength="40" onChange={(e) => updateCompatibility(index, { oem: e.target.value.toUpperCase().slice(0, 40) })} placeholder="Ej. 04465-0K090" /></Campo>
+                  </div>
+                  <button type="button" className="vp-boton is-suave" onClick={() => openVersions(index)} disabled={!compatibility.brand || !compatibility.model}>
+                    <ListChecks size={17} aria-hidden="true" /> {compatibility.vehicleCatalogIds.length ? `${compatibility.vehicleCatalogIds.length} ${compatibility.vehicleCatalogIds.length === 1 ? 'versión elegida' : 'versiones elegidas'}` : 'Elegir versiones'}
+                  </button>
+                  {!compatibility.vehicleCatalogIds.length && <small className="vr-nota">Si no eliges versiones, sirve para todas las de esos años.</small>}
+                </div>
+              ))}
+            {!form.isUniversal && <button type="button" className="vp-boton is-suave vr-otro" onClick={addCompatibility}><Plus size={17} aria-hidden="true" /> Agregar otro auto</button>}
+          </section>
         </form>
-        {versionsModalIndex !== null && (() => {
-          const compatibility = form.compatibilities[versionsModalIndex];
-          const key = `${compatibility.brand}|${compatibility.model}|${compatibility.yearFrom}|${compatibility.yearTo}`;
-          const availableVersions = versionOptions[key] || [];
-          const needle = versionSearch.trim().toLocaleLowerCase('es');
-          const filteredVersions = availableVersions.filter((version) => version.nombre.toLocaleLowerCase('es').includes(needle));
-          const selectedIds = compatibility.vehicleCatalogIds;
-          return <div className="catalog-versions-modal-backdrop" onMouseDown={() => setVersionsModalIndex(null)}>
-            <section className="catalog-versions-modal" role="dialog" aria-modal="true" aria-label="Versiones disponibles" onMouseDown={(event) => event.stopPropagation()}>
-              <header><div><span className="catalog-versions-modal-icon"><ListChecks size={20} /></span><div><h3>Versiones disponibles</h3><p>{compatibility.brand} · {compatibility.model}{compatibility.yearFrom ? ` · desde ${compatibility.yearFrom}` : ''}{compatibility.yearTo ? ` hasta ${compatibility.yearTo}` : ''}</p></div></div><button type="button" onClick={() => setVersionsModalIndex(null)} aria-label="Cerrar versiones"><X size={18} /></button></header>
-              <div className="catalog-versions-selection-summary"><Check size={16} /><strong>{selectedIds.length}</strong> {selectedIds.length === 1 ? 'versión' : 'versiones'} seleccionada{selectedIds.length === 1 ? '' : 's'}<button type="button" disabled={!selectedIds.length} onClick={() => updateCompatibility(versionsModalIndex, { vehicleCatalogIds: [] })}>Limpiar selección</button></div>
-              <div className="catalog-versions-search"><Search size={17} /><input autoFocus value={versionSearch} maxLength={80} onChange={(event) => setVersionSearch(event.target.value)} placeholder="Buscar por versión, motor o transmisión..." /></div>
-              <div className="catalog-versions-list">{versionModalError ? <p className="catalog-versions-empty">{versionModalError}</p> : filteredVersions.length ? filteredVersions.map((version) => { const isSelected = selectedIds.includes(String(version.id)); return <button type="button" key={version.id} className={isSelected ? 'selected' : ''} onClick={() => updateCompatibility(versionsModalIndex, { vehicleCatalogIds: isSelected ? selectedIds.filter((id) => id !== String(version.id)) : [...selectedIds, String(version.id)] })}><span className="catalog-version-checkbox">{isSelected && <Check size={14} />}</span><span>{version.nombre}</span></button>; }) : <p className="catalog-versions-empty">No hay versiones para los filtros seleccionados.</p>}</div>
-              <footer><button type="button" className="catalog-save-button" onClick={() => setVersionsModalIndex(null)}><Check size={16} /> Confirmar selección</button></footer>
-            </section>
-          </div>;
-        })()}
-      </section>
-    </div>
+      </HojaVista>
+
+      {versionesDe && (
+        <HojaVista
+          className="vr-repuesto-hoja"
+          titulo="Versiones que sirven"
+          bajada={`${versionesDe.brand} ${versionesDe.model}${versionesDe.yearFrom ? ` · desde ${versionesDe.yearFrom}` : ''}${versionesDe.yearTo ? ` hasta ${versionesDe.yearTo}` : ''}`}
+          onCerrar={() => setVersionsModalIndex(null)}
+          pie={(
+            <>
+              <button type="button" className="vp-boton is-suave" disabled={!elegidas.length} onClick={() => updateCompatibility(versionsModalIndex, { vehicleCatalogIds: [] })}>Quitar todas</button>
+              <button type="button" className="vp-boton" onClick={() => setVersionsModalIndex(null)}><Check size={17} aria-hidden="true" /> Listo{elegidas.length > 0 && ` (${elegidas.length})`}</button>
+            </>
+          )}
+        >
+          <label className="vp-buscar-campo">
+            <Search size={18} aria-hidden="true" />
+            <input type="search" value={versionSearch} maxLength={80} onChange={(event) => setVersionSearch(event.target.value)} placeholder="Busca por versión o motor" aria-label="Buscar versión" />
+          </label>
+          {versionModalError ? <Aviso tono="rojo" icono={AlertTriangle}>{versionModalError}</Aviso> : versionesVisibles.length ? (
+            <div className="vr-versiones" role="group" aria-label="Versiones">
+              {versionesVisibles.map((version) => {
+                const puesta = elegidas.includes(String(version.id));
+                return (
+                  <button type="button" key={version.id} aria-pressed={puesta} onClick={() => updateCompatibility(versionsModalIndex, { vehicleCatalogIds: puesta ? elegidas.filter((id) => id !== String(version.id)) : [...elegidas, String(version.id)] })}>
+                    <i aria-hidden="true">{puesta && <Check size={14} strokeWidth={3} />}</i>{version.nombre}
+                  </button>
+                );
+              })}
+            </div>
+          ) : <p className="vr-nota">No hay versiones para lo que elegiste.</p>}
+        </HojaVista>
+      )}
+    </>
   );
 }

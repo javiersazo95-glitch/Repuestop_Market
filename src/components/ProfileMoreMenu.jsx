@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import CapturerContactCard from './CapturerContactCard';
 import {
-  Calendar, ChevronRight, Clipboard, Cog, Compass, FileText, Flag, Hammer, Headphones, Heart, HelpCircle, LifeBuoy, LogOut,
+  Calendar, ChevronRight, Clipboard, Cog, Compass, FileText, Hammer, Headphones, Heart, HelpCircle, LifeBuoy, LogOut,
   MessageCircle, MessageSquare, MessagesSquare, PackageCheck, Activity, Search, Settings, ShieldCheck, Store, Tags, Telescope,
   Trash2, Lock, Wallet, X, Users, Inbox, Wrench, QrCode, Share2, FolderOpen, Truck, CreditCard, CarFront, Sparkles,
 } from 'lucide-react';
 import EngineIcon from './EngineIcon';
 import { ROUTES } from '../routes/paths';
+import { nombreVista } from '../data/guiasPerfil';
 import '../styles/inquiry.css';
 
 /**
@@ -31,7 +32,7 @@ const SECTIONS_META = {
 
 const t = (label, icon, color, target) => ({ label, icon, color, ...target });
 const HELP_SECTION = [
-  t('Preguntas a soporte', Headphones, COLORS.support, { tab: 'consultas' }),
+  t('Hablar con soporte', Headphones, COLORS.support, { tab: 'consultas' }),
   t('Centro de ayuda', HelpCircle, COLORS.help, { to: ROUTES.support }),
   t('Danos tu opinión', MessageCircle, COLORS.questions, { action: 'feedback' }),
   t('Términos y condiciones', FileText, COLORS.docs, { to: ROUTES.terms }),
@@ -42,42 +43,40 @@ const MENUS = {
   buyer: [
     ['Explorar', [
       t('Marketplace de repuestos', Cog, COLORS.catalog, { tab: 'repuestos' }),
-      t('Mis fallas', EngineIcon, COLORS.faults, { tab: 'mis_fallas' }),
-      t('Encargar repuesto', Search, COLORS.search, { tab: 'subastas' }),
+      t(nombreVista('buyer', 'mis_fallas'), EngineIcon, COLORS.faults, { tab: 'mis_fallas' }),
+      t(nombreVista('buyer', 'subastas'), Search, COLORS.search, { tab: 'subastas' }),
       t('Casas de repuestos', Store, COLORS.stores, { to: ROUTES.stores }),
       t('Talleres y servicios', Hammer, COLORS.workshops, { to: ROUTES.talleres }),
     ]],
     ['Mi actividad', [
-      t('Cotización', Tags, COLORS.quotes, { tab: 'cotizaciones' }),
-      t('Mis compras', PackageCheck, COLORS.orders, { tab: 'pedidos' }),
-      t('Mis citas', Calendar, COLORS.calendar, { tab: 'mi_taller' }),
-      t('Mis preguntas', MessageSquare, COLORS.questions, { tab: 'mis_preguntas' }),
-      t('Favoritos', Heart, COLORS.heart, { tab: 'favoritos' }),
-      t('Chats con vendedor', MessagesSquare, COLORS.questions, { tab: 'chats_vendedor' }),
-      t('Reportes', Flag, COLORS.flag, { tab: 'consultas' }),
+      t(nombreVista('buyer', 'cotizaciones'), Tags, COLORS.quotes, { tab: 'cotizaciones' }),
+      t(nombreVista('buyer', 'pedidos'), PackageCheck, COLORS.orders, { tab: 'pedidos' }),
+      t(nombreVista('buyer', 'mi_taller'), Calendar, COLORS.calendar, { tab: 'mi_taller' }),
+      t(nombreVista('buyer', 'mis_preguntas'), MessageSquare, COLORS.questions, { tab: 'mis_preguntas' }),
+      t(nombreVista('buyer', 'favoritos'), Heart, COLORS.heart, { tab: 'favoritos' }),
+      t(nombreVista('buyer', 'chats_vendedor'), MessagesSquare, COLORS.questions, { tab: 'chats_vendedor' }),
     ]],
     ['Información y ayuda', HELP_SECTION],
   ],
   seller: [
     ['Explorar', [
-      t('Atender encargos', Telescope, COLORS.search, { tab: 'buscan' }),
-      t('Favoritos', Heart, COLORS.heart, { tab: 'favoritos' }),
+      t(nombreVista('seller', 'buscan'), Telescope, COLORS.search, { tab: 'buscan' }),
+      t(nombreVista('seller', 'favoritos'), Heart, COLORS.heart, { tab: 'favoritos' }),
     ]],
     ['Mi actividad', [
-      t('Cotizaciones', Clipboard, COLORS.quotes, { tab: 'cotizaciones' }),
-      t('Pedidos recibidos', Inbox, COLORS.orders, { tab: 'pedidos' }),
-      t('Preguntas de productos', MessageSquare, COLORS.questions, { tab: 'preguntas_productos' }),
-      t('Retirar dinero', Wallet, COLORS.orders, { tab: 'retiros' }),
+      t(nombreVista('seller', 'cotizaciones'), Clipboard, COLORS.quotes, { tab: 'cotizaciones' }),
+      t(nombreVista('seller', 'pedidos'), Inbox, COLORS.orders, { tab: 'pedidos' }),
+      t(nombreVista('seller', 'preguntas_productos'), MessageSquare, COLORS.questions, { tab: 'preguntas_productos' }),
+      t(nombreVista('seller', 'retiros'), Wallet, COLORS.orders, { tab: 'retiros' }),
       // Acceso asistido: solo aparece si el flag global.acceso-asistido esta encendido (availableTabs viene del menu lateral).
-      t('Ayuda con la carga', LifeBuoy, COLORS.support, { tab: 'ayuda_carga' }),
-      t('Chats con compradores', MessagesSquare, COLORS.questions, { tab: 'chats_compradores' }),
-      t('Reportes', Flag, COLORS.flag, { tab: 'consultas' }),
+      t(nombreVista('seller', 'ayuda_carga'), LifeBuoy, COLORS.support, { tab: 'ayuda_carga' }),
+      t(nombreVista('seller', 'chats_compradores'), MessagesSquare, COLORS.questions, { tab: 'chats_compradores' }),
     ]],
     ['Configuración', [
       // El tablero completo y, debajo, los accesos directos de `app/(seller)/mas.tsx` con el mismo icono.
       t('Configuración', Settings, COLORS.stores, { tab: 'configuracion' }),
       t('Que Repuestín te recomiende', Sparkles, '#6B4EFF', { tab: 'tienda_asistente' }),
-      t('Mi tienda: datos y diseño', Store, COLORS.stores, { tab: 'tienda_datos' }),
+      t(nombreVista('seller', 'tienda_datos'), Store, COLORS.stores, { tab: 'tienda_datos' }),
       t('Redes sociales', Share2, COLORS.person, { tab: 'tienda_redes' }),
       t('Documentos', FolderOpen, COLORS.docs, { tab: 'tienda_documentos' }),
       t('Métodos de envío', Truck, COLORS.orders, { tab: 'tienda_envios' }),
@@ -90,29 +89,25 @@ const MENUS = {
   workshop: [
     ['Explorar', [
       t('Marketplace de repuestos', Cog, COLORS.catalog, { tab: 'repuestos' }),
-      t('Fallas automotrices', EngineIcon, COLORS.faults, { to: ROUTES.faults }),
-      t('Encargar repuesto', Search, COLORS.search, { tab: 'subastas' }),
+      t(nombreVista('workshop', 'mural_fallas'), EngineIcon, COLORS.faults, { to: ROUTES.faults }),
+      t(nombreVista('workshop', 'fallas_taller'), MessagesSquare, COLORS.faults, { tab: 'fallas_taller' }),
+      t(nombreVista('workshop', 'subastas'), Search, COLORS.search, { tab: 'subastas' }),
       t('Casas de repuestos', Store, COLORS.stores, { to: ROUTES.stores }),
     ]],
     ['Gestión del taller', [
-      t('Cotización', Tags, COLORS.quotes, { tab: 'cotizaciones' }),
-      t('Mis compras', PackageCheck, COLORS.orders, { tab: 'pedidos' }),
-      t('Mis preguntas', MessageSquare, COLORS.questions, { tab: 'mis_preguntas' }),
-      t('Chats con vendedor', MessagesSquare, COLORS.questions, { tab: 'chats_vendedor' }),
+      t(nombreVista('workshop', 'cotizaciones'), Tags, COLORS.quotes, { tab: 'cotizaciones' }),
+      t(nombreVista('workshop', 'pedidos'), PackageCheck, COLORS.orders, { tab: 'pedidos' }),
+      t(nombreVista('workshop', 'mis_preguntas'), MessageSquare, COLORS.questions, { tab: 'mis_preguntas' }),
+      t(nombreVista('workshop', 'chats_vendedor'), MessagesSquare, COLORS.questions, { tab: 'chats_vendedor' }),
       // Mi taller lleva el icono de taller (llave), distinto del de «Casas de repuestos» (tienda).
-      t('Mi taller: datos y diseño', Wrench, COLORS.stores, { tab: 'mi_taller' }),
-      t('Mi plan', CreditCard, COLORS.quotes, { tab: 'diagnostico' }),
-      t('Citas del taller', Calendar, COLORS.calendar, { tab: 'citas_taller' }),
-      t('Mis clientes', Users, COLORS.person, { tab: 'clientes_taller' }),
-      t('Invitar compradores', QrCode, COLORS.search, { tab: 'invitar_compradores' }),
-      t('Favoritos', Heart, COLORS.heart, { tab: 'favoritos' }),
+      t(nombreVista('workshop', 'mi_taller'), Wrench, COLORS.stores, { tab: 'mi_taller' }),
+      t(nombreVista('workshop', 'diagnostico'), CreditCard, COLORS.quotes, { tab: 'diagnostico' }),
+      t(nombreVista('workshop', 'citas_taller'), Calendar, COLORS.calendar, { tab: 'citas_taller' }),
+      t(nombreVista('workshop', 'clientes_taller'), Users, COLORS.person, { tab: 'clientes_taller' }),
+      t(nombreVista('workshop', 'invitar_compradores'), QrCode, COLORS.search, { tab: 'invitar_compradores' }),
+      t(nombreVista('workshop', 'favoritos'), Heart, COLORS.heart, { tab: 'favoritos' }),
     ]],
-    ['Información y ayuda', [
-      HELP_SECTION[0],
-      t('Reportes', Flag, COLORS.flag, { tab: 'consultas' }),
-      ...HELP_SECTION.slice(1, 2),
-      ...HELP_SECTION.slice(3),
-    ]],
+    ['Información y ayuda', HELP_SECTION],
   ],
 };
 

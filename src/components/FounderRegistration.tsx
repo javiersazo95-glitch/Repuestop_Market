@@ -1074,12 +1074,12 @@ function RegistrationForm(p: RegFormProps) {
             onChange={(e) => update('referral', e.target.value.toUpperCase())}
             onBlur={onReferralBlur} />
           {referralStatus === 'checking' && (
-            <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 4, color: '#64748b', fontSize: '0.8rem' }}>
+            <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 4, color: '#64748b', fontSize: '0.8125rem' }}>
               <RefreshCw size={12} className="spin-icon" /> Validando código...
             </small>
           )}
           {referralStatus === 'valid' && (
-            <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 4, color: '#16a34a', fontSize: '0.8rem', fontWeight: 600 }}>
+            <small style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 4, color: '#16a34a', fontSize: '0.8125rem', fontWeight: 600 }}>
               <Check size={13} /> Código de captador aplicado{referralAlias ? ` · captador @${referralAlias}` : ''}
             </small>
           )}

@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, Barcode, Car, ChevronDown, ChevronRight, ChevronUp, Copy, ImagePlus, Loader2, Lock, Maximize2, Package, PackagePlus,
-  Search, Send, Store, Tags, TrendingUp, User, X, Repeat2,
+  AlertTriangle, CheckCircle2, ChevronRight, Clock, Copy, Loader2, Package, PackageCheck, PackagePlus, PackageX, Repeat2, Tags, TrendingUp,
 } from 'lucide-react';
 import {
   getConversationApi, getConversationMessagesApi, getSellerFullInventoryApi, markConversationReadApi, markInquiryNoStockApi, offerInquiryExtraProductApi,
@@ -10,15 +9,15 @@ import {
 } from '../../services/api';
 import { compressImageFile } from '../../utils/imageCompression';
 import { productPath, profileOrderPath, profilePath, storePath } from '../../routes/paths';
-import {
-  INQUIRY_KIND_LABEL, formatInquiryPrice, inquiryEventLabel, inquiryStage, inquiryStageLabel, inquiryVehicleIds,
-} from '../../utils/inquiry';
-import { InquiryStageBadge, RepuestinAvatar } from './InquiryCard';
+import { formatInquiryPrice, inquiryEventLabel, inquiryStage, inquiryStageLabel, inquiryVehicleIds } from '../../utils/inquiry';
+import { EstadoPregunta, SIGUE } from './InquiryCard';
+import ConfirmDialog from '../ConfirmDialog';
 import NewCatalogProductModal from '../NewCatalogProductModal';
-import ChatImagePreview from '../ChatImagePreview';
+import { RepuestinAvatar } from '../assistant/AssistantBits';
+import { FotoVista, Aviso, BarraBuscar, Cargando, HojaVista, Palabra, Vacio } from '../vista';
+import { Cara, Cerrada, Escribir, FotoGrande, Globo, Hilo, QueSigue, Respuesta, fechaHora } from '../conversacion/Conversacion';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { usePartAssistant } from '../../context/PartAssistantContext';
-import '../../styles/inquiry.css';
 import { ConditionBadge } from '../ProductCondition';
 import { isPreOwned } from '../../data/productConditions';
 
@@ -27,143 +26,9 @@ const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 /** Cada cuánto se releen los mensajes y la conversación (repuesto ofrecido, "no lo tengo", compra), como la app. */
 const REFRESH_MS = 6000;
 
-const HINTS = {
-  buyer: {
-    waiting: 'La tienda revisará si lo tiene. Te avisamos apenas responda.',
-    noStock: 'Prueba con otras casas de repuestos o encárgalo para que todas lo vean.',
-    offered: null,
-    purchased: 'Compra realizada.',
-  },
-  seller: {
-    waiting: null,
-    noStock: null,
-    offered: 'El comprador lo compra desde la ficha. Te avisamos cuando pague.',
-    purchased: '¡Vendido! Prepara el despacho.',
-  },
-};
-
-function formatTime(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString('es-CL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-}
-
-const initials = (name) => String(name || '').trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase() || '?';
-const normalize = (value) => String(value || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
-/** Cabecera de la pregunta (`components/assistant/InquiryPanel.tsx` de la app). */
-function InquiryPanel({
-  viewer, stage, conversation, busy, collapsible, defaultCollapsed,
-  onCreateProduct, onPickProduct, onNoStock, onOpenProduct, onOpenOrder, onChangeProduct,
-}) {
-  const [collapsed, setCollapsed] = useState(Boolean(collapsible && defaultCollapsed));
-  const isSeller = viewer === 'seller';
-  const part = conversation.consultaRepuesto || 'Repuesto consultado';
-  const vehicle = String(conversation.consultaVehiculo || '').trim();
-  const { chassis, hasPlate } = inquiryVehicleIds(conversation);
-  const showChassis = Boolean(chassis || hasPlate);
-  const hasProduct = Boolean(conversation.productoId) && (stage === 'offered' || stage === 'purchased');
-  const productName = conversation.productoNombre || part;
-  const productPhoto = resolveMediaUrl(conversation.productoImagenUrl || '');
-  const price = formatInquiryPrice(conversation.productoPrecio);
-  const [copied, setCopied] = useState(false);
-
-  if (collapsed) {
-    const summary = hasProduct ? [productName, price].filter(Boolean).join(' · ') : vehicle;
-    return (
-      <button type="button" className="inq-panel inq-panel-collapsed" onClick={() => setCollapsed(false)} aria-expanded="false" aria-label={`${INQUIRY_KIND_LABEL}: ${part}. ${inquiryStageLabel(stage, viewer)}. Ver detalle`}>
-        {hasProduct && productPhoto ? <img className="inq-thumb-sm" src={productPhoto} alt="" /> : <RepuestinAvatar size={28} />}
-        <span className="inq-panel-collapsed-copy"><strong>{part}</strong>{summary && <small>{summary}</small>}</span>
-        <InquiryStageBadge stage={stage} viewer={viewer} />
-        <ChevronDown size={16} className="inq-chevron" />
-      </button>
-    );
-  }
-
-  const copyChassis = async () => {
-    try {
-      await navigator.clipboard.writeText(chassis);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      // Sin permiso de portapapeles: el chasis igual se puede seleccionar a mano.
-    }
-  };
-
-  const header = (
-    <>
-      <RepuestinAvatar size={34} />
-      <span className="inq-panel-head-copy">
-        <small>{INQUIRY_KIND_LABEL.toUpperCase()}</small>
-        <strong>{part}</strong>
-      </span>
-      <InquiryStageBadge stage={stage} viewer={viewer} />
-      {collapsible && <ChevronUp size={16} className="inq-chevron" />}
-    </>
-  );
-
-  const hint = HINTS[viewer][stage];
-
-  return (
-    <section className="inq-panel" aria-label={INQUIRY_KIND_LABEL}>
-      {collapsible
-        ? <button type="button" className="inq-panel-head is-toggle" onClick={() => setCollapsed(true)} aria-expanded="true" aria-label="Minimizar el detalle de la consulta">{header}</button>
-        : <div className="inq-panel-head">{header}</div>}
-
-      {(vehicle || showChassis) && (
-        <div className="inq-vehicle-box">
-          {vehicle && <div className="inq-detail-row"><Car size={14} /><span>{vehicle}</span></div>}
-          {showChassis && (
-            <div className="inq-detail-row">
-              <Barcode size={14} />
-              <span className="inq-muted">Chasis</span>
-              {chassis ? (
-                <>
-                  <b className="inq-chassis">{chassis}</b>
-                  <button type="button" className="inq-icon-btn" onClick={copyChassis} aria-label="Copiar chasis" title={copied ? 'Copiado' : 'Copiar chasis'}><Copy size={14} /></button>
-                  {copied && <small className="inq-copied">Copiado</small>}
-                </>
-              ) : (
-                <span className="inq-muted">{isSeller ? 'No identificado: pídeselo al comprador antes de ofrecer' : 'No identificado'}</span>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {hasProduct && (
-        <div className="inq-product" role="button" tabIndex={0} onClick={onOpenProduct} onKeyDown={(event) => { if (event.key === 'Enter') onOpenProduct?.(); }} aria-label={`Ver ${productName}`}>
-          {productPhoto ? <img className="inq-thumb" src={productPhoto} alt="" /> : <span className="inq-thumb inq-thumb-fallback"><Package size={20} /></span>}
-          <span className="inq-product-copy"><strong>{productName}</strong>{price && <b className="inq-price">{price}</b>}</span>
-          {!isSeller && stage === 'offered'
-            ? <button type="button" className="inq-btn inq-btn-primary inq-btn-sm" onClick={(event) => { event.stopPropagation(); onOpenProduct?.(); }}>Comprar</button>
-            : <ChevronRight size={16} className="inq-muted" />}
-        </div>
-      )}
-
-      {isSeller && stage === 'offered' && onChangeProduct && (
-        <button type="button" className="inq-link inq-link-right" onClick={onChangeProduct} disabled={busy}><Repeat2 size={14} /> Cambiar repuesto</button>
-      )}
-
-      {isSeller && (stage === 'waiting' || stage === 'noStock') ? (
-        <div className="inq-panel-footer">
-          {stage === 'noStock' && <p className="inq-muted">Respondiste que no lo tienes. Si lo consigues, ofrécelo igual.</p>}
-          <div className="inq-actions-row">
-            <button type="button" className="inq-btn inq-btn-primary" onClick={onCreateProduct} disabled={busy}><PackagePlus size={15} /> Cargar y ofrecer</button>
-            <button type="button" className="inq-btn inq-btn-outline" onClick={onPickProduct} disabled={busy}>{busy ? <Loader2 size={15} className="spin-icon" /> : <Tags size={15} />} Elegir de mis repuestos</button>
-          </div>
-          {stage === 'waiting' && onNoStock && <button type="button" className="inq-link inq-link-center" onClick={onNoStock} disabled={busy}>No lo tengo</button>}
-        </div>
-      ) : (hint || (stage === 'purchased' && onOpenOrder)) ? (
-        <div className="inq-hint-row">
-          <span className="inq-muted">{hint}</span>
-          {stage === 'purchased' && onOpenOrder && <button type="button" className="inq-link" onClick={onOpenOrder}>{isSeller ? 'Ver venta' : 'Ver pedido'}</button>}
-        </div>
-      ) : null}
-    </section>
-  );
-}
+const normalize = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const ICONOS = { waiting: Clock, noStock: PackageX, offered: CheckCircle2, purchased: PackageCheck };
+const TONOS = { waiting: 'azul', noStock: 'rojo', offered: 'verde', purchased: 'verde' };
 
 /** Elegir un repuesto del inventario para ofrecer (`components/seller-messages/OfferProductSheet.tsx`). */
 function OfferProductPicker({ sellerId, initialQuery, title, busy, onClose, onSelect, onCreateNew }) {
@@ -183,81 +48,52 @@ function OfferProductPicker({ sellerId, initialQuery, title, busy, onClose, onSe
   }, [sellerId]);
 
   const nameOf = (product) => product.nombrePublicado || product.repuestoNombre || product.nombre || 'Repuesto';
-  const filtered = useMemo(() => {
+  const { filtered, sinCoincidencias } = useMemo(() => {
     const words = normalize(query).split(/\s+/).filter(Boolean);
-    if (words.length === 0) return products;
+    if (words.length === 0) return { filtered: products };
     const matches = products.filter((product) => {
       const haystack = normalize(`${nameOf(product)} ${product.marcaRepuesto || ''} ${product.skuProveedor || ''} ${product.referenciaOem || ''}`);
       return words.some((word) => haystack.includes(word));
     });
     // Si el texto del comprador no calza con nada, se muestra todo: mejor elegir a mano que una lista vacía.
-    return matches.length > 0 ? matches : products;
+    return matches.length > 0 ? { filtered: matches } : { filtered: products, sinCoincidencias: products.length > 0 };
   }, [products, query]);
 
   return (
-    <div className="inq-sheet-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section className="inq-sheet" role="dialog" aria-modal="true" aria-label={title}>
-        <header className="inq-sheet-head">
-          <span><strong>{title}</strong><small>El que busca o uno compatible. El comprador lo compra desde la ficha.</small></span>
-          <button type="button" className="inq-icon-btn" onClick={onClose} aria-label="Cerrar"><X size={18} /></button>
-        </header>
-        <label className="inq-search"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar en mis repuestos" aria-label="Buscar en mis repuestos" /></label>
-        {loading && <div className="inq-loading"><Loader2 size={18} className="spin-icon" /> Cargando tus repuestos…</div>}
-        {error && <p className="inq-error">{error}</p>}
-        {!loading && (
-          <ul className="inq-picker-list">
-            {filtered.length === 0 && !error && <li className="inq-muted inq-empty">Aún no tienes repuestos publicados. Crea el que vas a ofrecer.</li>}
+    <HojaVista ancha titulo={title} bajada="El que busca o uno que le sirva. El cliente lo compra desde su página." onCerrar={onClose} fijo={busy}
+      pie={<button type="button" className="vp-boton is-suave" onClick={onCreateNew} disabled={busy}><PackagePlus size={18} aria-hidden="true" /> Publicar un repuesto nuevo</button>}
+    >
+      <div className="vp vc-elegir">
+        <BarraBuscar valor={query} onCambio={setQuery} placeholder="Busca en tus repuestos" />
+        {sinCoincidencias && <p className="vc-ayuda" role="status">Ninguno de tus repuestos calza con esa búsqueda. Estos son todos:</p>}
+        {loading ? <Cargando texto="Cargando tus repuestos…" /> : error ? <Aviso tono="rojo" icono={AlertTriangle}>{error}</Aviso> : filtered.length === 0 ? (
+          <Vacio icono={Package} titulo="Aún no tienes repuestos publicados">Publica el que vas a ofrecer.</Vacio>
+        ) : (
+          <ul className="vp-lista">
             {filtered.map((product) => {
               const quoteOnly = /QUOTE_ONLY|COTIZAR/i.test(String(product.pricingMode || product.modoPrecio || ''));
               const price = quoteOnly ? null : formatInquiryPrice(product.precio ?? product.precioVenta);
               const photo = resolveMediaUrl(product.imageUrls?.[0] || product.imagenUrl || '');
               return (
                 <li key={product.id}>
-                  <button type="button" disabled={!price || busy} onClick={() => onSelect(product)} aria-label={price ? `Ofrecer ${nameOf(product)}` : `${nameOf(product)}: sin precio, no se puede ofrecer`}>
-                    {photo ? <img className="inq-thumb" src={photo} alt="" /> : <span className="inq-thumb inq-thumb-fallback"><Package size={18} /></span>}
-                    <span className="inq-product-copy">
-                      <strong>{nameOf(product)}</strong>
-                      <small>{price ? [price, product.marcaRepuesto, `Stock ${product.stock ?? 0}`].filter(Boolean).join(' · ') : 'Solo cotización: ponle precio para ofrecerlo'}</small>
-                    </span>
-                    {price && <ChevronRight size={16} className="inq-muted" />}
+                  <button type="button" className="vc-opcion" disabled={!price || busy} onClick={() => onSelect(product)}>
+                    <span className="vp-ficha-foto"><FotoVista src={photo} icono={Package} /></span>
+                    <span><strong>{nameOf(product)}</strong><small>{price ? [product.marcaRepuesto, `${product.stock ?? 0} disponibles`].filter(Boolean).join(' · ') : 'Solo se cotiza: ponle precio para ofrecerlo'}</small></span>
+                    {price && <b>{price}</b>}
                   </button>
                 </li>
               );
             })}
           </ul>
         )}
-        <button type="button" className="inq-btn inq-btn-outline inq-btn-block" onClick={onCreateNew} disabled={busy}><PackagePlus size={15} /> Cargar un repuesto nuevo</button>
-      </section>
-    </div>
-  );
-}
-
-/** Mensaje con otro repuesto ofrecido (`components/assistant/OfferedProductMessage.tsx`). */
-function OfferedProductMessage({ product, viewer, onOpen }) {
-  const isBuyer = viewer === 'buyer';
-  const price = formatInquiryPrice(product.precio);
-  const photo = resolveMediaUrl(product.imagenUrl || '');
-  return (
-    <div className={`inq-offered ${isBuyer ? '' : 'mine'}`}>
-      <small className="inq-offered-kicker">{isBuyer ? 'Te ofrece este repuesto' : 'Repuesto ofrecido'}</small>
-      <div className="inq-offered-body">
-        {photo ? <img className="inq-thumb" src={photo} alt="" /> : <span className="inq-thumb inq-thumb-fallback"><Package size={18} /></span>}
-        <span className="inq-product-copy">
-          <strong>{product.nombre || 'Repuesto'}</strong>
-          {isPreOwned(product.condicion) && <ConditionBadge condition={product.condicion} compact />}
-          {price && <b className="inq-price">{price}</b>}
-          {product.stock != null && Number(product.stock) <= 0 && <small>Sin stock por ahora</small>}
-        </span>
       </div>
-      <button type="button" className={`inq-btn ${isBuyer ? 'inq-btn-primary' : 'inq-btn-soft'} inq-btn-block`} onClick={onOpen}>{isBuyer ? 'Ver y comprar' : 'Ver ficha'}</button>
-    </div>
+    </HojaVista>
   );
 }
 
 /**
- * Chat de una pregunta de disponibilidad de Repuestín en el Market, con las mismas funciones que la app
- * (tienda: ofrecer, cargar y ofrecer, cambiar, ofrecer otro, "no lo tengo"; comprador: abrir la ficha y comprar).
- * En el celular ocupa toda la pantalla como la app; en el escritorio es una ventana con el detalle al costado.
+ * La conversación de una pregunta de disponibilidad de Repuestín, con las mismas funciones que la app (tienda: ofrecer,
+ * publicar y ofrecer, cambiar, ofrecer otro, "no lo tengo"; comprador: abrir el repuesto y comprarlo).
  */
 export default function InquiryChatModal({ conversation: initialConversation, mode = 'seller', user, isFounder = false, onClose, onChanged, onMarkedRead }) {
   const navigate = useNavigate();
@@ -279,11 +115,12 @@ export default function InquiryChatModal({ conversation: initialConversation, mo
   const [imagePreview, setImagePreview] = useState(null);
   const [viewerImage, setViewerImage] = useState(null);
   const fileInputRef = useRef(null);
-  const listRef = useRef(null);
+  const [detalle, setDetalle] = useState(false);
+  const [copiado, setCopiado] = useState(false);
 
   const stage = inquiryStage(conversation);
   const sellerId = user?.sellerId ?? conversation.proveedorId;
-  const participantName = conversation.otroParticipanteNombre || (isSeller ? 'Comprador' : 'Tienda');
+  const participantName = conversation.otroParticipanteNombre || (isSeller ? 'Cliente' : 'Tienda');
   const participantPhoto = resolveMediaUrl(conversation.otroParticipanteFotoUrl || '');
   const closed = conversation.estado === 'CERRADA';
 
@@ -328,19 +165,6 @@ export default function InquiryChatModal({ conversation: initialConversation, mo
     return () => { cancelled = true; window.clearInterval(interval); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation.id]);
-
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (event) => { if (event.key === 'Escape' && !pickerMode && !createMode) onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', onKey); };
-  }, [onClose, pickerMode, createMode]);
-
-  useEffect(() => {
-    const list = listRef.current;
-    if (list) list.scrollTop = list.scrollHeight;
-  }, [messages.length, loading]);
 
   const applyConversation = (updated) => {
     if (updated && typeof updated === 'object' && updated.id) {
@@ -401,6 +225,7 @@ export default function InquiryChatModal({ conversation: initialConversation, mo
   };
 
   const openCreate = (offerMode) => {
+    setDetalle(false);
     setPickerMode(null);
     setNudgeOpen(false);
     setCreateMode(offerMode);
@@ -465,142 +290,132 @@ export default function InquiryChatModal({ conversation: initialConversation, mo
     }
   };
 
-  const panel = (
-    <InquiryPanel
-      // Al cambiar la etapa se vuelve a montar: si la tienda ofrece el repuesto mientras el chat está abierto, se despliega.
-      key={`${isMobile ? 'mobile' : 'desktop'}-${stage}`}
-      viewer={viewer}
-      stage={stage}
-      conversation={conversation}
-      busy={busy}
-      collapsible={isMobile}
-      // Minimizado salvo que haya algo que hacer: la tienda responde o el comprador compra lo ofrecido.
-      defaultCollapsed={isSeller ? stage !== 'waiting' : stage !== 'offered'}
-      onCreateProduct={() => openCreate('principal')}
-      onPickProduct={() => setPickerMode('principal')}
-      onChangeProduct={stage === 'offered' ? () => setPickerMode('principal') : undefined}
-      onNoStock={() => setConfirmNoStock(true)}
-      onOpenProduct={conversation.productoId ? () => openProduct(conversation.productoId, conversation.productoNombre) : undefined}
-      onOpenOrder={openOrder}
-    />
-  );
+  const part = conversation.consultaRepuesto || 'Repuesto consultado';
+  const vehicle = String(conversation.consultaVehiculo || '').trim();
+  const { chassis, hasPlate } = inquiryVehicleIds(conversation);
+  const hasProduct = Boolean(conversation.productoId) && (stage === 'offered' || stage === 'purchased');
+  const productPhoto = resolveMediaUrl(conversation.productoImagenUrl || '');
+  const price = formatInquiryPrice(conversation.productoPrecio);
+  const verProducto = () => openProduct(conversation.productoId, conversation.productoNombre);
+  const copyChassis = async () => {
+    try {
+      await navigator.clipboard.writeText(chassis);
+      setCopiado(true);
+      window.setTimeout(() => setCopiado(false), 1600);
+    } catch {
+      // Sin permiso de portapapeles: el chasis igual se puede seleccionar a mano.
+    }
+  };
 
   const buyerId = Number(conversation.usuarioId);
-  // La foto y el nombre de la tienda abren su perfil: el comprador ve la casa de repuestos y todo lo que ofrece.
+  // El comprador puede abrir el perfil de la tienda y ver todo lo que ofrece.
   const storeId = conversation.proveedorId;
-  const openStoreProfile = !isSeller && storeId
-    ? () => { onClose(); navigate(storePath({ id: storeId, nombre: participantName })); }
-    : undefined;
-  const storeLabel = `Ver el perfil de ${participantName}`;
+  const openStoreProfile = !isSeller && storeId ? () => { onClose(); navigate(storePath({ id: storeId, nombre: participantName })); } : undefined;
+  const falta = isSeller && (stage === 'waiting' || stage === 'noStock');
+  const desdeDetalle = (accion) => () => { setDetalle(false); accion(); };
+
+  const acciones = falta ? (
+    <>
+      <button type="button" className="vp-boton" onClick={() => setPickerMode('principal')} disabled={busy}>{busy ? <Loader2 size={18} className="spin-icon" aria-hidden="true" /> : <Tags size={18} aria-hidden="true" />} Ofrecer un repuesto mío</button>
+      <button type="button" className="vp-boton is-suave" onClick={() => openCreate('principal')} disabled={busy}><PackagePlus size={18} aria-hidden="true" /> Publicar y ofrecer</button>
+      {stage === 'waiting' && <button type="button" className="vp-enlace" onClick={() => setConfirmNoStock(true)} disabled={busy}>No lo tengo</button>}
+    </>
+  ) : stage === 'purchased' && openOrder ? <button type="button" className="vp-boton" onClick={openOrder}>{isSeller ? 'Ver la venta' : 'Ver mi compra'}</button>
+    : stage === 'offered' && !isSeller ? <button type="button" className="vp-boton is-verde" onClick={verProducto}>Ver y comprar</button>
+      : stage === 'offered' && isSeller ? <button type="button" className="vp-boton is-suave" onClick={() => setPickerMode('principal')} disabled={busy}><Repeat2 size={18} aria-hidden="true" /> Cambiar el repuesto</button> : null;
+
+  const costado = (
+    <>
+      {hasProduct && (
+        <section className="vc-caja">
+          <h4>{isSeller ? 'Lo que ofreciste' : 'Lo que te ofrece la tienda'}</h4>
+          <button type="button" className="vc-producto" onClick={verProducto}>
+            <span className="vp-ficha-foto"><FotoVista src={productPhoto} icono={Package} /></span>
+            <span><strong>{conversation.productoNombre || part}</strong>{price && <small>{price}</small>}<b>Ver el repuesto <ChevronRight size={16} aria-hidden="true" /></b></span>
+          </button>
+        </section>
+      )}
+      <section className="vc-caja">
+        <h4>{isSeller ? 'Lo que busca el cliente' : 'Lo que buscas'}</h4>
+        <dl className="vp-datos">
+          <div><dt>Repuesto</dt><dd>{part}</dd></div>
+          <div><dt>Para el auto</dt><dd>{vehicle || 'Sin indicar'}</dd></div>
+          {(chassis || hasPlate) && (
+            <div className="vc-ancho">
+              <dt><Palabra id="chasis">Número de chasis</Palabra></dt>
+              <dd>{chassis || (isSeller ? 'No identificado: pídeselo antes de ofrecer' : 'No identificado')}</dd>
+              {chassis && <dd><button type="button" className="vp-enlace" onClick={copyChassis}><Copy size={16} aria-hidden="true" /> <span role="status">{copiado ? 'Copiado' : 'Copiar'}</span></button></dd>}
+            </div>
+          )}
+        </dl>
+      </section>
+      <nav className="vc-opciones" aria-label="Más opciones">
+        {openStoreProfile && <button type="button" onClick={openStoreProfile}><ChevronRight size={18} aria-hidden="true" /><span>Ver la tienda {participantName}</span></button>}
+        {isSeller && stage === 'offered' && <button type="button" onClick={desdeDetalle(() => setPickerMode('extra'))}><Tags size={18} aria-hidden="true" /><span>Ofrecer otro repuesto</span></button>}
+        {isSeller && <button type="button" onClick={desdeDetalle(() => setNudgeOpen(true))}><TrendingUp size={18} aria-hidden="true" /><span>Más personas buscan repuestos<small>Cómo hacer que te encuentren</small></span></button>}
+      </nav>
+    </>
+  );
 
   return (
-    <div className="inq-modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget && !isMobile) onClose(); }}>
-      <div className="inq-modal" role="dialog" aria-modal="true" aria-label={`${INQUIRY_KIND_LABEL} con ${participantName}`}>
-        <header className="inq-modal-top">
-          <button type="button" className="inq-icon-btn inq-back" onClick={onClose} aria-label="Volver"><ArrowLeft size={20} /></button>
-          {openStoreProfile ? (
-            <button type="button" className="inq-avatar inq-avatar-lg inq-avatar-btn" onClick={openStoreProfile} aria-label={storeLabel} title={storeLabel}>
-              {participantPhoto ? <img src={participantPhoto} alt="" referrerPolicy="no-referrer" /> : <Store size={18} />}
-            </button>
-          ) : (
-            <span className="inq-avatar inq-avatar-lg">
-              {participantPhoto ? <img src={participantPhoto} alt="" referrerPolicy="no-referrer" /> : (isSeller ? <User size={18} /> : <Store size={18} />)}
-            </span>
-          )}
-          <span className="inq-modal-title">
-            <span className="inq-modal-name-row">
-              <strong>{participantName}</strong>
-              {openStoreProfile && (
-                <button type="button" className="inq-profile-link" onClick={openStoreProfile} aria-label={storeLabel}>
-                  Ver perfil <ChevronRight size={13} />
-                </button>
-              )}
-            </span>
-            <small><RepuestinAvatar size={16} /> {INQUIRY_KIND_LABEL}</small>
-          </span>
-          {isSeller && (
-            <button type="button" className="inq-nudge-icon" onClick={() => setNudgeOpen(true)} aria-label="Hay más compradores buscando repuestos" title="Hay más compradores buscando repuestos">
-              <TrendingUp size={18} /><i aria-hidden="true" />
-            </button>
-          )}
-          {!isMobile && <button type="button" className="inq-icon-btn" onClick={onClose} aria-label="Cerrar"><X size={20} /></button>}
-        </header>
+    <>
+      <HojaVista className="vc-ventana" titulo={participantName} bajada="Pregunta hecha con Repuestín" icono={<Cara foto={participantPhoto} tienda={!isSeller} />} onCerrar={onClose} fijo={Boolean(createMode)}>
+        <div className="vc-chat">
+          <div className="vc-arriba">
+            <QueSigue
+              tono={falta && stage === 'waiting' ? 'ambar' : TONOS[stage]} icono={ICONOS[stage]} titulo={`${hasProduct ? conversation.productoNombre || part : part}: ${inquiryStageLabel(stage, viewer).toLowerCase()}`}
+              total={hasProduct ? price : null} acciones={acciones} onDetalle={isMobile ? () => setDetalle(true) : undefined}
+            >
+              <p>{SIGUE[viewer][stage]}</p>
+            </QueSigue>
+            <Respuesta estado={status} onCerrar={() => setStatus(null)} />
+          </div>
 
-        <div className="inq-modal-body">
-          {!isMobile && <aside className="inq-modal-aside">{panel}</aside>}
-          <main className="inq-chat">
-            <div className="inq-messages" ref={listRef}>
-              {isMobile && panel}
-              {status && <p className={`inq-status ${status.type === 'error' ? 'is-error' : ''}`}>{status.text}</p>}
-              {loading ? (
-                <div className="inq-loading"><Loader2 size={18} className="spin-icon" /> Cargando conversación…</div>
-              ) : messages.map((message, index) => {
-                const fromBuyer = Number(message.emisorId) === buyerId;
-                const mine = isSeller ? !fromBuyer : fromBuyer;
-                const offered = message.repuestoOfrecido?.productoId ? message.repuestoOfrecido : null;
-                if (offered) {
-                  return (
-                    <div key={message.id ?? index} className={`inq-row ${mine ? 'mine' : ''}`}>
-                      {openStoreProfile && (
-                        <button type="button" className="inq-avatar inq-avatar-sm inq-avatar-btn" onClick={openStoreProfile} aria-label={storeLabel} title={storeLabel}>
-                          {participantPhoto ? <img src={participantPhoto} alt="" referrerPolicy="no-referrer" /> : <Store size={14} />}
-                        </button>
-                      )}
-                      <OfferedProductMessage product={offered} viewer={viewer} onOpen={() => openProduct(offered.productoId, offered.nombre)} />
-                    </div>
-                  );
-                }
-                const body = String(message.texto || '').trim();
-                const event = inquiryEventLabel(body, viewer);
-                if (event) {
-                  return <div key={message.id ?? index} className="inq-event"><span><RepuestinAvatar size={18} />{event}</span></div>;
-                }
-                const image = message.imagenUrl ? resolveMediaUrl(message.imagenUrl) : null;
-                if (!body && !image) return null;
-                const senderPhoto = mine ? null : participantPhoto;
+          <Hilo cantidad={messages.length} cargando={loading}>
+            {messages.map((message, index) => {
+              const fromBuyer = Number(message.emisorId) === buyerId;
+              const mine = isSeller ? !fromBuyer : fromBuyer;
+              const clave = message.id ?? index;
+              const cara = <Cara foto={participantPhoto} tienda={!isSeller} chica />;
+              const offered = message.repuestoOfrecido?.productoId ? message.repuestoOfrecido : null;
+              if (offered) {
+                const foto = resolveMediaUrl(offered.imagenUrl || '');
                 return (
-                  <div key={message.id ?? index} className={`inq-row ${mine ? 'mine' : ''}`}>
-                    {!mine && <span className="inq-avatar inq-avatar-sm">{senderPhoto ? <img src={senderPhoto} alt="" referrerPolicy="no-referrer" /> : initials(participantName)}</span>}
-                    <div className="inq-bubble">
-                      {image && <button type="button" className="inq-bubble-image" onClick={() => setViewerImage(image)} aria-label="Ver imagen completa"><img src={image} alt="Adjunto" /><span><Maximize2 size={14} /></span></button>}
-                      {body && <p>{body}</p>}
-                      <small>{formatTime(message.createdAt)}</small>
+                  <Globo key={clave} mio={mine} autor={participantName} cara={cara} hora={fechaHora(message.createdAt)} etiqueta={isSeller ? 'Ofreciste este repuesto' : 'Te ofrece este repuesto'} tono="precio">
+                    <div className="vc-ofrecido">
+                      <span className="vp-ficha-foto"><FotoVista src={foto} icono={Package} /></span>
+                      <span>
+                        <strong>{offered.nombre || 'Repuesto'}</strong>
+                        {isPreOwned(offered.condicion) && <ConditionBadge condition={offered.condicion} compact />}
+                        {formatInquiryPrice(offered.precio) && <b>{formatInquiryPrice(offered.precio)}</b>}
+                        {offered.stock != null && Number(offered.stock) <= 0 && <small>Agotado por ahora</small>}
+                      </span>
                     </div>
-                  </div>
+                    <button type="button" className={`vp-boton ${isSeller ? 'is-suave' : 'is-verde'}`} onClick={() => openProduct(offered.productoId, offered.nombre)}>{isSeller ? 'Ver el repuesto' : 'Ver y comprar'}</button>
+                  </Globo>
                 );
-              })}
-            </div>
+              }
+              const body = String(message.texto || '').trim();
+              const event = inquiryEventLabel(body, viewer);
+              if (event) return <span key={clave} className="vc-suceso"><RepuestinAvatar size={22} />{event}</span>;
+              const image = message.imagenUrl ? resolveMediaUrl(message.imagenUrl) : null;
+              if (!body && !image) return null;
+              return <Globo key={clave} mio={mine} autor={participantName} cara={cara} hora={fechaHora(message.createdAt)} imagen={image} onImagen={() => setViewerImage(image)}>{body || null}</Globo>;
+            })}
+          </Hilo>
 
-            {closed ? (
-              <div className="inq-closed"><Lock size={15} /> Esta conversación está cerrada.</div>
-            ) : (
-              <form className="inq-composer" onSubmit={submit}>
-                {imagePreview && <ChatImagePreview previewUrl={imagePreview} fileName={imageFile?.name} fileSize={imageFile?.size} onRemove={removeImage} />}
-                <div className="inq-composer-row">
-                  {isSeller && (
-                    // En la pregunta, la tienda tiene a mano "Ofrecer un repuesto" de su inventario.
-                    <button type="button" className="inq-icon-btn inq-composer-btn" onClick={() => setPickerMode(conversation.productoId ? 'extra' : 'principal')} disabled={busy} aria-label="Ofrecer un repuesto de mi inventario" title="Ofrecer un repuesto de mi inventario"><Tags size={20} /></button>
-                  )}
-                  <button type="button" className="inq-icon-btn inq-composer-btn" onClick={() => fileInputRef.current?.click()} disabled={sending || Boolean(imageFile)} aria-label="Adjuntar imagen" title="Adjuntar imagen"><ImagePlus size={20} /></button>
-                  <input ref={fileInputRef} type="file" accept="image/*" hidden onChange={pickImage} />
-                  <textarea
-                    value={text}
-                    onChange={(event) => setText(event.target.value)}
-                    onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !isMobile) submit(event); }}
-                    placeholder={isSeller ? 'Responder...' : 'Escribe tu mensaje...'}
-                    maxLength={MAX_CHAT_MESSAGE}
-                    rows={1}
-                    aria-label="Mensaje"
-                  />
-                  <button type="submit" className="inq-send" disabled={sending || (!text.trim() && !imageFile)} aria-label="Enviar mensaje">
-                    {sending ? <Loader2 size={18} className="spin-icon" /> : <Send size={18} />}
-                  </button>
-                </div>
-              </form>
-            )}
-          </main>
+          {closed ? <Cerrada>Esta conversación está cerrada.</Cerrada> : (
+            <Escribir
+              valor={text} onCambio={setText} onEnviar={submit} enviando={sending} maximo={MAX_CHAT_MESSAGE} ayuda={isSeller ? 'Escribe tu respuesta' : 'Escribe tu mensaje'} enter={!isMobile}
+              foto={{ vista: imagePreview, nombre: imageFile?.name, peso: imageFile?.size, quitar: removeImage, elegir: pickImage, puede: true, inputRef: fileInputRef }}
+              extra={isSeller && <button type="button" className="vc-icono" onClick={() => setPickerMode(conversation.productoId ? 'extra' : 'principal')} disabled={busy} aria-label="Ofrecer un repuesto mío" title="Ofrecer un repuesto mío"><Tags size={22} aria-hidden="true" /></button>}
+            />
+          )}
         </div>
-      </div>
+        {!isMobile && <aside className="vc-lado" aria-label="Detalle de la pregunta">{costado}</aside>}
+      </HojaVista>
+
+      {isMobile && detalle && <HojaVista titulo="Detalle de la pregunta" icono={<EstadoPregunta etapa={stage} perfil={viewer} />} onCerrar={() => setDetalle(false)}>{costado}</HojaVista>}
 
       {pickerMode && (
         <OfferProductPicker
@@ -615,47 +430,30 @@ export default function InquiryChatModal({ conversation: initialConversation, mo
       )}
 
       {createMode && (
-        <div className="inq-nested">
-          <NewCatalogProductModal
-            sellerId={sellerId}
-            isFounder={isFounder}
-            prefill={createMode === 'catalog' ? null : { name: conversation.consultaRepuesto || '' }}
-            onClose={() => setCreateMode(null)}
-            onCreated={handleCreated}
-          />
-        </div>
+        <NewCatalogProductModal
+          sellerId={sellerId}
+          isFounder={isFounder}
+          prefill={createMode === 'catalog' ? null : { name: conversation.consultaRepuesto || '' }}
+          onClose={() => setCreateMode(null)}
+          onCreated={handleCreated}
+        />
       )}
 
-      {confirmNoStock && (
-        <div className="inq-sheet-backdrop is-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setConfirmNoStock(false); }}>
-          <section className="inq-dialog" role="alertdialog" aria-modal="true" aria-labelledby="inq-nostock-title">
-            <strong id="inq-nostock-title">¿No tienes este repuesto?</strong>
-            <p>Le avisaremos al comprador para que pruebe con otras casas de repuestos o lo encargue. Si más tarde lo consigues, puedes ofrecerlo igual.</p>
-            <div className="inq-actions-row">
-              <button type="button" className="inq-btn inq-btn-soft" onClick={() => setConfirmNoStock(false)}>Cancelar</button>
-              <button type="button" className="inq-btn inq-btn-danger" onClick={markNoStock}>No lo tengo</button>
-            </div>
-          </section>
-        </div>
-      )}
+      <ConfirmDialog
+        isOpen={confirmNoStock} title="¿No tienes este repuesto?" message="Le avisaremos al cliente para que pruebe con otras casas de repuestos o lo encargue. Si más tarde lo consigues, puedes ofrecerlo igual."
+        confirmLabel="No lo tengo" cancelLabel="Volver" tone="warning" onCancel={() => setConfirmNoStock(false)} onConfirm={markNoStock}
+      />
 
       {nudgeOpen && (
-        <div className="inq-sheet-backdrop is-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setNudgeOpen(false); }}>
-          <section className="inq-dialog inq-nudge" role="dialog" aria-modal="true" aria-labelledby="inq-nudge-title">
-            <span className="inq-nudge-badge"><TrendingUp size={26} /></span>
-            <strong id="inq-nudge-title">Hay más compradores{participantName ? ` como ${participantName.trim().split(/\s+/)[0]}` : ''} buscando repuestos</strong>
-            <p>Carga tus repuestos y Repuestín te los recomendará: te encontrarán más rápido y podrás ofrecerlos en este chat.</p>
-            <button type="button" className="inq-btn inq-btn-primary inq-btn-block" onClick={() => { setNudgeOpen(false); onClose(); navigate(profilePath('productos')); }}>Cargar mis repuestos</button>
-            <button type="button" className="inq-btn inq-btn-ghost inq-btn-block" onClick={() => setNudgeOpen(false)}>Cerrar</button>
-          </section>
-        </div>
+        <HojaVista
+          titulo="Más personas buscan repuestos" icono={<RepuestinAvatar size={46} />} onCerrar={() => setNudgeOpen(false)}
+          pie={<><button type="button" className="vp-boton is-suave" onClick={() => setNudgeOpen(false)}>Cerrar</button><button type="button" className="vp-boton" onClick={() => { setNudgeOpen(false); onClose(); navigate(profilePath('productos')); }}>Ir a mis repuestos</button></>}
+        >
+          <p>Publica tus repuestos y Repuestín los recomendará: te encontrarán más rápido y podrás ofrecerlos en esta conversación.</p>
+        </HojaVista>
       )}
 
-      {viewerImage && (
-        <div className="inq-sheet-backdrop is-center" role="presentation" onClick={() => setViewerImage(null)}>
-          <img className="inq-image-viewer" src={viewerImage} alt="Imagen adjunta" />
-        </div>
-      )}
-    </div>
+      {viewerImage && <FotoGrande src={viewerImage} onCerrar={() => setViewerImage(null)} />}
+    </>
   );
 }

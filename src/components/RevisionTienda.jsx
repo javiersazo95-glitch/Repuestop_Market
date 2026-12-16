@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { Check, HelpCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { getSellerVerificationStatusApi } from '../services/api';
 import { ROUTES } from '../routes/paths';
 import { fechaLarga, montoCLP } from '../utils/activacionTienda';
+import { PlanMarco } from './MiPlanPartes';
 
 const DOCUMENTOS = [
   ['representativeDocument', 'Cédula del representante'],
@@ -29,25 +30,22 @@ export default function RevisionTienda({ sellerId, tienda, correo, plan, dentroC
   const enviado = data?.submittedAt ? fechaLarga(String(data.submittedAt).slice(0, 10)) : null;
 
   return (
-    <main className="at-pagina">
-      <section className="at-rev">
-        <header className="at-rev-cabecera">
-          {tienda && <p className="at-rev-tienda">{tienda}</p>}
-          <h1>Estamos revisando tus documentos</h1>
-          <p>
-            Suele tomar entre 24 y 48 horas. Te escribiremos{correo ? <> a <strong>{correo}</strong></> : ' por correo'} cuando
-            haya una respuesta.
-          </p>
-        </header>
-
-        <ol className="at-rev-pasos">
-          <li className="hecho">
-            <span className="at-rev-marca"><Check size={14} aria-label="Listo" /></span>
-            <h2>Cuenta creada</h2>
+    <PlanMarco
+      titulo="Estamos revisando tus documentos"
+      bajada="Suele tomar entre 24 y 48 horas."
+      consejo={{ texto: 'Ya tenemos tus documentos. Por ahora no tienes que hacer nada.' }}
+    >
+      <section className="vp-caja">
+        {tienda && <p className="vd-tienda">{tienda}</p>}
+        <p>Te escribiremos{correo ? <> a <strong className="vd-correo">{correo}</strong></> : ' por correo'} cuando haya una respuesta.</p>
+        <ol className="vd-recorrido">
+          <li className="is-hecho">
+            <i><Check size={14} aria-label="Listo" /></i>
+            <h4>Cuenta creada</h4>
           </li>
-          <li className="hecho">
-            <span className="at-rev-marca"><Check size={14} aria-label="Listo" /></span>
-            <h2>Documentos enviados</h2>
+          <li className="is-hecho">
+            <i><Check size={14} aria-label="Listo" /></i>
+            <h4>Documentos enviados</h4>
             {enviado && <p>{enviado}</p>}
             {documentos.length > 0 && (
               <details>
@@ -57,13 +55,11 @@ export default function RevisionTienda({ sellerId, tienda, correo, plan, dentroC
             )}
           </li>
           <li className="actual" aria-current="step">
-            <span className="at-rev-marca" />
-            <h2>Revisión de nuestro equipo</h2>
+            <h4>Revisión de nuestro equipo</h4>
             <p>No tienes que hacer nada. Si falta algo, te lo pedimos por correo.</p>
           </li>
           <li>
-            <span className="at-rev-marca" />
-            <h2>Activas tu tienda</h2>
+            <h4>Activas tu tienda</h4>
             {plan && (
               <p>
                 {montoCLP(plan.implementacionMonto)} de implementación y {montoCLP(plan.mensualidadMonto)} al mes
@@ -72,12 +68,8 @@ export default function RevisionTienda({ sellerId, tienda, correo, plan, dentroC
             )}
           </li>
         </ol>
-
-        <footer className="at-rev-pie">
-          <Link className="at-boton at-boton-principal" to={ROUTES.profile}>Ir a mi perfil</Link>
-          <Link className="at-rev-ayuda" to={ROUTES.helpContact}>Tengo una duda</Link>
-        </footer>
+        <Link className="vp-enlace" to={ROUTES.helpContact}><HelpCircle size={17} aria-hidden="true" /> Tengo una duda</Link>
       </section>
-    </main>
+    </PlanMarco>
   );
 }

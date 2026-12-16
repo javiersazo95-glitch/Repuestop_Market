@@ -7,7 +7,8 @@ import usePagedList from '../../hooks/usePagedList';
 import ListPager from '../ListPager';
 import { CheckRow, FilterSection, countBy } from '../ListFilters';
 import { MAX_SEARCH_LENGTH } from '../../utils/inputLimits';
-import { FaultCard, diagnosisCountOf, normalizeComuna, textOf } from './FaultsList';
+import { FaultCard, diagnosisCountOf, normalizeComuna } from './FaultsList';
+import { textOf } from '../../utils/tipoFalla';
 
 const FAULT_SCOPES = [
   { value: 'TODAS', label: 'Todas las fallas' },

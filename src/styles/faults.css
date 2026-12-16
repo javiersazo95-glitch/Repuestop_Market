@@ -3,22 +3,6 @@
    Plus Jakarta Sans, azul #0066ff, tarjetas de borde 1 px. Prefijo .ft- para no tocar otros estilos.
    ========================================================================== */
 
-/* Las tarjetas de fallas también se pintan en el perfil (fuera de .ft-page): sin estas variables el botón principal quedaba transparente. */
-.ft-profile-faults {
-  --ft-primary: #0066ff;
-  --ft-primary-light: #eaf2ff;
-  --ft-primary-border: #bfd6f7;
-  --ft-text: #243442;
-  --ft-strong: #0f172a;
-  --ft-muted: #5a6b7a;
-  --ft-border: #d9e0e7;
-  --ft-green: #0e7038;
-  --ft-green-bg: #eafbf1;
-  --ft-amber: #9a5a00;
-  --ft-amber-bg: #fff7e6;
-  --ft-red: #b42318;
-}
-
 .ft-page {
   --ft-primary: #0066ff;
   --ft-primary-light: #eaf2ff;
@@ -78,7 +62,6 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .ft-count { align-self: flex-end; color: var(--ft-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .ft-count.is-near { color: var(--ft-amber); font-weight: 700; }
 .ft-link { border: 0; background: none; padding: 0; color: var(--ft-primary); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
-.ft-note { color: var(--ft-muted); font-size: 12px; margin-top: -6px; }
 .ft-vehicle-step { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--ft-border); border-radius: 12px; background: #f7f9fb; }
 .ft-vehicle-use { align-self: flex-start; }
 .ft-vehicle-card { border: 1px solid var(--ft-primary-border); background: var(--ft-primary-light); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
@@ -108,7 +91,6 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .ft-empty { text-align: center; color: var(--ft-muted); padding: 36px 16px; background: #fff; border: 1px dashed var(--ft-border); border-radius: 14px; }
 .ft-empty strong { display: block; color: var(--ft-strong); margin-bottom: 4px; }
 .ft-error { color: var(--ft-red); font-size: 13px; display: flex; align-items: center; gap: 6px; }
-.ft-note { background: var(--ft-amber-bg); color: var(--ft-amber); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
 
 .ft-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 16px; }
 .ft-fact { display: flex; flex-direction: column; font-size: 13px; }
@@ -137,8 +119,6 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .ft-saved-addresses { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .ft-saved-addresses .ft-chip { max-width: 100%; text-align: left; overflow-wrap: anywhere; }
 @media (max-width: 560px) { .ft-row { grid-template-columns: 1fr; } }
-.ft-progress { height: 8px; border-radius: 4px; background: var(--ft-border); overflow: hidden; }
-.ft-progress > div { height: 100%; background: var(--ft-primary); }
 
 .ft-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .ft-modal { background: #fff; border-radius: 16px; width: min(640px, 100%); max-height: 92vh; overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
@@ -439,7 +419,7 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .ft-distance-btn { margin-top: 10px; align-self: flex-start; padding: 7px 12px; border: 1px solid #0767d7; border-radius: 999px; background: #fff; color: #0767d7; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; cursor: pointer; }
 .ft-distance-btn:disabled { opacity: .7; cursor: progress; }
 .ft-location-content { min-width: 0; padding: 13px 14px; display: flex; flex-direction: column; justify-content: center; }
-.ft-location-content > small { color: #71849a; font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: .05em; }
+.ft-location-content > small { color: #71849a; font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .05em; }
 .ft-location-content > strong { margin-top: 3px; color: #0d2c56; display: block; font-size: 15px; overflow-wrap: anywhere; }
 .ft-location-content > a { margin-top: 11px; color: #0767d7; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-size: 11px; font-weight: 800; }
 .ft-user-profile { padding-bottom: 12px; border-bottom: 1px solid #e2eaf1; display: flex; align-items: center; gap: 11px; }
@@ -473,7 +453,7 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .ft-public-diagnosis { padding: 8px 0; border-top: 1px solid #d5f5e0; display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
 .ft-public-diagnosis strong { flex: 0 1 auto; }
 .ft-public-diagnosis small { flex: 1; color: #5a6b7a; }
-.ft-public-diagnosis em { padding: 2px 9px; border-radius: 999px; color: #15803d; background: #dcfce7; font-size: 10px; font-style: normal; font-weight: 750; }
+.ft-public-diagnosis em { padding: 2px 9px; border-radius: 999px; color: #15803d; background: #dcfce7; font-size: 11px; font-style: normal; font-weight: 750; }
 .ft-thread-avatar { width: 28px; height: 28px; border-radius: 50%; color: #fff; background: #2c4160; display: grid; place-items: center; }
 .ft-detail-thread-empty { padding: 18px; border-top: 1px solid #e4eaf0; margin-top: 8px; color: #718096; font-size: 13px; text-align: center; }
 .ft-detail-diagnose { margin: 10px 0 0 auto; display: flex; }
@@ -523,7 +503,7 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .ft-diagnosis-facts { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; color: #5b7088; }
 .ft-diagnosis-facts > span { display: inline-flex; gap: 4px; align-items: center; }
 .ft-diagnosis-facts .ft-price { font-size: 12px; }
-.ft-accepted-pill { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #d6f3e4; color: #17613e; font-size: 10px; font-style: normal; font-weight: 800; }
+.ft-accepted-pill { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #d6f3e4; color: #17613e; font-size: 11px; font-style: normal; font-weight: 800; }
 .ft-comment-reply { display: block; }
 .ft-comment-reply b { color: #294666; }
 .ft-comment-actions { grid-column: 4; display: inline-flex; gap: 12px; align-items: center; }
@@ -541,7 +521,7 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 }
 
 /* Aviso bajo "Mi comuna" cuando la cuenta no tiene comuna (o no hay sesion). */
-.ft-filter-hint { color: #5b7088; font-size: 11.5px; line-height: 1.4; }
+.ft-filter-hint { color: #5b7088; font-size: 12px; line-height: 1.4; }
 .ft-radio:has(input:disabled) { opacity: .55; }
 
 /* ===========================================================================
@@ -619,10 +599,6 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
   .ft-fault-list { gap: 12px; }
   .ft-m-hero + .ft-wide-shell, .ft-index-shell { margin: 0; }
 }
-@media (max-width: 767px) {
-  .ft-mural.is-mine { padding-bottom: 8px; }
-  .ft-mural.is-mine .ft-m-fab { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
-}
 
 /* Mis fallas (intranet del celular): acceso rápido al mural público de fallas. */
 @media (max-width: 767px) {
@@ -632,7 +608,7 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .ftm-tracking { padding: 0 12px 8px; }
 
 /* Formulario corto de fallas: la ubicacion llega precargada del perfil y se muestra en una linea. */
-.ft-location-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; border: 1px solid #bfd6f7; border-radius: 10px; background: #eaf2ff; font-size: 13.5px; color: #243442; }
+.ft-location-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 12px; border: 1px solid #bfd6f7; border-radius: 10px; background: #eaf2ff; font-size: 14px; color: #243442; }
 .ft-location-line svg { flex: 0 0 auto; color: #0066ff; }
 .ft-location-line .ft-link { margin-left: auto; }
 
@@ -646,9 +622,9 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .fdt-record:hover { background: #e6fbed; }
 .fdt-record-body { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .fdt-record-body strong { font-size: 13px; color: #14532d; }
-.fdt-record-body small { color: #4b6a58; font-size: 11.5px; }
+.fdt-record-body small { color: #4b6a58; font-size: 12px; }
 .fdt-record em { font-style: normal; padding: 2px 8px; border-radius: 999px; background: #15803d; color: #fff; font-size: 11px; font-weight: 700; }
-.fdt-record-lock { display: inline-flex; align-items: center; gap: 4px; color: #64748b; font-size: 11.5px; white-space: nowrap; }
+.fdt-record-lock { display: inline-flex; align-items: center; gap: 4px; color: #64748b; font-size: 12px; white-space: nowrap; }
 @media (max-width: 640px) { .fdt-record-lock { display: none; } }
 
 /* Formularios de falla y de encargo: cada sección es una tarjeta blanca sobre fondo gris suave. */
@@ -678,7 +654,7 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .commission-modal-backdrop.confirm-dialog-backdrop { z-index: 10500; }
 
 /* Aviso de lo que ya no se puede cambiar al editar un encargo con ofertas (misma paleta de avisos del popup de ofertar). */
-.ft-lock-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fff7e6; border: 1px solid #fde3a7; color: #9a5a00; font-size: 12.5px; }
+.ft-lock-note { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: #fff7e6; border: 1px solid #fde3a7; color: #9a5a00; font-size: 13px; }
 
 /* Vehículo, repuestos y comuna fijos al editar un encargo cuyas ofertas ya vio el comprador. */
 .ft-lockset { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -703,7 +679,7 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .ft-where-opt > span { display: grid; gap: 1px; min-width: 0; }
 .ft-where-opt strong { font-size: 13px; font-weight: 700; }
 .ft-where-opt small { color: var(--ft-muted); font-size: 12px; overflow-wrap: anywhere; }
-.ft-where-result { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; background: #ecfdf3; color: #14532d; font-size: 12.5px; }
+.ft-where-result { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 10px; background: #ecfdf3; color: #14532d; font-size: 13px; }
 .ft-where .ft-hint { display: flex; align-items: center; gap: 6px; }
 /* Tarjeta de direcciones guardadas: la principal a la vista y un selector para las demas. */
 .ft-where-saved { flex-direction: column; align-items: stretch; gap: 8px; cursor: default; }
@@ -736,7 +712,7 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .ft-fault-detail .ft-fault-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; width: 100%; margin-top: auto; padding-top: 14px; }
 .ft-fault-actions .mfa, .ft-fault-actions .mfa-actions { display: contents; }
 .ft-fault-actions .mfa-actions .pa-btn-link { display: none; }
-.ft-fault-actions .pa-btn-secondary, .ft-fault-actions .ft-btn, .ft-fault-actions .ft-detail-button { flex: 1 1 128px; justify-content: center; min-height: 38px; margin: 0; padding: 0 12px; font-size: 12.5px; }
+.ft-fault-actions .pa-btn-secondary, .ft-fault-actions .ft-btn, .ft-fault-actions .ft-detail-button { flex: 1 1 128px; justify-content: center; min-height: 38px; margin: 0; padding: 0 12px; font-size: 13px; }
 .ft-fault-actions .pa-btn-secondary { order: 1; }
 .ft-fault-actions > .ft-btn-outline { order: 1; }
 .ft-fault-actions .ft-detail-button { order: 2; align-self: auto; }
@@ -755,7 +731,7 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .ft-detail-main-photo > button.ft-view-image:hover { background: rgba(15, 23, 42, .92); }
 
 /* Edición bloqueada o parcial: el motivo se ve junto a los botones y las secciones fijas quedan deshabilitadas. */
-.ft-edit-note { flex-basis: 100%; display: flex; align-items: flex-start; gap: 6px; margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--ft-amber-bg, #fff7e6); color: var(--ft-amber, #9a5a00); font-size: 12.5px; line-height: 1.4; }
+.ft-edit-note { flex-basis: 100%; display: flex; align-items: flex-start; gap: 6px; margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--ft-amber-bg, #fff7e6); color: var(--ft-amber, #9a5a00); font-size: 13px; line-height: 1.4; }
 .ft-edit-note svg { flex: 0 0 auto; margin-top: 2px; }
 .ft-locked { min-width: 0; margin: 0; padding: 0; border: 0; opacity: .6; }
 .ft-btn.is-locked { color: var(--ft-muted, #5a6b7a); border-color: var(--ft-border, #d9e0e7); }
@@ -773,25 +749,25 @@ a.ft-card:hover { border-color: var(--ft-primary-border); box-shadow: 0 6px 18px
 .ft-fault-cita > span { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .ft-fault-cita strong { font-size: 13px; color: #243442; }
 .ft-fault-cita small { font-size: 12px; color: #5a6b7a; overflow-wrap: anywhere; }
-.ft-fault-cita-link { grid-column: 2; justify-self: end; display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 700; color: #0066ff; text-decoration: none; white-space: nowrap; }
+.ft-fault-cita-link { grid-column: 2; justify-self: end; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 700; color: #0066ff; text-decoration: none; white-space: nowrap; }
 .ftm-cita { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #fff7e6; color: #9a5a00; }
 .ftm-cita.is-ok { background: #eafbf1; color: #0e7038; }
 .ftm-cita > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .ftm-cita strong { font-size: 13px; color: #243442; }
 .ftm-cita small { font-size: 12px; color: #5a6b7a; }
-.ftm-cita-link { display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding: 6px 4px 0; font-size: 12.5px; font-weight: 700; color: #0066ff; text-decoration: none; }
+.ftm-cita-link { display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding: 6px 4px 0; font-size: 13px; font-weight: 700; color: #0066ff; text-decoration: none; }
 
 /* Detalle de la falla: franja con la cita vigente (la del comprador o la del taller). */
 .ft-detail-cita { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: #fff7e6; color: #9a5a00; }
 .ft-detail-cita.is-ok { background: #eafbf1; color: #0e7038; }
 .ft-detail-cita > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.ft-detail-cita strong { font-size: 13.5px; color: #243442; }
+.ft-detail-cita strong { font-size: 14px; color: #243442; }
 .ft-detail-cita small { font-size: 12px; color: #5a6b7a; overflow-wrap: anywhere; }
 
 /* «El taller no respondió tu solicitud» y «Esta falla ya aceptó un diagnóstico»: avisos neutros, sin alarma. */
 .ft-fault-cita.is-unanswered, .ftm-cita.is-unanswered, .ft-detail-cita.is-unanswered { background: #f1f4f8; color: #5a6b7a; }
-.fdt-closed-note { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: #f1f4f8; color: #5a6b7a; font-size: 12.5px; }
-.dsg-unanswered { margin: 0; padding: 8px 10px; border-radius: 8px; background: #f1f4f8; color: #5a6b7a; font-size: 12.5px; }
+.fdt-closed-note { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: #f1f4f8; color: #5a6b7a; font-size: 13px; }
+.dsg-unanswered { margin: 0; padding: 8px 10px; border-radius: 8px; background: #f1f4f8; color: #5a6b7a; font-size: 13px; }
 .dsg-unanswered strong { color: #243442; }
 
 

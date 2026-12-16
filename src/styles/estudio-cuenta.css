@@ -12,10 +12,10 @@
 .ec-direcciones .buyer-address-book-header > div:first-child, .ec-clave .form-section-title { display: none !important; }
 .ec-direcciones .btn-add-address { min-height: 42px; border-radius: 999px; background: #0F4EC2 !important; border-color: #0F4EC2 !important; font-weight: 800; }
 .ec .notif-pref-option { min-height: 58px; padding: 12px 14px; border-width: 2px; border-radius: 14px; font: inherit; }
-.ec .notif-pref-option-copy strong { font-size: .95rem; }
-.ec .notif-pref-option-copy small { color: #475569; font-size: .82rem; }
-.ec .notif-prefs-note { color: #5b6b80; font-size: .82rem; }
-.ec-clave .change-password-row p { color: #475569; font-size: .9rem; }
+.ec .notif-pref-option-copy strong { font-size: var(--l-apoyo); }
+.ec .notif-pref-option-copy small { color: #475569; font-size: var(--l-mini); }
+.ec .notif-prefs-note { color: #5b6b80; font-size: var(--l-mini); }
+.ec-clave .change-password-row p { color: #475569; font-size: var(--l-apoyo); }
 
 /* «Mis datos» tiene pocos mosaicos: los dos grupos caben lado a lado. */
 @media (min-width: 768px) {

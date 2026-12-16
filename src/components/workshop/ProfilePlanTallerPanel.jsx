@@ -1,19 +1,21 @@
-import VisitasTaller from './VisitasTaller';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, CreditCard, Loader2, Lock } from 'lucide-react';
+import { BadgePercent, CalendarClock, Check, ChevronLeft, ChevronRight, CreditCard, Gift, Loader2, Lock, ReceiptText, Wallet } from 'lucide-react';
 import {
   cambiarTarjetaTallerApi, activarPlanTallerApi, elegirPlanTallerApi, getDiagnosticStatus, getDocumentoCobroTallerApi, getPlanTallerApi,
   getReferralsSummary, getWorkshopServices, prizeProgress, referralsInCycle, referralsProgress,
 } from '../../services/workshopApi';
-import { ROUTES } from '../../routes/paths';
+import { profilePath, ROUTES } from '../../routes/paths';
 import { seccionTallerPath } from '../../utils/estudioTaller';
 import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../../utils/activacionTienda';
 import { useAlVolver } from '../../hooks/useAlVolver';
+import { consejoPlanTaller } from '../../utils/consejosPerfil';
+import { Aviso, Cargando, Contadores, ErrorVista, Estado, VistaPerfil } from '../vista';
+import Avance from './Avance';
 import PlanTallerBaja from './PlanTallerBaja';
 import { PlanTallerCabecera, PlanTallerCambio, PlanTallerElegir } from './PlanTallerOpciones';
-import '../../styles/activar-tienda.css';
-import PlanFranja, { PlanEstado } from '../PlanFranja';
+import VisitasTaller from './VisitasTaller';
+import '../../styles/vista-agenda.css';
 
 /** Lo que Flow o el backend informan al volver (`?resultado=`). */
 const AVISOS = {
@@ -35,29 +37,19 @@ function Premios({ referidos, servicio, enCobro }) {
   const dias = Number(servicio?.vigenciaDias || 30);
   if (!porGratis && !referidos) return null;
   return (
-    <section className="at-plan-caja at-premios">
-      <div>
-        <h2>{enCobro ? 'Tus premios' : 'Suma días sin mensualidad'}</h2>
-        <p>{enCobro
-          ? 'Con tu plan ya en cobro, un premio no cambia tus pagos: solo corre el primer cobro de quien está en el período sin mensualidad.'
-          : `Cada premio corre tu primer cobro ${dias} días.`}</p>
+    <section className="vp-caja">
+      <h3><Gift size={20} aria-hidden="true" /> {enCobro ? 'Tus premios' : 'Suma días sin mensualidad'}</h3>
+      <p>{enCobro
+        ? 'Con tu plan ya en cobro, un premio no cambia tus pagos: solo corre el primer cobro de quien está en el período sin mensualidad.'
+        : `Cada premio corre tu primer cobro ${dias} días.`}</p>
+      <div className="vg-premios">
+        {porGratis > 0 && <Avance valor={hechas} meta={porGratis} parte={prizeProgress(servicio)} que="encargos de repuestos pagados" />}
+        {referidos && (
+          <Avance valor={referralsInCycle(referidos)} meta={referidos.porPremio} parte={referralsProgress(referidos)} que="compradores invitados">
+            <Link className="vp-enlace" to={profilePath('invitar_compradores')}>Ver mi código QR</Link>
+          </Avance>
+        )}
       </div>
-      {porGratis > 0 && (
-        <div>
-          <div className="at-barra" role="progressbar" aria-label="Encargos de repuestos" aria-valuemin={0} aria-valuemax={porGratis} aria-valuenow={hechas}>
-            <div style={{ width: `${Math.round(prizeProgress(servicio) * 100)}%` }} />
-          </div>
-          <p>Encargos de repuestos pagados: {hechas}/{porGratis}.</p>
-        </div>
-      )}
-      {referidos && (
-        <div>
-          <div className="at-barra" role="progressbar" aria-label="Compradores invitados" aria-valuemin={0} aria-valuemax={referidos.porPremio} aria-valuenow={referralsInCycle(referidos)}>
-            <div style={{ width: `${Math.round(referralsProgress(referidos) * 100)}%` }} />
-          </div>
-          <p>Compradores invitados: {referralsInCycle(referidos)}/{referidos.porPremio}. <Link to={ROUTES.profile + '/invitar_compradores'}>Ver mi código QR</Link></p>
-        </div>
-      )}
     </section>
   );
 }
@@ -136,17 +128,21 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
 
   if (!datos) {
     return (
-      <section className="at-plan">
-        {error
-          ? <p className="at-aviso at-aviso-error" role="alert">No pudimos cargar tu plan. {error}</p>
-          : <p className="at-plan-vacio"><Loader2 size={18} className="spin" /> Cargando…</p>}
-      </section>
+      <VistaPerfil vista="diagnostico" icono={CreditCard}>
+        {error ? <ErrorVista titulo="No pudimos cargar tu plan" onReintentar={() => { setError(''); cargar(); }}>{error}</ErrorVista> : <Cargando filas={2} />}
+      </VistaPerfil>
     );
   }
 
   const sus = datos.estadoSuscripcion;
   const activo = ['PRUEBA', 'ACTIVA', 'IMPAGA', 'PAUSADA'].includes(sus);
   const aviso = resultado ? AVISOS[resultado] : '';
+  const marco = (contenido) => (
+    <VistaPerfil vista="diagnostico" className="vg" icono={CreditCard} consejo={consejoPlanTaller(datos, sinServicios)}>
+      {aviso && <div role="status"><Aviso tono={['pago_rechazado', 'error', 'tarjeta_no_inscrita'].includes(resultado) ? 'ambar' : 'azul'}>{aviso}</Aviso></div>}
+      {contenido}
+    </VistaPerfil>
+  );
   const { plan } = datos;
   const actualDelPlan = planes.find((p) => p.codigo === (datos.planPendiente || datos.planCodigo));
   const montoMensual = !activo && opcion ? opcion.mensualidad : actualDelPlan ? actualDelPlan.mensualidad : plan.mensualidadMonto;
@@ -161,11 +157,11 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
     const hoy = Number(plan.inscripcionMonto) + (opcion ? cargo : vuelve ? Number(plan.mensualidadMonto) : 0);
     // Sin inscripcion que sumar, hoy y los meses siguientes paga lo mismo: un solo paso.
     const unPaso = vuelve && Number(plan.inscripcionMonto) === 0;
-    return (
-      <section className="at-plan">
+    return marco(
+      <>
         <PlanTallerCabecera titulo={opcion ? `Plan ${opcion.nombre}` : 'Activa el plan de tu taller'} plan={opcion} precio={mensualidad}
           estado="Actívalo para aparecer en el buscador, mostrar tu dirección y mapa, y recibir citas en línea."
-          insignia={<PlanEstado tono="aviso">Sin activar</PlanEstado>}>
+          insignia={<Estado tono="ambar">Sin activar</Estado>}>
           <PlanTallerElegir planes={planes} elegido={opcion?.codigo} deshabilitado={ocupado}
             onElegir={(codigo) => {
               setElegido(codigo);
@@ -175,62 +171,56 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
             }} />
         </PlanTallerCabecera>
 
-        {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
-
-        <div className="at-act-columnas at-act-taller">
-          <div>
-            <ol className="at-rev-pasos at-act-pasos">
-              <li className="actual" aria-current="step">
-                <span className="at-rev-marca" />
-                <h2 className="at-act-fila">{unPaso ? 'Hoy y cada mes' : 'Hoy'} <strong>{montoCLP(hoy)}</strong></h2>
+        <div className="vg-dos">
+          <section className="vp-caja" aria-label="Cuánto pagas">
+            <h3><Wallet size={20} aria-hidden="true" /> Cuánto pagas</h3>
+            <ol className="vg-pagos">
+              <li aria-current="step">
+                <div><h4>{unPaso ? 'Hoy y cada mes' : 'Hoy'}</h4> <strong>{montoCLP(hoy)}</strong></div>
                 <p>{descuento ? 'Primer mes con el descuento de lanzamiento.' : !vuelve ? 'Inscripción, pago único.'
                   : !unPaso ? 'Inscripción y primera mensualidad.' : 'Este plan se paga desde hoy.'}</p>
               </li>
               {!vuelve && !descuento && (
                 <li>
-                  <span className="at-rev-marca" />
-                  <h2>{datos.dentroCupo ? `${plan.mesesGratis === 1 ? '1 mes' : `${plan.mesesGratis} meses`} sin mensualidad` : '30 días sin mensualidad'}</h2>
+                  <div><h4>{datos.dentroCupo ? `${plan.mesesGratis === 1 ? '1 mes' : `${plan.mesesGratis} meses`} sin mensualidad` : '30 días sin mensualidad'}</h4></div>
                   <p>Hasta el {fechaLarga(datos.primerCobro)}.</p>
                 </li>
               )}
               {!unPaso && (
                 <li>
-                  <span className="at-rev-marca" />
-                  <h2 className="at-act-fila">{vuelve || descuento ? 'Desde el próximo mes' : `Desde el ${fechaLarga(datos.primerCobro)}`} <strong>{mensualidad}</strong></h2>
+                  <div><h4>{vuelve || descuento ? 'Desde el próximo mes' : `Desde el ${fechaLarga(datos.primerCobro)}`}</h4> <strong>{mensualidad}</strong></div>
                   <p>Cada mes. Puedes dar de baja tu plan en «Mi plan».</p>
                 </li>
               )}
             </ol>
-            <div className="at-act-detalle"><p>Montos con IVA incluido.</p></div>
-          </div>
+            <p className="vg-nota-pie">Montos con IVA incluido.</p>
+          </section>
 
-          <footer className="at-act-pie">
+          <section className="vp-caja" aria-label="Activar">
+            <h3><CreditCard size={20} aria-hidden="true" /> Activar mi plan</h3>
             {!datos.aprobado ? (
               <>
-                <p className="at-act-seguro">Tu taller debe estar acreditado para activar el plan.</p>
-                {onOpenAds && <button type="button" className="at-boton at-boton-secundario" onClick={onOpenAds}>Ir a Mi taller</button>}
+                <p>Tu taller debe estar acreditado para activar el plan.</p>
+                {onOpenAds && <button type="button" className="vp-boton is-suave" onClick={onOpenAds}>Ir a Mi taller</button>}
               </>
             ) : (
               <>
-                <label className="at-acepto">
+                <label className="vg-acepto">
                   <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} disabled={ocupado} />
                   <span>Acepto las condiciones del plan y el cobro automático de estos montos en mi tarjeta.</span>
                 </label>
-                <Link className="at-enlace" to={ROUTES.terms} target="_blank" rel="noopener">Leer las condiciones del plan</Link>
-                {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-                <button type="button" className="at-boton at-boton-principal" onClick={activar} disabled={!acepta || ocupado}>
-                  {ocupado ? <Loader2 size={18} className="spin" /> : <CreditCard size={18} />}
+                <Link className="vp-enlace" to={ROUTES.terms} target="_blank" rel="noopener">Leer las condiciones del plan</Link>
+                {error && <Aviso tono="rojo">{error}</Aviso>}
+                <button type="button" className="vp-boton" onClick={activar} disabled={!acepta || ocupado}>
+                  {ocupado ? <Loader2 size={18} className="spin-icon" aria-hidden="true" /> : <CreditCard size={18} aria-hidden="true" />}
                   {vuelve || descuento ? 'Inscribir tarjeta y pagar' : 'Inscribir tarjeta y activar'}
                 </button>
-                <p className="at-act-seguro">
-                  <Lock size={14} aria-hidden="true" />
-                  Inscribes tu tarjeta en la página segura de Flow. RepuesTop no ve ni guarda sus datos.
-                </p>
+                <p className="vg-linea vg-nota-pie"><Lock size={16} aria-hidden="true" /> Inscribes tu tarjeta en la página segura de Flow. RepuesTop no ve ni guarda sus datos.</p>
               </>
             )}
-          </footer>
+          </section>
         </div>
-      </section>
+      </>,
     );
   }
 
@@ -262,107 +252,92 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
         : 'Tu taller aparece en el buscador y recibe citas.';
   const tarjeta = datos.tarjetaTipo === 'AmericanExpress' ? 'Amex' : datos.tarjetaTipo || 'Tarjeta';
 
-  return (
-    <section className="at-plan">
+  return marco(
+    <>
+      {impaga && datos.pagoPendienteUrl && (
+        <section className="vp-caja vg-pagar" aria-label="Total pendiente">
+          <p>
+            Total pendiente
+            <strong>{porPagar.length === 1 ? porPagar[0].monto : mensualidad}</strong>
+            <small>Flow se abre en otra pestaña. Al volver, esta página se actualiza sola.</small>
+          </p>
+          <a className="vp-boton" href={datos.pagoPendienteUrl} target="_blank" rel="noopener noreferrer">Pagar ahora</a>
+        </section>
+      )}
+
       <PlanTallerCabecera
         titulo={titulo === 'Plan de tu taller' && planActual ? `Plan ${planActual.nombre}` : titulo}
         nombre={titulo !== 'Plan de tu taller' ? planActual?.nombre : undefined}
         plan={planActual}
         precio={montoCLP(planActual ? planActual.mensualidad : plan.mensualidadMonto)}
         estado={estado}
-        insignia={!impaga && !pausada && <PlanEstado>Activo</PlanEstado>}
+        insignia={impaga ? <Estado tono="rojo">Por pagar</Estado> : pausada ? <Estado>En pausa</Estado> : <Estado tono="verde" icono={Check}>Activo</Estado>}
       >
-        <div className="at-plan-botones">
+        <div className="vp-ficha-acciones">
           {sinServicios && !impaga && !pausada && (
-            <Link className="at-boton at-boton-principal" to={seccionTallerPath('servicios', '&nuevo=1')}>Agregar servicios</Link>
+            <Link className="vp-boton" to={seccionTallerPath('servicios', '&nuevo=1')}>Agregar servicios</Link>
           )}
           <PlanTallerCambio datos={datos} onCambiado={cargar} />
         </div>
       </PlanTallerCabecera>
 
-      {aviso && <p className="at-aviso at-plan-aviso" role="status">{aviso}</p>}
-
       {enPrueba && (
-        <PlanFranja
-          datos={[
-            pagadoEnPrueba > 0 && planActual
-              ? { etiqueta: 'Primer mes con descuento', valor: quedan, detalle: `Pagaste ${montoCLP(pagadoEnPrueba)} en vez de ${montoCLP(planActual.mensualidad)}.` }
-              : { etiqueta: 'Sin mensualidad', valor: quedan },
-            { etiqueta: 'Primera mensualidad', valor: mensualidad, detalle: `El ${fechaLarga(datos.primerCobro)}, con cobro automático a tu tarjeta.` },
-          ]}
-        />
+        <Contadores etiqueta="Tu próximo cobro" items={[
+          pagadoEnPrueba > 0 && planActual
+            ? { id: 'gratis', valor: quedan, texto: 'Primer mes con descuento', icono: BadgePercent, tono: 'verde', detalle: `Pagaste ${montoCLP(pagadoEnPrueba)} en vez de ${montoCLP(planActual.mensualidad)}.` }
+            : { id: 'gratis', valor: quedan, texto: 'Sin mensualidad', icono: BadgePercent, tono: 'verde' },
+          { id: 'cobro', valor: mensualidad, texto: 'Primera mensualidad', icono: CalendarClock, tono: 'azul', detalle: `El ${fechaLarga(datos.primerCobro)}, con cobro automático a tu tarjeta.` },
+        ]} />
       )}
 
-      <div className="at-plan-columnas">
-        <section className="at-plan-caja at-plan-cobros">
-          <h2>Tus cobros</h2>
-          {historial.length === 0 && <p className="at-plan-vacio">Todavía no tienes cobros.</p>}
-          {historial.length > 0 && (
-            <ul>
+      <div className="vg-dos">
+        <section className="vp-caja" aria-label="Tus cobros">
+          <h3><ReceiptText size={20} aria-hidden="true" /> Tus cobros</h3>
+          {historial.length === 0 ? <p>Todavía no tienes cobros.</p> : (
+            <ul className="vg-cobros">
               {visibles.map((c) => (
                 <li key={c.clave}>
-                  <strong className="at-cobro-concepto">{c.concepto}</strong>
-                  <span className="at-cobro-fecha">{c.fecha}</span>
-                  <strong className="at-cobro-monto">{c.monto}</strong>
-                  <span className={`at-plan-estado ${c.estado === 'Pagado' ? 'pagado' : c.estado === 'Sin pagar' ? 'impago' : ''}`}>{c.estado}</span>
-                  <span className="at-cobro-documento">
-                    {c.documento && (
-                      <>
-                        {c.documento}{' '}
-                        <button type="button" className="at-enlace" onClick={() => verDocumento(c.id)} disabled={ocupado}>Ver</button>
-                      </>
-                    )}
-                  </span>
+                  <div>
+                    <strong>{c.concepto}</strong>
+                    <small>{c.fecha}</small>
+                    {c.documento && <small>{c.documento} <button type="button" className="vp-enlace" onClick={() => verDocumento(c.id)} disabled={ocupado} aria-label={`Ver ${c.documento}`}>Ver</button></small>}
+                  </div>
+                  <div>
+                    <strong>{c.monto}</strong>
+                    <Estado tono={{ Pagado: 'verde', 'Sin pagar': 'rojo', 'En proceso': 'ambar' }[c.estado]}>{c.estado}</Estado>
+                  </div>
                 </li>
               ))}
             </ul>
           )}
           {paginas > 1 && (
-            <nav className="at-plan-paginas" aria-label="Páginas de cobros">
-              <button type="button" aria-label="Cobros más nuevos" disabled={paginaActual === 0} onClick={() => setPagina(paginaActual - 1)}>
-                <ChevronLeft size={16} aria-hidden="true" />
-              </button>
+            <nav className="vg-paginas" aria-label="Páginas de cobros">
+              <button type="button" className="vp-boton is-suave" aria-label="Cobros más nuevos" disabled={paginaActual === 0} onClick={() => setPagina(paginaActual - 1)}><ChevronLeft size={18} aria-hidden="true" /></button>
               <span>{paginaActual + 1} de {paginas}</span>
-              <button type="button" aria-label="Cobros anteriores" disabled={paginaActual === paginas - 1} onClick={() => setPagina(paginaActual + 1)}>
-                <ChevronRight size={16} aria-hidden="true" />
-              </button>
+              <button type="button" className="vp-boton is-suave" aria-label="Cobros anteriores" disabled={paginaActual === paginas - 1} onClick={() => setPagina(paginaActual + 1)}><ChevronRight size={18} aria-hidden="true" /></button>
             </nav>
           )}
         </section>
 
-        <aside className="at-plan-caja at-plan-resumen">
-          <h2>Tu plan</h2>
-          <dl className="at-plan-datos">
+        <section className="vp-caja" aria-label="Cómo pagas">
+          <h3><CreditCard size={20} aria-hidden="true" /> Cómo pagas</h3>
+          <dl className="vp-cuentas">
             {!enPrueba && !pausada && <div><dt>Mensualidad</dt><dd>{mensualidad}</dd></div>}
             {datos.tarjetaUltimos4 && <div><dt>Tarjeta</dt><dd>{tarjeta} •••• {datos.tarjetaUltimos4}</dd></div>}
           </dl>
           {!pausada && (
-            <button type="button" className="at-enlace at-plan-cambiar" onClick={cambiarTarjeta} disabled={ocupado}>
-              {ocupado ? <Loader2 size={16} className="spin" /> : <CreditCard size={16} aria-hidden="true" />}
-              Cambiar tarjeta
+            <button type="button" className="vp-boton is-suave" onClick={cambiarTarjeta} disabled={ocupado}>
+              {ocupado ? <Loader2 size={17} className="spin-icon" aria-hidden="true" /> : <CreditCard size={17} aria-hidden="true" />} Cambiar tarjeta
             </button>
           )}
-          <div className="at-plan-acciones">
-            {error && <p className="at-aviso at-aviso-error" role="alert">{error}</p>}
-            <PlanTallerBaja onBaja={trasLaBaja} />
-          </div>
-        </aside>
+          {error && <Aviso tono="rojo">{error}</Aviso>}
+          <PlanTallerBaja onBaja={trasLaBaja} />
+        </section>
       </div>
 
       <VisitasTaller />
 
       {!impaga && !pausada && <Premios referidos={referidos} servicio={servicio} enCobro={datos.estadoSuscripcion === 'ACTIVA'} />}
-
-      {impaga && datos.pagoPendienteUrl && (
-        <div className="at-plan-caja at-plan-pagar">
-          <p>
-            Total pendiente
-            <strong>{porPagar.length === 1 ? porPagar[0].monto : mensualidad}</strong>
-            <small>Flow se abre en otra pestaña. Al volver, esta página se actualiza sola.</small>
-          </p>
-          <a className="at-boton at-boton-principal" href={datos.pagoPendienteUrl} target="_blank" rel="noopener noreferrer">Pagar ahora</a>
-        </div>
-      )}
-    </section>
+    </>,
   );
 }

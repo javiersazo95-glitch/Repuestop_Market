@@ -7,8 +7,8 @@
 .profile-dashboard .profile-sidebar.ps { position: sticky; top: 64px; align-self: start; box-sizing: border-box; max-height: calc(100vh - 64px); padding: 22px 0 40px 18px; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-mask-image: linear-gradient(transparent, #000 22px calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 22px calc(100% - 40px), transparent); }
 
 .ps-grupo { display: grid; gap: 2px; padding-bottom: 16px; }
-.ps-titulo { padding: 4px 14px 6px; color: #dbe7fb; font-size: 11px; font-weight: 700; letter-spacing: .7px; }
-.ps-item { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 18px 6px 14px; border: 0; border-radius: 22px 0 0 22px; background: none; color: #fff; font: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; transition: background .25s, color .25s; }
+.ps-titulo { padding: 4px 14px 6px; color: #dbe7fb; font-size: var(--l-mini); font-weight: 700; letter-spacing: .7px; }
+.ps-item { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 6px 18px 6px 14px; border: 0; border-radius: 22px 0 0 22px; background: none; color: #fff; font: inherit; font-size: var(--l-apoyo); font-weight: 600; line-height: 1.2; text-align: left; cursor: pointer; transition: background .25s, color .25s; }
 .ps-item i { display: grid; flex: 0 0 auto; place-items: center; width: 26px; height: 26px; border-radius: 50%; transition: color .25s, transform .3s ease; }
 .ps-item > span { flex: 1 1 auto; min-width: 0; transition: transform .3s ease; }
 .ps-item:not([aria-current]):hover { background: linear-gradient(90deg, rgba(255, 255, 255, .17), transparent); }
@@ -27,7 +27,7 @@
 
 .ps-item .inq-menu-count, .ps-falta { flex: 0 0 auto; }
 .ps-item:has(.ps-falta) { padding-right: 9px; }
-.ps-falta { min-width: 21px; padding: 2px 6px; text-align: center; border-radius: 999px; background: #ffe48a; color: #4a3600; font-size: 11px; font-style: normal; font-weight: 800; }
+.ps-falta { min-width: 21px; padding: 2px 6px; text-align: center; border-radius: 999px; background: #ffe48a; color: #4a3600; font-size: var(--l-mini); font-style: normal; font-weight: 800; }
 .ps-item.is-encendido i { background: #ffe48a; color: #6b4e00; animation: ps-encender 2.6s ease-out infinite; }
 .ps-item.is-encendido.is-quieto i { animation: none; }
 
@@ -43,8 +43,10 @@
 /* En tableta los grupos van en fila, sobre la misma franja a lo ancho. */
 @media (max-width: 900px) {
   .profile-dashboard .profile-sidebar.ps { position: relative; top: auto; max-height: none; margin: -18px -18px 0; padding: 16px 18px; overflow: auto hidden; background: linear-gradient(var(--ps-arriba), var(--ps-abajo)); -webkit-mask-image: none; mask-image: none; }
-  .ps nav { display: flex; gap: 10px; }
-  .ps .ps-grupo { flex: 0 0 auto; align-content: start; width: 230px; padding-bottom: 0; }
+  .ps nav { display: flex; gap: 4px; }
+  .ps .ps-item { gap: 7px; padding: 6px 8px; }
+  .ps .ps-grupo:has(> .ps-titulo) { flex-grow: 1.25; }
+  .ps .ps-grupo { flex: 1 1 0; align-content: start; min-width: 0; padding-bottom: 0; }
   .ps-item, .ps-pastilla { border-radius: 999px; }
   .ps-pastilla::before, .ps-pastilla::after { content: none; }
 }

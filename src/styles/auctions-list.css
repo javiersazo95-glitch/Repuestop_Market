@@ -162,7 +162,7 @@
   min-height: 34px;
   padding: 0 4px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--aw-text);
   cursor: pointer;
 }
@@ -206,7 +206,7 @@
   background: none;
   color: var(--aw-primary);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -242,7 +242,7 @@
   background: none;
   outline: none;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--aw-text);
   cursor: pointer;
@@ -251,7 +251,7 @@
 .aw-select-sort { margin-left: auto; }
 .aw-select-sort > svg:first-child { margin-left: 12px; color: var(--aw-primary); }
 .aw-select-sort select { padding-left: 8px; }
-.aw-count { font-size: 12.5px; color: var(--aw-muted); white-space: nowrap; }
+.aw-count { font-size: 13px; color: var(--aw-muted); white-space: nowrap; }
 .aw-count strong { color: var(--aw-strong); font-weight: 700; }
 
 .aw-view-toggle { display: inline-flex; border: 1px solid var(--aw-border); border-radius: 10px; overflow: hidden; }
@@ -301,7 +301,7 @@
 .aw-card-main { min-width: 0; }
 .aw-card-title {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.28;
   font-weight: 800;
   color: var(--aw-text);
@@ -342,7 +342,7 @@
 .aw-badge.is-activa { background: var(--aw-primary-light); color: var(--aw-primary-dark); }
 .aw-badge.is-por-finalizar { background: var(--aw-amber-bg); color: var(--aw-amber); border: 1px solid var(--aw-amber-border); }
 .aw-badge.is-finalizada { background: #f3f5f7; color: var(--aw-muted); }
-.aw-remaining { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--aw-muted); white-space: nowrap; }
+.aw-remaining { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--aw-muted); white-space: nowrap; }
 .aw-remaining svg { color: var(--aw-primary); }
 .aw-remaining.is-por-finalizar { color: var(--aw-amber); }
 
@@ -358,7 +358,7 @@
   background: #fff;
   color: var(--aw-primary);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -376,7 +376,7 @@
 
 /* ---------- Paginación ---------- */
 .aw-pagination { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
-.aw-pagination-info { font-size: 12.5px; color: var(--aw-muted); }
+.aw-pagination-info { font-size: 13px; color: var(--aw-muted); }
 .aw-pages { display: inline-flex; align-items: center; gap: 6px; }
 .aw-pages button {
   display: inline-flex;
@@ -390,7 +390,7 @@
   background: #fff;
   color: var(--aw-text);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -446,7 +446,7 @@
     background: var(--aw-primary-light);
     color: var(--aw-primary-dark);
     font-family: inherit;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -490,7 +490,7 @@
     background: var(--aw-primary);
     color: #fff;
     font-family: inherit;
-    font-size: 14.5px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -526,7 +526,7 @@
 .aw-card-pending { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 0; padding: 4px 10px; border-radius: 999px; background: var(--aw-amber-bg); border: 1px solid var(--aw-amber-border); color: var(--aw-amber); font-size: 12px; font-weight: 700; }
 
 /* Mis búsquedas: aviso de pago pendiente en la tarjeta del mural. */
-.aw-card-pay { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: #eaf2ff; font-size: 12.5px; font-weight: 700; color: #0052cc; }
+.aw-card-pay { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; padding: 6px 10px; border-radius: 8px; background: #eaf2ff; font-size: 13px; font-weight: 700; color: #0052cc; }
 .aw-card-pay svg { flex-shrink: 0; }
 .aw-card-pay.is-expired { background: #fff7e6; color: #9a5a00; }
 .aw-badge.is-por-pagar { background: #eaf2ff; color: #0052cc; }

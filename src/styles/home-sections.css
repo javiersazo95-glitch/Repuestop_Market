@@ -7,7 +7,7 @@
 
 .hb-new {
   position: absolute; z-index: 2; top: 12px; right: 14px; padding: 3px 9px; border-radius: 999px;
-  background: #fff; color: #0b3b91; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  background: #fff; color: #0b3b91; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
   box-shadow: 0 2px 8px rgba(8, 20, 45, .18);
 }
 
@@ -67,7 +67,7 @@
   -webkit-line-clamp: 2; -webkit-box-orient: vertical;
 }
 .hb-part-sub { display: -webkit-box; margin: 0; overflow: hidden; color: #64748b; font-size: 12px; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
-.hb-part-store { display: flex; align-items: center; gap: 6px; min-width: 0; color: #0f172a; font-size: 12.5px; }
+.hb-part-store { display: flex; align-items: center; gap: 6px; min-width: 0; color: #0f172a; font-size: 13px; }
 .hb-part-store img, .hb-part-store-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
 .hb-part-store-dot { display: grid; place-items: center; background: #e7f0ff; color: #1268f3; }
 .hb-part-store strong { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
@@ -78,8 +78,8 @@
 .hb-part-ship { display: flex; align-items: center; gap: 6px; color: #16a34a; font-size: 12px; font-weight: 700; }
 .hb-part-price { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: auto; padding-top: 6px; }
 .hb-part-price strong { color: #0f172a; font-size: 21px; font-weight: 800; letter-spacing: -.3px; }
-.hb-part-price del { color: #94a3b8; font-size: 12.5px; }
-.hb-part-price span { padding: 2px 8px; border-radius: 6px; background: #fce7f3; color: #db2777; font-size: 11.5px; font-weight: 800; }
+.hb-part-price del { color: #94a3b8; font-size: 13px; }
+.hb-part-price span { padding: 2px 8px; border-radius: 6px; background: #fce7f3; color: #db2777; font-size: 12px; font-weight: 800; }
 .hb-part-body h3 a { color: inherit; text-decoration: none; }
 .hb-part-buy {
   text-decoration: none;
@@ -101,7 +101,7 @@
 }
 .hb-encargar-copy h2 { margin: 0; color: #fff; font-family: var(--font-display); font-size: 29px; line-height: 1.15; font-weight: 800; letter-spacing: -.4px; }
 .hb-encargar-copy h2 span { display: block; color: #22d3ee; }
-.hb-encargar-copy p { max-width: 440px; margin: 10px 0 16px; color: rgba(255, 255, 255, .88); font-size: 13.5px; line-height: 1.5; }
+.hb-encargar-copy p { max-width: 440px; margin: 10px 0 16px; color: rgba(255, 255, 255, .88); font-size: 14px; line-height: 1.5; }
 .hb-encargar-steps {
   display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0 0 0 36px; list-style: none;
   border-left: 1px solid rgba(255, 255, 255, .22);
@@ -109,7 +109,7 @@
 .hb-encargar-steps li { display: flex; align-items: center; gap: 14px; }
 .hb-step-icon { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #1268f3; color: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .14); }
 .hb-encargar-steps strong { display: block; font-size: 15px; font-weight: 800; }
-.hb-encargar-steps small { display: block; margin-top: 1px; color: rgba(255, 255, 255, .8); font-size: 12.5px; }
+.hb-encargar-steps small { display: block; margin-top: 1px; color: rgba(255, 255, 255, .8); font-size: 13px; }
 
 /* ---------- Tiendas destacadas ---------- */
 .hb-stores { margin-top: 30px; }
@@ -140,11 +140,11 @@
 .hb-store-rating svg { color: #f59e0b; }
 .hb-store-rating em { color: #64748b; font-size: 12px; font-style: normal; font-weight: 600; }
 .hb-store-rating.is-new { color: #047857; font-size: 12px; }
-.hb-store-line { display: flex; align-items: center; gap: 6px; color: #536887; font-size: 12.5px; font-weight: 600; }
+.hb-store-line { display: flex; align-items: center; gap: 6px; color: #536887; font-size: 13px; font-weight: 600; }
 .hb-store-line svg { flex: none; }
 .hb-store-line svg.is-ok { color: #047857; }
 .hb-store-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 23px; }
-.hb-store-chips span { padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 11.5px; font-weight: 700; }
+.hb-store-chips span { padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 700; }
 
 /* ---------- Banners Fallas + Talleres ---------- */
 .hb-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 26px; margin-bottom: 8px; }
@@ -216,7 +216,7 @@
   .hb-part-body { padding: 10px 10px 12px; gap: 5px; }
   .hb-part-body h3 { font-size: 13px; }
   .hb-part-price strong { font-size: 16px; }
-  .hb-part-buy { min-height: 38px; font-size: 12.5px; }
+  .hb-part-buy { min-height: 38px; font-size: 13px; }
   .hb-stores { margin-top: 22px; }
   .hb-stores-head { flex-direction: column; align-items: stretch; gap: 12px; }
   .hb-stores-head h2 { font-size: 21px; }
@@ -244,4 +244,4 @@
       #f3f8ff;
   }
 }
-.hb-store-tag { align-self: flex-start; padding: 1px 7px; border-radius: 999px; background: #0F4EC2; color: #fff; font-size: 10px; font-weight: 700; }
+.hb-store-tag { align-self: flex-start; padding: 1px 7px; border-radius: 999px; background: #0F4EC2; color: #fff; font-size: 11px; font-weight: 700; }

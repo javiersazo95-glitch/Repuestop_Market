@@ -1,296 +1,225 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  AlertCircle, ArrowRight, CalendarDays, Car, ChevronRight, ClipboardList, CreditCard, FileText, Gavel, Loader2, Lock, MapPin,
-  MessageCircle, Package, PackageCheck, Pencil, Plus, Search, Tag, Wallet, X,
-} from 'lucide-react';
+import { ArrowRight, ClipboardList, CreditCard, Loader2, Lock, MessageCircle, PackageCheck, PackageSearch, Pencil, Plus, Tag, XCircle } from 'lucide-react';
 import { getAuctionDetail, getMyAuctionRequests, getPendingQuestionCounts } from '../services/auctionApi';
 import { timeSince } from '../services/faultApi';
 import { resolveMediaUrl } from '../services/api';
-import { auctionDetailPath, profileOrderPath } from '../routes/paths';
+import { auctionCheckoutPath, auctionDetailPath, profileOrderPath, profilePurchasePath } from '../routes/paths';
+import { useAuth } from '../context/AuthContext';
+import { useTrackingSeen } from '../hooks/useTrackingSeen';
+import { consejoEncargos, plural } from '../utils/consejosPerfil';
+import { cuantoQueda, dinero, etapaEncargo } from '../utils/encargos';
 import { paymentDeadlineInfo } from '../utils/paymentDeadline';
+import { needNews } from '../utils/trackingNews';
 import { MAX_SEARCH_LENGTH } from '../utils/inputLimits';
 import usePagedList from '../hooks/usePagedList';
+import AuctionOffersModal from './AuctionOffersModal';
+import { FotoRepuesto } from './CatalogCard';
 import CreateAuctionModal from './CreateAuctionModal';
-import AuctionQuestionsModal from './AuctionQuestionsModal';
 import ListPager from './ListPager';
-import '../styles/faults.css';
-import '../styles/profile-auctions.css';
+import PreguntasEncargo from './encargos/PreguntasEncargo';
+import { Aviso, BarraBuscar, Cargando, Contadores, ErrorVista, Estado, Etapas, Ficha, SinResultados, usePerfil, Vacio, VistaPerfil } from './vista';
+import '../styles/vista-repuestos.css';
 
-const HOUR = 60 * 60 * 1000;
-const money = (value) => (value == null ? '' : new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(value));
+const PASOS = ['Lo pediste', 'Llegan ofertas', 'Eliges', 'Pagas'];
 
-function formatRemaining(ms) {
-  const minutes = Math.max(0, Math.floor(ms / 60000));
-  const days = Math.floor(minutes / 1440);
-  const hours = Math.floor((minutes % 1440) / 60);
-  if (days > 0) return `${days} ${days === 1 ? 'día' : 'días'} ${hours} h`;
-  return `${hours} h ${minutes % 60} min`;
-}
+const pasa = {
+  todos: () => true,
+  abiertos: ({ etapa }) => etapa.abierto,
+  ofertas: ({ encargo }) => encargo.totalCotizaciones > 0,
+  porPagar: ({ etapa }) => etapa.clave === 'porPagar',
+  comprados: ({ etapa }) => etapa.clave === 'comprado',
+  cerrados: ({ etapa }) => etapa.clave === 'cerrado',
+};
 
-/**
- * Etapa de un encargo en su camino a la compra: abierto (esperando ofertas) -> ofertas aceptadas por pagar -> comprado,
- * o cerrado sin comprar. Un encargo puede seguir abierto para los repuestos que falten.
- */
-function resolveStage(auction, now) {
-  const remaining = new Date(auction.fechaLimite).getTime() - now;
-  const open = auction.estado === 'ACTIVA' && remaining > 0;
-  const accepted = auction.ofertasAceptadas || 0;
-  const paid = auction.ofertasPagadas || 0;
-  if (accepted > paid) return { key: 'toPay', label: 'Por pagar', open, remaining, accepted, paid };
-  if (open) return { key: 'open', label: remaining < HOUR ? 'Por finalizar' : 'Activa', open, remaining, accepted, paid };
-  if (accepted > 0 && paid === accepted) return { key: 'purchased', label: 'Comprada', open, remaining, accepted, paid };
-  return { key: 'closed', label: auction.estado === 'CANCELADA' ? 'Cancelada' : 'Sin adjudicar', open, remaining, accepted, paid };
-}
-
-const FILTERS = [['all', 'Todas'], ['open', 'En curso'], ['offers', 'Con ofertas'], ['toPay', 'Por pagar'], ['purchased', 'Compradas'], ['closed', 'Cerradas']];
-
-/** Acciones de una tarjeta, como en "Mis fallas": editar (lápiz), ver detalle, ofertas y comentarios. */
-function AuctionActions({ auction, stage, pendingQuestions, onChanged }) {
+function FichaEncargo({ encargo, etapa, ahora, novedad, onOfertas, onPreguntas, onEditado }) {
   const navigate = useNavigate();
-  const [panel, setPanel] = useState(false);
-  const [editing, setEditing] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
-  const canEdit = auction.editable !== false;
-  const offers = auction.totalCotizaciones || 0;
+  const perfil = usePerfil();
+  const [editando, setEditando] = useState(null);
+  const [abriendo, setAbriendo] = useState(false);
+  const [aviso, setAviso] = useState('');
+  const sePuedeEditar = encargo.editable !== false;
+  const ofertas = encargo.totalCotizaciones || 0;
+  const preguntas = encargo.preguntasPendientes;
+  const repuestos = encargo.totalItems || 1;
+  const porPagar = Math.max(0, etapa.aceptadas - etapa.pagadas);
+  const plazo = porPagar > 0 ? paymentDeadlineInfo(encargo.pagoPendienteVenceEn, ahora) : null;
+  const detalle = auctionDetailPath(encargo.id);
 
-  const startEdit = async () => {
-    if (!canEdit) { setNotice((value) => (value ? '' : auction.motivoNoEditable || 'Este pedido ya no se puede editar.')); return; }
-    setBusy(true);
-    setNotice('');
+  const editar = async () => {
+    if (!sePuedeEditar) { setAviso((v) => (v ? '' : encargo.motivoNoEditable || 'Este encargo ya no se puede editar.')); return; }
+    setAbriendo(true);
+    setAviso('');
     try {
-      setEditing(await getAuctionDetail(auction.id));
+      setEditando(await getAuctionDetail(encargo.id));
     } catch (err) {
-      setNotice(err?.message || 'No pudimos abrir tu pedido para editarlo.');
+      setAviso(err?.message || 'No pudimos abrir tu encargo para editarlo.');
     } finally {
-      setBusy(false);
+      setAbriendo(false);
     }
   };
 
+  const principal = etapa.clave === 'porPagar' ? <button type="button" className="vp-boton" onClick={onOfertas}><CreditCard size={17} aria-hidden="true" /> Ver ofertas y pagar</button>
+    : etapa.clave === 'comprado' && encargo.pedidoId ? <Link className="vp-boton" to={perfil === 'seller' ? profilePurchasePath(encargo.pedidoId) : profileOrderPath(encargo.pedidoId)}><PackageCheck size={17} aria-hidden="true" /> Ver pedido</Link>
+      : preguntas > 0 && etapa.abierto ? <button type="button" className="vp-boton" onClick={onPreguntas}><MessageCircle size={17} aria-hidden="true" /> Responder {plural(preguntas, 'pregunta', 'preguntas')}</button>
+        : ofertas > 0 ? <button type="button" className="vp-boton" onClick={onOfertas}><Tag size={17} aria-hidden="true" /> {etapa.abierto ? `Comparar ${plural(ofertas, 'oferta', 'ofertas')}` : `Ver ${plural(ofertas, 'oferta', 'ofertas')}`}</button> : null;
+  // Lo que no quedó como botón principal sigue a mano.
+  const faltaOfertas = ofertas > 0 && !(etapa.clave === 'porPagar') && ((etapa.clave === 'comprado' && encargo.pedidoId) || (preguntas > 0 && etapa.abierto));
+
   return (
-    <div className="mfa">
-      <button
-        type="button"
-        className={`mfa-edit ${canEdit ? '' : 'is-locked'}`}
-        aria-label={canEdit ? 'Editar el encargo' : 'El encargo ya no se puede editar'}
-        title={canEdit ? 'Editar encargo' : 'Ya no se puede editar'}
-        aria-disabled={!canEdit}
-        onClick={() => void startEdit()}
-        disabled={busy}
-      >
-        {busy ? <Loader2 size={16} className="spin-icon" /> : canEdit ? <Pencil size={16} /> : <Lock size={16} />}
-      </button>
-      <div className="pa-card-actions mfa-actions">
-        <Link className="pa-btn-link" to={auctionDetailPath(auction.id)} aria-label={`Ver el detalle de ${auction.repuestoSolicitado}`}>
-          Ver detalle <ArrowRight size={14} />
-        </Link>
-        <button type="button" className="pa-btn-secondary" onClick={() => navigate(`${auctionDetailPath(auction.id)}?ofertas=1`)} aria-label={`Ver ofertas (${offers})`}>
-          <ClipboardList size={15} /> {stage.key === 'toPay' ? 'Ofertas y pago' : `Ofertas (${offers})`}
-        </button>
-        <button
-          type="button"
-          className="pa-btn-secondary"
-          onClick={() => setPanel(true)}
-          aria-label={pendingQuestions > 0 ? `Comentarios de las tiendas (${pendingQuestions} sin responder)` : 'Comentarios de las tiendas'}
-        >
-          <MessageCircle size={15} /> Comentarios
-          {pendingQuestions > 0 && <span className="mfa-badge">{pendingQuestions > 99 ? '99+' : pendingQuestions}</span>}
-        </button>
-        {stage.key === 'purchased' && auction.pedidoId && (
-          <Link className="pa-btn-secondary" to={profileOrderPath(auction.pedidoId)}><PackageCheck size={15} /> Ver pedido</Link>
+    <>
+      <Ficha
+        foto={encargo.fotoPrincipalUrl ? <FotoRepuesto src={resolveMediaUrl(encargo.fotoPrincipalUrl)} icono={PackageSearch} /> : undefined}
+        icono={PackageSearch}
+        tono={etapa.clave === 'porPagar' ? 'ambar' : undefined}
+        arriba={[encargo.categoria, timeSince(encargo.createdAt)].filter(Boolean).join(' · ')}
+        titulo={encargo.repuestoSolicitado}
+        datos={[
+          [[encargo.marca, encargo.modelo, encargo.anio].filter(Boolean).join(' '), encargo.motor && `motor ${encargo.motor}`].filter(Boolean).join(' · '),
+          [plural(repuestos, 'repuesto', 'repuestos'), plural(encargo.cantidad || 1, 'unidad', 'unidades'), [encargo.comuna, encargo.region].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
+          encargo.descripcion,
+        ]}
+        estado={<Estado tono={etapa.tono}>{etapa.texto}</Estado>}
+        precio={encargo.presupuestoMaximo ? `Hasta ${dinero(encargo.presupuestoMaximo)}` : undefined}
+        precioNota={etapa.abierto ? `Quedan ${cuantoQueda(etapa.queda)}` : undefined}
+        onAbrir={() => navigate(detalle)}
+        acciones={(
+          <>
+            {principal}
+            <Link className={principal ? 'vp-enlace' : 'vp-boton is-suave'} to={detalle} aria-label={`Ver el detalle de ${encargo.repuestoSolicitado}`}>Ver detalle <ArrowRight size={16} aria-hidden="true" /></Link>
+            {faltaOfertas && <button type="button" className="vp-enlace" onClick={onOfertas}>Ver {plural(ofertas, 'oferta', 'ofertas')}</button>}
+            {!(preguntas > 0 && etapa.abierto && etapa.clave !== 'porPagar') && <button type="button" className="vp-enlace" onClick={onPreguntas}><MessageCircle size={16} aria-hidden="true" /> Preguntas{preguntas > 0 && ` (${preguntas})`}</button>}
+            <button type="button" className={`vp-enlace ${sePuedeEditar ? '' : 'vr-cerrado'}`} onClick={editar} disabled={abriendo} aria-expanded={sePuedeEditar ? undefined : Boolean(aviso)}>
+              {abriendo ? <Loader2 size={16} className="spin-icon" /> : sePuedeEditar ? <Pencil size={16} aria-hidden="true" /> : <Lock size={16} aria-hidden="true" />} Editar
+            </button>
+          </>
         )}
-      </div>
-      {notice && <p className="pa-edit-notice" role="alert"><Lock size={14} /> {notice}</p>}
-
-      {panel && (
-        <AuctionQuestionsModal
-          auctionId={auction.id}
-          title={auction.repuestoSolicitado}
-          canReply={stage.open}
-          onPendingChange={() => {}}
-          onClose={() => { setPanel(false); onChanged?.(); }}
-        />
-      )}
-      {editing && (
-        <CreateAuctionModal
-          isOpen
-          auction={editing}
-          onClose={() => setEditing(null)}
-          onSuccess={() => { setEditing(null); onChanged?.(); }}
-        />
-      )}
-    </div>
+      >
+        {etapa.clave !== 'cerrado' && <Etapas chica pasos={PASOS} actual={etapa.clave === 'porPagar' || etapa.clave === 'comprado' ? 3 : ofertas ? 2 : 1} listo={etapa.clave === 'comprado'} tono={etapa.clave === 'comprado' ? 'verde' : etapa.tono} />}
+        {porPagar > 0 && <Aviso tono="ambar" icono={CreditCard} titulo={`Aceptaste ${plural(porPagar, 'oferta', 'ofertas')} y falta pagar`}>{plazo?.text}</Aviso>}
+        {novedad.hasNews && <p className="vr-novedad" role="status"><i aria-hidden="true" /> {novedad.summary}</p>}
+        {aviso && <Aviso tono="gris" icono={Lock}>{aviso}</Aviso>}
+      </Ficha>
+      {editando && <CreateAuctionModal isOpen enPerfil auction={editando} onClose={() => setEditando(null)} onSuccess={() => { setEditando(null); onEditado(); }} />}
+    </>
   );
 }
 
-function AuctionCard({ auction, stage, now, pendingQuestions, onChanged }) {
-  const vehicle = [auction.marca, auction.modelo].filter(Boolean).join(' ') || 'Vehículo';
-  const vehicleData = [auction.anio, auction.motor].filter(Boolean);
-  const place = [auction.comuna, auction.region].filter(Boolean).join(', ');
-  const photo = auction.fotoPrincipalUrl ? resolveMediaUrl(auction.fotoPrincipalUrl) : null;
-  const offers = auction.totalCotizaciones || 0;
-  const totalItems = auction.totalItems || 1;
-  const toPay = Math.max(0, stage.accepted - stage.paid);
-  const deadline = toPay > 0 ? paymentDeadlineInfo(auction.pagoPendienteVenceEn, now) : null;
-  const payText = toPay > 0
-    ? `${toPay} ${toPay === 1 ? 'tienda aceptada' : 'tiendas aceptadas'}${deadline ? ` · ${deadline.text}` : ' · pago pendiente'}`
-    : stage.key === 'purchased' ? 'Pagado' : 'Sin pagos pendientes';
-
-  return (
-    <article className="ft-fault-card">
-      <div className="ft-fault-media">
-        {photo ? <img src={photo} alt={auction.repuestoSolicitado} loading="lazy" /> : <span aria-hidden="true"><Package size={44} /></span>}
-      </div>
-
-      <div className="ft-fault-summary">
-        <div className="ft-card-badges">
-          <span className="ft-badge is-mine">Mi encargo</span>
-          <span className={`ft-badge ${stage.key === 'closed' ? 'is-closed' : ''} ${stage.key === 'toPay' ? 'is-pickup' : ''}`}>
-            {stage.key === 'toPay' && <CreditCard size={13} aria-hidden="true" />} {stage.label}
-          </span>
-          {auction.categoria && <span className="ft-badge">{auction.categoria}</span>}
-        </div>
-        <h3>{auction.repuestoSolicitado}</h3>
-        <p className="ft-vehicle-data"><span>{vehicle}</span>{vehicleData.map((item) => <span key={item}>{item}</span>)}</p>
-        <div className="ft-fault-what">
-          <strong>¿Qué pedí?</strong>
-          <p className="ft-fault-description">{totalItems} {totalItems === 1 ? 'repuesto' : 'repuestos'} · {auction.cantidad} {auction.cantidad === 1 ? 'unidad' : 'unidades'}{auction.descripcion ? `. ${auction.descripcion}` : ''}</p>
-        </div>
-        <div className="ft-fault-meta">
-          {place && <span><MapPin size={15} /> {place}</span>}
-          <span><CalendarDays size={15} /> {timeSince(auction.createdAt)}</span>
-        </div>
-      </div>
-
-      <div className="ft-fault-detail">
-        <span className="ft-type-pill is-other"><Gavel size={15} /> Encargo de repuestos</span>
-        <dl>
-          <div><dt><Wallet size={14} /> Presupuesto</dt><dd>{auction.presupuestoMaximo ? `${money(auction.presupuestoMaximo)} máx.` : 'Sin tope'}</dd></div>
-          <div><dt><CalendarDays size={14} /> Plazo</dt><dd>{stage.open ? `Quedan ${formatRemaining(stage.remaining)}` : 'Cerrado'}</dd></div>
-          <div><dt><Tag size={14} /> Ofertas</dt><dd>{offers === 0 ? 'Sin ofertas aún' : `${offers} ${offers === 1 ? 'oferta recibida' : 'ofertas recibidas'}`}</dd></div>
-          <div><dt><MessageCircle size={14} /> Comentarios</dt><dd>{pendingQuestions > 0 ? `${pendingQuestions} sin responder` : 'Sin comentarios pendientes'}</dd></div>
-          <div><dt><CreditCard size={14} /> Pago</dt><dd>{payText}</dd></div>
-        </dl>
-        <AuctionActions auction={auction} stage={stage} pendingQuestions={pendingQuestions} onChanged={onChanged} />
-      </div>
-    </article>
-  );
-}
-
-/**
- * "Encargar repuesto" del perfil del comprador: mismo diseño y misma estructura que "Mis fallas" (encabezado con el botón de
- * publicar, resumen, buscador con filtros y tarjetas con sus acciones).
- */
+/** «Encargar repuesto» del comprador y del taller: sus encargos, en qué va cada uno y las ofertas que recibió. */
 export default function ProfileMyAuctions() {
   const navigate = useNavigate();
-  const [auctions, setAuctions] = useState([]);
-  const [pendingQuestions, setPendingQuestions] = useState({});
-  const [loading, setLoading] = useState(true);
+  const perfil = usePerfil();
+  const { user } = useAuth();
+  const { seen, markSeen } = useTrackingSeen(user?.userId ?? user?.id);
+  const [encargos, setEncargos] = useState([]);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
-  const [filter, setFilter] = useState('all');
-  const [searchText, setSearchText] = useState('');
-  const [now, setNow] = useState(() => Date.now());
-  const [creating, setCreating] = useState(false);
+  const [filtro, setFiltro] = useState('todos');
+  const [texto, setTexto] = useState('');
+  const [ahora, setAhora] = useState(() => Date.now());
+  const [creando, setCreando] = useState(false);
+  const [ofertasDe, setOfertasDe] = useState(null);
+  const [preguntasDe, setPreguntasDe] = useState(null);
 
-  const load = useCallback(async () => {
+  const cargar = useCallback(async () => {
     try {
-      const [data, pending] = await Promise.all([getMyAuctionRequests(), getPendingQuestionCounts().catch(() => ({}))]);
-      setAuctions(Array.isArray(data) ? data : data?.content || []);
-      setPendingQuestions(pending && typeof pending === 'object' ? pending : {});
+      const [datos, pendientes] = await Promise.all([getMyAuctionRequests(), getPendingQuestionCounts().catch(() => ({}))]);
+      const lista = Array.isArray(datos) ? datos : datos?.content || [];
+      setEncargos(lista.map((e) => ({ ...e, preguntasPendientes: Number(pendientes?.[e.id] || 0) })));
       setError('');
     } catch (err) {
       setError(err?.message || 'No pudimos cargar tus encargos.');
     } finally {
-      setLoading(false);
+      setCargando(false);
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { cargar(); }, [cargar]);
   useEffect(() => {
-    const timer = setInterval(() => { setNow(Date.now()); load(); }, 60 * 1000);
-    return () => clearInterval(timer);
-  }, [load]);
+    const reloj = setInterval(() => { setAhora(Date.now()); cargar(); }, 60 * 1000);
+    return () => clearInterval(reloj);
+  }, [cargar]);
 
-  const rows = useMemo(() => auctions.map((auction) => ({ auction, stage: resolveStage(auction, now) })), [auctions, now]);
-  const summary = useMemo(() => ({
-    total: rows.length,
-    open: rows.filter(({ stage }) => stage.open).length,
-    toPay: rows.filter(({ stage }) => stage.key === 'toPay').length,
-    purchased: rows.filter(({ stage }) => stage.key === 'purchased').length,
-  }), [rows]);
+  const filas = useMemo(() => encargos.map((encargo) => ({ encargo, etapa: etapaEncargo(encargo, ahora) })), [encargos, ahora]);
+  const cuantos = (id) => filas.filter(pasa[id]).length;
+  const visibles = useMemo(() => {
+    const busca = texto.trim().toLowerCase();
+    return filas.filter((fila) => pasa[filtro](fila) && (!busca
+      || `${fila.encargo.repuestoSolicitado} ${fila.encargo.marca || ''} ${fila.encargo.modelo || ''} ${fila.encargo.categoria || ''} ${fila.encargo.comuna || ''}`.toLowerCase().includes(busca)));
+  }, [filas, filtro, texto]);
+  const { pageItems, pagerProps } = usePagedList(visibles, `${texto}|${filtro}`);
 
-  const visibleRows = useMemo(() => {
-    const query = searchText.trim().toLowerCase();
-    return rows.filter(({ auction, stage }) => {
-      if (filter === 'open' && !stage.open) return false;
-      if (filter === 'offers' && !(auction.totalCotizaciones > 0)) return false;
-      if (filter === 'toPay' && stage.key !== 'toPay') return false;
-      if (filter === 'purchased' && stage.key !== 'purchased') return false;
-      if (filter === 'closed' && stage.key !== 'closed') return false;
-      if (!query) return true;
-      return `${auction.repuestoSolicitado} ${auction.marca || ''} ${auction.modelo || ''} ${auction.categoria || ''} ${auction.comuna || ''}`.toLowerCase().includes(query);
-    });
-  }, [rows, filter, searchText]);
+  const abrirOfertas = (encargo) => {
+    markSeen(`need:${encargo.id}`, needNews(encargo, undefined).signature);
+    setOfertasDe(encargo);
+  };
+  const consejo = useMemo(() => {
+    if (cargando || error) return null;
+    const { accion, encargo: id, ...resto } = consejoEncargos(encargos);
+    const elegido = encargos.find((e) => e.id === id);
+    return { ...resto, alTocar: accion === 'nuevo' ? () => setCreando(true) : () => (resto.boton === 'Responder' ? setPreguntasDe(elegido) : abrirOfertas(elegido)) };
+  }, [encargos, cargando, error]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const { pageItems, pagerProps } = usePagedList(visibleRows, JSON.stringify([filter, searchText]), 10);
-
-  const results = loading ? <div className="ft-empty"><Loader2 size={20} className="spin-icon" /> Cargando encargos…</div>
-    : error ? <div className="ft-empty" role="alert"><AlertCircle size={20} /><strong>No pudimos cargar tus encargos</strong>{error}<br /><button type="button" className="ft-btn ft-btn-outline" onClick={load}>Reintentar</button></div>
-      : visibleRows.length === 0
-        ? (
-          <div className="ft-empty">
-            <Gavel size={22} />
-            <strong>{rows.length === 0 ? 'Aún no publicas encargos' : 'No encontramos encargos'}</strong>
-            {rows.length === 0 ? 'Publica lo que necesitas y aquí verás las ofertas y comentarios de las tiendas.' : 'Prueba cambiando la búsqueda o el filtro.'}
-          </div>
-        )
-        : (
-          <>
-            <div className="ft-fault-list">
-              {pageItems.map(({ auction, stage }) => (
-                <AuctionCard key={auction.id} auction={auction} stage={stage} now={now} pendingQuestions={Number(pendingQuestions[auction.id] || 0)} onChanged={load} />
-              ))}
-            </div>
-            <ListPager pagerProps={pagerProps} itemLabel="encargos" />
-          </>
-        );
+  const nuevo = <button type="button" className="vp-boton" onClick={() => setCreando(true)}><Plus size={18} aria-hidden="true" /> Encargar repuesto</button>;
 
   return (
-    <div className="profile-panel seller-quotes-panel ft-profile-faults">
-      <div className="seller-quotes-heading">
-        <div>
-          <span className="seller-quotes-eyebrow"><Gavel size={14} /> Encargo de repuestos</span>
-          <h2 className="profile-panel-title">Encargar repuesto</h2>
-          <p>Arma un pedido con todos los repuestos que necesitas, recibe ofertas de las tiendas y acepta las que te sirvan, aunque cubran solo una parte. Aquí le haces seguimiento a cada encargo.</p>
-        </div>
-        <div className="seller-quotes-heading-actions">
-          <button type="button" className="pa-btn-primary" onClick={() => setCreating(true)}><Plus size={16} /> Publicar encargo</button>
-        </div>
-      </div>
+    <VistaPerfil className="vr" vista="subastas" icono={PackageSearch} consejo={consejo} accion={encargos.length > 0 ? nuevo : null}>
+      {cargando ? <Cargando texto="Cargando tus encargos" />
+        : error && !encargos.length ? <ErrorVista onReintentar={cargar}>{error}</ErrorVista>
+          : !encargos.length ? <Vacio icono={PackageSearch} titulo="Aún no encargas repuestos" accion={nuevo}>Cuéntanos qué buscas y aquí verás las ofertas y preguntas de las tiendas.</Vacio>
+            : (
+              <>
+                <Contadores
+                  etiqueta="Filtrar mis encargos"
+                  activo={filtro}
+                  onElegir={setFiltro}
+                  items={[
+                    { id: 'todos', valor: filas.length, texto: 'Todos', icono: ClipboardList },
+                    { id: 'abiertos', valor: cuantos('abiertos'), texto: 'Recibiendo ofertas', icono: PackageSearch },
+                    { id: 'ofertas', valor: cuantos('ofertas'), texto: 'Con ofertas', icono: Tag, tono: 'morado' },
+                    { id: 'porPagar', valor: cuantos('porPagar'), texto: 'Por pagar', icono: CreditCard, tono: 'ambar' },
+                    { id: 'comprados', valor: cuantos('comprados'), texto: 'Comprados', icono: PackageCheck, tono: 'verde' },
+                    { id: 'cerrados', valor: cuantos('cerrados'), texto: 'Cerrados', icono: XCircle, tono: 'gris' },
+                  ]}
+                />
+                <BarraBuscar valor={texto} onCambio={(v) => setTexto(v.slice(0, MAX_SEARCH_LENGTH))} placeholder="Busca por repuesto, auto o comuna" />
+                {!visibles.length ? <SinResultados que="encargos" onLimpiar={() => { setFiltro('todos'); setTexto(''); }} /> : (
+                  <div className="vp-lista">
+                    {pageItems.map(({ encargo, etapa }) => (
+                      <FichaEncargo
+                        key={encargo.id}
+                        encargo={encargo}
+                        etapa={etapa}
+                        ahora={ahora}
+                        novedad={needNews(encargo, seen[`need:${encargo.id}`])}
+                        onOfertas={() => abrirOfertas(encargo)}
+                        onPreguntas={() => setPreguntasDe(encargo)}
+                        onEditado={cargar}
+                      />
+                    ))}
+                  </div>
+                )}
+                <ListPager pagerProps={pagerProps} itemLabel="encargos" />
+              </>
+            )}
 
-      <div className="seller-quotes-summary">
-        <article><ClipboardList size={18} /><span><strong>{summary.total}</strong>Publicados</span></article>
-        <article className="is-sent"><Gavel size={18} /><span><strong>{summary.open}</strong>En curso</span></article>
-        <article className="is-pending"><CreditCard size={18} /><span><strong>{summary.toPay}</strong>Por pagar</span></article>
-        <article className="is-unread"><PackageCheck size={18} /><span><strong>{summary.purchased}</strong>Comprados</span></article>
-      </div>
-
-      <div className="seller-quotes-toolbar">
-        <label className="seller-quotes-search"><Search size={15} /><input value={searchText} maxLength={MAX_SEARCH_LENGTH} onChange={(event) => setSearchText(event.target.value)} placeholder="Buscar por repuesto, vehículo o comuna..." />{searchText && <button type="button" onClick={() => setSearchText('')} aria-label="Limpiar búsqueda"><X size={14} /></button>}</label>
-        <div className="seller-quotes-filters" role="group" aria-label="Filtrar encargos">
-          {FILTERS.map(([value, label]) => (
-            <button key={value} type="button" className={filter === value ? 'active' : ''} onClick={() => setFilter(value)}>{label}</button>
-          ))}
-        </div>
-      </div>
-
-      {results}
+      {preguntasDe && <PreguntasEncargo encargo={preguntasDe} puedeResponder={etapaEncargo(preguntasDe, ahora).abierto} onCerrar={() => { setPreguntasDe(null); cargar(); }} />}
+      {ofertasDe && (
+        <AuctionOffersModal
+          isOpen
+          auctionId={ofertasDe.id}
+          onClose={() => setOfertasDe(null)}
+          onChanged={cargar}
+          onOpenPurchase={() => navigate(auctionCheckoutPath(ofertasDe.id))}
+          onViewOrder={ofertasDe.pedidoId ? () => navigate(perfil === 'seller' ? profilePurchasePath(ofertasDe.pedidoId) : profileOrderPath(ofertasDe.pedidoId)) : undefined}
+        />
+      )}
       <CreateAuctionModal
-        isOpen={creating}
-        onClose={() => setCreating(false)}
-        onSuccess={(created) => { setCreating(false); if (created?.id) navigate(auctionDetailPath(created.id)); else load(); }}
+        isOpen={creando}
+        enPerfil
+        onClose={() => setCreando(false)}
+        onSuccess={(creado) => { setCreando(false); if (creado?.id) navigate(auctionDetailPath(creado.id)); else cargar(); }}
       />
-    </div>
+    </VistaPerfil>
   );
 }

@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
-  AlertCircle, Building2, CarFront, CheckCircle2, Copy, CreditCard, ExternalLink, FileText, FolderOpen, Landmark, Link2, ListOrdered,
-  Bell, Loader2, Lock, Mail, MapPin, MessageCircle, MessagesSquare, PencilLine, Plus, Send, Share2, Truck, User,
+  AlertCircle, Bell, Building2, CarFront, CheckCircle2, Copy, CreditCard, ExternalLink, FolderOpen, Landmark, Link2,
+  Loader2, Lock, Mail, MapPin, MessageCircle, MessagesSquare, PencilLine, Plus, Send, Share2, Truck,
 } from 'lucide-react';
 import SocialIcon, { SOCIAL_COLORS } from '../SocialIcon';
 import ShippingMethodsPicker from '../ShippingMethodsPicker';
@@ -14,7 +13,9 @@ import CertificadoCumplimientoCard from '../CertificadoCumplimientoCard';
 import ChangePasswordCard from '../ChangePasswordCard';
 import BuyerAddressBook from '../BuyerAddressBook';
 import NotificationPreferencesPanel from '../NotificationPreferencesPanel';
-import { BankAccountModal, isCompleteBankAccount } from '../SellerWithdrawalsPanel';
+import { BankAccountModal } from '../retiros/CuentaBancaria';
+import { formatAccountType, isCompleteBankAccount } from '../retiros/formato';
+import { Aviso, Cargando, HojaVista, VistaPerfil } from '../vista';
 import {
   getSellerBankAccountApi, updateSellerShippingMethodsApi, updateStoreSocialLinksApi,
 } from '../../services/api';
@@ -28,8 +29,9 @@ import { useMinimoDespachoField } from '../../hooks/useMinimoDespachoField';
 import { MinimoDespachoSlot, MinimoEncargoSlot } from '../MinimoDespacho';
 import { useMinimoEncargoField } from '../../hooks/useMinimoEncargoField';
 import { SELLER_SETTINGS } from '../../data/sellerSettings';
-import '../../styles/store-profile-mobile.css';
-import '../../styles/seller-settings.css';
+// Los ajustes de direcciones, avisos y clave (ec-) son los mismos de «Mis datos y perfil».
+import '../../styles/estudio-cuenta.css';
+import '../../styles/vista-dinero.css';
 
 /**
  * Pantallas de «Configuración» del vendedor, una por acceso del menú Más, igual que la app
@@ -39,8 +41,8 @@ import '../../styles/seller-settings.css';
 
 function Notice({ notice }) {
   if (!notice) return null;
-  const Icon = notice.type === 'success' ? CheckCircle2 : AlertCircle;
-  return <p className={`sst-notice is-${notice.type}`} role={notice.type === 'error' ? 'alert' : 'status'}><Icon size={16} /> {notice.message}</p>;
+  const listo = notice.type === 'success';
+  return <div role="status"><Aviso tono={listo ? 'verde' : 'rojo'} icono={listo ? CheckCircle2 : AlertCircle}>{notice.message}</Aviso></div>;
 }
 
 const SHARE_CHANNELS = [
@@ -98,82 +100,79 @@ function SocialSection({ sellerId, storeInfo, onSaved }) {
   };
 
   return (
-    <div className="sst-social">
-      <div className="sst-share">
-        <div className="sst-share-head">
-          <span className="sst-share-icon"><Share2 size={22} /></span>
-          <span><strong>Comparte tu tienda</strong><small>Este es el enlace público de tu perfil en RepuesTop.</small></span>
+    <>
+      <section className="vd-compartir">
+        <div><h3>Comparte tu tienda</h3><p>Este es el enlace público de tu perfil en RepuesTop.</p></div>
+        <p className="vd-enlace-tienda"><Link2 size={18} aria-hidden="true" /><span>{storeUrl ? storeUrl.replace(/^https?:\/\//, '') : 'Tu enlace aparecerá al completar tu registro'}</span></p>
+        <div className="vp-ficha-acciones">
+          <button type="button" className="vp-boton" onClick={share} disabled={!storeUrl} aria-label="Compartir mi tienda"><Send size={17} aria-hidden="true" /> Compartir</button>
+          <button type="button" className="vp-boton is-suave" onClick={copyLink} disabled={!storeUrl} aria-label="Copiar enlace de mi tienda"><Copy size={17} aria-hidden="true" /> {copied ? 'Copiado' : 'Copiar'}</button>
         </div>
-        <div className="sst-share-pill"><Link2 size={17} /><span>{storeUrl ? storeUrl.replace(/^https?:\/\//, '') : 'Tu enlace aparecerá al completar tu registro'}</span></div>
-        <div className="sst-share-actions">
-          <button type="button" className="is-ghost" onClick={copyLink} disabled={!storeUrl} aria-label="Copiar enlace de mi tienda"><Copy size={17} /> {copied ? 'Copiado' : 'Copiar'}</button>
-          <button type="button" className="is-solid" onClick={share} disabled={!storeUrl} aria-label="Compartir mi tienda"><Send size={17} /> Compartir</button>
-        </div>
-      </div>
-
-      <div className="sst-channels" aria-label="Compartir en redes sociales">
-        {SHARE_CHANNELS.map((channel) => {
-          const Icon = channel.icon;
-          return (
-            <a key={channel.key} href={storeUrl ? channel.url(storeUrl, shareMessage) : undefined} target="_blank" rel="noopener noreferrer" aria-label={`Compartir en ${channel.label}`} className={storeUrl ? '' : 'is-disabled'}>
-              <span style={{ background: channel.color }}>{channel.network ? <SocialIcon network={channel.network} size={24} colored={false} /> : <Icon size={24} />}</span>
-              <small>{channel.label}</small>
-            </a>
-          );
-        })}
-      </div>
-
-      <section className="spm-group">
-        <h3>Redes de tu tienda</h3>
-        <div className="spm-card">
-          {SOCIAL_NETWORKS.map((network) => {
-            const url = links[network.key] ? String(links[network.key]) : '';
+        <div className="vd-canales" role="group" aria-label="Compartir en redes sociales">
+          {SHARE_CHANNELS.map((channel) => {
+            const Icon = channel.icon;
             return (
-              <div key={network.key} className="sst-network">
-                <button type="button" className="sst-network-main" onClick={openModal} aria-label={url ? `${network.label}: ${url}. Editar` : `Agregar ${network.label}`}>
-                  <span className="sst-network-tile" style={{ background: SOCIAL_COLORS[network.key] }}><SocialIcon network={network.key} size={22} colored={false} /></span>
-                  <span className="sst-network-copy"><strong>{network.label}</strong><small>{url ? url.replace(/^https?:\/\//, '') : 'Sin enlace'}</small></span>
-                  {!url && <span className="sst-add-chip"><Plus size={14} /> Agregar</span>}
-                </button>
-                {url && <a className="sst-open" href={url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${network.label}`}><ExternalLink size={17} /></a>}
-              </div>
+              <a key={channel.key} href={storeUrl ? channel.url(storeUrl, shareMessage) : undefined} target="_blank" rel="noopener noreferrer" aria-label={`Compartir en ${channel.label}`} className={storeUrl ? '' : 'is-apagado'}>
+                <i style={{ background: channel.color }}>{channel.network ? <SocialIcon network={channel.network} size={24} colored={false} /> : <Icon size={24} aria-hidden="true" />}</i>
+                {channel.label}
+              </a>
             );
           })}
         </div>
       </section>
 
-      <button type="button" className="sst-outline" onClick={openModal}><PencilLine size={18} /> {registered.length > 0 ? 'Editar mis redes' : 'Agregar mis redes'}</button>
+      <section className="vd-bloque">
+        <div className="vp-subtitulo">
+          <h3>Redes de tu tienda</h3>
+          <button type="button" className="vp-boton is-suave" onClick={openModal}><PencilLine size={17} aria-hidden="true" /> {registered.length > 0 ? 'Editar mis redes' : 'Agregar mis redes'}</button>
+        </div>
+        <ul className="vd-filas">
+          {SOCIAL_NETWORKS.map((network) => {
+            const url = links[network.key] ? String(links[network.key]) : '';
+            return (
+              <li key={network.key}>
+                <button type="button" onClick={openModal} aria-label={url ? `${network.label}: ${url}. Editar` : `Agregar ${network.label}`}>
+                  <i style={{ background: SOCIAL_COLORS[network.key] }}><SocialIcon network={network.key} size={22} colored={false} /></i>
+                  <span><strong>{network.label}</strong><small>{url ? url.replace(/^https?:\/\//, '') : 'Sin enlace'}</small></span>
+                  {!url && <em><Plus size={16} aria-hidden="true" /> Agregar</em>}
+                </button>
+                {url && <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${network.label}`}><ExternalLink size={18} /></a>}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
-      {modalOpen && createPortal(
-        <div className="sst-modal-backdrop" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setModalOpen(false); }}>
-          <div className="sst-modal" role="dialog" aria-modal="true" aria-label="Redes sociales">
-            <div className="sst-modal-head">
-              <span><strong>Redes sociales</strong><small>Se muestran como iconos en el perfil de tu tienda.</small></span>
-              <label className="sst-switch"><input type="checkbox" checked={Boolean(draft.enabled)} aria-label="Mostrar redes sociales" onChange={(event) => { setDraft((current) => ({ ...current, enabled: event.target.checked })); setErrors({}); }} /><i /></label>
-            </div>
-            {draft.enabled ? (
-              <div className="sst-modal-form">
-                {SOCIAL_NETWORKS.map((network) => (
-                  <label key={network.key} className="sst-field">
-                    <span>{network.label}</span>
-                    <input value={draft[network.key] || ''} placeholder={network.placeholder} inputMode="url" autoCapitalize="none" onChange={(event) => { const value = event.target.value; setDraft((current) => ({ ...current, [network.key]: value })); setErrors((current) => ({ ...current, [network.key]: undefined })); }} />
-                    {errors[network.key] && <small className="sst-field-error">{errors[network.key]}</small>}
-                  </label>
-                ))}
-              </div>
-            ) : (
-              <p className="sst-help">Activa el interruptor para mostrar tus redes en el perfil de tu tienda. Apagado, se quitan las que tengas.</p>
-            )}
-            {formError && <p className="sst-notice is-error" role="alert"><AlertCircle size={16} /> {formError}</p>}
-            <div className="sst-modal-actions">
-              <button type="button" className="sst-save" disabled={saving} onClick={save}>{saving ? <Loader2 size={16} className="spin-icon" /> : null} Guardar</button>
-              <button type="button" className="sst-outline" onClick={() => setModalOpen(false)}>Cancelar</button>
-            </div>
-          </div>
-        </div>,
-        document.body,
+      {modalOpen && (
+        <HojaVista
+          titulo="Redes sociales"
+          bajada="Se muestran como iconos en el perfil de tu tienda."
+          fijo={saving}
+          onCerrar={() => setModalOpen(false)}
+          pie={(
+            <>
+              <button type="button" className="vp-boton is-suave" onClick={() => setModalOpen(false)} disabled={saving}>Cancelar</button>
+              <button type="button" className="vp-boton" disabled={saving} onClick={save}>{saving && <Loader2 size={17} className="spin-icon" aria-hidden="true" />} Guardar</button>
+            </>
+          )}
+        >
+          <label className="vd-interruptor">
+            <span>Mostrar mis redes en mi perfil</span>
+            <input type="checkbox" role="switch" checked={Boolean(draft.enabled)} onChange={(event) => { setDraft((current) => ({ ...current, enabled: event.target.checked })); setErrors({}); }} />
+          </label>
+          {draft.enabled ? SOCIAL_NETWORKS.map((network) => (
+            <label key={network.key} className="vp-campo">
+              <span>{network.label}</span>
+              <input value={draft[network.key] || ''} placeholder={network.placeholder} inputMode="url" autoCapitalize="none" aria-invalid={Boolean(errors[network.key])} onChange={(event) => { const value = event.target.value; setDraft((current) => ({ ...current, [network.key]: value })); setErrors((current) => ({ ...current, [network.key]: undefined })); }} />
+              {errors[network.key] && <small className="is-mal" role="alert">{errors[network.key]}</small>}
+            </label>
+          )) : (
+            <p>Activa el interruptor para mostrar tus redes en el perfil de tu tienda. Apagado, se quitan las que tengas.</p>
+          )}
+          {formError && <Aviso tono="rojo" icono={AlertCircle}>{formError}</Aviso>}
+        </HojaVista>
       )}
-    </div>
+    </>
   );
 }
 
@@ -218,17 +217,17 @@ function ShippingSection({ sellerId, storeInfo, onSaved }) {
   };
 
   return (
-    <div className="sst-card">
+    <>
       {!storeInfo?.shippingMethods?.trim() && (
-        <p className="sst-notice is-warning"><AlertCircle size={16} /> Registra al menos un método de envío para poder publicar repuestos.</p>
+        <Aviso tono="ambar" icono={AlertCircle}>Registra al menos un método de envío para poder publicar repuestos.</Aviso>
       )}
+      <p className="vd-ayuda-texto">Elige los métodos que ofrece tu tienda. Deja el precio en blanco si es gratuito.</p>
       <ShippingMethodsPicker selections={selections} onChange={setSelections} />
-      <small className="sst-help">Elige los métodos que ofrece tu tienda. Deja el precio en blanco si es gratuito.</small>
       <MinimoDespachoSlot field={minimo} />
       <MinimoEncargoSlot field={encargo} />
       <Notice notice={notice} />
-      <button type="button" className="sst-save" disabled={saving} onClick={save}>{saving ? <Loader2 size={16} className="spin-icon" /> : null} Guardar envíos</button>
-    </div>
+      <button type="button" className="vp-boton vd-guardar" disabled={saving} onClick={save}>{saving && <Loader2 size={17} className="spin-icon" aria-hidden="true" />} Guardar envíos</button>
+    </>
   );
 }
 
@@ -243,36 +242,26 @@ function BankSection({ sellerId, email }) {
     return () => { active = false; };
   }, [sellerId]);
 
-  if (account === undefined) return <div className="sst-card sst-muted"><Loader2 size={16} className="spin-icon" /> Cargando tu cuenta…</div>;
+  if (account === undefined) return <Cargando filas={1} texto="Cargando tu cuenta…" />;
   const complete = isCompleteBankAccount(account);
   const rows = [
-    { icon: User, title: 'Titular', value: account?.bankAccountHolderName },
-    { icon: FileText, title: 'RUT del titular', value: account?.bankAccountRut },
-    { icon: Building2, title: 'Banco', value: account?.bankName },
-    { icon: ListOrdered, title: 'Tipo de cuenta', value: account?.bankAccountType },
-    { icon: CreditCard, title: 'Número de cuenta', value: account?.bankAccountNumber },
+    ['Titular', account?.bankAccountHolderName],
+    ['RUT del titular', account?.bankAccountRut],
+    ['Banco', account?.bankName],
+    ['Tipo de cuenta', account?.bankAccountType && formatAccountType(account.bankAccountType)],
+    ['Número de cuenta', account?.bankAccountNumber],
   ];
 
   return (
     <>
-      <div className={`sst-status ${complete ? 'is-ok' : 'is-warn'}`}>
-        {complete ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
-        <span><strong>{complete ? 'Cuenta registrada' : 'Falta registrar tu cuenta'}</strong>
-          <small>{complete ? 'Aquí depositamos el dinero de tus ventas.' : 'Sin cuenta no podemos depositarte el dinero de tus ventas.'}</small></span>
-      </div>
-      <section className="spm-group">
-        <h3>Titular y banco</h3>
-        <div className="spm-card">
-          {rows.map(({ icon: Icon, title, value }) => (
-            <div key={title} className="spm-row"><div className="spm-row-main is-static">
-              <span className="spm-row-icon"><Icon size={17} aria-hidden="true" /></span>
-              <span className="spm-row-copy"><strong>{title}</strong><small>{value?.toString().trim() ? value : 'No registrado'}</small></span>
-            </div></div>
-          ))}
-        </div>
-      </section>
+      <Aviso tono={complete ? 'verde' : 'ambar'} icono={complete ? CheckCircle2 : AlertCircle} titulo={complete ? 'Cuenta registrada' : 'Falta registrar tu cuenta'}>
+        {complete ? 'Aquí depositamos el dinero de tus ventas.' : 'Sin cuenta no podemos depositarte el dinero de tus ventas.'}
+      </Aviso>
+      <dl className="vp-caja vp-datos">
+        {rows.map(([titulo, valor]) => <div key={titulo}><dt>{titulo}</dt><dd>{valor?.toString().trim() ? valor : 'No registrado'}</dd></div>)}
+      </dl>
       <Notice notice={notice} />
-      <button type="button" className="sst-save" onClick={() => setOpen(true)}><Landmark size={16} /> {complete ? 'Cambiar cuenta bancaria' : 'Registrar cuenta bancaria'}</button>
+      <button type="button" className="vp-boton vd-guardar" onClick={() => setOpen(true)}><Landmark size={17} aria-hidden="true" /> {complete ? 'Cambiar cuenta bancaria' : 'Registrar cuenta bancaria'}</button>
       {open && (
         <BankAccountModal
           sellerId={sellerId}
@@ -302,51 +291,41 @@ function DocumentsSection({ sellerId }) {
   const needsAction = status === 'NEEDS_CORRECTION' || status === 'REJECTED';
   return (
     <>
-      <SellerVerificationSummary sellerId={sellerId} onStatus={onStatus} />
+      {/* La tarjeta de abajo ya dice el mismo estado y qué hacer: no se repite. */}
+      <div hidden={needsAction}><SellerVerificationSummary sellerId={sellerId} onStatus={onStatus} /></div>
       {needsAction && <SellerVerificationCard sellerId={sellerId} />}
-      <section className="sdl-section">
-        <div className="sdl-title"><span>Documentos cargados</span><small>En el orden en que se piden. Toca el ojo para ver cada uno.</small></div>
+      <section className="vd-bloque">
+        <div><h3>Documentos cargados</h3><p>En el orden en que se piden. Toca «Ver» para abrir cada uno.</p></div>
         <StoreDocumentsList sellerId={sellerId} />
       </section>
-      <section className="sdl-section">
-        <div className="sdl-title"><span>Certificado de cumplimiento tributario</span><small>Se renueva dos veces al año, aparte de tus documentos.</small></div>
-        <CertificadoCumplimientoCard sellerId={sellerId} />
-      </section>
+      <CertificadoCumplimientoCard sellerId={sellerId} />
     </>
   );
 }
 
-/** `sinCabecera`: dentro de «Configuración», que ya pone el título y el panel. */
+/** `sinCabecera`: dentro de «Configuración», que ya pone el título, el panel y a Repuestín. */
 export default function SellerSettingsScreen({ section, user, storeInfo, sellerId, sinCabecera = false }) {
   const queryClient = useQueryClient();
   const meta = SELLER_SETTINGS[section];
   if (!meta) return null;
-  const HeaderIcon = SECTION_ICONS[section] || Building2;
   const refreshStore = () => queryClient.invalidateQueries({ queryKey: qk.sellerStore(sellerId) });
-
-  return (
-    <section className={sinCabecera ? 'sst' : 'profile-panel sst'}>
-      {!sinCabecera && (
-        <header className="sst-head">
-          <span className="sst-head-icon"><HeaderIcon size={24} /></span>
-          <span className="sst-head-copy">
-            <h2 className="sst-title">{meta.title}</h2>
-            <p>{meta.subtitle}</p>
-          </span>
-        </header>
-      )}
+  const contenido = (
+    <>
       {section === 'tienda_redes' && <SocialSection sellerId={sellerId} storeInfo={storeInfo} onSaved={refreshStore} />}
       {section === 'tienda_envios' && <ShippingSection sellerId={sellerId} storeInfo={storeInfo} onSaved={refreshStore} />}
       {section === 'tienda_bancarios' && <BankSection sellerId={sellerId} email={user?.email} />}
-      {section === 'tienda_marcas' && (
-        <div className="sst-card">
-          <SpecialistBrandsManager sellerId={sellerId} initialBrands={storeInfo?.marcasEspecialistas || []} onBrandsChange={refreshStore} />
-        </div>
-      )}
+      {section === 'tienda_marcas' && <SpecialistBrandsManager sellerId={sellerId} initialBrands={storeInfo?.marcasEspecialistas || []} onBrandsChange={refreshStore} />}
       {section === 'tienda_documentos' && <DocumentsSection sellerId={sellerId} />}
-      {section === 'cambiar_clave' && <ChangePasswordCard user={{ ...user, taxId: storeInfo?.taxId || user?.taxId }} isSeller={Boolean(user?.sellerId)} />}
-      {section === 'mis_direcciones' && <div className="sst-card"><BuyerAddressBook usuarioId={user?.userId} /></div>}
-      {section === 'notificaciones' && <div className="sst-card"><NotificationPreferencesPanel /></div>}
-    </section>
+      {section === 'cambiar_clave' && <div className="ec-clave"><ChangePasswordCard user={{ ...user, taxId: storeInfo?.taxId || user?.taxId }} isSeller={Boolean(user?.sellerId)} /></div>}
+      {section === 'mis_direcciones' && <div className="ec-direcciones"><BuyerAddressBook usuarioId={user?.userId} /></div>}
+      {section === 'notificaciones' && <NotificationPreferencesPanel />}
+    </>
+  );
+
+  if (sinCabecera) return <div className="vp vd-ajustes ec">{contenido}</div>;
+  return (
+    <VistaPerfil vista={section} icono={SECTION_ICONS[section] || Building2} titulo={meta.title} bajada={meta.subtitle} consejo={{ texto: meta.consejo }} className="vd-ajustes ec">
+      <section className="vp-caja">{contenido}</section>
+    </VistaPerfil>
   );
 }

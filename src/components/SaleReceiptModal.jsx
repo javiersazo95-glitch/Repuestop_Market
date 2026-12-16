@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ReceiptText, Copy, CheckCircle2, FileUp, X, Loader2 } from 'lucide-react';
+import { Copy, CheckCircle2, FileUp, X, Loader2 } from 'lucide-react';
 import { isCancelledItem, orderDisplayCode } from '../data/orderIdentity';
 import SellerConfirmationChecklist from './SellerConfirmationChecklist';
 import { validateUpload, FILE_LIMITS } from '../utils/fileValidation';
+import { Aviso, HojaVista } from './vista';
+import '../styles/vista-pedidos.css';
 
 function formatCLP(value) {
   return `$${Number(value || 0).toLocaleString('es-CL')}`;
@@ -217,12 +218,12 @@ export default function SaleReceiptModal({
           Ya cargaste la boleta de este pedido. Puedes confirmar así o adjuntar otra para reemplazarla.
         </p>
       )}
-      <div className="order-subdialog-field">
-        <span>{boletaYaCargada ? 'Reemplazar boleta (opcional)' : 'Archivo de la boleta *'}</span>
-        <div className={`order-subdialog-filedrop${file ? ' is-filled' : ''}`}>
-          <label>
-            {file ? <CheckCircle2 size={20} /> : <FileUp size={20} />}
-            <span>{file ? file.name : 'Adjuntar PDF de la boleta'}</span>
+      <div className="vp-campo">
+        {boletaYaCargada ? 'Reemplazar la boleta (opcional)' : 'Boleta o factura en PDF'}
+        <div className="vped-archivo">
+          <label className="vp-boton is-suave">
+            {file ? <CheckCircle2 size={18} aria-hidden="true" /> : <FileUp size={18} aria-hidden="true" />}
+            <span>{file ? file.name : 'Elegir archivo'}</span>
             <input
               type="file"
               accept="application/pdf,.pdf"
@@ -230,45 +231,44 @@ export default function SaleReceiptModal({
             />
           </label>
           {file && (
-            <button
-              type="button"
-              className="order-subdialog-fileclear"
-              aria-label="Quitar archivo"
-              title="Quitar archivo"
-              onClick={() => setFile(null)}
-            >
-              <X size={15} />
-            </button>
+            <button type="button" className="vp-enlace" onClick={() => setFile(null)}><X size={16} aria-hidden="true" /> Quitar</button>
           )}
         </div>
       </div>
     </>
   );
 
-  return createPortal(
-    <div className="commission-modal-backdrop order-subdialog-backdrop" onClick={() => !submitting && onClose?.()}>
-      <form className="commission-modal-card order-subdialog-card order-subdialog-card--wide" onSubmit={handleSubmit} onClick={(e) => e.stopPropagation()}>
-        <div className="commission-modal-header">
-          <div className="commission-icon-badge">
-            <ReceiptText size={22} />
-          </div>
-          <div className="order-subdialog-heading">
-            <h3>{sellerChecklist ? 'Confirmar pedido' : uploadOnly ? 'Cargar boleta de venta' : 'Registrar boleta de venta'}</h3>
-            <span>
-              Pedido {orderCode}
-              {sellerChecklist ? ' · 3 pasos para dejarlo listo' : !uploadOnly && ' · obligatoria para confirmar'}
-            </span>
-          </div>
-        </div>
-
+  return (
+    <HojaVista
+      titulo={sellerChecklist ? 'Confirmar pedido' : uploadOnly ? 'Subir la boleta de venta' : 'Registrar la boleta de venta'}
+      bajada={`Pedido ${orderCode}${sellerChecklist ? ' · 3 pasos para dejarlo listo' : uploadOnly ? '' : ' · es obligatoria para confirmar'}`}
+      ancha
+      fijo={submitting}
+      onCerrar={onClose}
+      pie={confirmed ? <button type="button" className="vp-boton" onClick={() => onClose?.()}>Entendido</button> : (
+        <>
+          <button type="button" className="vp-boton is-suave" onClick={() => onClose?.()} disabled={submitting}>Volver</button>
+          {sellerChecklist && !checklistCompleto ? (
+            <button type="button" className="vp-boton" disabled>{!stockListo ? 'Completa el paso 1 para seguir' : 'Completa el paso 2 para seguir'}</button>
+          ) : (
+            <button type="submit" form="vped-boleta" className="vp-boton" disabled={submitting || (!file && !boletaYaCargada)}>
+              {submitting && <Loader2 size={17} className="spin-icon" aria-hidden="true" />}
+              {submitting
+                ? (uploadOnly ? 'Guardando…' : 'Confirmando…')
+                : uploadOnly ? 'Guardar boleta'
+                  : (!file && !boletaYaCargada) ? 'Adjunta la boleta para confirmar'
+                    : 'Confirmar y preparar pedido'}
+            </button>
+          )}
+        </>
+      )}
+    >
+      <form id="vped-boleta" className="vped-formulario vped-boleta" onSubmit={handleSubmit}>
         {confirmed ? (
-          <div className="order-subdialog-success seller-checklist-success">
-            <span className="seller-checklist-success-icon"><CheckCircle2 size={30} /></span>
-            <h4>Pedido confirmado</h4>
-            <p>
-              ¡Gracias por enviar la boleta o factura! El comprador fue notificado por correo y ya
-              puedes preparar el pedido.
-            </p>
+          <div className="vped-gracias" role="status">
+            <CheckCircle2 size={46} aria-hidden="true" />
+            <strong>Pedido confirmado</strong>
+            <p>Le avisamos al comprador por correo. Ya puedes preparar el pedido.</p>
           </div>
         ) : sellerChecklist ? (
           <SellerConfirmationChecklist
@@ -281,36 +281,8 @@ export default function SaleReceiptModal({
             boleta={{ lista: Boolean(file) || boletaYaCargada, contenido: contenidoBoleta }}
           />
         ) : contenidoBoleta}
-
-        {error && <p className="confirm-dialog-error">{error}</p>}
-
-        <div className="confirm-dialog-actions">
-          {confirmed ? (
-            <button type="button" className="btn-auth-primary" onClick={() => onClose?.()}>
-              Entendido
-            </button>
-          ) : <>
-            <button type="button" className="btn-auth-secondary" onClick={() => onClose?.()} disabled={submitting}>
-              Volver
-            </button>
-            {sellerChecklist && !checklistCompleto ? (
-              <button type="button" className="btn-auth-primary" disabled>
-                {!stockListo ? 'Completa el paso 1 para seguir' : 'Completa el paso 2 para seguir'}
-              </button>
-            ) : (
-              <button type="submit" className="btn-auth-primary" disabled={submitting || (!file && !boletaYaCargada)}>
-                {submitting && <Loader2 size={16} className="spin-icon" />}
-                {submitting
-                  ? (uploadOnly ? 'Guardando...' : 'Confirmando...')
-                  : uploadOnly ? 'Guardar boleta'
-                    : (!file && !boletaYaCargada) ? 'Adjunta la boleta para confirmar'
-                      : 'Confirmar y preparar pedido'}
-              </button>
-            )}
-          </>}
-        </div>
+        {error && <Aviso tono="rojo">{error}</Aviso>}
       </form>
-    </div>,
-    document.body,
+    </HojaVista>
   );
 }

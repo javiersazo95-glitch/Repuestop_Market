@@ -1,16 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Loader2, Lock, MessageCircle, Send, X } from 'lucide-react';
+import { Loader2, Lock, MessageCircle, Send } from 'lucide-react';
 import { fetchAppointmentMessages, notifyAppointmentsChanged, sendAppointmentMessage } from '../../services/talleresStorage';
 import { apiErrorMessage } from '../../services/walletStorage';
-import { resolveMediaUrl } from '../../services/api';
-import '../../styles/appointment-chat-mobile.css';
+import AuctionAvatar from '../AuctionAvatar';
+import { Aviso, HojaVista } from '../vista';
+import '../../styles/vista-agenda.css';
 
-/** Avatar chico del autor (foto o inicial), como el de la burbuja de la app. */
-function ChatAvatar({ name, src }) {
-  return <span className="appointment-chat-avatar" aria-hidden="true">{src ? <img src={resolveMediaUrl(src)} alt="" /> : (name || 'U').slice(0, 1).toUpperCase()}</span>;
-}
-
+/** Chat de una cita, entre el taller y el cliente. También se abre desde la reserva (`BookingModal`), por eso va sobre ella. */
 export default function AppointmentChatDialog({ appointment, sessionUserId, onClose }) {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState('');
@@ -79,73 +75,56 @@ export default function AppointmentChatDialog({ appointment, sessionUserId, onCl
     : 'Cita general';
   const appointmentVehicle = [appointment.vehiclePatent, appointment.vehicleModel].filter(Boolean).join(' · ');
 
-  return createPortal(
-    <div className="appointment-chat-overlay" role="dialog" aria-modal="true" aria-label={`Chat con ${title}`}>
-      <section className="appointment-chat-card">
-        <header className="appointment-chat-header">
-          <div>
-            <MessageCircle size={20} />
-            <span>
-              <strong>{title}</strong>
-              <small>{appointmentType} · {appointment.time}</small>
-              <small>{appointmentVehicle || 'Vehículo no informado'}</small>
-            </span>
-          </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar chat"><X size={18} /></button>
-        </header>
-
-        <div className="appointment-chat-messages" aria-live="polite">
-          {loading ? (
-            <div className="appointment-chat-state"><Loader2 className="spin-icon" size={24} /> Cargando mensajes…</div>
-          ) : messages.length === 0 ? (
-            <div className="appointment-chat-state"><MessageCircle size={34} /><strong>Coordina los detalles de tu cita</strong>Puedes escribir desde ahora y durante la atención.</div>
-          ) : messages.map((message) => {
-            const mine = String(message.autorId) === String(sessionUserId);
-            const label = message.autorNombre || (mine ? 'Tú' : 'Usuario');
-            return (
-              <div key={message.id} className={`appointment-chat-row ${mine ? 'is-mine' : ''}`}>
-                {!mine && <ChatAvatar name={label} src={message.autorFotoUrl} />}
-                <div className={`appointment-chat-message ${mine ? 'is-mine' : ''}`}>
-                  {!mine && <strong>{label}</strong>}
-                  <p>{message.mensaje}</p>
-                  <time>{message.creadoEn ? new Date(message.creadoEn).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) : ''}</time>
-                </div>
-                {mine && <ChatAvatar name={label} src={message.autorFotoUrl} />}
+  return (
+    <HojaVista
+      className="vg-chat"
+      titulo={title}
+      bajada={`${appointmentType} · ${appointment.time} · ${appointmentVehicle || 'Vehículo no informado'}`}
+      onCerrar={onClose}
+      pie={closed ? <p className="vg-linea"><Lock size={16} aria-hidden="true" /> El chat terminó junto con la cita.</p> : (
+        <form className="vg-escribir" onSubmit={submit}>
+          <textarea
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                event.currentTarget.form?.requestSubmit();
+              }
+            }}
+            placeholder="Escribe un mensaje…"
+            maxLength={2000}
+            rows={2}
+            aria-label="Mensaje"
+          />
+          <button type="submit" className="vp-boton" disabled={!text.trim() || sending}>
+            {sending ? <Loader2 className="spin-icon" size={18} aria-hidden="true" /> : <Send size={18} aria-hidden="true" />} Enviar
+          </button>
+        </form>
+      )}
+    >
+      <div className="vg-mensajes" aria-live="polite">
+        {loading ? (
+          <p className="vg-chat-vacio"><Loader2 className="spin-icon" size={24} aria-hidden="true" /> Cargando mensajes…</p>
+        ) : messages.length === 0 ? (
+          <p className="vg-chat-vacio"><MessageCircle size={34} aria-hidden="true" /><strong>Coordina los detalles de tu cita</strong>Puedes escribir desde ahora y durante la atención.</p>
+        ) : messages.map((message) => {
+          const mine = String(message.autorId) === String(sessionUserId);
+          const label = message.autorNombre || (mine ? 'Tú' : 'Usuario');
+          return (
+            <div key={message.id} className={`vg-mensaje ${mine ? 'is-mio' : ''}`}>
+              <AuctionAvatar className="vg-cara" src={message.autorFotoUrl} name={label} />
+              <div>
+                {!mine && <strong>{label}</strong>}
+                <p>{message.mensaje}</p>
+                <time>{message.creadoEn ? new Date(message.creadoEn).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) : ''}</time>
               </div>
-            );
-          })}
-          <div ref={endRef} />
-        </div>
-
-        {error && <p className="appointment-chat-error">{error}</p>}
-        {closed ? (
-          <div className="appointment-chat-closed"><Lock size={15} /> El chat terminó junto con la cita.</div>
-        ) : (
-          <>
-          <form className="appointment-chat-form" onSubmit={submit}>
-            <textarea
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                }
-              }}
-              placeholder="Escribe un mensaje…"
-              maxLength={2000}
-              rows={2}
-              aria-label="Mensaje"
-            />
-            <button type="submit" disabled={!text.trim() || sending} aria-label="Enviar mensaje">
-              {sending ? <Loader2 className="spin-icon" size={18} /> : <Send size={18} />}
-            </button>
-          </form>
-          <p className="appointment-chat-hint">Enter envía · Shift+Enter agrega una línea</p>
-          </>
-        )}
-      </section>
-    </div>,
-    document.body
+            </div>
+          );
+        })}
+        <div ref={endRef} />
+      </div>
+      {error && <Aviso tono="rojo">{error}</Aviso>}
+    </HojaVista>
   );
 }

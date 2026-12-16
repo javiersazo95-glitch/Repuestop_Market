@@ -330,12 +330,12 @@ export const HELP_CATEGORIES = [
       },
       {
         q: '¿Cómo funciona la mediación?',
-        a: 'Cuando se abre un reclamo, ambas partes pueden exponer su versión y adjuntar fotos en el chat del caso. Si no se llega a un acuerdo, el caso se escala a un mediador de RepuesTop que revisa la evidencia y define cómo se resuelve. Puedes seguir el estado en Reportes y disputas de tu perfil.',
+        a: 'Cuando se abre un reclamo, ambas partes pueden exponer su versión y adjuntar fotos en el chat del caso. Si no se llega a un acuerdo, el caso se escala a un mediador de RepuesTop que revisa la evidencia y define cómo se resuelve. Puedes seguir el estado en «Hablar con soporte» de tu cuenta.',
         roles: [HELP_ROLES.BUYER, HELP_ROLES.SELLER],
       },
       {
         q: '¿Cómo reporto a un usuario o una conversación?',
-        a: 'Dentro del chat de la cotización, abre el menú de opciones y elige "Reportar". El reporte llega a nuestro equipo con el historial de esa conversación y queda registrado en Reportes y disputas. Si no tienes un chat con esa persona, usa Contactar soporte con el tema de denuncia.',
+        a: 'Dentro del chat de la cotización, abre el menú de opciones y elige "Reportar". El reporte llega a nuestro equipo con el historial de esa conversación y queda registrado en «Hablar con soporte». Si no tienes un chat con esa persona, usa Contactar soporte con el tema de denuncia.',
         roles: [HELP_ROLES.BUYER, HELP_ROLES.SELLER],
       },
       {

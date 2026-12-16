@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowDownUp, Banknote, CheckCircle2, ChevronDown, Clock3, Filter, Search,
-  Lock, ShoppingBag, SlidersHorizontal, X,
-} from 'lucide-react';
+import { Banknote, CheckCircle2, ClipboardCheck, Lock, PackageCheck, PackageOpen, ShieldAlert, ShoppingBag, Truck, XCircle } from 'lucide-react';
+import { Aviso, BarraBuscar, Cargando, Contadores, Elegir, ErrorVista, FiltroOpciones, SinResultados, Vacio, VistaPerfil } from './vista';
+import { consejoVentas } from '../utils/consejosPerfil';
 import OrderCard from './OrderCard';
 import usePagedList, { recentOrdersNote } from '../hooks/usePagedList';
 import { useRestoredState } from '../routes/useRestoredState';
@@ -11,24 +10,26 @@ import ListPager from './ListPager';
 import { getSellerBalanceApi, getSellerWithdrawalDetailApi, getSellerWithdrawalsApi } from '../services/api';
 
 const STATUS_FILTERS = [
-  { value: 'pending', label: 'Pendiente' },
-  { value: 'preparing', label: 'En preparación' },
-  { value: 'sent', label: 'Enviado' },
-  { value: 'received', label: 'Recibido' },
-  { value: 'finished', label: 'Finalizado' },
+  { value: 'pending', label: 'Por confirmar', icono: ClipboardCheck, tono: 'ambar' },
+  { value: 'preparing', label: 'Por entregar', icono: PackageOpen, tono: 'ambar' },
+  { value: 'sent', label: 'En camino', icono: Truck, tono: 'azul' },
+  { value: 'received', label: 'Recibidos', icono: PackageCheck, tono: 'verde' },
+  { value: 'finished', label: 'Terminados', icono: CheckCircle2, tono: 'verde' },
+  { value: 'mediation', label: 'En mediación', icono: ShieldAlert, tono: 'morado' },
+  { value: 'cancelled', label: 'Cancelados', icono: XCircle, tono: 'gris' },
 ];
 
 const SOURCE_FILTERS = [
-  { value: 'cart', label: 'Carrito' },
-  { value: 'quote', label: 'Cotización' },
-  { value: 'auction', label: 'Encargo de repuestos' },
+  { id: 'cart', texto: 'Compra directa' },
+  { id: 'quote', texto: 'Cotización' },
+  { id: 'auction', texto: 'Encargo' },
 ];
 
 const DATE_FILTERS = [
-  { value: 'all', label: 'Todas' },
-  { value: 'today', label: 'Hoy' },
-  { value: 'week', label: '7 días' },
-  { value: 'month', label: '30 días' },
+  { id: 'all', texto: 'Cualquier fecha' },
+  { id: 'today', texto: 'Hoy' },
+  { id: 'week', texto: 'Últimos 7 días' },
+  { id: 'month', texto: 'Últimos 30 días' },
 ];
 
 function normalizeText(value) {
@@ -89,11 +90,10 @@ function formatCLP(value) {
 // saber que dejo pendiente), pero no se puede avanzar ninguno: el backend rechaza el
 // despacho en `PedidoEnvioSupport` y el boton solo produciria un error.
 // `initialStatuses`: filtro con que se abre desde "Por despachar" del Resumen (U6).
-export default function SellerOrdersPanel({ orders = [], sellerId, onSelectOrder, onUpdateStatus, onRegisterSaleReceipt, readOnly = false, initialStatuses }) {
+export default function SellerOrdersPanel({ orders = [], loading, error, onReintentar, onIr, sellerId, onSelectOrder, onUpdateStatus, onRegisterSaleReceipt, readOnly = false, initialStatuses }) {
   // Filtros y pagina se recuperan al volver del detalle de un pedido (la lista se desmonta al abrirlo).
   const viewId = 'pedidos-vendedor';
   const [searchQuery, setSearchQuery] = useRestoredState(viewId, 'searchQuery', '');
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [statuses, setStatuses] = useRestoredState(viewId, 'statuses', () => (Array.isArray(initialStatuses) ? initialStatuses : []));
   const [sources, setSources] = useRestoredState(viewId, 'sources', []);
   const [dateFilter, setDateFilter] = useRestoredState(viewId, 'dateFilter', 'all');
@@ -127,14 +127,6 @@ export default function SellerOrdersPanel({ orders = [], sellerId, onSelectOrder
     return () => { cancelled = true; };
   }, [sellerId]);
 
-  const activeFilterCount = statuses.length + sources.length + (dateFilter === 'all' ? 0 : 1);
-
-  const summary = useMemo(() => {
-    const inProgress = orders.filter((order) => ['pending', 'preparing', 'sent'].includes(canonicalStatus(order))).length;
-    const completed = orders.filter((order) => ['received', 'finished'].includes(canonicalStatus(order))).length;
-    return { inProgress, completed };
-  }, [orders]);
-
   const visibleOrders = useMemo(() => {
     const query = normalizeText(searchQuery);
     return orders.filter((order) => {
@@ -157,55 +149,51 @@ export default function SellerOrdersPanel({ orders = [], sellerId, onSelectOrder
     setSources([]);
     setDateFilter('all');
   };
+  const cuantos = (estado) => orders.filter((order) => canonicalStatus(order) === estado).length;
+  // El contador muestra un estado a la vez; con varios elegidos (aviso del Resumen) ninguno queda marcado.
+  const elegido = statuses.length === 1 ? statuses[0] : statuses.length ? null : 'all';
+  const consejo = loading && !orders.length ? null : consejoVentas(orders, { soloLectura: readOnly });
+  const disponible = balance ? Math.max(0, Number(balance.disponible || 0)) : null;
+  const porLiberar = balance ? Number(balance?.retenido || 0) : 0;
 
   return (
-    <div className="seller-orders-screen">
-      <header className="seller-orders-page-heading">
-        <div>
-          <span className="seller-orders-eyebrow"><ShoppingBag size={14} /> Gestión de ventas</span>
-          <h1>Pedidos recibidos</h1>
-          <p>Revisa, prepara y actualiza el estado de las compras de tu tienda.</p>
-        </div>
-        <span className="seller-orders-total-badge">{orders.length} {orders.length === 1 ? 'pedido' : 'pedidos'} total</span>
-      </header>
-
-      <section className="seller-orders-summary">
-        <header><div><h2>Resumen rápido</h2><p>{orders.length ? 'Vista alimentada desde pedidos reales' : 'Aún no hay pedidos registrados'}</p></div></header>
-        <div className="seller-orders-summary-grid">
-          <article className="orders-summary-amber"><span><Clock3 size={19} /></span><div className="seller-orders-summary-copy"><small>En curso</small><strong>{summary.inProgress}</strong></div></article>
-          <article className="orders-summary-purple"><span><CheckCircle2 size={19} /></span><div className="seller-orders-summary-copy"><small>Completados</small><strong>{summary.completed}</strong></div></article>
-          <article className="orders-summary-green"><span><Banknote size={19} /></span><div className="seller-orders-summary-copy"><small>Disponible para retirar</small><strong>{balance ? formatCLP(Math.max(0, Number(balance.disponible || 0))) : '—'}</strong>{balance && <small>Por liberar {formatCLP(Number(balance.retenido || 0) + Number(balance.enCurso || 0))} · Retirado {formatCLP(balance.retirado)}{Number(balance.cargos || 0) < 0 ? ` · Cargos -${formatCLP(Math.abs(Number(balance.cargos)))}` : ''}</small>}</div></article>
-        </div>
-      </section>
-
-      <section className="seller-orders-tools">
-        <div className="seller-orders-search"><Search size={18} /><input value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Buscar pedido, cliente, repuesto o SKU..." />{searchQuery && <button type="button" onClick={() => setSearchQuery('')} aria-label="Limpiar búsqueda"><X size={15} /></button>}</div>
-        <button type="button" className={`seller-orders-filter-trigger ${filtersOpen ? 'active' : ''}`} onClick={() => setFiltersOpen((current) => !current)} aria-expanded={filtersOpen}><Filter size={18} /><span>Filtros</span>{activeFilterCount > 0 && <b>{activeFilterCount}</b>}<ChevronDown size={15} /></button>
-      </section>
-
-      {filtersOpen && <section className="seller-orders-filter-panel">
-        <div><strong>Estado</strong><div className="seller-orders-chip-group">{STATUS_FILTERS.map((filter) => <button type="button" key={filter.value} className={statuses.includes(filter.value) ? 'active' : ''} onClick={() => setStatuses((current) => toggleValue(current, filter.value))}>{filter.label}</button>)}</div></div>
-        <div><strong>Origen</strong><div className="seller-orders-chip-group">{SOURCE_FILTERS.map((filter) => <button type="button" key={filter.value} className={`${filter.value} ${sources.includes(filter.value) ? 'active' : ''}`} onClick={() => setSources((current) => toggleValue(current, filter.value))}>{filter.label}</button>)}</div></div>
-        <div><strong>Fecha</strong><div className="seller-orders-chip-group">{DATE_FILTERS.map((filter) => <button type="button" key={filter.value} className={dateFilter === filter.value ? 'active' : ''} onClick={() => setDateFilter(filter.value)}>{filter.label}</button>)}</div></div>
-        {activeFilterCount > 0 && <button type="button" className="seller-orders-clear-filters" onClick={() => { setStatuses([]); setSources([]); setDateFilter('all'); }}><X size={15} /> Limpiar filtros</button>}
-      </section>}
-
-      {readOnly && (
-        <div className="seller-orders-readonly-note">
-          <Lock size={16} />
-          <span>
-            <strong>Solo lectura.</strong> Mientras tu tienda esté bloqueada puedes revisar
-            tus pedidos, pero no despacharlos ni cambiarles el estado.
-          </span>
-        </div>
+    <VistaPerfil vista="pedidos" icono={ShoppingBag} consejo={consejo && { ...consejo, alTocar: () => { if (consejo.destino) onIr?.(consejo.destino); else { clearFilters(); setStatuses([consejo.filtro]); } } }}>
+      {readOnly && <Aviso tono="ambar" icono={Lock} titulo="Solo puedes mirar">Mientras tu tienda esté bloqueada puedes revisar tus pedidos, pero no despacharlos ni cambiarles el estado.</Aviso>}
+      {loading && !orders.length ? <Cargando texto="Cargando tus pedidos…" /> : error && !orders.length ? <ErrorVista onReintentar={onReintentar} /> : !orders.length ? (
+        <Vacio icono={ShoppingBag} titulo="Aún no te compran" accion={onIr && <button type="button" className="vp-boton" onClick={() => onIr('productos')}>Revisar mis repuestos</button>}>
+          Cuando alguien pague un repuesto tuyo, aquí verás quién es y qué tienes que enviar.
+        </Vacio>
+      ) : (
+        <>
+          <Contadores activo={elegido} onElegir={(id) => setStatuses(id === 'all' ? [] : [id])} items={[
+            { id: 'all', valor: orders.length, texto: 'Todos', icono: ShoppingBag },
+            ...STATUS_FILTERS.filter(({ value }) => ['pending', 'preparing', 'sent'].includes(value) || value === elegido || cuantos(value) > 0)
+              .map(({ value, label, icono, tono }) => ({ id: value, valor: cuantos(value), texto: label, icono, tono })),
+          ]} />
+          {balance && (
+            <Aviso tono="verde" icono={Banknote} titulo={`Puedes retirar ${formatCLP(disponible)}`} accion={onIr && <button type="button" className="vp-boton is-suave" onClick={() => onIr('retiros')}>Retirar dinero</button>}>
+              {[Number(balance.enCurso) > 0 && `En ventas sin terminar: ${formatCLP(Number(balance.enCurso))}`, porLiberar > 0 && `Se libera pronto: ${formatCLP(porLiberar)}`, `Ya retiraste: ${formatCLP(balance.retirado)}`, Number(balance.cargos || 0) < 0 && `Cargos: -${formatCLP(Math.abs(Number(balance.cargos)))}`].filter(Boolean).join(' · ')}
+            </Aviso>
+          )}
+          <BarraBuscar valor={searchQuery} onCambio={setSearchQuery} placeholder="Busca por cliente, repuesto o número" activos={sources.length + (dateFilter === 'all' ? 0 : 1)} onLimpiar={() => { setSources([]); setDateFilter('all'); }}
+            filtros={(
+              <>
+                <FiltroOpciones titulo="Cuándo te compraron" opciones={DATE_FILTERS} elegidas={dateFilter} onElegir={setDateFilter} />
+                <FiltroOpciones titulo="Cómo llegó la venta" opciones={SOURCE_FILTERS} elegidas={sources} onElegir={(value) => setSources((current) => toggleValue(current, value))} />
+              </>
+            )}>
+            <Elegir etiqueta="Orden" valor={sortBy} opciones={[{ id: 'newest', texto: 'Más nuevos' }, { id: 'oldest', texto: 'Más antiguos' }]} onCambio={setSortBy} />
+          </BarraBuscar>
+          {!visibleOrders.length ? <SinResultados que="pedidos" onLimpiar={clearFilters} /> : (
+            <>
+              <div className="vp-lista is-doble">
+                {pageItems.map((order) => <OrderCard key={order.id} order={order} mode="seller" withdrawalDate={withdrawalDatesByOrder[String(order.id)]} onSelectOrder={onSelectOrder} onUpdateStatus={readOnly ? undefined : onUpdateStatus} onRegisterSaleReceipt={readOnly ? undefined : onRegisterSaleReceipt} />)}
+              </div>
+              <ListPager pagerProps={pagerProps} itemLabel="pedidos" note={recentOrdersNote(orders.length)} />
+            </>
+          )}
+        </>
       )}
-
-      <div className="seller-orders-list-heading">
-        <div><h3>Pedidos visibles ({visibleOrders.length})</h3><span>{activeFilterCount ? 'Filtros aplicados' : 'Todos los pedidos'}</span></div>
-        <label><ArrowDownUp size={16} /><span>Ordenar</span><select value={sortBy} onChange={(event) => setSortBy(event.target.value)}><option value="newest">Más nuevos primero</option><option value="oldest">Más antiguos primero</option></select></label>
-      </div>
-
-      {!orders.length ? <div className="seller-orders-empty"><span><ShoppingBag size={27} /></span><strong>Aún no hay pedidos pagados</strong><p>Cuando un comprador complete un pago, el pedido aparecerá aquí con su detalle real.</p></div> : !visibleOrders.length ? <div className="seller-orders-empty"><span><SlidersHorizontal size={27} /></span><strong>No encontramos pedidos</strong><p>Ajustal encargo o limpia los filtros para volver a ver tus pedidos.</p><button type="button" onClick={clearFilters}>Limpiar filtros</button></div> : <><div className="profile-orders-cards-grid seller-orders-card-grid">{pageItems.map((order) => <OrderCard key={order.id} order={order} mode="seller" withdrawalDate={withdrawalDatesByOrder[String(order.id)]} onSelectOrder={onSelectOrder} onUpdateStatus={readOnly ? undefined : onUpdateStatus} onRegisterSaleReceipt={readOnly ? undefined : onRegisterSaleReceipt} />)}</div><ListPager pagerProps={pagerProps} itemLabel="pedidos" note={recentOrdersNote(orders.length)} /></>}
-    </div>
+    </VistaPerfil>
   );
 }

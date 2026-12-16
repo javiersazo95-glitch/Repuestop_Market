@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, CheckCircle2, Clock, FileText, Headphones, Loader2, Lock, RefreshCw } from 'lucide-react';
 import ConfirmDialog from './ConfirmDialog';
-import {
-  ArrowLeft, Headphones, CheckCircle2, AlertTriangle, Send, Loader2, Lock, ShieldCheck,
-  Monitor, Smartphone, Tag, Clock, RefreshCw, Package, Paperclip, FileText,
-} from 'lucide-react';
+import { ErrorVista, HojaVista } from './vista';
+import { Cara, Cerrada, Escribir, Globo, Hilo, QueSigue, fechaCorta, fechaHora } from './conversacion/Conversacion';
 import {
   getSupportTicketDetailApi,
   getSupportTicketMessagesApi,
@@ -24,42 +23,21 @@ function attachmentName(item) {
   return item.nombreArchivo || String(item.url || '').split('?')[0].split('/').pop() || 'Archivo';
 }
 
-const STATUS_LABELS = {
-  ABIERTO: 'Abierto',
-  EN_PROCESO: 'En proceso',
-  PENDIENTE_VENDEDOR: 'Pendiente de tu respuesta',
-  PENDIENTE_COMPRADOR: 'Pendiente de tu respuesta',
-  RESUELTO: 'Resuelto',
-  CERRADO: 'Cerrado',
-  CANCELADO: 'Cancelado',
+const PLATAFORMA = { SITIO_WEB: ' desde el sitio web', APP_MOBILE: ' desde la app' };
+
+/** Estado de una consulta, en palabras, y su color. */
+export const ESTADOS_SOPORTE = {
+  ABIERTO: ['Abierta', 'azul'],
+  EN_PROCESO: ['La estamos viendo', 'azul'],
+  PENDIENTE_VENDEDOR: ['Falta tu respuesta', 'ambar'],
+  PENDIENTE_COMPRADOR: ['Falta tu respuesta', 'ambar'],
+  SLA_VENCIDO: ['Estamos atrasados', 'rojo'],
+  RESUELTO: ['Resuelta', 'verde'],
+  CERRADO: ['Cerrada', 'gris'],
+  CANCELADO: ['Cancelada', 'gris'],
 };
 
-// El sello reutiliza los tonos del expediente de disputa (ámbar / rojo / verde).
-const STATUS_TONE = {
-  ABIERTO: 'wait',
-  EN_PROCESO: 'mediation',
-  PENDIENTE_VENDEDOR: 'wait',
-  PENDIENTE_COMPRADOR: 'wait',
-  SLA_VENCIDO: 'alert',
-  CANCELADO: 'alert',
-  RESUELTO: 'done',
-  CERRADO: 'done',
-};
-
-const PLATFORM_LABELS = { SITIO_WEB: 'Sitio web', APP_MOBILE: 'App móvil' };
-
-function formatTime(value) {
-  if (!value) return '';
-  return new Date(value).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
-}
-
-function formatDate(value) {
-  if (!value) return 'Sin fecha';
-  return new Date(value).toLocaleDateString('es-CL', {
-    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-  });
-}
-
+/** La conversación con soporte: qué sigue, los mensajes y cómo responder o cerrarla. */
 export default function SupportTicketDetailModal({ ticketId, userId, user, onClose, onUpdated }) {
   const [ticket, setTicket] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -72,7 +50,6 @@ export default function SupportTicketDetailModal({ ticketId, userId, user, onClo
   const [isClosing, setIsClosing] = useState(false);
   const [actionError, setActionError] = useState('');
   const [confirmClose, setConfirmClose] = useState(false);
-  const threadRef = useRef(null);
 
   const loadTicketData = async ({ quiet = false } = {}) => {
     if (!ticketId || !userId) return;
@@ -99,35 +76,15 @@ export default function SupportTicketDetailModal({ ticketId, userId, user, onClo
 
   useEffect(() => { loadTicketData(); }, [ticketId, userId]);
 
-  // El hilo arranca abajo, como cualquier chat.
-  useEffect(() => {
-    const node = threadRef.current;
-    if (node) node.scrollTop = node.scrollHeight;
-  }, [messages.length, loading]);
-
   const status = String(ticket?.status || '').toUpperCase();
   // O36: RESUELTO ya no sella el hilo. Soporte lo marca resuelto, pero el cliente todavía puede
   // responder (se reabre) o cerrarlo; si no hace nada, se cierra solo en `autoCloseAt`.
   const isClosed = ['CERRADO', 'CANCELADO'].includes(status);
   const isResolved = status === 'RESUELTO';
-  const statusTone = STATUS_TONE[status] || 'wait';
-  // El "tema" del ticket es lo que el usuario eligió en el formulario (su motivo). Se muestra
-  // como título; nunca una etiqueta fija.
-  const platformLabel = ticket?.platform ? (PLATFORM_LABELS[ticket.platform] || ticket.platform) : null;
+  const [estado, tono] = ESTADOS_SOPORTE[status] || ESTADOS_SOPORTE.ABIERTO;
 
-  const chips = useMemo(() => {
-    const list = [];
-    // El tema es lo que el usuario eligió en el formulario de ayuda (su motivo real),
-    // nunca una etiqueta fija.
-    if (ticket?.reason) list.push({ icon: Tag, text: `Tema · ${ticket.reason}`, strong: true });
-    if (ticket?.orderId) list.push({ icon: Package, text: `Pedido ${formatOrderNumber(ticket.orderId)}` });
-    if (platformLabel) list.push({ icon: platformLabel === 'App móvil' ? Smartphone : Monitor, text: platformLabel });
-    if (ticket?.sla) list.push({ icon: Clock, text: `Respuesta en ${String(ticket.sla).toLowerCase()}` });
-    return list;
-  }, [ticket?.reason, ticket?.orderId, platformLabel, ticket?.sla]);
-
-  const handleSendMessage = async (e) => {
-    e.preventDefault();
+  const handleSendMessage = async (event) => {
+    event.preventDefault();
     const text = replyText.trim();
     if (!text || isSending || isClosed) return;
     setIsSending(true);
@@ -166,188 +123,76 @@ export default function SupportTicketDetailModal({ ticketId, userId, user, onClo
     }
   };
 
+  const sigue = isClosed ? { tono: 'gris', icono: Lock, titulo: `Esta consulta está ${estado.toLowerCase()}`, texto: `${ticket?.closedAt ? `Desde el ${fechaHora(ticket.closedAt)}` : ''}${ticket?.closeReason && ticket?.closedBy !== 'USUARIO' ? ` (${ticket.closeReason})` : ''}` }
+    : isResolved ? { tono: 'verde', icono: CheckCircle2, titulo: '¿Quedó resuelto?', texto: `Soporte marcó tu consulta como resuelta. Si todavía necesitas ayuda, responde aquí y la reabrimos.${ticket?.autoCloseAt ? ` Si no, se cierra sola el ${fechaCorta(ticket.autoCloseAt)}.` : ''}` }
+      : tono === 'ambar' ? { tono, icono: AlertTriangle, titulo: 'Necesitamos que nos respondas', texto: 'Lee el último mensaje y contéstanos aquí.' }
+        : { tono, icono: Clock, titulo: { EN_PROCESO: 'Estamos viendo tu consulta', SLA_VENCIDO: 'Estamos atrasados con tu respuesta' }[status] || 'Recibimos tu consulta', texto: 'Te respondemos en horario hábil, en esta misma conversación.' };
+  const respuestaSuelta = messages.length === 0 && ticket?.supportResponse;
+  const soporte = <Cara chica><Headphones size={17} /></Cara>;
+
   return (
-    <article className="dispute-chat support-chat">
-      <header className="dispute-chat-head">
-        <button type="button" className="dispute-back" onClick={onClose} title="Volver a mis casos">
-          <ArrowLeft size={15} /> Casos
-        </button>
-
-        <span className="dispute-chat-peer">
-          <span className="dispute-chat-avatar support-agent-avatar"><Headphones size={17} /></span>
-          <span className="dispute-chat-peer-id">
-            <strong>Soporte RepuesTop</strong>
-            <small>Ticket #{ticket?.externalId || ticketId} · {formatDate(ticket?.createdAt || ticket?.fechaCreacion)}</small>
-          </span>
-        </span>
-
-        <span className="dispute-chat-head-right">
-          {ticket && (
-            <span className={`dispute-seal seal-${statusTone}`}>{STATUS_LABELS[status] || ticket.status}</span>
-          )}
-          <button
-            type="button"
-            className="dispute-chat-refresh"
-            onClick={() => loadTicketData({ quiet: true })}
-            disabled={isRefreshing || loading}
-            title="Actualizar la conversación"
-            aria-label="Actualizar"
-          >
-            {isRefreshing ? <Loader2 size={14} className="spin-icon" /> : <RefreshCw size={14} />}
-          </button>
-          {ticket && !isClosed && (
-            <button
-              type="button"
-              className="support-resolve-btn"
-              onClick={handleCloseTicket}
-              disabled={isClosing}
-              title="Marca la consulta como resuelta y cierra el ticket"
-            >
-              {isClosing ? <Loader2 size={14} className="spin-icon" /> : <CheckCircle2 size={15} />}
-              <span>{isClosing ? 'Cerrando…' : isResolved ? 'Cerrar consulta' : 'Marcar resuelta'}</span>
-            </button>
-          )}
-        </span>
-      </header>
-
-      {chips.length > 0 && (
-        <div className="support-chat-meta">
-          {chips.map((chip, i) => {
-            const ChipIcon = chip.icon;
-            return (
-              <span key={i} className={`support-chat-chip ${chip.strong ? 'support-chat-chip--tema' : ''}`}>
-                <ChipIcon size={12} /> {chip.text}
-              </span>
-            );
-          })}
-        </div>
-      )}
-
-      {loading ? (
-        <div className="dispute-file-loading">
-          <Loader2 size={20} className="spin-icon" /> Cargando la conversación…
-        </div>
-      ) : error ? (
-        <div className="dispute-file-loading is-error">
-          <AlertTriangle size={20} /> {error}
-          <button type="button" onClick={onClose}>Volver a mis casos</button>
-        </div>
-      ) : (
-        <div className="dispute-chat-body">
-          {attachments.length > 0 && (
-            <div className="support-chat-attachments">
-              <span className="support-chat-attachments-title"><Paperclip size={12} /> Archivos del caso</span>
-              <div className="support-chat-attachments-list">
-                {attachments.map((item) => {
-                  const name = attachmentName(item);
-                  const href = resolveMediaUrl(item.url);
-                  const isImage = IMAGE_EXTENSION.test(name) || IMAGE_EXTENSION.test(String(item.url).split('?')[0]);
-                  return (
-                    <a
-                      key={item.id || item.url}
-                      className="support-chat-attachment"
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={name}
-                    >
-                      {isImage
-                        ? <img src={href} alt={name} loading="lazy" />
-                        : <span className="support-chat-attachment-file"><FileText size={18} /></span>}
-                      <span className="support-chat-attachment-name">{name}</span>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div className="dispute-thread" ref={threadRef}>
-            {messages.length === 0 && !ticket?.supportResponse ? (
-              <p className="dispute-thread-empty">
-                <Headphones size={20} />
-                <strong>Sin respuestas todavía</strong>
-                <span>El equipo de soporte revisará tu consulta y te responderá por aquí.</span>
-              </p>
-            ) : (
-              messages.map((msg, index) => {
-                const isStaff = String(msg.autorTipo || msg.senderRole || '').toUpperCase() === 'SOPORTE';
-                return (
-                  <div key={msg.id || index} className={`dispute-msg ${isStaff ? '' : 'is-mine'} ${isStaff ? 'support-msg-staff' : ''}`}>
-                    <span className="dispute-msg-author">
-                      {isStaff ? <ShieldCheck size={11} /> : null}
-                      {isStaff ? (msg.autorNombre || 'Soporte RepuesTop') : 'Tú'}
-                    </span>
-                    <div className="dispute-msg-body">
-                      <p>{msg.mensaje || msg.texto}</p>
-                    </div>
-                    <time>{formatTime(msg.createdAt || msg.fecha)}</time>
-                  </div>
-                );
-              })
-            )}
-
-            {/* Respuesta consolidada de soporte cuando no viaja como mensaje del hilo. */}
-            {messages.length === 0 && ticket?.supportResponse && (
-              <div className="dispute-msg support-msg-staff">
-                <span className="dispute-msg-author"><ShieldCheck size={11} /> Soporte RepuesTop</span>
-                <div className="dispute-msg-body"><p>{ticket.supportResponse}</p></div>
-                <time>{formatTime(ticket.respondedAt)}</time>
-              </div>
+    <HojaVista className="vc-ventana is-simple" titulo={ticket?.reason || 'Tu consulta a soporte'} bajada={`Consulta #${ticket?.externalId || ticketId}${ticket?.orderId ? ` · Pedido ${formatOrderNumber(ticket.orderId)}` : ''}`} icono={<Cara><Headphones size={22} /></Cara>} onCerrar={onClose}>
+      {error ? <ErrorVista onReintentar={() => loadTicketData()}>{error}</ErrorVista> : (
+        <div className="vc-chat">
+          <div className="vc-arriba">
+            {ticket && (
+              <QueSigue
+                tono={sigue.tono} icono={sigue.icono} titulo={sigue.titulo}
+                acciones={(
+                  <>
+                    {!isClosed && <button type="button" className={isResolved ? 'vp-boton is-verde' : 'vp-enlace'} onClick={handleCloseTicket} disabled={isClosing}><CheckCircle2 size={17} aria-hidden="true" /> {isResolved ? 'Sí, cerrar la consulta' : 'Ya quedó resuelto'}</button>}
+                    <button type="button" className="vp-enlace" onClick={() => loadTicketData({ quiet: true })} disabled={isRefreshing || loading}>{isRefreshing ? <Loader2 size={17} className="spin-icon" aria-hidden="true" /> : <RefreshCw size={17} aria-hidden="true" />} Actualizar</button>
+                  </>
+                )}
+              >
+                {sigue.texto && <p>{sigue.texto}</p>}
+              </QueSigue>
             )}
           </div>
 
-          {actionError && (
-            <p className="dispute-inline-error" style={{ margin: '0 16px 8px' }}>{actionError}</p>
-          )}
+          <Hilo cantidad={messages.length} cargando={loading} arriba={ticket && <span className="vc-suceso">Escribiste el {fechaHora(ticket.createdAt || ticket.fechaCreacion)}{PLATAFORMA[ticket.platform]}</span>}>
+            {attachments.length > 0 && (
+              <section className="vc-caja">
+                <h4>Archivos que adjuntaste</h4>
+                <div className="vc-archivos">
+                  {attachments.map((item) => {
+                    const name = attachmentName(item);
+                    const href = resolveMediaUrl(item.url);
+                    const isImage = IMAGE_EXTENSION.test(name) || IMAGE_EXTENSION.test(String(item.url).split('?')[0]);
+                    return <a key={item.id || item.url} href={href} target="_blank" rel="noopener noreferrer" title={name}>{isImage ? <img src={href} alt="" loading="lazy" /> : <FileText size={24} aria-hidden="true" />}<span>{name}</span></a>;
+                  })}
+                </div>
+              </section>
+            )}
+            {messages.map((msg, index) => {
+              const isStaff = String(msg.autorTipo || msg.senderRole || '').toUpperCase() === 'SOPORTE';
+              return <Globo key={msg.id || index} mio={!isStaff} autor={msg.autorNombre || 'Soporte RepuesTop'} cara={soporte} hora={fechaHora(msg.createdAt || msg.fecha)}>{msg.mensaje || msg.texto}</Globo>;
+            })}
+            {/* Respuesta de soporte cuando no viene como mensaje. */}
+            {respuestaSuelta && <Globo autor="Soporte RepuesTop" cara={soporte} hora={fechaHora(ticket.respondedAt)}>{ticket.supportResponse}</Globo>}
+            {messages.length === 0 && !respuestaSuelta && <p className="vc-cargando">Aún no hay respuestas. Te contestaremos por aquí.</p>}
+          </Hilo>
 
-          {isResolved && (
-            <p className="support-resolved-note">
-              <CheckCircle2 size={14} /> Soporte marcó tu consulta como resuelta. Si todavía necesitas ayuda,
-              respóndenos aquí y la reabrimos.
-              {ticket?.autoCloseAt ? ` Si no, se cerrará automáticamente el ${formatDate(ticket.autoCloseAt)}.` : ''}
-            </p>
-          )}
-
-          {isClosed ? (
-            <p className="dispute-thread-closed">
-              <Lock size={14} /> Este ticket está {(STATUS_LABELS[status] || 'cerrado').toLowerCase()}
-              {ticket?.closedAt ? ` desde el ${formatDate(ticket.closedAt)}` : ''}
-              {ticket?.closeReason && ticket?.closedBy !== 'USUARIO' ? ` (${ticket.closeReason})` : ''}. Si el problema
-              vuelve, abre una consulta nueva desde el Centro de ayuda.
-            </p>
-          ) : (
-              <form className="dispute-composer" onSubmit={handleSendMessage}>
-                <textarea
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                  placeholder="Escribe una respuesta para el equipo de soporte…"
-                  rows={2}
-                  maxLength={1000}
-                  disabled={isSending}
-                />
-                <footer>
-                  <small>El equipo de soporte responde en horario hábil.</small>
-                  <button type="submit" disabled={isSending || !replyText.trim()}>
-                    {isSending ? <Loader2 size={15} className="spin-icon" /> : <Send size={15} />} Enviar
-                  </button>
-                </footer>
-              </form>
+          {!ticket ? <span /> : isClosed ? <Cerrada>Ya no se puede responder. Si el problema vuelve, escribe una consulta nueva.</Cerrada> : (
+            <div>
+              {actionError && !confirmClose && <p className="vc-respuesta is-rojo" role="alert"><span>{actionError}</span></p>}
+              <Escribir valor={replyText} onCambio={setReplyText} onEnviar={handleSendMessage} enviando={isSending} maximo={1000} ayuda="Escribe tu respuesta a soporte" bloqueado={isSending} nota={ticket.sla ? `Respuesta en ${String(ticket.sla).toLowerCase().replace(/(\d)\s*h$/, '$1 horas')}` : ''} />
+            </div>
           )}
         </div>
       )}
 
       <ConfirmDialog
         isOpen={confirmClose}
-        title="¿Dar por cerrada esta consulta?"
-        message="El ticket queda cerrado y no podrás seguir respondiendo en este hilo. Si el problema vuelve, tendrás que abrir una consulta nueva."
-        confirmLabel="Sí, cerrar consulta"
+        title="¿Cerrar esta consulta?"
+        message="Ya no podrás responder aquí. Si el problema vuelve, tendrás que escribir una consulta nueva."
+        confirmLabel="Sí, cerrarla"
         cancelLabel="No, seguir abierta"
         isBusy={isClosing}
         error={actionError}
         onCancel={() => { if (!isClosing) { setConfirmClose(false); setActionError(''); } }}
         onConfirm={handleCloseTicket}
       />
-    </article>
+    </HojaVista>
   );
 }

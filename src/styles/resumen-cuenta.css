@@ -1,0 +1,62 @@
+/* Resumen de la cuenta (rc-), sobre las piezas de vista-perfil.css. */
+.rc-quien { display: none; }
+.rc-hoy, .rc-principal, .rc-principal > section { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+.rc-principal { gap: 1.4rem; }
+.rc :is(ul) { margin: 0; padding: 0; list-style: none; }
+
+.rc-pendientes { display: grid; gap: .6rem; }
+.rc-pendientes button, .rc-auto { display: flex; align-items: center; gap: .95rem; width: 100%; padding: .85rem 1rem; border: 1.5px solid var(--borde); border-left: 5px solid var(--t, var(--azul)); border-radius: 16px; background: #fff; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; transition: border-color .18s, box-shadow .18s, transform .18s var(--suave); }
+.rc-pendientes button:hover, .rc-auto:hover { border-color: var(--t, var(--azul)); transform: translateX(3px); box-shadow: 0 10px 22px -16px rgba(15, 42, 80, .6); }
+.rc-pendientes i, .rc-auto i, .rc-accesos i { display: grid; flex: 0 0 auto; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--t-fondo, #e9f1ff); color: var(--t, var(--azul)); }
+.rc-pendientes span, .rc-auto span { flex: 1 1 auto; min-width: 0; }
+:is(.rc-pendientes, .rc-auto, .rc-accesos, .rc-actividad) strong { display: block; overflow-wrap: anywhere; font-size: var(--l-ficha); font-weight: 750; line-height: 1.3; }
+:is(.rc-pendientes, .rc-auto, .rc-accesos, .rc-actividad) small { display: block; overflow-wrap: anywhere; color: var(--gris); font-size: var(--l-apoyo); line-height: 1.35; }
+.rc-pendientes b, .rc-auto b { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .2rem; min-height: 40px; padding: .3rem .6rem .3rem 1rem; border-radius: 999px; background: var(--azul); color: #fff; font-weight: 750; white-space: nowrap; }
+.rc-auto { border-left-width: 1.5px; background: linear-gradient(100deg, #eef5ff, #fff 70%); }
+.rc-auto b { border: 1.5px solid var(--azul); background: #fff; color: var(--azul); }
+.rc-al-dia { display: flex; align-items: center; gap: .8rem; padding: 1rem 1.1rem; border: 1.5px solid #b4e4cb; border-radius: 16px; background: #effaf4; color: #0b6b44; }
+.rc-al-dia svg { flex: 0 0 auto; }
+
+.rc-columnas { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 1.4rem; align-items: start; }
+.rc-columnas:not(:has(.rc-lado > *)) { grid-template-columns: minmax(0, 1fr); }
+.rc-lado { display: grid; gap: 1rem; }
+.rc-accesos { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: .7rem; }
+.rc-accesos button { display: flex; align-items: center; gap: .8rem; min-height: 78px; padding: .75rem .9rem; border: 1.5px solid var(--borde); border-radius: 16px; background: #fff; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; transition: border-color .18s, background .18s; }
+.rc-accesos button:hover { border-color: #9dbff5; background: #f7faff; }
+.rc-accesos button > span { min-width: 0; }
+.rc-actividad { display: grid; border: 1.5px solid var(--borde); border-radius: 16px; background: #fff; overflow: hidden; }
+.rc .rc-actividad li + li { border-top: 1px solid var(--borde); }
+.rc-actividad button { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 60px; padding: .6rem 1rem; border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }
+.rc-actividad button:hover { background: #f7faff; }
+.rc-actividad svg { flex: 0 0 auto; color: var(--azul); }
+.rc-actividad span { flex: 1 1 auto; min-width: 0; }
+.rc-actividad time { flex: 0 0 auto; color: var(--gris); font-size: var(--l-mini); }
+
+.rc-completar { gap: .55rem; }
+.rc-completar > small { color: var(--gris); }
+.rc-barra { height: 10px; overflow: hidden; border-radius: 99px; background: #e2e9f4; }
+.rc-barra i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0F4EC2, #2f74ee); transition: width .5s var(--suave); }
+.rc-completar button { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 44px; padding: .3rem 0; border: 0; background: none; color: var(--tinta); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.rc-completar button:hover span { color: var(--azul); text-decoration: underline; }
+.rc-completar button > span { flex: 1 1 auto; }
+.rc-completar svg { flex: 0 0 auto; color: #8ea3c2; }
+.rc-completar .is-lista { color: var(--gris); font-weight: 500; }
+.rc-completar .is-lista svg { color: #0d9a5f; }
+
+@media (max-width: 1100px) { .rc-columnas { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 768px) {
+  /* Sin portada en el celular, en ningún perfil. */
+  .profile-dashboard .facebook-cover-hero-container { display: none !important; }
+  .rc-quien { display: flex; align-items: center; gap: .8rem; }
+  .rc-quien > div { display: grid; gap: .3rem; min-width: 0; }
+  .rc-quien strong { overflow-wrap: anywhere; font-size: var(--l-seccion); font-weight: 800; line-height: 1.2; }
+  .rc-foto { display: grid; flex: 0 0 auto; place-items: center; width: 56px; height: 56px; overflow: hidden; border-radius: 50%; background: linear-gradient(150deg, #2f74ee, #06307A); color: #fff; font-weight: 800; }
+  .rc-foto img { width: 100%; height: 100%; object-fit: cover; }
+  .rc .vp-cabeza-texto p { display: none; }
+  .rc .vp-cabeza:not(:has(.vp-repuestin-mini)) { display: none; }
+  .rc-pendientes button, .rc-auto { gap: .7rem; padding: .75rem; }
+  .rc-pendientes i, .rc-auto i { width: 40px; height: 40px; border-radius: 12px; }
+  .rc-pendientes b { width: 40px; padding: 0; justify-content: center; font-size: 0; }
+  .rc-accesos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rc-accesos button { display: grid; align-content: start; gap: .5rem; }
+}

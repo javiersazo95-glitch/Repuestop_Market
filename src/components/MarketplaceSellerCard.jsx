@@ -91,8 +91,8 @@ export default function MarketplaceSellerCard({ store, avatarPhoto, onView, isFa
 
       <div className="market-seller-metrics">
         <div><Package size={15} /><p><strong>{visiblePublications.toLocaleString('es-CL')}</strong><small>{publicationsLabel}</small></p></div>
-        <div><Clock size={15} /><p><strong>{averageResponseTime}</strong><small>Tiempo de respuesta</small></p></div>
-        <div><Clock size={15} /><p><strong>{averageDispatchTime}</strong><small>Tiempo promedio de despacho</small></p></div>
+        <div><Clock size={15} /><p><strong>{averageResponseTime}</strong><small>en responder</small></p></div>
+        <div><Clock size={15} /><p><strong>{averageDispatchTime}</strong><small>en despachar</small></p></div>
         <div className="market-seller-specialist-brands">
           <div aria-label="Marcas especialistas">
             {/* Sin marcas declaradas la tienda atiende a todas: se dice, no se deja el hueco. */}
@@ -122,10 +122,7 @@ export default function MarketplaceSellerCard({ store, avatarPhoto, onView, isFa
             )}
           </div>
           <p>
-            <small>
-              <span className="market-seller-label-long">Marcas especialistas</span>
-              <span className="market-seller-label-short">Especialidad</span>
-            </small>
+            <small>Especialidad</small>
           </p>
         </div>
       </div>
