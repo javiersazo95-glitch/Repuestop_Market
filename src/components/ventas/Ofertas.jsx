@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { CarFront, CheckCircle2, Clock3, FileDown, HandCoins, HeartPulse, Loader2, Lock, MessageSquare, Wrench, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock3, HandCoins, Loader2, Lock, MessageSquare, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmDialog from '../ConfirmDialog';
-import { vehicleSalePath } from '../../routes/paths';
+import { offerGaragePath, vehicleSalePath } from '../../routes/paths';
 import { listarGarage } from '../../services/garageApi';
-import { decidirOfertaDeVenta, fichaDeOferta, informeDeVenta, misOfertasEnviadas, miOfertaDeVenta, ofertarPorVenta, ofertasDeMisAvisos, retirarOfertaDeVenta } from '../../services/ventasApi';
+import { decidirOfertaDeVenta, misOfertasEnviadas, miOfertaDeVenta, ofertarPorVenta, ofertasDeMisAvisos, retirarOfertaDeVenta } from '../../services/ventasApi';
 import { haceCuanto } from '../../utils/comunidad';
-import { selloSalud } from '../../utils/automotora';
-import { fechaLarga } from '../../utils/garage/fechas';
 import { vehiculoTitulo } from '../../utils/garage/garage';
-import { esArreglo, tonoVida, vidaUtil } from '../../utils/garage/invitado';
-import { kmTexto, precioTexto } from '../../utils/ventas';
+import { precioTexto } from '../../utils/ventas';
 import FotoAuto from '../garage/FotoAuto';
-import { Anillo, Aviso, BarraVida, Cargando, Confeti, ErrorVista, Estado, HojaVista, Vacio } from '../vista';
+import { Aviso, Cargando, Confeti, ErrorVista, Estado, Vacio } from '../vista';
 import { AutoAdjunto, Quien, conPuntos, soloDigitos, useNormas, useRefrescarVentas } from './comun';
 
 export const COLOR_TONO = { green: '#12945a', amber: '#c47a00', red: '#d6161d', blue: '#0F4EC2', neutral: '#64748b' };
@@ -87,16 +84,15 @@ export function FichaRecibida({ oferta: o, aviso, conAviso = true, onDecidir, on
 /** Las ofertas por mis autos: primero las que esperan respuesta. */
 export function OfertasRecibidas({ onChats, onPublicar }) {
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ['ventas', 'ofertas', 'recibidas'], queryFn: ofertasDeMisAvisos });
-  const [ficha, setFicha] = useState(null);
+  const navigate = useNavigate();
   const { pedir, dialogo } = useDecidir();
   if (isPending) return <Cargando texto="Cargando las ofertas…" />;
   if (isError) return <ErrorVista onReintentar={refetch} />;
   return (
     <>
-      {data.length ? <div className="vp-lista is-doble">{data.map(({ oferta, aviso }) => <FichaRecibida key={oferta.id} oferta={oferta} aviso={aviso} onDecidir={pedir} onVerFicha={setFicha} onChat={onChats && (() => onChats())} />)}</div> : (
+      {data.length ? <div className="vp-lista is-doble">{data.map(({ oferta, aviso }) => <FichaRecibida key={oferta.id} oferta={oferta} aviso={aviso} onDecidir={pedir} onVerFicha={(id) => navigate(offerGaragePath(id))} onChat={onChats && (() => onChats())} />)}</div> : (
         <Vacio icono={HandCoins} titulo="Aún no te hacen ofertas" accion={onPublicar && <button type="button" className="vp-boton" onClick={onPublicar}>Vender un auto</button>}>Activa «También recibo ofertas» en tus avisos para que te propongan un precio.</Vacio>
       )}
-      {ficha && <InformeVenta ofertaId={ficha} onCerrar={() => setFicha(null)} />}
       {dialogo}
     </>
   );
@@ -181,43 +177,5 @@ export function MiOferta({ ventaId, precio, quienVende, onChat }) {
       {enviar.error && <Aviso tono="rojo">{enviar.error.message}</Aviso>}
       <div className="vp-ficha-acciones">{mia && <button type="button" className="vp-boton is-suave" onClick={() => setEditando(false)}>Cancelar</button>}<button type="submit" className="vp-boton" disabled={enviar.isPending}>{enviar.isPending ? <Loader2 className="spin" size={18} aria-hidden="true" /> : <HandCoins size={18} aria-hidden="true" />} {mia ? 'Guardar oferta' : 'Enviar oferta'}</button></div>
     </form>
-  );
-}
-
-/** El historial del auto, sin nada legal: el de un aviso (`ventaId`) o el del auto que alguien ofreció (`ofertaId`). */
-export function InformeVenta({ ventaId, ofertaId, onCerrar, onCerrado }) {
-  const { data, isPending, isError, error, refetch } = useQuery({
-    queryKey: ['ventas', 'informe', ventaId ?? `oferta-${ofertaId}`],
-    queryFn: async () => { const c = await (ofertaId ? fichaDeOferta(ofertaId) : informeDeVenta(ventaId)); if (!c.acceso) onCerrado?.(c.solicitud); return c; },
-  });
-  const f = data?.ficha;
-  const titulo = f ? [f.marca, f.modelo, f.anio].filter(Boolean).join(' ') : 'Historial del auto';
-  const salud = selloSalud(f?.saludPuntaje ?? null);
-  const arreglos = (f?.registros || []).filter(esArreglo);
-  const imprimir = () => {
-    document.body.classList.add('ve-imprimiendo');
-    window.addEventListener('afterprint', () => document.body.classList.remove('ve-imprimiendo'), { once: true });
-    window.print();
-  };
-  return (
-    <HojaVista titulo={titulo} bajada="Cómo lo han cuidado, según su Garage en RepuesTop" ancha onCerrar={onCerrar} className="ve-informe"
-      pie={f && <button type="button" className="vp-boton" onClick={imprimir}><FileDown size={18} aria-hidden="true" /> Imprimir o guardar en PDF</button>}>
-      {isPending ? <Cargando /> : isError ? <ErrorVista onReintentar={refetch}>{error.message}</ErrorVista> : !f ? <Vacio icono={Lock} titulo="Su historial está cerrado">Puedes pedirle acceso a quien lo vende desde el aviso.</Vacio> : (
-        <>
-          <div className="ve-informe-cabeza">
-            <FotoAuto auto={f} />
-            <Anillo valor={f.saludPuntaje} color={COLOR_TONO[salud?.tone || 'neutral']} tamano={104} texto="de 100" etiqueta={f.saludPuntaje == null ? 'Salud sin datos' : `Salud ${f.saludPuntaje} de 100`} />
-            <dl className="vp-datos">{[['Salud', salud?.label || 'Sin datos'], ['Kilómetros', kmTexto(f.kmActual) || 'Sin dato'], ['Combustible', f.combustible], ['Versión', f.version], ['Color', f.color]].filter(([, v]) => v).map(([t, v]) => <div key={t}><dt>{t}</dt><dd>{v}</dd></div>)}</dl>
-          </div>
-          <section className="vp-caja"><h3><HeartPulse size={20} aria-hidden="true" /> Cuánto le queda a cada pieza</h3>
-            {f.mantenciones.length ? <ul className="ve-piezas">{f.mantenciones.map((m) => { const vida = vidaUtil(m); return <li key={m.codigo}><b>{m.nombre}</b><BarraVida valor={vida} color={COLOR_TONO[tonoVida(vida)]} etiqueta={vida == null ? `${m.nombre}: sin registro` : `${m.nombre}: le queda ${vida}%`} /><small>{vida == null ? 'Sin registro' : vida === 0 ? 'Toca cambiarla' : `${vida}%`}</small></li>; })}</ul> : <p>Su dueño aún no registra piezas.</p>}
-          </section>
-          <section className="vp-caja"><h3><Wrench size={20} aria-hidden="true" /> Lo que se le ha hecho</h3>
-            {arreglos.length ? <ol className="ve-linea">{arreglos.map((r) => <li key={r.id}><b>{r.titulo || (r.tipo === 'MANTENCION' ? 'Mantención' : 'Reparación')}</b><small>{[fechaLarga(r.fecha), kmTexto(r.km)].filter(Boolean).join(' · ')}</small></li>)}</ol> : <p>Aún no hay mantenciones ni arreglos anotados.</p>}
-          </section>
-          <p className="ve-nota"><CarFront size={16} aria-hidden="true" /> Lo anota su dueño y los talleres de RepuesTop. Antes de comprar, hazlo revisar por un mecánico.</p>
-        </>
-      )}
-    </HojaVista>
   );
 }

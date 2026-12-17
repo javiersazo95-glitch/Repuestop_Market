@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, CarFront, CheckCheck, ChevronRight, Loader2, Lock, MessagesSquare, Send } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAutomotora } from '../../hooks/useAutomotora';
-import { vehicleSalePath } from '../../routes/paths';
+import { offerGaragePath, vehicleSalePath } from '../../routes/paths';
 import { panelDeAutomotora } from '../../services/automotoraApi';
 import { abrirChatDeVenta, chatsDeVenta, enviarMensajeDeVenta, leerChatDeVenta, ofrecerVehiculoEnChat } from '../../services/ventasApi';
 import { haceCuanto } from '../../utils/comunidad';
@@ -11,7 +11,7 @@ import { lineaDatos, precioAvisoTexto, precioTexto } from '../../utils/ventas';
 import FotoAuto from '../garage/FotoAuto';
 import { Aviso, Cargando, ErrorVista, HojaVista, Vacio } from '../vista';
 import { AceptarNormas, AutoAdjunto, Cara, EstadoAviso, useNormas, useYo } from './comun';
-import { EstadoOferta, InformeVenta, useDecidir } from './Ofertas';
+import { EstadoOferta, useDecidir } from './Ofertas';
 
 const hora = (iso) => new Date(iso).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
 const dia = (iso) => {
@@ -65,7 +65,7 @@ export function Conversacion({ id: idInicial, ventaId, onVolver }) {
   const faltanNormas = idInicial == null && yo && !yo.normasAceptadas;
   const [texto, setTexto] = useState('');
   const [ofreciendo, setOfreciendo] = useState(false);
-  const [ficha, setFicha] = useState(null);
+  const navigate = useNavigate();
   const lista = useRef(null);
   const abierta = useQuery({ queryKey: ['ventas', 'abrir-chat', ventaId], queryFn: () => abrirChatDeVenta(Number(ventaId)), enabled: idInicial == null && (sinYo || Boolean(yo?.normasAceptadas)), staleTime: Infinity, gcTime: 0 });
   const id = idInicial ?? abierta.data?.chat.id;
@@ -112,7 +112,7 @@ export function Conversacion({ id: idInicial, ventaId, onVolver }) {
             <small>{c.lado === 'INTERESADO' ? 'Ofreciste' : `${c.contraparte.nombre} ofreció`}</small>
             <strong>{precioTexto(oferta.monto)}</strong><EstadoOferta estado={oferta.estado} lado={c.lado} />
             {oferta.mensaje && <p>{oferta.mensaje}</p>}
-            {oferta.vehiculo && <AutoAdjunto vehiculo={oferta.vehiculo} etiqueta={c.lado === 'INTERESADO' ? 'Ofreciste tu auto' : 'Ofrece su auto'} ofertaId={c.lado === 'VENDEDOR' ? oferta.id : undefined} onVerFicha={setFicha} />}
+            {oferta.vehiculo && <AutoAdjunto vehiculo={oferta.vehiculo} etiqueta={c.lado === 'INTERESADO' ? 'Ofreciste tu auto' : 'Ofrece su auto'} ofertaId={c.lado === 'VENDEDOR' ? oferta.id : undefined} onVerFicha={(id) => navigate(offerGaragePath(id))} />}
             {c.lado === 'VENDEDOR' && puedeEscribir && (oferta.estado ?? 'ACTIVA') === 'ACTIVA' && (
               <div className="vp-ficha-acciones"><button type="button" className="vp-boton is-peligro" onClick={() => pedir({ oferta, titulo: c.titulo }, 'RECHAZADA')}>Rechazar</button><button type="button" className="vp-boton is-verde" onClick={() => pedir({ oferta, titulo: c.titulo }, 'ACEPTADA')}>Aceptar</button></div>
             )}
@@ -144,7 +144,6 @@ export function Conversacion({ id: idInicial, ventaId, onVolver }) {
       ) : <p className="ve-chat-cerrado"><Lock size={17} aria-hidden="true" /> Esta conversación ya no recibe mensajes.</p>}
 
       {ofreciendo && <OfrecerOtro chat={c} onCerrar={() => setOfreciendo(false)} onListo={() => chat.refetch()} />}
-      {ficha && <InformeVenta ofertaId={ficha} onCerrar={() => setFicha(null)} />}
       {dialogo}{hojaNormas}
     </section>
   );

@@ -16,6 +16,7 @@ import { useDocumentTitle } from '../routes/useDocumentTitle';
 import { useScrollMemory } from '../routes/useScrollMemory';
 import Feature from '../remoteConfig/Feature';
 import '../styles/home-sections.css';
+import '../styles/home-vivo.css';
 
 export default function HomePage() {
   useDocumentTitle(null);
@@ -29,7 +30,7 @@ export default function HomePage() {
   useScrollMemory(true);
 
   return (
-    <>
+    <div className="hogar">
       {/* Cada seccion se puede apagar desde el Mantenedor comun (`market.home.*`). Sin bootstrap
           el flag vale `true` y el inicio se ve como siempre. El orden es el del menu superior:
           repuestos, encargar repuesto, casas de repuestos, fallas automotrices y talleres. */}
@@ -85,6 +86,6 @@ export default function HomePage() {
       <Feature flag="market.home.popup-planes">
         <PopupPlanes />
       </Feature>
-    </>
+    </div>
   );
 }

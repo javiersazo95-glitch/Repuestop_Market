@@ -106,7 +106,7 @@ export default function AppRoutes() {
                 element={<RequireAuth><PurchaseSuccessPage /></RequireAuth>}
               />
               {/* Comunidad y Garage: con el interruptor apagado no existen (caen en el 404). */}
-              {COMUNIDAD_ACTIVA && [ROUTES.community, ROUTES.communityPost, ROUTES.contests, ROUTES.contest, ROUTES.vehicles, ROUTES.vehicleSale, ROUTES.people, ROUTES.person].map((path) => (
+              {COMUNIDAD_ACTIVA && [ROUTES.community, ROUTES.communityPost, ROUTES.contests, ROUTES.contest, ROUTES.vehicles, ROUTES.vehicleSale, ROUTES.vehicleGarage, ROUTES.offerGarage, ROUTES.people, ROUTES.person].map((path) => (
                 <Route key={path} path={path} element={<ComunidadPage />} />
               ))}
               {COMUNIDAD_ACTIVA && [ROUTES.garageConsult, ROUTES.garageTips, ROUTES.garageReceive, ROUTES.garageShared, ROUTES.garageDiagnosis, ROUTES.garageVehicle].map((path) => (

@@ -861,7 +861,8 @@ export default function OfficialPatentHero({
 
       {/* Category Showcase Carousel */}
       {!compact && (
-      <section className="container category-showcase-carousel" aria-label="Explora por categorías">
+      <section className="container category-showcase-carousel" aria-labelledby="home-categorias-title">
+        <h2 id="home-categorias-title" className="hb-titulo">¿Qué necesita <em>tu auto?</em></h2>
         <button
           className="category-carousel-arrow previous"
           onClick={() => moveCategoryCarousel(-1)}
@@ -876,6 +877,7 @@ export default function OfficialPatentHero({
                 key={`${isMobile ? 'm' : activeCarouselPage}-${category.id}-${index}`}
                 className="category-showcase-card"
                 data-category={category.id}
+                style={{ '--c': category.color }}
                 onClick={() => selectCarouselCategory(category)}
               >
                 <CategoryIconTile iconName={category.iconName} iconUrl={category.iconUrl} color={category.color} size={24} className="category-showcase-icon" />

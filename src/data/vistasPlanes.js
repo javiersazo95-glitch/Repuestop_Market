@@ -1,6 +1,7 @@
 import {
   CalendarCheck, MapPin, RectangleEllipsis, ShieldCheck, Store, Wrench,
 } from 'lucide-react';
+import { DEFAULT_STORE_COVER } from '../services/adapters';
 import { FILAS_PLAN, INCLUIDO_EN_TODOS, LEMAS_TIENDA, catalogoTienda, incluyeTienda } from './planesTienda';
 import { FILAS_PLAN_TALLER, INCLUIDO_EN_TODOS_TALLER, LEMAS_TALLER, catalogoTaller, incluyeTaller } from './planesTaller';
 
@@ -10,8 +11,9 @@ export const tipoDe = (plan) => plan.codigo.replace('TALLER_', '');
 /** Lo que cambia entre casas de repuestos y talleres en la página de planes; la estructura es la misma. */
 export const VISTAS_PLANES = {
   tiendas: {
-    escena: 'tienda',
-    escenaAlt: 'Repuestín atiende el mesón de una casa de repuestos',
+    foto: DEFAULT_STORE_COVER,
+    fotoAlt: 'Una casa de repuestos con sus productos a la vista',
+    fotoFoco: '60% 50%',
     ventajasTitulo: 'Todo lo que necesitas para vender más',
     ventajas: [
       { Icono: Store, tono: '#0F4EC2', titulo: 'Tu tienda online', texto: 'Publica tu catálogo y compártelo con un enlace o un QR.' },
@@ -32,8 +34,9 @@ export const VISTAS_PLANES = {
     incluido: INCLUIDO_EN_TODOS,
   },
   talleres: {
-    escena: 'taller',
-    escenaAlt: 'Repuestín en un taller, con un auto en el elevador',
+    foto: '/taller_cover.webp',
+    fotoAlt: 'Un taller mecánico con autos en los elevadores',
+    fotoFoco: '0% 50%',
     ventajasTitulo: 'Todo para llenar tu agenda',
     ventajas: [
       { Icono: MapPin, tono: '#d9480f', titulo: 'Te encuentran cerca', texto: 'Por comuna y por la marca de su vehículo.' },

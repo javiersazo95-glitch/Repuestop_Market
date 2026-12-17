@@ -34,14 +34,14 @@ export default function HomeFeaturedStores({ onOpenStores, onSelectStore }) {
   const shown = [...pagadas, ...resto].slice(0, Math.max(MAXIMO, pagadas.length));
 
   return (
-    <section className="hb-stores container" aria-labelledby="home-stores-title">
+    <section className="hb-stores" aria-labelledby="home-stores-title">
       <div className="hb-stores-head">
         <div>
-          <h2 id="home-stores-title">Compra en tiendas destacadas</h2>
-          <p>Casas de repuestos verificadas.</p>
+          <h2 id="home-stores-title" className="hb-titulo">Casas de repuestos <em>en las que puedes confiar</em></h2>
+          <p>Revisamos los documentos de cada una antes de publicarla.</p>
         </div>
         {onOpenStores && (
-          <button type="button" className="hb-btn hb-btn-outline" onClick={onOpenStores}>
+          <button type="button" className="hb-btn is-borde" onClick={onOpenStores}>
             Ver todas las tiendas <ArrowRight size={16} aria-hidden="true" />
           </button>
         )}
@@ -52,8 +52,8 @@ export default function HomeFeaturedStores({ onOpenStores, onSelectStore }) {
             key={store.id}
             rotulo={store.destacada ? 'Destacada' : null}
             foto={store.logoUrl || store.userProfileUrl || store.imagenUrl}
+            color={store.bgColor}
             iniciales={store.initials}
-            fondo={`linear-gradient(145deg, ${store.bgColor || '#1268f3'}, #071934)`}
             nombre={store.nombre}
             verificada={store.verificada}
             calificacion={store.rating}
@@ -67,7 +67,7 @@ export default function HomeFeaturedStores({ onOpenStores, onSelectStore }) {
             accion={(
               /* 16-nov: <a href> real para que Google llegue a la ficha de la tienda desde el inicio. */
               <a
-                className="hb-btn hb-btn-outline hb-btn-sm"
+                className="hb-btn is-azul"
                 href={storePath(store)}
                 aria-label={`Ver tienda ${store.nombre}`}
                 onClick={(event) => {

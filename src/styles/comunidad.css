@@ -224,3 +224,8 @@
   .co-concurso { grid-template-rows: auto; grid-template-columns: 220px minmax(0, 1fr); } .co-concurso-foto { height: auto; min-height: 250px; } .co-concurso-foto img { position: absolute; inset: 0; } .co-concurso-foto img.es-icono { position: static; width: 140px; height: 112px; }
   .co-concurso-texto { align-content: center; }
 }
+/* Comentarios abiertos bajo la publicación, en la misma lista */
+.co-tarjeta.is-abierta { border-color: #a9c8f5; cursor: auto; transform: none; } .co-tarjeta.is-abierta .co-tarjeta-texto { display: block; overflow: visible; -webkit-line-clamp: none; } .co-reacciones .is-abierta { background: #e6efff; color: #0F4EC2; }
+.co-conversa.en-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; margin: 0 -1.15rem -.5rem; padding: 1rem 1.15rem; border-top: 1.5px solid #dfe7f2; border-radius: 0 0 18px 18px; background: #f6f9fe; animation: co-entra .25s both; }
+.en-lista > .co-comentarios { gap: .6rem; } .en-lista > .vp-enlace { justify-self: start; } .en-lista .co-responder { padding: .8rem; } .en-lista .co-responder textarea { min-height: 52px; }
+@media (max-width: 640px) { .co-conversa.en-lista { margin: 0 -.9rem -.3rem; padding: .8rem .9rem; } }

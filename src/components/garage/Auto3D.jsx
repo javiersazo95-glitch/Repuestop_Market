@@ -112,7 +112,7 @@ export default function Auto3D({ auto, zonas, zona, onZona }) {
 
   return (
     <div className="ga-3d">
-      <div ref={caja} className={`ga-3d-escena ${agarrado ? 'is-agarrado' : ''}`} tabIndex={0} role="group" aria-label="Tu auto por dentro. Gíralo con las flechas del teclado y elige una zona."
+      <div ref={caja} className={`ga-3d-escena ${agarrado ? 'is-agarrado' : ''}`} tabIndex={0} role="group" aria-label="El auto por dentro. Gíralo con las flechas del teclado y elige una zona."
         onPointerDown={alBajar} onPointerMove={alMover} onPointerUp={alSoltar} onPointerCancel={alSoltar} onKeyDown={alTeclear}>
         {dibujo && (
           <>

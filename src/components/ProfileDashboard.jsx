@@ -9,7 +9,7 @@ import {
   ArrowUpRight, Sparkles, Camera, Upload, Image as ImageIcon,
   AlertTriangle, ReceiptText, MessageCircleQuestion, Headphones, Wallet,
   Menu, Home, PlayCircle, Gavel, PackageSearch, Wrench, CalendarClock,
-  Telescope, QrCode, CreditCard, LifeBuoy, Settings, CarFront, Tags, Trophy
+  Telescope, QrCode, CreditCard, LifeBuoy, Settings
 } from 'lucide-react';
 import EngineIcon from './EngineIcon';
 import ProfileMoreMenu from './ProfileMoreMenu';
@@ -149,16 +149,6 @@ const BUYER_PROFILE_COVER_URL = import.meta.env.VITE_BUYER_PROFILE_COVER_URL
 // Mantenedor comun (2026-10-20): cada grupo con `flag` se puede ocultar desde el mantenedor
 // (`market.perfil.vendedor.<grupo>` / `market.perfil.comprador.<grupo>`). El grupo sin titulo
 // (Resumen) no lleva flag: es la portada del panel y no se apaga. Sin bootstrap se ve todo.
-const GRUPO_GARAGE = COMUNIDAD_ACTIVA ? [{
-  title: 'GARAGE Y COMUNIDAD',
-  items: [
-    { id: 'garage', label: nombreVista('buyer', 'garage'), icon: CarFront },
-    { id: 'ir_comunidad', label: 'Comunidad', icon: MessageSquare, href: ROUTES.community },
-    { id: 'ir_concursos', label: 'Concursos', icon: Trophy, href: ROUTES.contests },
-    { id: 'ir_vehiculos', label: 'Autos en venta', icon: Tags, href: ROUTES.vehicles },
-    { id: 'mis_ventas', label: nombreVista('buyer', 'mis_ventas'), icon: ReceiptText }
-  ]
-}] : [];
 const SELLER_SIDEBAR_GROUPS = [
   {
     title: null,
@@ -193,7 +183,6 @@ const SELLER_SIDEBAR_GROUPS = [
       { id: 'configuracion', label: nombreVista('seller', 'configuracion'), icon: Settings }
     ]
   },
-  ...GRUPO_GARAGE,
   {
     title: 'SOPORTE',
     flag: 'market.perfil.vendedor.soporte',
@@ -211,7 +200,7 @@ const SELLER_SIDEBAR_GROUPS = [
 // «Mis datos y perfil» del comprador, y las secciones que además tienen dirección propia.
 const DATOS_TABS = { datos: null, mis_direcciones: 'direcciones', notificaciones: 'notificaciones', cambiar_clave: 'clave' };
 
-const GARAGE_OCULTO = ['garage', 'mis_ventas', 'ir_comunidad', 'ir_concursos', 'ir_vehiculos'];
+const GARAGE_OCULTO = ['garage', 'mis_ventas'];
 const SELLER_REMOVED_TABS = ['compras', 'mis_cotizaciones', 'mis_preguntas', 'chats_vendedor', 'mi_taller', 'citas_taller'];
 
 // Cuenta suspendida (pruebas en dev, 2026-10-09): la tienda solo atiende lo ya vendido (sus
@@ -281,7 +270,6 @@ const BUYER_SIDEBAR_GROUPS = [
       { id: 'mi_taller', label: nombreVista('buyer', 'mi_taller'), icon: CalendarClock }
     ]
   },
-  ...GRUPO_GARAGE,
   {
     title: 'SOPORTE',
     flag: 'market.perfil.comprador.soporte',
@@ -327,7 +315,6 @@ const WORKSHOP_SIDEBAR_GROUPS = [
       { id: 'favoritos', label: nombreVista('workshop', 'favoritos'), icon: Heart }
     ]
   },
-  ...GRUPO_GARAGE,
   {
     title: 'SOPORTE',
     flag: 'market.perfil.taller.soporte',
@@ -1518,7 +1505,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             </div>
           </div>
 
-          {!isSellerBlocked && !isBuyerBlocked && <AccesosComunidad />}
+          {!isSellerBlocked && !isBuyerBlocked && <AccesosComunidad activa={activeTab} />}
 
           {/* El hero es compartido por todas las pestañas: este CTA solo va en
               Resumen para no repetirse en cada pantalla (ya está en el sidebar

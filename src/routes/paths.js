@@ -70,6 +70,9 @@ export const ROUTES = {
   contest: '/comunidad/concursos/:id',
   vehicles: '/comunidad/vehiculos',
   vehicleSale: '/comunidad/vehiculos/:id',
+  // El Garage del auto en venta (o del que alguien ofreció en parte de pago), de visita.
+  vehicleGarage: '/comunidad/vehiculos/:id/garage',
+  offerGarage: '/comunidad/ofertas/:id/garage',
   people: '/comunidad/personas',
   person: '/comunidad/personas/:id',
   // Garage: la lista es `/perfil/garage`; aquí, la ficha del auto y cada una de sus funciones.
@@ -90,6 +93,8 @@ export const vehicleSalePath = (id, parametros) => {
   const consulta = new URLSearchParams(Object.entries(parametros || {}).filter(([, v]) => v != null && v !== '')).toString();
   return `${ROUTES.vehicles}/${encodeURIComponent(String(id ?? ''))}${consulta ? `?${consulta}` : ''}`;
 };
+export const vehicleGaragePath = (id) => `${vehicleSalePath(id)}/garage`;
+export const offerGaragePath = (id) => `/comunidad/ofertas/${encodeURIComponent(String(id ?? ''))}/garage`;
 export const diagnosisPath = (id) => `/garage/diagnostico/${encodeURIComponent(String(id ?? ''))}`;
 export const postPath = (id) => `/comunidad/publicacion/${encodeURIComponent(String(id ?? ''))}`;
 export const contestPath = (id) => `${ROUTES.contests}/${encodeURIComponent(String(id ?? ''))}`;

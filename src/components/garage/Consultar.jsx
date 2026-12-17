@@ -61,7 +61,7 @@ function PorPersona({ onElegir }) {
         : gente.data && <div className="ga-personas">{gente.data.map((p) => <button key={p.usuarioId} type="button" className="ga-persona" aria-pressed={persona?.usuarioId === p.usuarioId} onClick={() => setPersona(p)}><Persona p={{ ...p, tipo: 'PERSONA' }} /><em>{plural(p.vehiculos, 'auto', 'autos')}</em></button>)}</div>}
       {persona && (flota.isPending ? <Cargando filas={2} /> : flota.error ? <ErrorVista onReintentar={flota.refetch}>{mensajeDe(flota.error)}</ErrorVista> : (
         <div className="ga-flota">{flota.data.map((v) => (
-          <button key={v.vehiculoId} type="button" onClick={() => onElegir(v, persona, buscado)}><FotoAuto auto={v} alt="" /><strong>{nombreVehiculo(v.marca, v.modelo, 'Auto')} {v.anio}</strong><Estado tono={v.via ? 'verde' : v.solicitud === 'EN_REVISION' ? 'ambar' : 'gris'}>{v.via ? 'Puedes verlo' : v.solicitud === 'EN_REVISION' ? 'Permiso pedido' : 'Cerrado'}</Estado></button>
+          <button key={v.vehiculoId} type="button" onClick={() => onElegir(v, persona, buscado)}><FotoAuto auto={v} alt="" /><strong>{nombreVehiculo(v.marca, v.modelo, 'Auto')} {v.anio}</strong><Estado tono={v.via ? 'verde' : v.solicitud === 'EN_REVISION' ? 'ambar' : 'gris'}>{v.via ? 'Visitar Garage' : v.solicitud === 'EN_REVISION' ? 'Permiso pedido' : 'Cerrado'}</Estado></button>
         ))}</div>
       ))}
     </div>
@@ -144,12 +144,11 @@ export default function Consultar() {
     setObjetivo({ auto: v, requierePin: v.requierePin, solicitud: v.solicitud, usuario: { ...ids, nombre: persona.nombre }, abrir: (pin) => abrirDeFlota(persona.usuarioId, texto, v.vehiculoId, pin), pedir: () => pedirAcceso(ids) });
   };
 
+  if (ficha) return <FichaInvitado ficha={ficha} volver={{ texto: 'Consultar otro', alTocar: () => { setFicha(null); setObjetivo(null); ir(ROUTES.garageConsult, { replace: true }); } }} />;
   return (
     <VistaPerfil vista="garage_consultar" perfil="buyer" icono={Search} titulo="Mirar el Garage de otro auto" bajada="Su estado y su historia, si su dueño te deja verlos." className="ga"
-      consejo={{ texto: ficha?.compra ? '¿Lo vas a comprar? Entra en «¿Lo compro?»: te digo en qué fijarte antes de pagar.' : '¿Vas a comprar un auto usado? Pídele al dueño que te deje ver su Garage: ahí no hay cuentos.' }}>
+      consejo={{ texto: '¿Vas a comprar un auto usado? Pídele al dueño que te deje ver su Garage: ahí no hay cuentos.' }}>
       <Volver a={profilePath(esAutomotora ? 'flota' : 'garage')}>{esAutomotora ? 'Mi flota' : 'Mi Garage'}</Volver>
-      {ficha ? <FichaInvitado ficha={ficha} onVolver={() => { setFicha(null); setObjetivo(null); }} /> : (
-        <>
           <div className="ga-consulta">
           <section className="vp-caja ga-consultar">
             <Pestanas etiqueta="Cómo buscarlo" activa={modo} onElegir={(m) => { setModo(m); setObjetivo(null); setError(''); }} items={[{ id: 'patente', texto: 'Por patente' }, { id: 'persona', texto: 'Por persona' }, { id: 'codigo', texto: 'Con código' }]} />
@@ -166,8 +165,6 @@ export default function Consultar() {
           <div ref={abajo}>{objetivo && <Cerrado key={objetivo.auto.vehiculoId ?? objetivo.auto.patente} objetivo={objetivo} onAbierto={abierto} onCambio={setObjetivo} />}</div>
           <MiradosAntes onRepetir={(p) => { setModo('patente'); porPatente(p); }} />
           <ul className="ga-promesas"><li><CheckCircle2 size={18} aria-hidden="true" /> El dueño decide quién entra y por cuánto tiempo.</li><li><CheckCircle2 size={18} aria-hidden="true" /> Cuando miras un auto, su dueño lo sabe.</li></ul>
-        </>
-      )}
     </VistaPerfil>
   );
 }

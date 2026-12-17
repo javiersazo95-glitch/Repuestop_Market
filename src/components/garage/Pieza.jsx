@@ -82,8 +82,8 @@ export function TallerSugerido({ taller: t, onAgendar }) {
   );
 }
 
-/** Todo de una pieza: cómo está, marcarla como cambiada, dónde comprarla, quién la instala y qué es. */
-export function PanelPieza({ id, pieza, registros = [], acciones, permisos, ocupado, onCambie, onRapido }) {
+/** Todo de una pieza: cómo está, marcarla como cambiada, dónde comprarla, quién la instala y qué es. `soloVer`: es de otra persona. */
+export function PanelPieza({ id, pieza, registros = [], acciones, permisos, ocupado, onCambie, onRapido, soloVer }) {
   const [pestana, setPestana] = useState(permisos.buscar ? 'comprar' : 'pieza');
   const [noSabe, setNoSabe] = useState(false);
   const reco = useQuery({ queryKey: K.de(id, `recomendaciones-${pieza.codigo}`), queryFn: () => obtenerRecomendaciones(id, pieza.codigo), enabled: permisos.buscar, staleTime: 5 * 60_000 });
@@ -94,7 +94,7 @@ export function PanelPieza({ id, pieza, registros = [], acciones, permisos, ocup
   return (
     <section className={`ga-panel es-${TONO[estadoTone(pieza.estado)]}`} aria-label={pieza.nombre}>
       <header><div><small>{ZONAS[ficha.zona].nombre}</small><h3>{pieza.nombre}</h3></div><Estado tono={TONO[estadoTone(pieza.estado)]}>{estadoLabel(pieza.estado)}</Estado></header>
-      {sinDato ? (
+      {sinDato && soloVer ? <p className="ga-apoyo">Su dueño aún no anota cuándo se cambió. Pregúntale antes de decidir.</p> : sinDato ? (
         <div className="ga-pregunta">
           <strong>¿Cuándo se cambió por última vez?</strong>
           <p>Con eso calculamos cuánta vida le queda y te avisamos a tiempo.</p>
@@ -107,7 +107,7 @@ export function PanelPieza({ id, pieza, registros = [], acciones, permisos, ocup
           <dl className="vp-datos"><div><dt>Último cambio</dt><dd>{ultimoCambio(pieza)}</dd></div><div><dt>Se cambia cada</dt><dd>{cadaCuanto(pieza)}</dd></div></dl>
         </>
       )}
-      <button type="button" className={`vp-boton ${sinDato ? 'is-suave' : 'is-verde'}`} onClick={() => onCambie(pieza)} disabled={ocupado}><CheckCheck size={18} aria-hidden="true" /> {sinDato ? 'Anotar fecha y kilometraje' : 'Ya la cambié'}</button>
+      {!soloVer && <button type="button" className={`vp-boton ${sinDato ? 'is-suave' : 'is-verde'}`} onClick={() => onCambie(pieza)} disabled={ocupado}><CheckCheck size={18} aria-hidden="true" /> {sinDato ? 'Anotar fecha y kilometraje' : 'Ya la cambié'}</button>}
       <Pestanas etiqueta="Sobre esta pieza" activa={pestana} onElegir={setPestana} items={[permisos.buscar && { id: 'comprar', texto: 'Comprar' }, permisos.buscar && { id: 'talleres', texto: 'Talleres' }, { id: 'pieza', texto: 'Qué es' }, { id: 'historial', texto: 'Cambios' }]} />
       <div className="ga-panel-cuerpo">
         {pestana === 'comprar' && <Comprar {...{ pieza, reco, acciones, permisos }} />}

@@ -11,6 +11,8 @@ import { productPath } from '../../routes/paths';
 import { isModifiedClick } from '../../utils/linkClick';
 import { ConditionBadge } from '../ProductCondition';
 import { isPreOwned } from '../../data/productConditions';
+import { RepuestinAvatar } from '../assistant/AssistantBits';
+import '../../styles/home-comunidad.css';
 
 const FEATURED_COUNT = 4;
 const FETCH_COUNT = 12;
@@ -39,7 +41,20 @@ function PartPhoto({ src, fallback }) {
   );
 }
 
-function FeaturedCard({ product, onView, isFavorite, onToggleFavorite }) {
+/** Lo que dice Repuestín del repuesto que se está mirando; sin ninguno, de los que hay. */
+function comentario(producto, lista) {
+  if (!producto) {
+    const mayor = Math.max(0, ...lista.map((p) => Math.round(Number(p.descuento || 0))));
+    return mayor > 0 ? `Hoy hay repuestos con hasta ${mayor}% menos. Pasa por uno y te cuento.` : 'Elegí estos para ti. Pasa por uno y te cuento.';
+  }
+  const precio = Number(producto.precio || 0);
+  const ahorro = Number(producto.precioOriginal || 0) - precio;
+  if (precio > 0 && ahorro > 0) return `Con este ahorras $${nf.format(ahorro)}. Revisa que sea para tu modelo.`;
+  if (Number(producto.ventas || 0) > 0) return `Ya lo compraron ${nf.format(producto.ventas)} ${Number(producto.ventas) === 1 ? 'vez' : 'veces'}. Revisa que sea para tu modelo.`;
+  return 'Mira la ficha y confirma que sea para tu modelo.';
+}
+
+function FeaturedCard({ product, onView, onMirar, isFavorite, onToggleFavorite }) {
   const { CATEGORY_IMAGE_BY_ID } = useCategories();
   const category = product.categoria || 'motor';
   const price = Number(product.precio || 0);
@@ -58,7 +73,7 @@ function FeaturedCard({ product, onView, isFavorite, onToggleFavorite }) {
   const href = productPath(product);
 
   return (
-    <article className="hb-part">
+    <article className="hb-part" onMouseEnter={onMirar} onFocus={onMirar}>
       <div className="hb-part-media" onClick={() => onView?.(product)}>
         <span className={`hb-part-badge is-${badge.kind}`}>{badge.label}</span>
         {isPreOwned(product.condicion) && <ConditionBadge condition={product.condicion} compact className="hb-part-condition" />}
@@ -135,6 +150,7 @@ export default function HomeFeaturedParts({ onQuickView, onOpenCatalog }) {
     ).items,
     staleTime: 60 * 1000,
   });
+  const [mirando, setMirando] = React.useState(null);
   const featured = React.useMemo(() => [...parts]
     .sort((a, b) => (Number(b.descuento || 0) > 0) - (Number(a.descuento || 0) > 0)
       || Number(b.descuento || 0) - Number(a.descuento || 0)
@@ -142,16 +158,16 @@ export default function HomeFeaturedParts({ onQuickView, onOpenCatalog }) {
     .slice(0, FEATURED_COUNT), [parts]);
 
   return (
-    <section className="hb-offers container" aria-labelledby="home-offers-title">
-      <div className="hb-offers-head">
-        <div>
-          <span className="hb-offers-badge"><Tag size={13} aria-hidden="true" /> Ofertas destacadas</span>
-          <h2 id="home-offers-title">Aprovecha las <em>mejores ofertas</em> en repuestos</h2>
-          <p>Precios competitivos, envíos a todo Chile y vendedores verificados.</p>
+    <section className="hb-offers" aria-labelledby="home-offers-title">
+      <div className="hb-offers-lado">
+        <h2 id="home-offers-title">Las mejores ofertas <em>en repuestos</em></h2>
+        <div className="hb-dice">
+          <span className="hc-sello"><RepuestinAvatar size={84} /></span>
+          <p key={mirando?.id || 'todas'}>{comentario(mirando, featured)}</p>
         </div>
         {onOpenCatalog && (
-          <button type="button" className="hb-btn hb-btn-outline" onClick={onOpenCatalog}>
-            Ver todas las ofertas <ArrowRight size={16} aria-hidden="true" />
+          <button type="button" className="hb-btn is-noche" onClick={onOpenCatalog}>
+            Ver todas las ofertas <ArrowRight size={18} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -161,12 +177,13 @@ export default function HomeFeaturedParts({ onQuickView, onOpenCatalog }) {
         <div className="hb-offers-state"><Inbox size={22} /> {error ? 'No se pudieron cargar los repuestos.' : 'Aún no hay repuestos publicados en el sistema.'}</div>
       )}
 
-      <div className="hb-offers-grid">
+      <div className="hb-offers-grid" onMouseLeave={() => setMirando(null)}>
         {featured.map((part) => (
           <FeaturedCard
             key={part.id}
             product={part}
             onView={onQuickView}
+            onMirar={() => setMirando(part)}
             isFavorite={isFavorite(part.id)}
             onToggleFavorite={isLoggedIn ? toggleFavorite : undefined}
           />

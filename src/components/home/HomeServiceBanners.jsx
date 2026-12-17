@@ -5,53 +5,32 @@ import EngineIcon from '../EngineIcon';
 import { ROUTES } from '../../routes/paths';
 import Feature from '../../remoteConfig/Feature';
 
-/** Inicio · dos banners lado a lado: Fallas automotrices (oscuro) y Talleres mecánicos (claro). */
+function Banner({ id, clase, icono, titulo, destacado, puntos, boton, alTocar }) {
+  return (
+    <section className={`hb-banner ${clase}`} aria-labelledby={id}>
+      <div className="hb-banner-copy">
+        <span className="hb-banner-icon">{icono}</span>
+        <h2 id={id}>{titulo} <em>{destacado}</em></h2>
+        <ul>{puntos.map((p) => <li key={p}><Check size={17} strokeWidth={3} aria-hidden="true" /> {p}</li>)}</ul>
+        <button type="button" className="hb-btn is-sol" onClick={alTocar}>{boton} <ArrowRight size={19} aria-hidden="true" /></button>
+      </div>
+    </section>
+  );
+}
+
+/** Inicio · dos banners lado a lado: Fallas automotrices y Talleres mecánicos. */
 export default function HomeServiceBanners({ showWorkshops = true }) {
   const navigate = useNavigate();
   return (
-    <div className={`hb-duo container ${showWorkshops ? '' : 'is-single'}`}>
+    <div className={`hb-duo ${showWorkshops ? '' : 'is-single'}`}>
       <Feature flag="market.home.fallas">
-        <section className="hb-banner hb-banner-fallas" aria-labelledby="home-fallas-title">
-          <span className="hb-new">Nuevo</span>
-          <div className="hb-banner-copy">
-            <div className="hb-banner-head">
-              <span className="hb-banner-icon"><EngineIcon size={30} /></span>
-              <div>
-                <h2 id="home-fallas-title">Diagnóstico de fallas</h2>
-                <p>Registra la falla de tu vehículo y recibe diagnósticos de talleres.</p>
-              </div>
-            </div>
-            <ul>
-              <li><Check size={15} aria-hidden="true" /> Diagnóstico orientativo sin costo</li>
-              <li><Check size={15} aria-hidden="true" /> Rango de precio antes de ir al taller</li>
-            </ul>
-            <button type="button" className="hb-btn hb-btn-white" onClick={() => navigate(ROUTES.faults)}>
-              Diagnosticar ahora <ArrowRight size={16} aria-hidden="true" />
-            </button>
-          </div>
-        </section>
+        <Banner id="home-fallas-title" clase="is-fallas" icono={<EngineIcon size={30} />} titulo="¿Tu auto falla?" destacado="Cuéntanos qué hace"
+          puntos={['Los talleres te orientan sin costo', 'Conoces el rango de precio antes de ir']} boton="Contar mi falla" alTocar={() => navigate(ROUTES.faults)} />
       </Feature>
       {showWorkshops && (
         <Feature flag="market.home.talleres">
-          <section className="hb-banner hb-banner-talleres" aria-labelledby="home-talleres-title">
-            <span className="hb-new">Nuevo</span>
-            <div className="hb-banner-copy">
-              <div className="hb-banner-head">
-                <span className="hb-banner-icon"><Wrench size={30} /></span>
-                <div>
-                  <h2 id="home-talleres-title">Talleres mecánicos de confianza</h2>
-                  <p>Encuentra talleres verificados, compara servicios y agenda tu atención.</p>
-                </div>
-              </div>
-              <ul>
-                <li><Check size={15} aria-hidden="true" /> Talleres verificados</li>
-                <li><Check size={15} aria-hidden="true" /> Agenda en línea</li>
-              </ul>
-              <button type="button" className="hb-btn hb-btn-blue" onClick={() => navigate(ROUTES.talleres)}>
-                Ver talleres <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            </div>
-          </section>
+          <Banner id="home-talleres-title" clase="is-talleres" icono={<Wrench size={28} aria-hidden="true" />} titulo="Talleres de confianza" destacado="cerca de ti"
+            puntos={['Talleres con documentos revisados', 'Pides hora en línea']} boton="Ver talleres" alTocar={() => navigate(ROUTES.talleres)} />
         </Feature>
       )}
     </div>

@@ -36,14 +36,15 @@ export default function HomeFeaturedWorkshops() {
   if (talleres.length === 0) return null;
 
   return (
-    <section className="hb-stores container" aria-labelledby="talleres-destacados-title">
+    <section className="hb-stores" aria-labelledby="talleres-destacados-title">
       <div className="hb-stores-head">
-        <h2 id="talleres-destacados-title">Talleres destacados</h2>
+        <h2 id="talleres-destacados-title" className="hb-titulo">Talleres <em>destacados</em></h2>
       </div>
       <CarruselDestacados>
         {talleres.map((taller) => (
           <TarjetaDestacada
             key={taller.id}
+            color="#0e7a4b"
             rotulo="Destacado"
             foto={taller.logo}
             iniciales={taller.name.slice(0, 2).toUpperCase()}
@@ -54,7 +55,7 @@ export default function HomeFeaturedWorkshops() {
             horario={taller.only24Hours ? 'Atiende 24 horas' : taller.hours}
             etiquetas={etiquetas(taller)}
             dato={datoUtil(taller)}
-            accion={<Link className="hb-btn hb-btn-outline hb-btn-sm" to={tallerPath({ id: taller.id, name: taller.name })}>Ver taller</Link>}
+            accion={<Link className="hb-btn is-azul" to={tallerPath({ id: taller.id, name: taller.name })}>Ver taller</Link>}
           />
         ))}
       </CarruselDestacados>

@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   AlertCircle, ArrowLeft, BadgeCheck, CalendarDays, CarFront, CheckCheck, CheckCircle2, ChevronLeft, ChevronRight, CircleHelp, Cog, Eye, FileText, Flag, Fuel, Gauge, HandCoins, Heart, HeartPulse, KeyRound,
   Lock, LockOpen, Mail, MapPin, MessageCircleQuestion, MessagesSquare, PauseCircle, Pencil, Phone, PlayCircle, Scale, ScrollText, Share2, ShieldCheck, Tag, Trash2, XCircle,
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ConfirmDialog from '../ConfirmDialog';
-import { garagePath, personPath, profilePath, ROUTES } from '../../routes/paths';
+import { garagePath, offerGaragePath, personPath, profilePath, ROUTES, vehicleGaragePath } from '../../routes/paths';
 import { resolveMediaUrl } from '../../services/api';
 import { metricasDeVenta, obtenerVenta, ofertasRecibidasDeVenta, pedirAccesoInforme, registrarVisitaDeVenta } from '../../services/ventasApi';
 import { diasPublicadoTexto, selloSalud } from '../../utils/automotora';
@@ -16,7 +16,7 @@ import { FUENTE_KM, saludTexto, usoDeclarado } from '../../utils/ventaValor';
 import FotoAuto from '../garage/FotoAuto';
 import { Anillo, Aviso, Cargando, CifraViva, Contadores, ErrorVista, Estado, VistaPerfil } from '../vista';
 import { HojaChat } from './Chats';
-import { COLOR_TONO, FichaRecibida, InformeVenta, MiOferta, useDecidir } from './Ofertas';
+import { COLOR_TONO, FichaRecibida, MiOferta, useDecidir } from './Ofertas';
 import Preguntas from './Preguntas';
 import PublicarVehiculo from './PublicarVehiculo';
 import { Corazon } from './TarjetaVehiculo';
@@ -95,18 +95,19 @@ function Informacion({ venta: v }) {
 
 /** Ver su historial: depende de si el dueño lo tiene abierto, cerrado o ya me respondió. */
 function Historial({ venta: v, onVer }) {
+  const automotora = v.resumen.vendedorTipo === 'AUTOMOTORA';
   const refrescar = useRefrescarVentas();
   const [preguntar, setPreguntar] = useState(false);
   const pedir = useMutation({ mutationFn: () => pedirAccesoInforme(v.resumen.id), onSuccess: () => { setPreguntar(false); return refrescar(); } });
   const acceso = v.mecanica ? v.acceso : 'NO_DISPONIBLE';
   if (acceso === 'PROPIO') return null;
-  if (acceso === 'ABIERTO' || acceso === 'CON_PERMISO') return <button type="button" className="ve-historial is-verde" onClick={onVer}><LockOpen size={24} aria-hidden="true" /><span><b>Ver su historial completo</b><small>Mantenciones, arreglos y cuánto le queda a cada pieza</small></span><ChevronRight size={20} aria-hidden="true" /></button>;
-  if (acceso === 'EN_REVISION') return <p className="ve-historial is-ambar"><KeyRound size={24} aria-hidden="true" /><span><b>Pediste ver su historial</b><small>Te avisamos cuando su dueño responda</small></span></p>;
+  if (acceso === 'ABIERTO' || acceso === 'CON_PERMISO') return <button type="button" className="ve-historial is-verde" onClick={onVer}><LockOpen size={24} aria-hidden="true" /><span><b>{automotora ? 'Revisar informe completo' : 'Visitar Garage'}</b><small>Míralo en 3D, sus piezas, su historia y sus papeles</small></span><ChevronRight size={20} aria-hidden="true" /></button>;
+  if (acceso === 'EN_REVISION') return <p className="ve-historial is-ambar"><KeyRound size={24} aria-hidden="true" /><span><b>{automotora ? 'Pediste ver el informe' : 'Pediste visitar su Garage'}</b><small>Te avisamos cuando respondan</small></span></p>;
   if (acceso === 'CERRADO') {
     return (
       <>
-        <button type="button" className="ve-historial is-azul" onClick={() => setPreguntar(true)}><Lock size={24} aria-hidden="true" /><span><b>Pedir ver su historial</b><small>Lo tiene cerrado; su dueño decide</small></span><ChevronRight size={20} aria-hidden="true" /></button>
-        {preguntar && <ConfirmDialog isOpen tone="success" title="¿Pedir ver su historial?" message="Le avisamos a quien lo vende. Si acepta, verás sus mantenciones y arreglos." confirmLabel="Sí, pedirlo" cancelLabel="Volver" isBusy={pedir.isPending} error={pedir.error?.message} onCancel={() => setPreguntar(false)} onConfirm={() => pedir.mutate()} />}
+        <button type="button" className="ve-historial is-azul" onClick={() => setPreguntar(true)}><Lock size={24} aria-hidden="true" /><span><b>{automotora ? 'Pedir el informe completo' : 'Pedir visitar su Garage'}</b><small>Está cerrado: quien lo vende decide</small></span><ChevronRight size={20} aria-hidden="true" /></button>
+        {preguntar && <ConfirmDialog isOpen tone="success" title={automotora ? '¿Pedir el informe completo?' : '¿Pedir visitar su Garage?'} message="Le avisamos a quien lo vende. Si acepta, verás sus piezas, mantenciones y arreglos." confirmLabel="Sí, pedirlo" cancelLabel="Volver" isBusy={pedir.isPending} error={pedir.error?.message} onCancel={() => setPreguntar(false)} onConfirm={() => pedir.mutate()} />}
       </>
     );
   }
@@ -116,15 +117,13 @@ function Historial({ venta: v, onVer }) {
 function OfertasDelAviso({ venta: v }) {
   const r = v.resumen;
   const navigate = useNavigate();
-  const [ficha, setFicha] = useState(null);
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ['ventas', 'ofertas', 'aviso', r.id], queryFn: () => ofertasRecibidasDeVenta(r.id) });
   const { pedir, dialogo } = useDecidir();
   const aviso = { id: r.id, titulo: r.titulo, precio: r.precio, estado: r.estado };
   return (
     <section className="vp-caja">
       <h3><HandCoins size={21} aria-hidden="true" /> Ofertas{data?.length > 0 && ` (${data.length})`}</h3>
-      {isPending ? <Cargando filas={1} /> : isError ? <ErrorVista onReintentar={refetch} /> : !data.length ? <p className="ve-nota">Aún no te hacen ofertas. Son privadas: solo las verán tú y quien la haga.</p> : data.map((oferta) => <FichaRecibida key={oferta.id} oferta={oferta} aviso={aviso} conAviso={false} onDecidir={pedir} onVerFicha={setFicha} onChat={() => navigate(`${profilePath(r.vendedorTipo === 'AUTOMOTORA' ? 'bandeja' : 'mis_ventas')}?ver=chats`)} />)}
-      {ficha && <InformeVenta ofertaId={ficha} onCerrar={() => setFicha(null)} />}
+      {isPending ? <Cargando filas={1} /> : isError ? <ErrorVista onReintentar={refetch} /> : !data.length ? <p className="ve-nota">Aún no te hacen ofertas. Son privadas: solo las verán tú y quien la haga.</p> : data.map((oferta) => <FichaRecibida key={oferta.id} oferta={oferta} aviso={aviso} conAviso={false} onDecidir={pedir} onVerFicha={(oferta) => navigate(offerGaragePath(oferta))} onChat={() => navigate(`${profilePath(r.vendedorTipo === 'AUTOMOTORA' ? 'bandeja' : 'mis_ventas')}?ver=chats`)} />)}
       {dialogo}
     </section>
   );
@@ -160,8 +159,7 @@ export default function AvisoVehiculo({ id }) {
   const { data: v, isPending, isError, error, refetch } = useQuery({ queryKey: ['ventas', 'aviso', ventaId], queryFn: () => obtenerVenta(ventaId), retry: 1 });
   const r = v?.resumen;
   const { data: m } = useQuery({ queryKey: ['ventas', 'metricas', ventaId], queryFn: () => metricasDeVenta(ventaId), enabled: Boolean(r?.propio) });
-  const [ventana, setVentana] = useState(null); // 'editar' | 'historial' | 'reportar' | 'compartido'
-  const cliente = useQueryClient();
+  const [ventana, setVentana] = useState(null); // 'editar' | 'reportar' | 'compartido'
   const refrescar = useRefrescarVentas();
   const acciones = useAccionesAviso({ alEliminar: () => navigate(profilePath(r?.vendedorTipo === 'AUTOMOTORA' ? 'flota' : 'mis_ventas')) });
 
@@ -265,7 +263,7 @@ export default function AvisoVehiculo({ id }) {
               <span><small>{automotora ? 'Lo vende una automotora' : 'Lo vende su dueño'}</small><b>{vendedor}{v.vendedorInfo?.verificado && <BadgeCheck size={17} aria-label="Verificada" />}</b><small>{[v.vendedorInfo?.comuna, v.vendedorInfo?.avisosActivos > 1 && plural(v.vendedorInfo.avisosActivos, 'auto en venta', 'autos en venta')].filter(Boolean).join(' · ')}</small></span><ChevronRight size={20} aria-hidden="true" />
             </button>
           )}
-          {!r.propio && <Historial venta={v} onVer={() => setVentana('historial')} />}
+          {!r.propio && <Historial venta={v} onVer={() => navigate(vehicleGaragePath(r.id))} />}
         </aside>
 
         <div className="ve-cuerpo">
@@ -286,7 +284,6 @@ export default function AvisoVehiculo({ id }) {
 
       {chat && (chat !== 'nuevo' || !r.propio) && <HojaChat {...(chat === 'nuevo' ? { ventaId: r.id } : { id: Number(chat) })} onCerrar={cerrarChat} />}
       {ventana === 'editar' && <PublicarVehiculo ventaId={r.id} onCerrar={() => setVentana(null)} onListo={() => setVentana(null)} />}
-      {ventana === 'historial' && <InformeVenta ventaId={r.id} onCerrar={() => setVentana(null)} onCerrado={() => cliente.invalidateQueries({ queryKey: ['ventas', 'aviso', ventaId] })} />}
       {ventana === 'reportar' && <Reportar tipo="COMUNIDAD_VENTA" id={r.id} titulo={r.titulo} onCerrar={() => setVentana(null)} />}
     </VistaPerfil>
   );

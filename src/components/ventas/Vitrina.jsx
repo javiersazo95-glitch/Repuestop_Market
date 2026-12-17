@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { Building2, CarFront, Loader2, Tag, Tags, UserRound, UsersRound } from 'lucide-react';
+import { BadgePercent, Building2, CalendarDays, Car, CarFront, Check, ChevronDown, CircleDollarSign, Cog, Fuel, Gauge, LifeBuoy, Loader2, MapPin, Palette, Search, Tag, Tags, UserRound, UsersRound } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
 import { useAutomotora } from '../../hooks/useAutomotora';
@@ -19,7 +19,6 @@ const VENDEDORES = [
   { id: 'PARTICULAR', texto: 'Personas', icono: UserRound, detalle: 'Trato directo con su dueño' },
   { id: 'AUTOMOTORA', texto: 'Automotoras', icono: Building2, detalle: 'Empresas verificadas' },
 ];
-const conCuenta = (lista = []) => lista.map(({ valor, etiqueta, cantidad }) => ({ id: valor, texto: `${etiqueta} (${cantidad})` }));
 
 /** Campo de número que avisa al salir o con Enter, para no buscar en cada tecla. */
 function Numero({ etiqueta, valor, onCambio, ejemplo, puntos }) {
@@ -31,37 +30,82 @@ function Numero({ etiqueta, valor, onCambio, ejemplo, puntos }) {
   );
 }
 
-function Filtros({ filtro, cambiar }) {
-  const { data: o } = useQuery({ queryKey: ['ventas', 'opciones', filtro.vendedor, filtro.regionId, filtro.marca], queryFn: () => opcionesVentas({ tipo: filtro.vendedor, regionId: filtro.regionId, marca: filtro.marca }), placeholderData: (antes) => antes });
-  const { regiones } = useGeografia('');
-  const grupo = (titulo, lista, campo) => <FiltroOpciones titulo={titulo} opciones={conCuenta(lista)} elegidas={filtro[campo]} onElegir={(id) => cambiar({ [campo]: alternar(filtro[campo], id) })} />;
-  const lista = (etiqueta, campo, opciones, todas) => (
-    <label className="vp-campo">{etiqueta}<select value={filtro[campo]} onChange={(e) => cambiar({ [campo]: e.target.value })}><option value="">{todas}</option>{opciones.map(({ id, texto }) => <option key={id} value={id}>{texto}</option>)}</select></label>
-  );
+const CON_BUSCADOR = 8;
+const sinTildes = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Opciones de un filtro, una por línea. Cuando son muchas trae su propio buscador y se desplaza por dentro. */
+function Lista({ que, opciones = [], elegidas, onElegir }) {
+  const [busca, setBusca] = useState('');
+  const puesta = (id) => (Array.isArray(elegidas) ? elegidas.includes(id) : elegidas === id);
+  const visibles = opciones.filter((o) => sinTildes(o.etiqueta).includes(sinTildes(busca.trim())));
+  if (!opciones.length) return <p className="ve-filtro-nada">Aún no hay autos con este dato.</p>;
   return (
     <>
-      <div className="vp-campos">
-        {lista('Marca', 'marca', conCuenta(o?.marcas), 'Todas las marcas')}
-        {filtro.marca && lista('Modelo', 'modelo', conCuenta(o?.modelos), 'Todos los modelos')}
-        {lista('Región', 'regionId', (regiones.data || []).map((r) => ({ id: String(r.id), texto: r.nombre })), 'Todo Chile')}
+      {opciones.length > CON_BUSCADOR && <label className="ve-filtro-buscar"><Search size={16} aria-hidden="true" /><input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={`Buscar ${que}`} aria-label={`Buscar ${que}`} /></label>}
+      <div className="ve-filtro-lista" role="group" aria-label={`Elegir ${que}`}>
+        {visibles.map(({ valor, etiqueta, cantidad }) => <button key={valor} type="button" aria-pressed={puesta(valor)} onClick={() => onElegir(valor)}><i aria-hidden="true"><Check size={14} /></i><span>{etiqueta}</span>{cantidad != null && <small>{cantidad}</small>}</button>)}
+        {!visibles.length && <p className="ve-filtro-nada">No encontramos «{busca}».</p>}
       </div>
-      {filtro.regionId && grupo('Comuna', o?.comunas, 'comunaIds')}
-      <FiltroOpciones titulo="Precio" opciones={ATAJOS_PRECIO.map((n) => ({ id: n, texto: `Hasta ${millones(n)}` }))} elegidas={filtro.precioMax} onElegir={(n) => cambiar({ precioMax: filtro.precioMax === n ? null : n })} />
-      <div className="vp-campos">
-        <Numero etiqueta="Precio desde" ejemplo="3.000.000" puntos valor={filtro.precioMin} onCambio={(precioMin) => cambiar({ precioMin })} />
-        <Numero etiqueta="Precio hasta" ejemplo="12.000.000" puntos valor={filtro.precioMax} onCambio={(precioMax) => cambiar({ precioMax })} />
-        <Numero etiqueta="Año desde" ejemplo="2015" valor={filtro.anioMin} onCambio={(anioMin) => cambiar({ anioMin })} />
-        <Numero etiqueta="Año hasta" ejemplo="2024" valor={filtro.anioMax} onCambio={(anioMax) => cambiar({ anioMax })} />
-      </div>
-      <FiltroOpciones titulo="Kilómetros" opciones={ATAJOS_KM.map((n) => ({ id: n, texto: `Hasta ${kmTexto(n)}` }))} elegidas={filtro.kmMax} onElegir={(n) => cambiar({ kmMax: filtro.kmMax === n ? null : n })} />
-      {grupo('Tipo de auto', o?.carrocerias, 'carrocerias')}
-      {grupo('Combustible', o?.combustibles, 'combustibles')}
-      {grupo('Caja', o?.transmisiones, 'transmisiones')}
-      {grupo('Tracción', o?.tracciones, 'tracciones')}
-      {grupo('Color', o?.colores, 'colores')}
-      {filtro.vendedor === 'AUTOMOTORA' && grupo('Automotora', o?.automotoras, 'automotoras')}
-      <FiltroOpciones titulo="Además" opciones={[{ id: 'bajoPrecio', texto: 'Bajaron de precio' }, { id: 'recibeOfertas', texto: 'Reciben ofertas' }]} elegidas={['bajoPrecio', 'recibeOfertas'].filter((c) => filtro[c])} onElegir={(c) => cambiar({ [c]: !filtro[c] })} />
     </>
+  );
+}
+
+/** Los filtros, cada uno en su desplegable. Se abre uno a la vez y cerrado muestra lo que se eligió. */
+function Filtros({ filtro: f, cambiar }) {
+  const grupo = useId();
+  const { data: o } = useQuery({ queryKey: ['ventas', 'opciones', f.vendedor, f.regionId, f.marca], queryFn: () => opcionesVentas({ tipo: f.vendedor, regionId: f.regionId, marca: f.marca }), placeholderData: (antes) => antes });
+  const { regiones } = useGeografia('');
+  const zonas = (regiones.data || []).map((r) => ({ valor: String(r.id), etiqueta: r.nombre }));
+  const nombres = (lista = [], ids) => ids.map((id) => lista.find((x) => x.valor === id)?.etiqueta || id).join(', ');
+  const rango = (min, max, texto) => (min != null && max != null ? `${texto(min)} a ${texto(max)}` : min != null ? `Desde ${texto(min)}` : max != null ? `Hasta ${texto(max)}` : '');
+  const varios = (id, titulo, icono, que, opciones) => ({ id, titulo, icono, puesto: nombres(opciones, f[id]), cuerpo: <Lista que={que} opciones={opciones} elegidas={f[id]} onElegir={(v) => cambiar({ [id]: alternar(f[id], v) })} /> });
+  const extras = [['bajoPrecio', 'Bajaron de precio'], ['recibeOfertas', 'Reciben ofertas']];
+
+  const filtros = [
+    { id: 'marca', titulo: 'Marca y modelo', icono: Car, puesto: [f.marca && nombres(o?.marcas, [f.marca]), f.modelo && nombres(o?.modelos, [f.modelo])].filter(Boolean).join(' '),
+      cuerpo: f.marca ? (
+        <>
+          <button type="button" className="ve-filtro-puesto" onClick={() => cambiar({ marca: '' })}><b>{nombres(o?.marcas, [f.marca])}</b> Cambiar marca</button>
+          <Lista key={f.marca} que="modelo" opciones={o?.modelos} elegidas={f.modelo} onElegir={(v) => cambiar({ modelo: f.modelo === v ? '' : v })} />
+        </>
+      ) : <Lista key="marcas" que="marca" opciones={o?.marcas} elegidas={f.marca} onElegir={(v) => cambiar({ marca: v })} /> },
+    { id: 'precio', titulo: 'Precio', icono: CircleDollarSign, puesto: rango(f.precioMin, f.precioMax, millones),
+      cuerpo: (
+        <>
+          <FiltroOpciones titulo="Rápido" opciones={ATAJOS_PRECIO.map((n) => ({ id: n, texto: `Hasta ${millones(n)}` }))} elegidas={f.precioMax} onElegir={(n) => cambiar({ precioMax: f.precioMax === n ? null : n })} />
+          <div className="vp-campos"><Numero etiqueta="Desde" ejemplo="3.000.000" puntos valor={f.precioMin} onCambio={(precioMin) => cambiar({ precioMin })} /><Numero etiqueta="Hasta" ejemplo="12.000.000" puntos valor={f.precioMax} onCambio={(precioMax) => cambiar({ precioMax })} /></div>
+        </>
+      ) },
+    { id: 'zona', titulo: 'Dónde está', icono: MapPin, puesto: f.regionId && [nombres(zonas, [f.regionId]), f.comunaIds.length > 0 && nombres(o?.comunas, f.comunaIds)].filter(Boolean).join(': '),
+      cuerpo: f.regionId ? (
+        <>
+          <button type="button" className="ve-filtro-puesto" onClick={() => cambiar({ regionId: '' })}><b>{nombres(zonas, [f.regionId])}</b> Cambiar región</button>
+          <Lista key={f.regionId} que="comuna" opciones={o?.comunas} elegidas={f.comunaIds} onElegir={(v) => cambiar({ comunaIds: alternar(f.comunaIds, v) })} />
+        </>
+      ) : <Lista key="regiones" que="región" opciones={zonas} elegidas={f.regionId} onElegir={(v) => cambiar({ regionId: v })} /> },
+    { id: 'anio', titulo: 'Año', icono: CalendarDays, puesto: rango(f.anioMin, f.anioMax, String),
+      cuerpo: <div className="vp-campos"><Numero etiqueta="Desde" ejemplo="2015" valor={f.anioMin} onCambio={(anioMin) => cambiar({ anioMin })} /><Numero etiqueta="Hasta" ejemplo="2024" valor={f.anioMax} onCambio={(anioMax) => cambiar({ anioMax })} /></div> },
+    { id: 'km', titulo: 'Kilómetros', icono: Gauge, puesto: f.kmMax != null && `Hasta ${kmTexto(f.kmMax)}`,
+      cuerpo: <Lista que="kilómetros" opciones={ATAJOS_KM.map((n) => ({ valor: n, etiqueta: `Hasta ${kmTexto(n)}` }))} elegidas={f.kmMax} onElegir={(n) => cambiar({ kmMax: f.kmMax === n ? null : n })} /> },
+    varios('carrocerias', 'Tipo de auto', CarFront, 'tipo', o?.carrocerias),
+    varios('combustibles', 'Combustible', Fuel, 'combustible', o?.combustibles),
+    varios('transmisiones', 'Caja', Cog, 'caja', o?.transmisiones),
+    varios('tracciones', 'Tracción', LifeBuoy, 'tracción', o?.tracciones),
+    varios('colores', 'Color', Palette, 'color', o?.colores),
+    f.vendedor === 'AUTOMOTORA' && varios('automotoras', 'Automotora', Building2, 'automotora', o?.automotoras),
+    { id: 'ademas', titulo: 'Oportunidades', icono: BadgePercent, puesto: extras.filter(([c]) => f[c]).map(([, t]) => t).join(', '),
+      cuerpo: <Lista que="oportunidad" opciones={extras.map(([valor, etiqueta]) => ({ valor, etiqueta }))} elegidas={extras.map(([c]) => c).filter((c) => f[c])} onElegir={(c) => cambiar({ [c]: !f[c] })} /> },
+  ].filter(Boolean);
+
+  return (
+    <div className="ve-desplegables">
+      {filtros.map(({ id, titulo, icono: Icono, puesto, cuerpo }) => (
+        <details key={id} name={grupo} className={puesto ? 'is-puesto' : ''}>
+          <summary><Icono size={19} aria-hidden="true" /><span><b>{titulo}</b>{puesto && <small>{puesto}</small>}</span><ChevronDown size={18} aria-hidden="true" /></summary>
+          <div className="ve-filtro-cuerpo">{cuerpo}</div>
+        </details>
+      ))}
+    </div>
   );
 }
 

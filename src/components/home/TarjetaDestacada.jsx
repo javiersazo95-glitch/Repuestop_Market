@@ -1,16 +1,18 @@
 import React from 'react';
+import { useInclinar } from '../vista/Vivo';
 import { BadgeCheck, Check, Clock, MapPin, Star } from 'lucide-react';
 
 const nf = new Intl.NumberFormat('es-CL');
 
 /** Tarjeta de tienda o taller destacado del inicio; `accion` es el enlace a su ficha. */
 export default function TarjetaDestacada({
-  rotulo, foto, iniciales, fondo, nombre, verificada, calificacion, opiniones, comuna, horario, etiquetas = [], dato, accion,
+  rotulo, foto, iniciales, color, nombre, verificada, calificacion, opiniones, comuna, horario, etiquetas = [], dato, accion,
 }) {
+  const inclinar = useInclinar(3);
   return (
-    <article className="hb-store-card">
+    <article className="hb-store-card" style={color ? { '--marca': color } : undefined} {...inclinar}>
       <div className="hb-store-top">
-        <span className="hb-store-avatar" style={!foto && fondo ? { background: fondo } : undefined}>
+        <span className="hb-store-avatar">
           {foto ? <img src={foto} alt="" loading="lazy" /> : <b>{iniciales}</b>}
         </span>
         <span className="hb-store-name">

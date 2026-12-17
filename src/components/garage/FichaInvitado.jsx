@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, ClipboardCheck, HelpCircle, ShieldAlert, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCheck, Eye, FileDown, Gauge, HelpCircle, KeyRound, LayoutDashboard, ListChecks, Scale, ScanSearch, ShieldAlert, TriangleAlert } from 'lucide-react';
+import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
 import { obtenerAnalisisGarage } from '../../services/garageApi';
 import { formatCLP } from '../../utils/garage/base';
 import { antesDeComprar, indicadoresMecanica, juzgarPrecio, leerMonto, PASOS_COMPRA_SEGURA, puntajeRepuestop, rangoDePrecio, revisionEnTerreno, veredicto, vistaAntecedente } from '../../utils/garage/compra';
@@ -9,27 +12,27 @@ import { PUNTOS } from '../../utils/garage/documentacion';
 import { cuandoLabel, fechaLarga } from '../../utils/garage/fechas';
 import { formatKm, nombreVehiculo, ordenarPorUrgencia, viaLabel } from '../../utils/garage/garage';
 import { estadoGeneral } from '../../utils/garage/invitado';
-import { colorPorVida } from '../../utils/garage/piezas';
-import { Anillo, Aviso, Cargando, Estado, Vacio } from '../vista';
+import { colorPorVida, piezaDe, vidaUtil, zonasDelVehiculo } from '../../utils/garage/piezas';
+import { Anillo, Aviso, Cargando, CifraViva, Estado, Vacio, VistaPerfil } from '../vista';
 import { conPuntos, Pestanas, Placa, plural } from './comun';
 import { LoDeclarado } from './Declaracion';
 import FotoAuto from './FotoAuto';
 import { Registro } from './Historial';
 import { ICONO_PUNTO } from './iconos';
-import { FilaPieza } from './Pieza';
+import { FilaPieza, PanelPieza } from './Pieza';
+
+const Auto3D = lazy(() => import('./Auto3D'));
 
 const SEMAFORO = { bien: ['verde', CheckCircle2, 'Bien'], ojo: ['ambar', TriangleAlert, 'Ojo'], riesgo: ['rojo', ShieldAlert, 'Cuidado'], sinInfo: ['gris', HelpCircle, 'Sin información'] };
 const ANTECEDENTES = ['MULTAS_TAG', 'MULTAS_TRANSITO', 'MULTAS_IMPAGAS', 'ENCARGO_ROBO', 'RECALL'];
 
-function Resumen({ ficha, nombres }) {
+function Resumen({ ficha, nombres, sinLegal }) {
   const analisis = useQuery({ queryKey: ['garage', 'analisis', ficha.patente], queryFn: () => obtenerAnalisisGarage(ficha.patente), staleTime: 10 * 60_000, retry: false });
   const a = analisis.data;
-  const general = estadoGeneral(ficha.saludPuntaje);
   const declaracion = ficha.compra?.declaracion;
   return (
     <>
-      <section className="vp-caja ga-papeles-resumen"><Anillo valor={ficha.saludPuntaje} color={colorPorVida(ficha.saludPuntaje)} tamano={104} etiqueta={`Salud: ${general.label}`} /><div><h3>Salud: {general.label.toLowerCase()}</h3><p>{general.detalle}</p></div></section>
-      <dl className="ga-indicadores">{indicadoresMecanica(ficha).map((i) => <div key={i.id} className={`is-${SEMAFORO[i.estado][0]}`}><dt>{i.rotulo}</dt><dd>{i.valor}</dd></div>)}</dl>
+      <dl className="ga-indicadores">{indicadoresMecanica(ficha, undefined, sinLegal).map((i) => <div key={i.id} className={`is-${SEMAFORO[i.estado][0]}`}><dt>{i.rotulo}</dt><dd>{i.valor}</dd></div>)}</dl>
       {analisis.isPending ? <Cargando filas={1} texto="Repuestín está revisando este modelo" /> : a?.consejos?.length > 0 && (
         <section className="vp-caja"><h3>Lo que Repuestín sabe de los {a.modelo}</h3><ul className="ga-puntos-texto">{a.consejos.map((c) => <li key={c}>{c}</li>)}</ul>
           {a.fallasPorCategoria.length > 0 && <div className="vp-etiquetas">{a.fallasPorCategoria.slice(0, 5).map((f) => <span key={f.clave}>{f.nombre}: {plural(f.cantidad, 'falla', 'fallas')}</span>)}</div>}</section>
@@ -40,20 +43,20 @@ function Resumen({ ficha, nombres }) {
   );
 }
 
-function Papeles({ compra }) {
+function Papeles({ compra, sinLegal }) {
   return (
     <div className="ga-puntos">
       {compra.documentos.map((d) => { const Icono = ICONO_PUNTO[d.tipo]; const tono = { AL_DIA: 'verde', PRONTO: 'ambar', VENCIDO: 'rojo', SIN_DATO: 'gris' }[d.estado]; return <div key={d.tipo} className={`ga-punto is-${tono}`}><i><Icono size={22} aria-hidden="true" /></i><span><strong>{d.nombre}</strong><b>{d.vence ? cuandoLabel(d.dias) : 'Sin fecha'}</b>{d.vence && <small>{fechaLarga(d.vence)}{d.estimado ? ' (calculada)' : ''}</small>}</span></div>; })}
-      {ANTECEDENTES.map((t) => { const v = vistaAntecedente(compra.antecedentes?.find((x) => x.tipo === t), t); const Icono = ICONO_PUNTO[t]; return <div key={t} className={`ga-punto is-${v ? SEMAFORO[v.estado][0] : 'gris'}`}><i><Icono size={22} aria-hidden="true" /></i><span><strong>{PUNTOS[t].corto}</strong><b>{v?.etiqueta || 'Sin consultar'}</b>{v?.texto && <small>{v.texto}</small>}</span></div>; })}
+      {!sinLegal && ANTECEDENTES.map((t) => { const v = vistaAntecedente(compra.antecedentes?.find((x) => x.tipo === t), t); const Icono = ICONO_PUNTO[t]; return <div key={t} className={`ga-punto is-${v ? SEMAFORO[v.estado][0] : 'gris'}`}><i><Icono size={22} aria-hidden="true" /></i><span><strong>{PUNTOS[t].corto}</strong><b>{v?.etiqueta || 'Sin consultar'}</b>{v?.texto && <small>{v.texto}</small>}</span></div>; })}
     </div>
   );
 }
 
-function Comprar({ ficha }) {
+function Comprar({ ficha, sinLegal }) {
   const [pide, setPide] = useState('');
   const pedido = leerMonto(pide);
-  const v = veredicto(ficha, pedido);
-  const puntaje = puntajeRepuestop(ficha, pedido);
+  const v = veredicto(ficha, pedido, sinLegal);
+  const puntaje = puntajeRepuestop(ficha, pedido, sinLegal);
   const rango = rangoDePrecio(ficha);
   const juicio = pedido && rango ? juzgarPrecio(pedido, rango) : null;
   const [tono, Icono] = SEMAFORO[v.estado];
@@ -73,24 +76,126 @@ function Comprar({ ficha }) {
   );
 }
 
-/** El auto de otra persona, tal como lo dejó ver su dueño. */
-export default function FichaInvitado({ ficha, onVolver }) {
-  const [ver, setVer] = useState('resumen');
-  const nombres = new Map(ficha.mantenciones.map((m) => [m.codigo, m.nombre]));
-  const conHistorial = ficha.nivel === 'FICHA_HISTORIAL';
+/** El auto en 3D con sus piezas, igual que lo ve su dueño pero sin nada que anotar. */
+function Inspeccion({ ficha, parametros, elegir }) {
+  const { mantenciones, registros } = ficha;
+  const zonas = useMemo(() => zonasDelVehiculo(mantenciones), [mantenciones]);
+  const pieza = mantenciones.find((m) => m.codigo === parametros.get('pieza')) || null;
+  const zona = zonas.find((z) => z.zona.id === (pieza ? piezaDe(pieza.codigo).zona : parametros.get('zona'))) || null;
+  const actual = pieza || zona?.principal || null;
   return (
-    <div className="ga-invitado">
-      {onVolver && <button type="button" className="ga-volver" onClick={onVolver}><ArrowLeft size={18} aria-hidden="true" /> Consultar otro</button>}
-      <section className="ga-portada-auto">
-        <FotoAuto auto={ficha} alt={nombreVehiculo(ficha.marca, ficha.modelo, 'Auto')} cubrir={false} perezosa={false} />
-        <div><Placa patente={ficha.patente} grande /><h3>{nombreVehiculo(ficha.marca, ficha.modelo, 'Auto')} {ficha.anio}</h3><p>{[ficha.version, ficha.kmActual != null && formatKm(ficha.kmActual), ficha.color].filter(Boolean).join(' · ')}</p><Estado tono="verde">{viaLabel(ficha.via)}</Estado></div>
-      </section>
-      <Pestanas etiqueta="Ver de este auto" activa={ver} onElegir={setVer} items={[{ id: 'resumen', texto: 'Resumen' }, { id: 'piezas', texto: 'Piezas' }, conHistorial && { id: 'historial', texto: 'Historial' }, ficha.compra && { id: 'papeles', texto: 'Papeles' }, ficha.compra && { id: 'comprar', texto: '¿Lo compro?' }]} />
-      {ver === 'resumen' && <Resumen ficha={ficha} nombres={nombres} />}
-      {ver === 'piezas' && <div className="ga-piezas">{ordenarPorUrgencia(ficha.mantenciones).map((m) => <FilaPieza key={m.codigo} pieza={m} />)}</div>}
-      {ver === 'historial' && (ficha.registros.length ? <section className="ga-historia"><ol className="ga-una">{ficha.registros.map((r) => <Registro key={r.id} registro={r} nombres={nombres} invitado />)}</ol></section> : <Vacio titulo="Sin registros todavía">Su dueño aún no anota arreglos ni mantenciones.</Vacio>)}
-      {ver === 'papeles' && <Papeles compra={ficha.compra} />}
-      {ver === 'comprar' && <Comprar ficha={ficha} />}
+    <div className="ga-inspeccion">
+      <div className="ga-inspeccion-auto"><Suspense fallback={<div className="ga-3d" />}><Auto3D auto={ficha} zonas={zonas} zona={zona?.zona.id} onZona={(z) => elegir({ zona: z })} /></Suspense></div>
+      <div className="ga-inspeccion-lado">
+        {zona?.mantenciones.length > 1 && <div className="ga-zona-piezas"><h3>{zona.zona.nombre}</h3>{zona.mantenciones.map((m) => <FilaPieza key={m.codigo} pieza={m} elegida={actual?.codigo === m.codigo} onElegir={() => elegir({ pieza: m.codigo })} />)}</div>}
+        {actual ? <PanelPieza key={actual.codigo} pieza={actual} registros={registros} permisos={{}} soloVer />
+          : <div className="ga-zona-piezas"><h3>Elige una zona del auto</h3>{zonas.map((z) => z.principal && <FilaPieza key={z.zona.id} pieza={z.principal} onElegir={() => elegir({ zona: z.zona.id })} />)}</div>}
+      </div>
+    </div>
+  );
+}
+
+/** El informe completo en papel: solo existe mientras se imprime. */
+function Impreso({ ficha, nombre, onListo }) {
+  useEffect(() => {
+    document.body.classList.add('ga-imprimiendo');
+    const fin = () => onListo();
+    window.addEventListener('afterprint', fin, { once: true });
+    const espera = setTimeout(() => window.print(), 150);
+    return () => { clearTimeout(espera); window.removeEventListener('afterprint', fin); document.body.classList.remove('ga-imprimiendo'); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return createPortal(
+    <div className="ga-impreso">
+      <h1>{nombre}</h1>
+      <p>{['Informe del Garage en RepuesTop', ficha.version, ficha.kmActual != null && formatKm(ficha.kmActual), ficha.saludPuntaje != null && `Salud ${ficha.saludPuntaje} de 100`].filter(Boolean).join(' · ')}</p>
+      <h2>Cuánto le queda a cada pieza</h2>
+      <table><tbody>{ordenarPorUrgencia(ficha.mantenciones).map((m) => { const vida = vidaUtil(m); return <tr key={m.codigo}><td>{m.nombre}</td><td>{vida == null ? 'Sin registro' : vida === 0 ? 'Toca cambiarla' : `${vida}%`}</td></tr>; })}</tbody></table>
+      <h2>Lo que se le ha hecho</h2>
+      {ficha.registros.length ? <table><tbody>{ficha.registros.map((r) => <tr key={r.id}><td>{r.titulo}{r.tallerNombre ? ` (${r.tallerNombre})` : ''}</td><td>{[fechaLarga(r.fecha), r.km != null && formatKm(r.km)].filter(Boolean).join(' · ')}</td></tr>)}</tbody></table> : <p>No hay registros a la vista.</p>}
+      <p>Lo anotan su dueño y los talleres de RepuesTop. Antes de comprar, hazlo revisar por un mecánico.</p>
+    </div>,
+    document.body,
+  );
+}
+
+const funcionesDe = (ficha, sinLegal) => [
+  { id: 'resumen', grupo: 'Conócelo', texto: 'Resumen', icono: LayoutDashboard },
+  { id: 'piezas', grupo: 'Conócelo', texto: 'Piezas y mantenciones', icono: ListChecks, bajada: 'Cuánta vida le queda a cada pieza, de lo más urgente a lo que está bien.', consejo: 'Las rojas son las que tendrás que cambiar primero. Súmalas al precio antes de decidir.' },
+  { id: 'inspeccion', grupo: 'Conócelo', texto: 'Inspeccionar en 3D', corto: 'Verlo en 3D', imagen: 'inspeccion', detalle: 'Gíralo y mira cada pieza', bajada: 'Gíralo y toca una zona para ver cómo está.', consejo: 'Gíralo con el mouse o el dedo. Toca una zona y te explico cómo está esa pieza.' },
+  ficha.nivel === 'FICHA_HISTORIAL' && { id: 'historial', grupo: 'Conócelo', texto: 'Historial', imagen: 'historial', detalle: 'Arreglos y mantenciones', bajada: 'Todo lo que se le ha hecho, del más nuevo al más antiguo.', consejo: 'Los trabajos con sello los registró el propio taller. Los demás los anotó su dueño.' },
+  ficha.compra && { id: 'papeles', grupo: 'Antes de comprar', texto: 'Papeles', imagen: 'documentos', detalle: sinLegal ? 'Revisión, permiso y SOAP' : 'Vencimientos, multas y más', bajada: 'Qué está al día y qué vence pronto.', consejo: 'Pide ver los originales y compáralos con esto antes de firmar.' },
+  ficha.compra && { id: 'comprar', grupo: 'Antes de comprar', texto: '¿Lo compro?', icono: Scale, detalle: 'Repuestín te ayuda a decidir', bajada: 'Escribe cuánto te piden y te digo en qué fijarte.', consejo: 'Anota el precio que te piden y lo comparamos con autos parecidos.' },
+].filter(Boolean);
+
+/**
+ * El Garage de un auto ajeno: lo mismo que ve su dueño, pero de visita. Se mira todo y no se cambia nada.
+ * `volver` es { texto, alTocar }; `informe`, si lo vende una automotora; `sinLegal`, si se llegó desde un aviso de venta.
+ */
+export default function FichaInvitado({ ficha, volver, informe = false, sinLegal = false, children }) {
+  const [parametros, setParametros] = useSearchParams();
+  const [imprimir, setImprimir] = useState(false);
+  const escritorio = useAnchoMinimo(1100);
+  const nombres = useMemo(() => new Map(ficha.mantenciones.map((m) => [m.codigo, m.nombre])), [ficha.mantenciones]);
+  const nombre = [nombreVehiculo(ficha.marca, ficha.modelo, 'Auto'), ficha.anio].filter(Boolean).join(' ');
+  const funciones = funcionesDe(ficha, sinLegal);
+  const actual = funciones.find((f) => f.id === parametros.get('ver')) || funciones[0];
+  const general = estadoGeneral(ficha.saludPuntaje);
+  const zonas = useMemo(() => zonasDelVehiculo(ficha.mantenciones), [ficha.mantenciones]);
+  const ir = (cambio) => setParametros((p) => { ['ver', 'zona', 'pieza'].forEach((k) => p.delete(k)); Object.entries(cambio).forEach(([k, v]) => p.set(k, v)); return p; }, { replace: true, preventScrollReset: true });
+  const abrir = (id, extra) => { ir({ ...(id !== 'resumen' && { ver: id }), ...extra }); window.scrollTo({ top: 0 }); };
+  const enResumen = actual.id === 'resumen';
+  const urgentes = ordenarPorUrgencia(ficha.mantenciones).slice(0, 6);
+  const grupos = [...new Set(funciones.map((f) => f.grupo))];
+  const atras = volver && <button type="button" onClick={volver.alTocar}><ArrowLeft size={18} aria-hidden="true" /> {volver.texto}</button>;
+
+  return (
+    <div className="ga-marco es-visita">
+      <aside className="ga-panel-auto" aria-label="Qué mirar de este auto">
+        {volver && <button type="button" className="ga-panel-volver" onClick={volver.alTocar}><ArrowLeft size={17} aria-hidden="true" /> {volver.texto}</button>}
+        <button type="button" className="ga-panel-foto" onClick={() => abrir('resumen')} aria-label={`Resumen de ${nombre}`}><FotoAuto auto={ficha} alt="" perezosa={false} /></button>
+        <div className="ga-panel-datos"><span><strong>{nombre}</strong><small>{ficha.kmActual != null && formatKm(ficha.kmActual)}</small></span><Anillo valor={ficha.saludPuntaje} color={colorPorVida(ficha.saludPuntaje)} tamano={62} etiqueta={ficha.saludPuntaje == null ? 'Salud: falta información' : `Salud ${ficha.saludPuntaje} de 100`} /></div>
+        <nav aria-label="Qué mirar de este auto">{grupos.map((g) => (
+          <React.Fragment key={g}><h2>{g}</h2><ul>{funciones.filter((f) => f.grupo === g).map((f) => <li key={f.id}><button type="button" aria-current={f.id === actual.id ? 'page' : undefined} onClick={() => abrir(f.id)}>{f.imagen ? <img src={`/garage/funciones/${f.imagen}.png`} alt="" /> : <f.icono size={21} aria-hidden="true" />}<span>{f.texto}</span></button></li>)}</ul></React.Fragment>
+        ))}</nav>
+      </aside>
+
+      <div className="ga-marco-vista">
+        <VistaPerfil vista="garage_visita" perfil="buyer" icono={actual.icono || ScanSearch} className="ga"
+          titulo={enResumen ? nombre : actual.texto} bajada={enResumen ? (informe ? 'Informe completo: su estado, su historia y lo que conviene revisar.' : 'Estás visitando su Garage. Puedes mirar todo lo que su dueño comparte.') : actual.bajada}
+          consejo={enResumen ? { texto: ficha.compra ? '¿Lo vas a comprar? Mira sus piezas y después entra en «¿Lo compro?»: te digo en qué fijarte antes de pagar.' : 'Revisa sus piezas y lo que se le ha hecho. Yo te explico lo que no conozcas.', boton: ficha.compra ? '¿Lo compro?' : 'Verlo en 3D', alTocar: () => abrir(ficha.compra ? 'comprar' : 'inspeccion') } : { texto: actual.consejo }}
+          accion={<button type="button" className="vp-boton is-suave" onClick={() => setImprimir(true)}><FileDown size={18} aria-hidden="true" /> Imprimir o guardar en PDF</button>}>
+          <div className="ga-visita-barra">{atras}<span><Eye size={18} aria-hidden="true" /> {informe ? 'Informe de la automotora' : 'Estás de visita'}: solo puedes mirar</span></div>
+          {!escritorio && <Pestanas etiqueta="Ver de este auto" activa={actual.id} onElegir={(id) => ir(id === 'resumen' ? {} : { ver: id })} items={funciones.map((f) => ({ id: f.id, texto: f.corto || f.texto }))} />}
+
+          {enResumen && (
+            <>
+              <section className="ga-ficha">
+                {escritorio ? <Suspense fallback={<div className="ga-3d" />}><Auto3D auto={ficha} zonas={zonas} onZona={(zona) => abrir('inspeccion', { zona })} /></Suspense>
+                  : <button type="button" className="ga-ficha-foto" onClick={() => abrir('inspeccion')} aria-label="Verlo en 3D"><FotoAuto auto={ficha} alt="" perezosa={false} /><span><ScanSearch size={17} aria-hidden="true" /> Verlo en 3D</span></button>}
+                <div className="ga-ficha-datos">
+                  <header><Placa patente={ficha.patente} grande /><Estado tono="verde" icono={KeyRound}>{viaLabel(ficha.via)}</Estado></header>
+                  <h3>{nombre}</h3>
+                  <p>{[ficha.version, ficha.combustible, ficha.color].filter(Boolean).join(' · ')}</p>
+                  <div className="ga-tablero">
+                    <div><Anillo valor={ficha.saludPuntaje} color={colorPorVida(ficha.saludPuntaje)} tamano={92} etiqueta={`Salud: ${general.label}`} /><span><small>Salud</small><strong>{general.label}</strong></span></div>
+                    <div><Gauge size={28} aria-hidden="true" /><span><small>Kilometraje</small><strong>{ficha.kmActual == null ? 'Sin dato' : <><CifraViva valor={Math.round(ficha.kmActual)} /> km</>}</strong></span></div>
+                  </div>
+                </div>
+              </section>
+              {children}
+              <section className="ga-grupo ga-accesos"><h3>Qué quieres mirar</h3><div className="ga-funciones">{funciones.filter((f) => f.detalle).map((f) => <button key={f.id} type="button" onClick={() => abrir(f.id)}>{f.imagen ? <img src={`/garage/funciones/${f.imagen}.png`} alt="" loading="lazy" /> : <f.icono size={30} aria-hidden="true" />}<strong>{f.texto}</strong><span>{f.detalle}</span></button>)}</div></section>
+              <Resumen ficha={ficha} nombres={nombres} sinLegal={sinLegal} />
+              {urgentes.length > 0 && <section className="ga-grupo"><header><h3>Cómo van sus piezas</h3><button type="button" className="vp-enlace" onClick={() => abrir('piezas')}>Ver todas <ArrowRight size={17} aria-hidden="true" /></button></header><div className="ga-piezas es-corta">{urgentes.map((m) => <FilaPieza key={m.codigo} pieza={m} onElegir={() => abrir('inspeccion', { pieza: m.codigo })} />)}</div></section>}
+            </>
+          )}
+          {actual.id === 'piezas' && (ficha.mantenciones.length ? <div className="ga-piezas">{ordenarPorUrgencia(ficha.mantenciones).map((m) => <FilaPieza key={m.codigo} pieza={m} onElegir={() => abrir('inspeccion', { pieza: m.codigo })} />)}</div> : <Vacio titulo="Sin piezas registradas">Su dueño aún no las anota.</Vacio>)}
+          {actual.id === 'inspeccion' && <Inspeccion ficha={ficha} parametros={parametros} elegir={(cambio) => ir({ ver: 'inspeccion', ...cambio })} />}
+          {actual.id === 'historial' && (ficha.registros.length ? <section className="ga-historia"><ol className="ga-una">{ficha.registros.map((r) => <Registro key={r.id} registro={r} nombres={nombres} invitado />)}</ol></section> : <Vacio titulo="Sin registros todavía">Su dueño aún no anota arreglos ni mantenciones.</Vacio>)}
+          {actual.id === 'papeles' && <Papeles compra={ficha.compra} sinLegal={sinLegal} />}
+          {actual.id === 'comprar' && <Comprar ficha={ficha} sinLegal={sinLegal} />}
+        </VistaPerfil>
+      </div>
+      {imprimir && <Impreso ficha={ficha} nombre={nombre} onListo={() => setImprimir(false)} />}
     </div>
   );
 }

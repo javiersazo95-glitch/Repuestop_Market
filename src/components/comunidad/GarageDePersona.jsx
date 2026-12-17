@@ -46,7 +46,7 @@ export default function GarageDePersona({ autor, onCerrar }) {
           <FotoAuto auto={v} />
           <div><b>{titulo(v)}</b><small>{v.patente ? <><LockOpen size={16} aria-hidden="true" /> Puedes verlo</> : v.solicitud === 'EN_REVISION' ? <><Clock3 size={16} aria-hidden="true" /> Esperando su respuesta</> : <><Lock size={16} aria-hidden="true" /> Cerrado</>}</small></div>
           <div className="co-garage-acciones">
-            {v.patente && <button type="button" className="vp-boton" disabled={ver.isPending} onClick={() => ver.mutate(v)}>Ver su Garage <ArrowRight size={17} aria-hidden="true" /></button>}
+            {v.patente && <button type="button" className="vp-boton" disabled={ver.isPending} onClick={() => ver.mutate(v)}>Visitar Garage <ArrowRight size={17} aria-hidden="true" /></button>}
             {!v.patente && v.solicitud !== 'EN_REVISION' && <button type="button" className="vp-boton" disabled={pedir.isPending} onClick={() => pedir.mutate(v)}>{v.solicitud === 'RECHAZADA' ? 'Pedir de nuevo' : 'Pedir verlo'}</button>}
             {!v.patente && v.requierePin && conPin !== v.vehiculoId && <button type="button" className="vp-boton is-suave" onClick={() => { setConPin(v.vehiculoId); setPin(''); abrir.reset(); }}><KeyRound size={17} aria-hidden="true" /> Tengo el PIN</button>}
           </div>

@@ -13,6 +13,8 @@ const VISTAS = [
   [ROUTES.contest, 'concursos', 'Concurso', lazy(() => import('../components/comunidad/Concurso'))],
   [ROUTES.vehicles, 'vehiculos', 'Autos en venta', lazy(() => import('../components/ventas/Vitrina'))],
   [ROUTES.vehicleSale, 'vehiculos', 'Auto en venta', lazy(() => import('../components/ventas/AvisoVehiculo'))],
+  [ROUTES.vehicleGarage, 'vehiculos', 'Garage del auto', lazy(() => import('../components/ventas/VisitaVenta'))],
+  [ROUTES.offerGarage, 'vehiculos', 'Garage del auto', lazy(() => import('../components/ventas/VisitaVenta').then((m) => ({ default: m.VisitaOferta })))],
   [ROUTES.people, 'personas', 'Personas', lazy(() => import('../components/comunidad/Personas'))],
   [ROUTES.person, 'personas', 'Perfil', lazy(() => import('../components/comunidad/Persona'))],
   [ROUTES.community, 'publicaciones', 'Comunidad', lazy(() => import('../components/comunidad/Publicaciones'))],
@@ -31,7 +33,7 @@ export default function ComunidadPage() {
   if (!isLoggedIn) return <PortadaComunidad seccion={seccion} />;
   return (
     <ZonaComunidad seccion={seccion}>
-      <Suspense fallback={<div className="vp"><Cargando /></div>}><Vista key={`${seccion}-${id || ''}`} id={id} /></Suspense>
+      <Suspense fallback={<div className="vp"><Cargando /></div>}><Vista key={`${titulo}-${id || ''}`} id={id} /></Suspense>
     </ZonaComunidad>
   );
 }

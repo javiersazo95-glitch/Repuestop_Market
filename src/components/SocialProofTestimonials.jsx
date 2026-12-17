@@ -123,18 +123,12 @@ export default function SocialProofTestimonials() {
   if (!loading && reviews.length === 0) return null;
 
   return (
-    <section className="testimonials-section container" aria-labelledby="tst-title">
+    <section className="testimonials-section" aria-labelledby="tst-title">
       {/* 1. Encabezado de la seccion */}
       <header className="tst-header">
         <span className="tst-header-icon" aria-hidden><MessageSquareQuote size={30} /></span>
-
         <div className="tst-header-text">
-          <span className="tst-eyebrow">COMENTARIOS</span>
-          <h2 id="tst-title">Lo que dice la comunidad RepuesTop</h2>
-          <p>
-            Experiencias reales de personas como tú, que ya confían en RepuesTop para
-            encontrar el repuesto exacto y a los mejores precios.
-          </p>
+          <h2 id="tst-title">Lo que dicen <em>quienes usan RepuesTop</em></h2>
         </div>
 
         {!loading && summary.average > 0 && (
@@ -263,15 +257,9 @@ export default function SocialProofTestimonials() {
             </div>
           )}
 
-          {/* 4. Leyenda de confianza. Solo lo que el proceso cumple (O33): el backoffice elige
-              que opiniones se muestran y no se exige una compra, asi que no se promete
-              "actividad confirmada" ni que no se ordenan o eliminan. */}
-          <aside className="tst-trust">
-            <span className="tst-trust-icon"><ShieldCheck size={22} /></span>
-            <div className="tst-trust-copy">
-              <strong>Opiniones de usuarios registrados</strong>
-            </div>
-          </aside>
+          {/* Solo lo que el proceso cumple (O33): el backoffice elige qué opiniones se muestran y no se exige una compra,
+              así que no se promete "actividad confirmada" ni que no se ordenan o eliminan. */}
+          <p className="tst-nota"><ShieldCheck size={18} aria-hidden="true" /> Opiniones de usuarios registrados</p>
         </>
       )}
     </section>

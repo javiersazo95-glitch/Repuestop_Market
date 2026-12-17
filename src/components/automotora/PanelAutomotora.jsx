@@ -50,7 +50,7 @@ export default function PanelAutomotora({ onIr }) {
 
   return (
     <VistaPerfil vista="resumen" icono={Gauge} consejo={consejo} accion={<button type="button" className="vp-boton" onClick={() => setVentana(puede && conteos.sinPublicar ? {} : 'agregar')}><Plus size={18} aria-hidden="true" /> {puede && conteos.sinPublicar ? 'Publicar un auto' : 'Agregar un auto'}</button>}>
-      <AccesosComunidad enFila />
+      <AccesosComunidad enFila esAutomotora />
       <Bloqueo cuenta={cuenta} />
       <Contadores etiqueta="Tu automotora en números" items={[
         { id: 'venta', valor: <CifraViva valor={conteos.publicados} />, texto: 'en venta', icono: CarFront, tono: 'azul', alTocar: () => irFlota('PUBLICADOS') },

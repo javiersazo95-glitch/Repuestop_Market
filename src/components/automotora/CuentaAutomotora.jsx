@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowUpRight, Building2, CarFront, Gauge, Headphones, Home, Inbox, LogOut, Menu, MessageSquare, MessagesSquare, Search, Tags, Trophy, UserCog, UserRound,
+  ArrowLeft, ArrowUpRight, Building2, CarFront, Gauge, Headphones, Home, Inbox, LogOut, Menu, MessageSquare, Tags, UserCog, UserRound,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { MOBILE_APP_TABS } from '../../data/mobileAppTabs';
@@ -34,12 +34,9 @@ const GRUPOS = [
   { title: null, items: [item('resumen', Gauge)] },
   { title: 'VENDER', items: [item('flota', CarFront), item('bandeja', Inbox)] },
   {
-    title: 'COMPRAR Y COMUNIDAD',
+    title: 'COMPRAR',
     items: [
       { id: 'ir_vehiculos', label: 'Comprar vehículos', icon: Tags, href: ROUTES.vehicles },
-      { id: 'ir_consultar', label: 'Consultar un Garage', icon: Search, href: ROUTES.garageConsult },
-      { id: 'ir_comunidad', label: 'Comunidad', icon: MessagesSquare, href: ROUTES.community },
-      { id: 'ir_concursos', label: 'Concursos', icon: Trophy, href: ROUTES.contests },
     ],
   },
   { title: 'MI AUTOMOTORA', items: [item('mi_automotora', Building2), { id: 'ir_perfil', label: 'Mi perfil público', icon: UserRound }, item('datos', UserCog)] },
@@ -119,7 +116,7 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
             </div>
             <p className="facebook-hero-email">{user?.email}</p>
           </div>
-          {!isBlocked && <AccesosComunidad />}
+          {!isBlocked && <AccesosComunidad esAutomotora />}
           {activa === 'resumen' && <button type="button" className="btn-hero-cta" onClick={() => onTabChange('flota')}><CarFront size={16} /><span>Ver mi flota</span></button>}
         </div>
       </div>

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Car, KeyRound, Lightbulb, Plus, ScanSearch, Search, Star } from 'lucide-react';
-import { garagePath, ROUTES } from '../../routes/paths';
+import { ArrowRight, Car, KeyRound, Lightbulb, Plus, ScanSearch, Search, Star, Tag } from 'lucide-react';
+import { garagePath, profilePath, ROUTES } from '../../routes/paths';
 import { marcarPrincipal, obtenerPrincipal } from '../../services/garageApi';
 import { TONO } from '../../utils/garage/base';
 import { CONSEJOS, recomendacionesDelGarage, soloProxima } from '../../utils/garage/consejos';
@@ -91,6 +91,7 @@ export default function MiGarage() {
             <div className="ga-caminos">
               <Link to={ROUTES.garageReceive}><KeyRound size={26} aria-hidden="true" /><strong>Recibir un auto</strong><span>Con el código que te dio quien te lo vendió.</span></Link>
               <Link to={ROUTES.garageConsult}><Search size={26} aria-hidden="true" /><strong>Mirar otro auto</strong><span>Revisa su historia antes de comprarlo o arreglarlo.</span></Link>
+              <Link to={profilePath('mis_ventas')}><Tag size={26} aria-hidden="true" /><strong>Mis autos en venta</strong><span>Tus avisos, las ofertas que te hacen y tus conversaciones.</span></Link>
               <Link to={ROUTES.garageTips}><Lightbulb size={26} aria-hidden="true" /><strong>Consejos del mecánico</strong><span>Cuida tu auto y gasta menos.</span></Link>
             </div>
           </section>

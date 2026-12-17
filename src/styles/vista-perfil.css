@@ -212,14 +212,13 @@ button.vp-contador:hover { border-color: var(--t); transform: translateY(-2px); 
 .vp-palabras dd { color: #334155; }
 body.vp-hoja-abierta { overflow: hidden; }
 
-/* En las otras vistas la portada es una franja: el contenido queda a la vista sin bajar. */
+/* En las otras vistas la portada es más baja, pero se ve la misma foto, con los accesos siempre en el mismo lugar. */
 @media (min-width: 769px) {
-  .profile-dashboard:not([data-active-tab='resumen']) :is(.facebook-cover-hero-container, .facebook-cover-banner) { height: 84px; }
+  .profile-dashboard:not([data-active-tab='resumen']) :is(.facebook-cover-hero-container, .facebook-cover-banner) { height: 148px; }
   .profile-dashboard:not([data-active-tab='resumen']) .facebook-cover-hero-container { overflow: hidden; }
-  .profile-dashboard:not([data-active-tab='resumen']) .facebook-hero-bar { gap: 14px; padding: 0 28px; }
-  .profile-dashboard:not([data-active-tab='resumen']) .facebook-avatar-circle { width: 54px; height: 54px; border-width: 3px; font-size: 19px; }
-  .profile-dashboard:not([data-active-tab='resumen']) .facebook-hero-name { font-size: 20px; letter-spacing: -.2px; }
-  .profile-dashboard:not([data-active-tab='resumen']) :is(.facebook-hero-email, .profile-hero-tags, .btn-change-avatar-camera, .btn-change-cover-photo) { display: none; }
+  .profile-dashboard:not([data-active-tab='resumen']) .facebook-avatar-circle { width: 84px; height: 84px; border-width: 3px; font-size: 26px; }
+  .profile-dashboard:not([data-active-tab='resumen']) .facebook-hero-name { font-size: 24px; letter-spacing: -.3px; }
+  .profile-dashboard:not([data-active-tab='resumen']) :is(.profile-hero-tags, .btn-change-avatar-camera, .btn-change-cover-photo) { display: none; }
 }
 
 @media (max-width: 768px) {

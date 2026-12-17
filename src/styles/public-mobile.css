@@ -582,7 +582,6 @@
     .market-seller-metrics { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
   }
   .market-seller-profile { min-height: 40px; border-radius: 8px; font-size: 13px; }
-  .tst-helpful { min-height: 40px; padding: 0 12px; }
 
   /* -------------------------------------------------------------------------
      16. CATALOGO: con categoria elegida, el carrusel se pliega
@@ -693,7 +692,6 @@
 @media (max-width: 768px) {
   /* Retoques de la verificacion de fase 3. */
   .btn-page-number { min-width: 44px; min-height: 44px; }
-  .tst-score small { font-size: 11px; }
 
   /* -------------------------------------------------------------------------
      20. CENTRO DE AYUDA: cabecera de 56px como la principal
