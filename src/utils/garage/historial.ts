@@ -88,7 +88,7 @@ export function unirHistorial(
     imagenUrl: c.imagenUrl,
     carroceria: c.carroceria,
     color: c.color,
-    detalle: c.carroceria ?? nombre(c.marca, c.modelo),
+    detalle: nombre(c.marca, c.modelo) || (c.carroceria ?? 'Vehículo'),
     via: c.via,
     fecha: c.fecha,
     estado: 'COMPLETADA',
@@ -111,4 +111,25 @@ export function unirHistorial(
       estado: s.estado,
     }));
   return [...locales, ...miradas, ...pedidas].sort((a, b) => (Date.parse(b.fecha) || 0) - (Date.parse(a.fecha) || 0));
+}
+
+/** Una línea por auto, la más nueva, con cuántas veces aparece: mirar dos veces el mismo no lo repite. */
+export function agruparPorAuto(items: ItemHistorial[]): (ItemHistorial & { veces: number })[] {
+  const autos = new Map<string, ItemHistorial & { veces: number }>();
+  for (const i of items) {
+    const clave = i.patente ?? i.clave;
+    const previo = autos.get(clave);
+    if (previo) previo.veces += 1;
+    else autos.set(clave, { ...i, veces: 1 });
+  }
+  return [...autos.values()];
+}
+
+export type GrupoHistorial = 'abiertos' | 'espera' | 'cerrados' | null;
+
+/** En qué grupo cae para filtrar. Lo que solo se miró no dice si hoy sigue abierto: queda fuera de los tres. */
+export function grupoHistorial(estado: EstadoHistorial): GrupoHistorial {
+  if (estado === 'ABIERTO' || estado === 'CON_ACCESO' || estado === 'ACEPTADA') return 'abiertos';
+  if (estado === 'EN_REVISION') return 'espera';
+  return estado === 'COMPLETADA' ? null : 'cerrados';
 }

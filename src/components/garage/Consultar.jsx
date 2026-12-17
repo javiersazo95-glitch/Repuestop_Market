@@ -1,21 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Clock, History, Lock, QrCode, Search, Send, Trash2, User } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, Clock, DoorOpen, Eye, History, KeyRound, Loader2, Lock, LockOpen, QrCode, Search, Send, ShieldCheck, Trash2, User } from 'lucide-react';
 import { useAutomotora } from '../../hooks/useAutomotora';
-import { garagePath, profilePath, ROUTES } from '../../routes/paths';
+import { COMUNIDAD_ACTIVA } from '../../config/comunidad';
+import { garagePath, profilePath, ROUTES, vehicleGaragePath } from '../../routes/paths';
 import { abrirDeFlota, abrirGarageConPin, buscarCompradores, consultarGarage, flotaDeUsuario, listarConsultas, listarGarage, listarSolicitudesEnviadas, pedirAcceso, tokenDeEnlaceQr } from '../../services/garageApi';
 import { fechaConsultaLabel, nombreVehiculo } from '../../utils/garage/garage';
-import { estadoHistorialLabel, unirHistorial, viaHistorialLabel } from '../../utils/garage/historial';
+import { listarVentas } from '../../services/ventasApi';
+import { selloSalud } from '../../utils/automotora';
+import { kmTexto, precioAvisoTexto } from '../../utils/ventas';
+import { agruparPorAuto, estadoHistorialLabel, grupoHistorial, unirHistorial } from '../../utils/garage/historial';
 import { borrarRecientes, cargarRecientes, estadoDeConsulta, guardarReciente } from '../../utils/garage/recientes';
 import { isValidPlate, normalizePlate } from '../../utils/vehicleLookup';
-import { Aviso, Cargando, ErrorVista, Estado, Vacio, VistaPerfil } from '../vista';
+import { Anillo, Aviso, Cargando, CifraViva, Contadores, ErrorVista, Estado, Vacio, VistaPerfil, sinMovimiento, useInclinar, usePerfil } from '../vista';
 import { mensajeDe, Pestanas, Placa, plural, soloDigitos, useAccion, Volver } from './comun';
 import FichaInvitado from './FichaInvitado';
 import FotoAuto from './FotoAuto';
 import { AVISO_PATENTE, CampoPatente } from './Hojas';
 import { Persona } from './Llave';
 import useTieneGarage from '../../hooks/useTieneGarage';
+import '../../styles/garage-consultar.css';
 
 const TONO_HISTORIAL = { ABIERTO: 'verde', CON_ACCESO: 'verde', COMPLETADA: 'azul', ACEPTADA: 'verde', EN_REVISION: 'ambar', RECHAZADA: 'rojo' };
 
@@ -81,24 +86,112 @@ function ConCodigo() {
   );
 }
 
-function MiradosAntes({ onRepetir }) {
-  const { data, isPending, refetch } = useQuery({
-    queryKey: ['garage', 'consultas'], staleTime: 0,
-    queryFn: async () => { const [consultas, enviadas, recientes] = await Promise.all([listarConsultas().catch(() => []), listarSolicitudesEnviadas().catch(() => []), cargarRecientes()]); return { items: unirHistorial(consultas, enviadas, recientes), locales: recientes.length }; },
-  });
-  if (isPending || !data?.items.length) return null;
+/** Lo que miré y lo que pedí ver, un auto por tarjeta. */
+const useHistorial = () => useQuery({
+  queryKey: ['garage', 'consultas'], staleTime: 0,
+  queryFn: async () => { const [consultas, enviadas, recientes] = await Promise.all([listarConsultas().catch(() => []), listarSolicitudesEnviadas().catch(() => []), cargarRecientes()]); return { autos: agruparPorAuto(unirHistorial(consultas, enviadas, recientes)), locales: recientes.length }; },
+});
+
+const ESTADO = { COMPLETADA: 'Visto', CERRADO: 'Cerrado', ACEPTADA: 'Con permiso', CON_ACCESO: 'Con permiso', EN_REVISION: 'Esperando permiso', RECHAZADA: 'No aceptó' };
+const ACCION = { abiertos: 'Entrar a su Garage', espera: 'Ver si respondió', cerrados: 'Probar de nuevo' };
+const GRUPOS = [
+  { id: 'todos', texto: 'autos mirados', icono: History, tono: 'azul' },
+  { id: 'abiertos', texto: 'con la puerta abierta', icono: LockOpen, tono: 'verde' },
+  { id: 'espera', texto: 'esperando permiso', icono: Clock, tono: 'ambar' },
+  { id: 'cerrados', texto: 'cerrados', icono: Lock, tono: 'rojo' },
+];
+
+function TarjetaMirado({ auto: i, orden, ocupado, onRepetir }) {
+  const inclinar = useInclinar(3);
+  const grupo = grupoHistorial(i.estado);
+  const cuerpo = (
+    <>
+      <span className="gc-mirado-foto"><FotoAuto auto={i} alt="" /><Estado tono={TONO_HISTORIAL[i.estado] || 'gris'}>{ESTADO[i.estado] || estadoHistorialLabel(i.estado)}</Estado></span>
+      <span className="gc-mirado-datos">
+        <strong>{i.detalle}</strong>
+        {i.patente ? <Placa patente={i.patente} /> : <small>Patente reservada</small>}
+        <small><Clock size={15} aria-hidden="true" /> {fechaConsultaLabel(i.fecha)}{i.veces > 1 && ` · ${i.veces} veces`}</small>
+      </span>
+      {i.patente ? <em>{ACCION[grupo] || 'Volver a mirar'} <ArrowRight size={17} aria-hidden="true" /></em> : <em>{grupo === 'espera' ? 'Te avisamos si responde' : 'Búscalo por persona'}</em>}
+    </>
+  );
+  return <li style={{ '--i': Math.min(orden, 8) }}>{i.patente ? <button type="button" className={`gc-mirado is-${grupo || 'visto'}`} disabled={ocupado} onClick={() => onRepetir(i.patente)} {...inclinar}>{cuerpo}</button> : <div className={`gc-mirado is-${grupo || 'visto'}`}>{cuerpo}</div>}</li>;
+}
+
+function MiradosAntes({ historial, ocupado, onRepetir, onOtro }) {
+  const { data, refetch } = historial;
+  const [grupo, setGrupo] = useState('todos');
+  const autos = data.autos;
+  const de = (id) => (id === 'todos' ? autos : autos.filter((i) => grupoHistorial(i.estado) === id));
+  const activo = de(grupo).length ? grupo : 'todos';
+  const lista = de(activo);
   return (
-    <section className="vp-caja">
-      <header><h3><History size={20} aria-hidden="true" /> Los que ya miraste</h3>{data.locales > 0 && <button type="button" className="vp-enlace" onClick={async () => { await borrarRecientes(); refetch(); }}><Trash2 size={17} aria-hidden="true" /> Borrar los de este equipo</button>}</header>
-      <ul className="ga-lista">{data.items.slice(0, 12).map((i) => {
-        const cuerpo = <><FotoAuto auto={i} alt="" /><span><strong>{i.detalle}</strong><small>{[i.patente, viaHistorialLabel(i.via), fechaConsultaLabel(i.fecha)].filter(Boolean).join(' · ')}</small></span><Estado tono={TONO_HISTORIAL[i.estado] || 'gris'}>{i.estado === 'COMPLETADA' ? 'Visto' : estadoHistorialLabel(i.estado)}</Estado></>;
-        return <li key={i.clave}>{i.patente ? <button type="button" className="ga-abrir es-auto" onClick={() => onRepetir(i.patente)}>{cuerpo}</button> : <div className="ga-abrir es-auto">{cuerpo}</div>}</li>;
+    <section className="gc-mirados" aria-labelledby="gc-mirados">
+      <header className="gc-titulo"><div><h3 id="gc-mirados">Los que ya miraste</h3><p>Toca uno para volver a entrar sin escribir su patente.</p></div>{data.locales > 0 && <button type="button" className="vp-enlace" onClick={async () => { await borrarRecientes(); refetch(); }}><Trash2 size={17} aria-hidden="true" /> Borrar los de este equipo</button>}</header>
+      <Contadores etiqueta="Filtrar los autos que miraste" activo={activo} onElegir={setGrupo} items={GRUPOS.filter(({ id }) => id === 'todos' || de(id).length).map((g) => ({ ...g, valor: <CifraViva valor={de(g.id).length} /> }))} />
+      <ul className="gc-rejilla" key={activo}>
+        {lista.map((i, n) => <TarjetaMirado key={i.clave} auto={i} orden={n} ocupado={ocupado} onRepetir={onRepetir} />)}
+        {lista.length < 5 && <li className="gc-otro"><button type="button" onClick={onOtro}><i><Search size={24} aria-hidden="true" /></i><strong>¿Quieres mirar otro auto?</strong><small>Escribe su patente y entra a su Garage.</small></button></li>}
+      </ul>
+    </section>
+  );
+}
+
+/** Autos a la venta cuyo dueño dejó el Garage abierto: se entra sin pedir permiso. */
+function Abiertos() {
+  const { data } = useQuery({ queryKey: ['ventas', 'con-garage-abierto'], queryFn: () => listarVentas({ tipo: 'TODOS' }), enabled: COMUNIDAD_ACTIVA, staleTime: 60_000, retry: false });
+  const autos = (data?.items || []).filter((v) => v.garageAbierto && !v.propio).slice(0, 10);
+  if (!autos.length) return null;
+  return (
+    <section className="gc-abiertos" aria-labelledby="gc-abiertos">
+      <header className="gc-titulo"><div><h3 id="gc-abiertos"><i className="gc-pulso" aria-hidden="true" /> Garages abiertos ahora</h3><p>Están en venta y puedes entrar sin pedir permiso.</p></div><Link className="gc-todos" to={ROUTES.vehicles}>Ver autos en venta <ArrowRight size={17} aria-hidden="true" /></Link></header>
+      <ul>{autos.map((v, n) => {
+        const salud = selloSalud(v.sello?.salud ?? null);
+        return (
+          <li key={v.id} style={{ '--i': Math.min(n, 8) }}>
+            <Link className="gc-abierto" to={vehicleGaragePath(v.id)} aria-label={`Entrar al Garage de ${v.titulo}`}>
+              <FotoAuto auto={v} cubrir={!v.imagenGenerica} alt="" />
+              <span className="gc-abierto-datos"><strong>{v.titulo}</strong><small>{[kmTexto(v.km), v.comuna].filter(Boolean).join(' · ') || 'En venta'}</small><b>{precioAvisoTexto(v.precio)}</b></span>
+              <span className="gc-abierto-salud"><Anillo valor={v.sello?.salud ?? null} tamano={58} color={COLOR_SALUD[salud?.tone] || '#64748b'} etiqueta={v.sello?.salud == null ? 'Estado sin datos' : `Estado ${v.sello.salud} de 100`} /><span><b>{salud ? (salud.tone === 'red' ? salud.label : `Estado ${salud.label.toLowerCase()}`) : 'Estado sin datos'}</b><small>{v.sello?.arreglos > 0 ? plural(v.sello.arreglos, 'trabajo anotado', 'trabajos anotados') : 'Sin trabajos anotados'}</small></span></span>
+              <em><DoorOpen size={18} aria-hidden="true" /> Entrar al Garage</em>
+            </Link>
+          </li>
+        );
       })}</ul>
     </section>
   );
 }
 
+const COLOR_SALUD = { green: '#12945a', yellow: '#e08a00', amber: '#e08a00', orange: '#e08a00', red: '#d6161d' };
 const VERAS = [['inspeccion', 'Su estado', 'Cuánta vida le queda a cada pieza'], ['historial', 'Su historia', 'Mantenciones y boletas anotadas'], ['documentos', 'Sus papeles', 'Qué está vigente y qué vence pronto']];
+const COMO = [[Search, 'Busca el auto', 'Por su patente, por su dueño o con el código que te dieron.'], [KeyRound, 'Entra o pide permiso', 'Si está abierto entras de inmediato. Si no, su dueño te responde.'], [ClipboardCheck, 'Revisa antes de decidir', 'Piezas, mantenciones y papeles en un solo lugar.']];
+const PARA_QUE = {
+  workshop: '¿Te llega un auto al taller? Mira qué se le ha hecho y qué le toca antes de recibirlo.',
+  seller: '¿Un cliente no sabe qué pieza necesita? Con su permiso, mira qué le falta a su auto.',
+  dealer: '¿Te ofrecen un auto? Revisa su historia y sus papeles antes de ponerle precio.',
+  buyer: '¿Vas a comprar un auto usado? Pídele al dueño que te deje ver su Garage: ahí no hay cuentos.',
+};
+
+/** A la derecha del buscador: el auto que se busca o ya se miró y, si no hay ninguno, lo que se podrá ver. */
+function Escenario({ auto, buscando, patente }) {
+  return (
+    <aside className={`gc-escena ${buscando ? 'is-buscando' : ''}`} aria-label={auto ? 'El auto de esa patente' : 'Lo que podrás ver'}>
+      {buscando && <><i className="gc-haz" aria-hidden="true" /><p className="gc-aviso" role="status"><Loader2 size={18} aria-hidden="true" /> Buscando {patente ? `el Garage de ${patente}` : 'su Garage'}…</p></>}
+      {!buscando && auto && (
+        <div className="gc-conocido" key={auto.clave}>
+          <FotoAuto auto={auto} alt="" perezosa={false} />
+          <span><small>Este auto ya lo miraste</small><strong>{auto.detalle}</strong><span>{fechaConsultaLabel(auto.fecha)}</span></span>
+        </div>
+      )}
+      {!buscando && !auto && (
+        <>
+          <h3>Adentro vas a ver</h3>
+          <ul>{VERAS.map(([imagen, titulo, texto], n) => <li key={titulo} style={{ '--n': n }}><img src={`/garage/funciones/${imagen}.png`} alt="" /><span><b>{titulo}</b><small>{texto}</small></span></li>)}</ul>
+        </>
+      )}
+    </aside>
+  );
+}
 
 /**
  * Mirar el Garage de otro auto: por patente, por persona o con un código. La patente que llega en la dirección solo se precarga.
@@ -119,6 +212,9 @@ export default function Consultar() {
   const yaAbrio = useRef(false);
   const { ocupado, error, correr, setError } = useAccion();
   const abajo = useRef(null);
+  const visor = useRef(null);
+  const perfil = usePerfil();
+  const historial = useHistorial();
   useEffect(() => { if (ficha) window.scrollTo({ top: 0 }); else if (objetivo) abajo.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [ficha, objetivo]);
 
   const recordar = async (consulta, auto, extra = {}) => {
@@ -159,26 +255,37 @@ export default function Consultar() {
   const alPerfil = directo?.desde && { texto: 'Volver al perfil', alTocar: () => ir(directo.desde) };
   if (directo && !ficha && !objetivo && !error) return <div className="vp"><Cargando texto="Abriendo el Garage…" /></div>;
   if (ficha) return <FichaInvitado ficha={ficha} volver={alPerfil || { texto: 'Consultar otro', alTocar: () => { setFicha(null); setObjetivo(null); ir(ROUTES.garageConsult, { replace: true }); } }} />;
+  const autos = historial.data?.autos || [];
+  const repetir = (p) => { setModo('patente'); window.scrollTo({ top: 0, behavior: sinMovimiento() ? 'auto' : 'smooth' }); porPatente(p); };
+  const buscarOtro = () => { setModo('patente'); setObjetivo(null); setPatente(''); setError(''); window.scrollTo({ top: 0, behavior: sinMovimiento() ? 'auto' : 'smooth' }); requestAnimationFrame(() => visor.current?.querySelector('.ga-placa-campo input')?.focus({ preventScroll: true })); };
+  const conPermiso = autos.find((i) => i.estado === 'ACEPTADA' && i.patente);
+  const consejo = conPermiso
+    ? { texto: `¡Te dieron permiso! Ya puedes entrar al Garage del ${conPermiso.detalle}.`, boton: 'Entrar ahora', alTocar: () => repetir(conPermiso.patente) }
+    : { texto: PARA_QUE[perfil] || PARA_QUE.buyer };
   return (
-    <VistaPerfil vista="garage_consultar" perfil="buyer" icono={Search} titulo="Mirar el Garage de otro auto" bajada="Su estado y su historia, si su dueño te deja verlos." className="ga"
-      consejo={{ texto: '¿Vas a comprar un auto usado? Pídele al dueño que te deje ver su Garage: ahí no hay cuentos.' }}>
-      {directo?.desde ? <Volver a={directo.desde}>Volver al perfil</Volver> : <Volver a={profilePath(esAutomotora ? 'flota' : tieneGarage ? 'garage' : 'resumen')}>{esAutomotora ? 'Mi flota' : tieneGarage ? 'Mi Garage' : 'Mi cuenta'}</Volver>}
-          <div className="ga-consulta">
-          <section className="vp-caja ga-consultar">
-            <Pestanas etiqueta="Cómo buscarlo" activa={modo} onElegir={(m) => { setModo(m); setObjetivo(null); setError(''); }} items={[{ id: 'patente', texto: 'Por patente' }, { id: 'persona', texto: 'Por persona' }, { id: 'codigo', texto: 'Con código' }]} />
-            {modo === 'patente' && <form className="ga-buscar-persona" onSubmit={(e) => { e.preventDefault(); porPatente(); }}><CampoPatente valor={patente} error={error} onCambiar={(v) => { setPatente(v); setError(''); }} /><button type="submit" className="vp-boton" disabled={ocupado || !patente}><Search size={18} aria-hidden="true" /> {ocupado ? 'Buscando…' : 'Consultar'}</button></form>}
+    <VistaPerfil vista="garage_consultar" perfil="buyer" icono={Search} titulo="Mirar el Garage de otro auto" bajada="Su estado y su historia, si su dueño te deja verlos." className="ga gc" consejo={consejo}
+      accion={directo?.desde ? <Volver a={directo.desde}>Volver al perfil</Volver> : <Volver a={profilePath(esAutomotora ? 'flota' : tieneGarage ? 'garage' : 'resumen')}>{esAutomotora ? 'Mi flota' : tieneGarage ? 'Mi Garage' : 'Mi cuenta'}</Volver>}>
+      <div className="gc-visor" ref={visor}>
+        <section className="gc-buscar" aria-label="Buscar un auto">
+          <Pestanas etiqueta="Cómo buscarlo" activa={modo} onElegir={(m) => { setModo(m); setObjetivo(null); setError(''); }} items={[{ id: 'patente', texto: 'Por patente' }, { id: 'persona', texto: 'Por persona' }, { id: 'codigo', texto: 'Con código' }]} />
+          <div className="gc-modo" key={modo}>
+            {modo === 'patente' && <form className="gc-patente" onSubmit={(e) => { e.preventDefault(); porPatente(); }}><CampoPatente etiqueta="Escribe la patente del auto" valor={patente} error={error} onCambiar={(v) => { setPatente(v); setError(''); }} /><button type="submit" className="gc-ir" disabled={ocupado || !patente}>{ocupado ? <Loader2 size={20} aria-hidden="true" /> : <Search size={20} aria-hidden="true" />} {ocupado ? 'Buscando…' : 'Ver su Garage'}</button></form>}
+            {modo === 'patente' && autos.some((i) => i.patente) && <div className="gc-rapidos"><span>Últimos:</span>{autos.filter((i) => i.patente).slice(0, 4).map((i) => <button key={i.clave} type="button" disabled={ocupado} onClick={() => porPatente(i.patente)} aria-label={`Consultar ${i.detalle}, patente ${i.patente}`}>{i.patente}</button>)}</div>}
             {modo === 'persona' && <PorPersona onElegir={deFlota} />}
             {modo === 'codigo' && <ConCodigo />}
             {error && modo !== 'patente' && <Aviso tono="rojo">{error}</Aviso>}
-          </section>
-          <aside className="ga-veras" aria-label="Lo que podrás ver">
-            <h3>Lo que podrás ver</h3>
-            <ul>{VERAS.map(([imagen, titulo, texto]) => <li key={titulo}><img src={`/garage/funciones/${imagen}.png`} alt="" loading="lazy" /><span><b>{titulo}</b><small>{texto}</small></span></li>)}</ul>
-          </aside>
           </div>
-          <div ref={abajo}>{objetivo && <Cerrado key={objetivo.auto.vehiculoId ?? objetivo.auto.patente} objetivo={objetivo} onAbierto={abierto} onCambio={setObjetivo} />}</div>
-          <MiradosAntes onRepetir={(p) => { setModo('patente'); porPatente(p); }} />
-          <ul className="ga-promesas"><li><CheckCircle2 size={18} aria-hidden="true" /> El dueño decide quién entra y por cuánto tiempo.</li><li><CheckCircle2 size={18} aria-hidden="true" /> Cuando miras un auto, su dueño lo sabe.</li></ul>
+          <ul className="gc-promesas"><li><ShieldCheck size={17} aria-hidden="true" /> El dueño decide quién entra</li><li><Eye size={17} aria-hidden="true" /> Cuando miras un auto, su dueño lo sabe</li></ul>
+        </section>
+        <div ref={abajo} className="gc-lado">
+          {objetivo && !ocupado ? <Cerrado key={objetivo.auto.vehiculoId ?? objetivo.auto.patente} objetivo={objetivo} onAbierto={abierto} onCambio={setObjetivo} />
+            : <Escenario buscando={ocupado} patente={modo === 'patente' ? patente : ''} auto={modo === 'patente' && patente.length >= 5 ? autos.find((i) => i.patente === patente) : null} />}
+        </div>
+      </div>
+      {historial.isPending ? <Cargando filas={2} /> : autos.length > 0 ? <MiradosAntes historial={historial} ocupado={ocupado} onRepetir={repetir} onOtro={buscarOtro} /> : (
+        <section className="gc-como" aria-label="Cómo funciona"><ol>{COMO.map(([Icono, titulo, texto], n) => <li key={titulo} style={{ '--i': n }}><i><Icono size={24} aria-hidden="true" /></i><span><strong>{titulo}</strong><small>{texto}</small></span></li>)}</ol></section>
+      )}
+      <Abiertos />
     </VistaPerfil>
   );
 }
