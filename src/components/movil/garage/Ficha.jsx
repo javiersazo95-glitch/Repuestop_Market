@@ -117,7 +117,7 @@ function HojaVender({ auto, onCerrar }) {
   const { data } = useQuery({ queryKey: ['ventas', 'mias'], queryFn: misVentas });
   const aviso = (Array.isArray(data) ? data : []).find((v) => v.garageVehiculoId === auto.id && v.estado !== 'VENDIDO');
   return (
-    <Hoja titulo="Vender o transferir" onCerrar={onCerrar}>
+    <Hoja titulo="Vender o entregar" onCerrar={onCerrar}>
       <Opcion icono="pricetag" color="var(--bien)" titulo={aviso ? 'Ver mi aviso' : 'Publicar a la venta'} onClick={() => ir(garagePath(auto.id, 'vender'))}>{aviso ? 'Tu auto ya está publicado. Revisa cómo va, edita el precio o márcalo vendido.' : `Ya tenemos los datos de tu ${vehiculoTitulo(auto)}. Solo pones precio, descripción y comuna.`}</Opcion>
       <Opcion icono="key" color="var(--oro)" titulo="Entregar la llave" onClick={() => ir(`${garagePath(auto.id, 'vender')}?ver=entregar`)}>¿Ya lo vendiste? Traspasa el Garage al comprador con todo su historial.</Opcion>
     </Hoja>
@@ -172,7 +172,7 @@ export default function Ficha({ id }) {
     [esAutomotora ? 'Papeles' : 'Papeles y viajes', [
       { imagen: 'documentos', texto: 'Documentos', detalle: papel ? (papel.estado === 'VENCIDO' ? `${papel.nombre.split(' ')[0]} vencido` : `${papel.nombre.split(' ')[0]} en ${papel.dias} días`) : revision?.dias != null ? `RT en ${revision.dias} días` : 'Al día', alerta: papel ? (papel.estado === 'VENCIDO' ? 'roja' : 'ambar') : null, alTocar: a('documentos') },
       { imagen: 'llave', texto: 'Llave digital', detalle: auto.modoLlave === 'ABIERTO' ? 'Abierta' : 'Cerrada', alTocar: a('llave') },
-      { imagen: 'vender', texto: 'Vender', nombre: 'Vender o transferir', alTocar: () => setHoja('vender') },
+      { imagen: 'vender', texto: 'Vender o entregar', alTocar: () => setHoja('vender') },
       !esAutomotora && { imagen: 'viaje', texto: 'Viaje', nombre: 'Planificador de viaje', detalle: 'En la app', alTocar: a('viaje') },
     ]],
   ].map(([titulo, lista]) => [titulo, lista.filter(Boolean)]);

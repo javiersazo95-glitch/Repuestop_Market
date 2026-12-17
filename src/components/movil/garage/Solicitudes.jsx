@@ -76,7 +76,7 @@ export default function Solicitudes() {
   const [elegidas, setElegidas] = useState({});
   const [aviso, setAviso] = useState('');
   const [perfil, setPerfil] = useState(null);
-  const avisarEntrega = (acepta, t) => setAviso(acepta ? `Entregaste tu ${[t.marca ?? 'vehículo', t.modelo].filter(Boolean).join(' ')} a ${t.nombre}.` : `Rechazaste la solicitud de ${t.nombre}. El vehículo sigue en tu Garage.`);
+  const avisarEntrega = (acepta, t) => setAviso(acepta ? `Entregaste tu ${[t.marca ?? 'vehículo', t.modelo].filter(Boolean).join(' ')} a ${t.nombre.replace(/\.$/, '')}.` : `Rechazaste la solicitud de ${t.nombre.replace(/\.$/, '')}. El vehículo sigue en tu Garage.`);
   const { ocupada, error, setError, responder, responderEntrega, entregar, confirmacion, renovar } = useResponder(avisarEntrega);
   const horasDe = (id) => elegidas[id] ?? HORAS_PERMISO.SEMANA;
   const elegirHoras = (id, horas) => setElegidas((antes) => ({ ...antes, [id]: horas }));
@@ -89,7 +89,7 @@ export default function Solicitudes() {
     const ahora = new Date();
     const cambios = { estado: acepta ? 'ACEPTADA' : 'RECHAZADA', respondidaAt: ahora.toISOString(), accesoEstado: acepta ? 'VIGENTE' : null, accesoHasta: acepta ? new Date(ahora.getTime() + horas * 3_600_000).toISOString() : null };
     cache.setQueryData([...K.solicitudes, 'accesos'], (lista) => lista?.map((x) => (x.id === s.id ? { ...x, ...cambios } : x)));
-    setAviso(acepta ? `Le diste acceso a ${s.nombre} por ${duracionLabel(horas)}.` : `Rechazaste la solicitud de ${s.nombre}.`);
+    setAviso(acepta ? `Le diste acceso a ${s.nombre} por ${duracionLabel(horas)}.` : `Rechazaste la solicitud de ${s.nombre.replace(/\.$/, '')}.`);
     // Aceptando desde el perfil se sigue mirando su Garage; rechazando, se cierra.
     if (!acepta) setPerfil(null);
     renovar();
