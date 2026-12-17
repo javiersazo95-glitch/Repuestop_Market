@@ -140,7 +140,7 @@ export default function BeneficiosPerfil({ perfil, onCta, onElegir }) {
         </ol>
         {vista.local && (
           <div className="pl-local">
-            <img src={vista.local} alt="Frente de un taller con sus portones abiertos" loading="lazy" />
+            <img src={vista.local} alt="Un mecánico revisa el motor de un auto en su taller" loading="lazy" />
             <img src={REPUESTIN_SALUDA} alt="" loading="lazy" />
           </div>
         )}

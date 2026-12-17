@@ -10,6 +10,7 @@ import { matchesBackendCategory, useCategories } from '../data/categories';
 import { useFlag } from '../remoteConfig/hooks';
 import RepuesTopLogo from './RepuesTopLogo';
 import { COMUNIDAD_ACTIVA } from '../config/comunidad';
+import BarraComunidad from './comunidad/BarraComunidad';
 import { useAutomotora } from '../hooks/useAutomotora';
 import EngineIcon from './EngineIcon';
 import { useAuth } from '../context/AuthContext';
@@ -74,6 +75,12 @@ export default function Header({
   const navigate = useNavigate();
   // Seccion activa de la barra de navegacion (aria-current="page"): la pinta el CSS.
   const { pathname } = useLocation();
+  // En la Comunidad su barra reemplaza al menú general; «Menú general» lo trae de vuelta hasta cambiar de vista.
+  const enComunidad = COMUNIDAD_ACTIVA && (pathname === ROUTES.community || pathname.startsWith(`${ROUTES.community}/`));
+  const [menuGeneral, setMenuGeneral] = useState(false);
+  useEffect(() => setMenuGeneral(false), [pathname]);
+  const barraComunidad = enComunidad && !menuGeneral;
+  const irAComunidad = () => { setShowMobileNav(false); if (enComunidad && menuGeneral) setMenuGeneral(false); else navigate(ROUTES.community); };
   const navCurrent = (prefix) => (pathname === prefix || pathname.startsWith(`${prefix}/`) ? 'page' : undefined);
   const { user, isLoggedIn, role, logout } = useAuth();
   const { isBlocked: isSellerBlockedAccount } = useSellerBlocked();
@@ -529,7 +536,8 @@ export default function Header({
       {isSellerAccount && accesoAsistidoHabilitado && <AccesoAsistidoBanner />}
 
       {showMobileNav && <button type="button" className="mobile-nav-backdrop" aria-label="Cerrar menú" onClick={() => { setShowCategoryMenu(false); setShowMobileNav(false); }} />}
-      <nav id="marketplace-navigation" className={`header-primary-nav ${showMobileNav ? 'mobile-nav-open' : ''}`}>
+      {barraComunidad && <BarraComunidad pathname={pathname} onMenuGeneral={() => setMenuGeneral(true)} />}
+      <nav id="marketplace-navigation" className={`header-primary-nav ${showMobileNav ? 'mobile-nav-open' : ''} ${barraComunidad ? 'es-comunidad' : ''}`}>
         <div className="mobile-drawer-head">
           <button
             type="button"
@@ -744,7 +752,7 @@ export default function Header({
             // La automotora solo vende y compra vehículos: ni catálogo, ni encargos, ni talleres.
             [['Mi panel', Gauge, profilePath('resumen')], ['Mi flota', CarFront, profilePath('flota')], ['Bandeja', Inbox, profilePath('bandeja'), totalPendientes],
               ['Comprar vehículos', Tags, ROUTES.vehicles], ['Comunidad', MessagesSquare, ROUTES.community], ['Concursos', Trophy, ROUTES.contests]].map(([texto, Icono, ruta, cuenta]) => (
-              <button key={ruta} type="button" className="nav-item-dealer" aria-current={pathname === ruta ? 'page' : undefined} onClick={() => { setShowMobileNav(false); navigate(ruta); }}><Icono size={16} /> <span>{texto}{cuenta > 0 && ` (${cuenta})`}</span></button>
+              <button key={ruta} type="button" className="nav-item-dealer" aria-current={pathname === ruta ? 'page' : undefined} onClick={() => { if (ruta === ROUTES.community) { irAComunidad(); return; } setShowMobileNav(false); navigate(ruta); }}><Icono size={16} /> <span>{texto}{cuenta > 0 && ` (${cuenta})`}</span></button>
             ))
           ) : (
           <>
@@ -758,7 +766,7 @@ export default function Header({
             <button type="button" className="nav-item-ads" aria-current={navCurrent(ROUTES.talleres)} onClick={() => { setShowMobileNav(false); onOpenTalleres(); }}><CarFront size={16} /> <span>Servicios automotrices</span></button>
           )}
           {COMUNIDAD_ACTIVA && (
-            <button type="button" className="nav-item-community" aria-current={navCurrent(ROUTES.community)} onClick={() => { setShowMobileNav(false); navigate(ROUTES.community); }}><MessagesSquare size={16} /> <span>Comunidad</span></button>
+            <button type="button" className="nav-item-community" aria-current={navCurrent(ROUTES.community)} onClick={irAComunidad}><MessagesSquare size={16} /> <span>{enComunidad && !barraComunidad ? 'Volver a Comunidad' : 'Comunidad'}</span></button>
           )}
           {/* Planes de tiendas y talleres: para quien todavia no tiene esa cuenta (quien la tiene usa «Mi plan»). */}
           {!isSellerAccount && String(role || '').toUpperCase() !== 'WORKSHOP' && (

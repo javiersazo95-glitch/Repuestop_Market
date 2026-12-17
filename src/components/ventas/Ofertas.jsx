@@ -12,6 +12,7 @@ import { precioTexto } from '../../utils/ventas';
 import FotoAuto from '../garage/FotoAuto';
 import { Aviso, Cargando, Confeti, ErrorVista, Estado, Vacio } from '../vista';
 import { AutoAdjunto, Quien, conPuntos, soloDigitos, useNormas, useRefrescarVentas } from './comun';
+import useTieneGarage from '../../hooks/useTieneGarage';
 
 export const COLOR_TONO = { green: '#12945a', amber: '#c47a00', red: '#d6161d', blue: '#0F4EC2', neutral: '#64748b' };
 const ESTADOS = {
@@ -138,8 +139,9 @@ export function MiOferta({ ventaId, precio, quienVende, onChat }) {
   const [falta, setFalta] = useState(false);
   const [retirando, setRetirando] = useState(false);
   const { data: mia, isPending, isError, refetch } = useQuery({ queryKey: ['ventas', 'mi-oferta', ventaId], queryFn: () => miOfertaDeVenta(ventaId) });
+  const tieneGarage = useTieneGarage();
   const formulario = !isPending && !isError && (!mia || editando);
-  const { data: autos = [] } = useQuery({ queryKey: ['ventas', 'garage'], queryFn: listarGarage, enabled: formulario });
+  const { data: autos = [] } = useQuery({ queryKey: ['ventas', 'garage'], queryFn: listarGarage, enabled: formulario && tieneGarage });
   const enviar = useMutation({ mutationFn: () => ofertarPorVenta(ventaId, Number(monto), mensaje.trim(), autoId), onSuccess: () => { setEditando(false); refrescar(); } });
   const retirar = useMutation({ mutationFn: () => retirarOfertaDeVenta(ventaId), onSuccess: () => { setRetirando(false); setEditando(false); setMonto(''); refrescar(); } });
   if (isPending) return <Cargando filas={1} />;
@@ -168,7 +170,7 @@ export function MiOferta({ ventaId, precio, quienVende, onChat }) {
       <label className="vp-campo ve-monto">¿Cuánto ofreces?<span><i aria-hidden="true">$</i><input inputMode="numeric" autoComplete="off" placeholder={precio ? conPuntos(String(Math.round(precio * 0.95))) : '8.000.000'} value={conPuntos(monto)} aria-invalid={falta || undefined} onChange={(e) => { setMonto(soloDigitos(e.target.value)); setFalta(false); }} /></span>{falta && <small className="is-mal" role="alert">Escribe cuánto ofreces.</small>}</label>
       {precio > 0 && <div className="ve-ideas" aria-label="Montos rápidos">{[0.95, 0.9].map((parte) => { const n = Math.round((precio * parte) / 10000) * 10000; return <button key={parte} type="button" className="vp-chip" aria-pressed={Number(monto) === n} onClick={() => setMonto(String(n))}>{precioTexto(n)}</button>; })}</div>}
       <label className="vp-campo">Mensaje (opcional)<textarea rows={2} maxLength={300} placeholder="Puedo verlo este fin de semana." value={mensaje} onChange={(e) => setMensaje(e.target.value)} /></label>
-      {autos.length > 0 && (
+      {tieneGarage && autos.length > 0 && (
         <fieldset className="ve-mis-autos"><legend>¿Das un auto en parte de pago? (opcional)</legend>
           {autos.map((auto) => <button key={auto.id} type="button" aria-pressed={autoId === auto.id} onClick={() => setAutoId(autoId === auto.id ? null : auto.id)}><FotoAuto auto={auto} /><b>{vehiculoTitulo(auto)}</b><small>{auto.anio}</small></button>)}
         </fieldset>

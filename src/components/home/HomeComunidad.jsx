@@ -12,6 +12,7 @@ import CuentaRegresiva from '../comunidad/CuentaRegresiva';
 import { useCuentaId } from '../comunidad/usarComunidad';
 import '../../styles/comunidad.css';
 import '../../styles/home-comunidad.css';
+import useTieneGarage from '../../hooks/useTieneGarage';
 
 /** El concurso abierto que cierra antes. Sin sesión el servidor no los entrega. */
 function useConcursoAbierto() {
@@ -36,12 +37,14 @@ export function TiraComunidad() {
   );
 }
 
-const puertas = (esAutomotora) => [
+const puertas = (esAutomotora, tieneGarage) => [
   { id: 'publicaciones', titulo: 'Publicaciones', texto: 'Pregunta y comparte lo que sabes', foto: '/garage/viaje-banner.webp', ruta: ROUTES.community, dice: '¿Un ruido raro? Cuéntalo y te ayudamos entre todos.' },
   { id: 'concursos', titulo: 'Concursos', texto: 'Premios para tu auto, gratis', foto: '/iconos/premios.png', icono: true, ruta: ROUTES.contests, dice: 'Mira el premio, publica tu participación y espera el cierre. ¡Suerte!' },
   { id: 'vehiculos', titulo: 'Autos en venta', texto: 'De personas y automotoras', foto: '/automotora/portada-panel.webp', ruta: ROUTES.vehicles, dice: 'Antes de comprar, revisa la salud del auto. Yo te la muestro.' },
   esAutomotora
     ? { id: 'garage', titulo: 'Mi flota', texto: 'Publica y vende tus autos', foto: '/garage/agregar-auto.webp', ruta: profilePath('flota'), dice: 'Ten tus autos con fotos y precio: así se venden antes.' }
+    : !tieneGarage
+      ? { id: 'garage', titulo: 'Consultar un Garage', texto: 'El historial de un auto', foto: '/garage/agregar-auto.webp', ruta: ROUTES.garageConsult, dice: 'Si su dueño te deja, verás sus piezas, mantenciones y arreglos.' }
     : { id: 'garage', titulo: 'Mi Garage', texto: 'La salud de tu auto, al día', foto: '/garage/agregar-auto.webp', ruta: profilePath('garage'), dice: 'Te aviso qué pieza toca cambiar antes de que te deje botado.' },
 ];
 
@@ -50,7 +53,7 @@ export default function HomeComunidad() {
   const { esAutomotora } = useAutomotora();
   const concurso = useConcursoAbierto();
   const [mirando, setMirando] = useState(null);
-  const lista = puertas(esAutomotora);
+  const lista = puertas(esAutomotora, useTieneGarage());
   return (
     <section className="hc" aria-labelledby="hc-titulo">
       <div className="hc-lado">

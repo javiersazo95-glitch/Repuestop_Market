@@ -28,6 +28,7 @@ const SECTIONS_META = {
   Explorar: { icon: Compass, color: '#0066ff', subtitle: 'Repuestos, talleres, fallas y encargos' },
   'Mi actividad': { icon: Activity, color: '#7C3AED', subtitle: 'Lo que tienes en curso' },
   'Gestión del taller': { icon: Hammer, color: '#EA580C', subtitle: 'Tu taller, tus compras y tus citas' },
+  Comunidad: { icon: MessagesSquare, color: '#0F4EC2', subtitle: 'Publicaciones, concursos y autos en venta' },
   'Garage y Comunidad': { icon: CarFront, color: '#8f1d35', subtitle: 'Tus autos, concursos y autos en venta' },
   'Mi automotora': { icon: Building2, color: '#8f1d35', subtitle: 'Tu flota, tus mensajes y tu empresa' },
   Configuración: { icon: Settings, color: '#0D9488', subtitle: 'Tu tienda y tu cuenta' },
@@ -49,6 +50,15 @@ const GARAGE_Y_COMUNIDAD = COMUNIDAD_ACTIVA ? [['Garage y Comunidad', [
   t('Concursos', Trophy, COLORS.workshops, { to: ROUTES.contests }),
   t('Autos en venta', Tags, COLORS.orders, { to: ROUTES.vehicles }),
   t(nombreVista('buyer', 'mis_ventas'), Inbox, COLORS.quotes, { tab: 'mis_ventas' }),
+  t('Consultar un Garage', Search, COLORS.person, { to: ROUTES.garageConsult }),
+]]] : [];
+
+// La tienda y el taller no tienen Garage ni venden vehículos.
+const SOLO_COMUNIDAD = COMUNIDAD_ACTIVA ? [['Comunidad', [
+  t('Comunidad', MessagesSquare, COLORS.search, { to: ROUTES.community }),
+  t('Concursos', Trophy, COLORS.workshops, { to: ROUTES.contests }),
+  t('Autos en venta', Tags, COLORS.orders, { to: ROUTES.vehicles }),
+  t(nombreVista('seller', 'mis_ventas'), Inbox, COLORS.quotes, { tab: 'mis_ventas' }),
   t('Consultar un Garage', Search, COLORS.person, { to: ROUTES.garageConsult }),
 ]]] : [];
 
@@ -115,7 +125,7 @@ const MENUS = {
       t('Marcas especialistas', CarFront, COLORS.workshops, { tab: 'tienda_marcas' }),
       t('Cambiar contraseña', Lock, COLORS.lock, { tab: 'cambiar_clave' }),
     ]],
-    ...GARAGE_Y_COMUNIDAD,
+    ...SOLO_COMUNIDAD,
     ['Información y ayuda', HELP_SECTION],
   ],
   workshop: [
@@ -139,7 +149,7 @@ const MENUS = {
       t(nombreVista('workshop', 'invitar_compradores'), QrCode, COLORS.search, { tab: 'invitar_compradores' }),
       t(nombreVista('workshop', 'favoritos'), Heart, COLORS.heart, { tab: 'favoritos' }),
     ]],
-    ...GARAGE_Y_COMUNIDAD,
+    ...SOLO_COMUNIDAD,
     ['Información y ayuda', HELP_SECTION],
   ],
 };

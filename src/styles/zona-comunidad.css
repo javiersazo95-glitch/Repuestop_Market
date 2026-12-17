@@ -52,3 +52,14 @@
   .zc-portada-acciones > * { flex: 1 1 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .zc *, .zc *::after { animation: none !important; transition: none !important; } }
+
+/* Escritorio: las secciones ocupan el lugar del menú general en el encabezado. */
+.zc-encabezado { display: none; }
+@media (min-width: 1201px) {
+  .zc > .zc-barra, .header-primary-nav.es-comunidad { display: none !important; }
+  .zc-encabezado { display: block; background: linear-gradient(100deg, #06307A, #0F4EC2); } .zc-encabezado > div { display: flex; align-items: center; gap: .4rem; height: 62px; }
+  .zc-encabezado button { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1.1rem; border: 0; border-radius: 999px; background: #fff; color: #06307A; font: inherit; font-size: var(--l-apoyo); font-weight: 800; cursor: pointer; transition: background .2s; } .zc-encabezado button:hover { background: #ffd43b; }
+  .zc-encabezado b { margin: 0 .8rem 0 1.2rem; padding-left: 1.2rem; border-left: 1.5px solid rgba(255, 255, 255, .35); color: #ffd43b; font-size: var(--l-ficha); font-weight: 800; }
+  .zc-encabezado a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border-radius: 999px; color: #fff; font-size: var(--l-apoyo); font-weight: 700; text-decoration: none; transition: background .2s; } .zc-encabezado a:hover { background: rgba(255, 255, 255, .15); } .zc-encabezado a.is-activa { background: #ffd43b; color: #1c1600; }
+  .zc-encabezado :is(a, button):focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+}

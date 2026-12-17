@@ -116,12 +116,12 @@ export default function ResumenCuenta({
     [Headphones, 'Centro de ayuda', 'Dudas frecuentes', () => navigate(ROUTES.support)],
   ];
 
-  // Garage y Comunidad, para las tres cuentas, justo antes de la ayuda.
+  // Comunidad para las tres cuentas, justo antes de la ayuda; el Garage es solo del comprador.
   if (COMUNIDAD_ACTIVA) {
     accesos.splice(-1, 0,
-      [CarFront, 'Mi Garage', 'Cómo está tu auto', () => onIr('garage')],
+      ...(tienda || taller ? [] : [[CarFront, 'Mi Garage', 'Cómo está tu auto', () => onIr('garage')]]),
       [MessagesSquare, 'Comunidad', 'Pregunta y concursa', () => navigate(ROUTES.community)],
-      [Tags, 'Autos en venta', 'Compra o vende uno', () => navigate(ROUTES.vehicles)]);
+      [Tags, 'Autos en venta', tienda || taller ? 'De personas y automotoras' : 'Compra o vende uno', () => navigate(ROUTES.vehicles)]);
   }
 
   const ultimas = actividad({ pedidos, conversaciones, perfil });

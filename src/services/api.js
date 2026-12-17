@@ -2848,6 +2848,11 @@ export async function uploadSellerCertificadoCumplimientoApi(proveedorId, file) 
   });
 }
 
+/** Automotoras aprobadas para el inicio, primero las que más publican; se ven sin sesión. */
+export async function getAutomotorasPortadaApi({ signal } = {}) {
+  return fetchApi('/automotoras/portada', { method: 'GET', signal, anonymous: true });
+}
+
 /** Talleres con plan Avanzado para el inicio y el buscador. */
 export async function getTalleresPortadaApi({ signal } = {}) {
   return fetchApi('/talleres/portada', { method: 'GET', signal });

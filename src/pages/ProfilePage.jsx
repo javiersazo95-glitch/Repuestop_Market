@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { perfilDeCuenta } from '../data/guiasPerfil';
 import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import { destinoTaller } from '../utils/estudioTaller';
+import { rolTieneGarage } from '../hooks/useTieneGarage';
 
 const CuentaAutomotora = lazy(() => import('../components/automotora/CuentaAutomotora'));
 const ProfileDashboard = lazy(() => import('../components/ProfileDashboard'));
@@ -118,8 +119,8 @@ export default function ProfilePage() {
       </Suspense>
     );
   }
-  // Pestañas de la automotora, o del Garage con el interruptor apagado.
-  if (['flota', 'bandeja', 'mi_automotora'].includes(tab) || (!COMUNIDAD_ACTIVA && ['garage', 'mis_ventas'].includes(tab))) {
+  // Pestañas de la automotora, o del Garage: con el interruptor apagado, o en una tienda o un taller.
+  if (['flota', 'bandeja', 'mi_automotora'].includes(tab) || (!COMUNIDAD_ACTIVA && ['garage', 'mis_ventas'].includes(tab)) || (tab === 'garage' && !rolTieneGarage(role))) {
     return <Navigate to={profilePath('resumen')} replace />;
   }
 

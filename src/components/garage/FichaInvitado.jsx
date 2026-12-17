@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCheck, Eye, FileDown, Gauge, HelpCircle, KeyRound, LayoutDashboard, ListChecks, Scale, ScanSearch, ShieldAlert, TriangleAlert } from 'lucide-react';
 import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
@@ -133,6 +133,7 @@ const funcionesDe = (ficha, sinLegal) => [
  */
 export default function FichaInvitado({ ficha, volver, informe = false, sinLegal = false, children }) {
   const [parametros, setParametros] = useSearchParams();
+  const { state } = useLocation();
   const [imprimir, setImprimir] = useState(false);
   const escritorio = useAnchoMinimo(1100);
   const nombres = useMemo(() => new Map(ficha.mantenciones.map((m) => [m.codigo, m.nombre])), [ficha.mantenciones]);
@@ -141,7 +142,7 @@ export default function FichaInvitado({ ficha, volver, informe = false, sinLegal
   const actual = funciones.find((f) => f.id === parametros.get('ver')) || funciones[0];
   const general = estadoGeneral(ficha.saludPuntaje);
   const zonas = useMemo(() => zonasDelVehiculo(ficha.mantenciones), [ficha.mantenciones]);
-  const ir = (cambio) => setParametros((p) => { ['ver', 'zona', 'pieza'].forEach((k) => p.delete(k)); Object.entries(cambio).forEach(([k, v]) => p.set(k, v)); return p; }, { replace: true, preventScrollReset: true });
+  const ir = (cambio) => setParametros((p) => { ['ver', 'zona', 'pieza'].forEach((k) => p.delete(k)); Object.entries(cambio).forEach(([k, v]) => p.set(k, v)); return p; }, { replace: true, preventScrollReset: true, state });
   const abrir = (id, extra) => { ir({ ...(id !== 'resumen' && { ver: id }), ...extra }); window.scrollTo({ top: 0 }); };
   const enResumen = actual.id === 'resumen';
   const urgentes = ordenarPorUrgencia(ficha.mantenciones).slice(0, 6);

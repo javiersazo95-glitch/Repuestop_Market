@@ -1,22 +1,23 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Store } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { SOLO_CON_PLAN } from '../../config/destacados';
 import { qk } from '../../services/queryKeys';
 import { getPortadaStoresApi, getPublicStoresApi } from '../../services/api';
 import { adaptPage, adaptStore } from '../../services/adapters';
-import { storePath } from '../../routes/paths';
+import { ROUTES, storePath } from '../../routes/paths';
 import { isModifiedClick } from '../../utils/linkClick';
-import CarruselDestacados from './CarruselDestacados';
 import TarjetaDestacada from './TarjetaDestacada';
+import VitrinaInicio from './VitrinaInicio';
 
 const nf = new Intl.NumberFormat('es-CL');
-const MAXIMO = 8;
+const MAXIMO = 40;
 
 /**
- * Inicio · "Compra en tiendas destacadas": primero las que lo tienen en su plan (rotan y van rotuladas) y los lugares
- * que sobren, las casas de repuestos mejor evaluadas.
+ * Inicio · Casas de repuestos: primero las que lo tienen en su plan (rotan y van rotuladas) y después
+ * todas las registradas, de la mejor evaluada hacia abajo.
  */
-export default function HomeFeaturedStores({ onOpenStores, onSelectStore }) {
+export default function HomeFeaturedStores({ onSelectStore }) {
   const { data: stores = [] } = useQuery({
     queryKey: qk.stores({ size: MAXIMO }),
     queryFn: ({ signal }) => getPublicStoresApi({ page: 0, size: MAXIMO, signal }),
@@ -31,26 +32,21 @@ export default function HomeFeaturedStores({ onOpenStores, onSelectStore }) {
   const resto = stores
     .filter((s) => !pagadas.some((p) => String(p.id) === String(s.id)))
     .sort((a, b) => (b.rating - a.rating) || (b.reviewCount - a.reviewCount));
-  const shown = [...pagadas, ...resto].slice(0, Math.max(MAXIMO, pagadas.length));
+  const shown = SOLO_CON_PLAN ? pagadas : [...pagadas, ...resto];
+
+  if (!shown.length) return null;
 
   return (
-    <section className="hb-stores" aria-labelledby="home-stores-title">
-      <div className="hb-stores-head">
-        <div>
-          <h2 id="home-stores-title" className="hb-titulo">Casas de repuestos <em>en las que puedes confiar</em></h2>
-          <p>Revisamos los documentos de cada una antes de publicarla.</p>
-        </div>
-        {onOpenStores && (
-          <button type="button" className="hb-btn is-borde" onClick={onOpenStores}>
-            Ver todas las tiendas <ArrowRight size={16} aria-hidden="true" />
-          </button>
-        )}
-      </div>
-      <CarruselDestacados>
+    <VitrinaInicio
+      clase="is-tiendas" id="home-stores-title" icono={Store} titulo="Casas de repuestos" destacado="en las que puedes confiar"
+      puntos={['Documentos revisados antes de publicar', 'Pagas protegido hasta recibir']} boton="Ver todas las tiendas" a={ROUTES.stores}
+      cupo={{ titulo: '¿Tienes una tienda?', texto: 'Muéstrala en este espacio.', a: ROUTES.benefitsStores }}
+    >
         {shown.map((store) => (
           <TarjetaDestacada
             key={store.id}
             rotulo={store.destacada ? 'Destacada' : null}
+            portada={store.coverUrl}
             foto={store.logoUrl || store.userProfileUrl || store.imagenUrl}
             color={store.bgColor}
             iniciales={store.initials}
@@ -67,7 +63,7 @@ export default function HomeFeaturedStores({ onOpenStores, onSelectStore }) {
             accion={(
               /* 16-nov: <a href> real para que Google llegue a la ficha de la tienda desde el inicio. */
               <a
-                className="hb-btn is-azul"
+                className="hb-btn is-suyo"
                 href={storePath(store)}
                 aria-label={`Ver tienda ${store.nombre}`}
                 onClick={(event) => {
@@ -81,7 +77,6 @@ export default function HomeFeaturedStores({ onOpenStores, onSelectStore }) {
             )}
           />
         ))}
-      </CarruselDestacados>
-    </section>
+    </VitrinaInicio>
   );
 }

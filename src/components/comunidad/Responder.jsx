@@ -11,6 +11,7 @@ import { precioAvisoTexto } from '../../utils/ventas';
 import { Aviso, Cargando, FotoVista, HojaVista, Vacio } from '../vista';
 import { Cara } from './Piezas';
 import { useCuentaId } from './usarComunidad';
+import useTieneGarage from '../../hooks/useTieneGarage';
 
 const MODOS = {
   TIENDA: [
@@ -70,6 +71,7 @@ function ElegirMiAuto({ onElegir, onCerrar }) {
 export default function Responder({ yo, publicacionId, respondeA, sellerId, onCancelar, onEnviado, campoRef }) {
   const propio = useRef(null);
   const campo = campoRef || propio;
+  const tieneGarage = useTieneGarage();
   const [perfil, setPerfil] = useState(() => perfilPorDefecto(yo.perfiles)?.perfil);
   const [elegido, setModo] = useState('COMENTARIO');
   const [texto, setTexto] = useState('');
@@ -124,7 +126,7 @@ export default function Responder({ yo, publicacionId, respondeA, sellerId, onCa
       </div>
       {enviar.isError && <Aviso tono="rojo">{enviar.error.message}</Aviso>}
       <div className="co-responder-pie">
-        {modo === 'COMENTARIO' && !auto && !respondeA && <button type="button" className="vp-enlace" onClick={() => setHoja('auto')}><CarFront size={18} aria-hidden="true" /> Ofrecer mi auto</button>}
+        {tieneGarage && modo === 'COMENTARIO' && !auto && !respondeA && <button type="button" className="vp-enlace" onClick={() => setHoja('auto')}><CarFront size={18} aria-hidden="true" /> Ofrecer mi auto</button>}
         {onCancelar && <button type="button" className="vp-boton is-suave" onClick={onCancelar}>Cancelar</button>}
         <button type="submit" className="vp-boton" disabled={!listo || enviar.isPending}>{enviar.isPending ? 'Enviando…' : respondeA ? 'Responder' : 'Comentar'}</button>
       </div>

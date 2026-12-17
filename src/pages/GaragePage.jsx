@@ -6,6 +6,7 @@ import { useDocumentTitle, useNoIndex } from '../routes/useDocumentTitle';
 import PanelAuto from '../components/garage/PanelAuto';
 import { Cargando } from '../components/vista';
 import '../styles/zona-comunidad.css';
+import useTieneGarage from '../hooks/useTieneGarage';
 
 const APARTE = [
   [ROUTES.garageConsult, 'Consultar un Garage', lazy(() => import('../components/garage/Consultar'))],
@@ -19,12 +20,15 @@ const Ficha = lazy(() => import('../components/garage/FichaAuto'));
 /** Todo lo de `/garage`: la ficha del auto, cada una de sus funciones y las vistas sin auto propio. */
 export default function GaragePage() {
   const { pathname } = useLocation();
+  const tieneGarage = useTieneGarage();
   const { id, funcion, token } = useParams();
   const aparte = APARTE.find(([ruta]) => matchPath({ path: ruta, end: true }, pathname));
   const Funcion = funcion ? FUNCIONES[funcion] : null;
   useDocumentTitle(aparte?.[1] || Funcion?.titulo || 'Mi auto');
   useNoIndex();
 
+  // La tienda y el taller no tienen Garage propio: solo miran el de otro.
+  if (!tieneGarage && (!aparte || [ROUTES.garageReceive, ROUTES.garageTips].includes(aparte[0]))) return <Navigate to={ROUTES.garageConsult} replace />;
   if (!aparte && !/^\d+$/.test(id)) return <Navigate to={profilePath('garage')} replace />;
   if (!aparte && funcion && !Funcion) return <Navigate to={`/garage/${id}`} replace />;
   const Vista = aparte?.[2] || Funcion?.Vista || Ficha;

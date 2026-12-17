@@ -5,7 +5,8 @@ import HomeFeaturedParts from '../components/home/HomeFeaturedParts';
 import HomeEncargarBanner from '../components/home/HomeEncargarBanner';
 import HomeFeaturedWorkshops from '../components/home/HomeFeaturedWorkshops';
 import HomeFeaturedStores from '../components/home/HomeFeaturedStores';
-import HomeServiceBanners from '../components/home/HomeServiceBanners';
+import HomeFallasBanner from '../components/home/HomeFallasBanner';
+import HomeFeaturedDealers from '../components/home/HomeFeaturedDealers';
 import PopupPlanes from '../components/planes/PopupPlanes';
 import SocialProofTestimonials from '../components/SocialProofTestimonials';
 import { COMUNIDAD_ACTIVA } from '../config/comunidad';
@@ -66,16 +67,21 @@ export default function HomePage() {
 
       {/* 3. Casas de repuestos */}
       <Feature flag="market.home.tiendas-nuevas">
-        <HomeFeaturedStores onOpenStores={nav.goStores} onSelectStore={nav.goStore} />
+        <HomeFeaturedStores onSelectStore={nav.goStore} />
       </Feature>
 
-      {/* 4 y 5. Fallas automotrices y talleres (la cuenta vendedora no tiene talleres) */}
-      <HomeServiceBanners showWorkshops={!isSellerAccount} />
+      {/* 4. Fallas automotrices */}
+      <Feature flag="market.home.fallas"><HomeFallasBanner /></Feature>
+
+      {/* 5. Talleres (la cuenta vendedora no tiene talleres) */}
       {!isSellerAccount && (
         <Feature flag="market.home.talleres">
-          <HomeFeaturedWorkshops />
+          <HomeFeaturedWorkshops enInicio />
         </Feature>
       )}
+
+      {/* 5b. Automotoras */}
+      {COMUNIDAD_ACTIVA && <Feature flag="market.home.automotoras"><HomeFeaturedDealers /></Feature>}
 
       {/* 6. Comentarios de usuarios */}
       <Feature flag="market.home.testimonios">

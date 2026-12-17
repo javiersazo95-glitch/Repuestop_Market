@@ -90,7 +90,7 @@ const COMPRAS = {
   feedback: OPINION,
 };
 
-// El Garage y lo que se tiene en venta: iguales para el comprador, la tienda y el taller.
+// El Garage y lo que se tiene en venta: solo del comprador.
 const MI_GARAGE = {
   garage: {
     nombre: 'Mi Garage', corto: 'Garage',
@@ -104,6 +104,17 @@ const MI_GARAGE = {
     bajada: 'Tus avisos, las ofertas que te hacen y tus conversaciones.',
     para: 'Para vender un auto de tu Garage o seguir los que te gustaron.',
     pasos: ['Elige un auto de tu Garage y publícalo.', 'Responde preguntas y ofertas desde aquí.', 'Cuando lo vendas, márcalo y entrega su historial.'],
+    palabras: ['oferta'],
+  },
+};
+
+// La tienda y el taller no venden vehículos: solo siguen los que les interesan.
+const AUTOS_QUE_SIGO = {
+  mis_ventas: {
+    nombre: 'Autos que me interesan', corto: 'Autos',
+    bajada: 'Tus ofertas, tus conversaciones y los que guardaste.',
+    para: 'Para seguir los autos por los que ofertaste o preguntaste.',
+    pasos: ['Busca en «Autos en venta».', 'Guárdalo, pregunta u ofrece.', 'Aquí ves las respuestas.'],
     palabras: ['oferta'],
   },
 };
@@ -195,6 +206,7 @@ export const GUIAS = {
   },
 
   workshop: {
+    ...AUTOS_QUE_SIGO,
     resumen: {
       nombre: 'Resumen', bajada: 'Lo que tienes para hoy en tu taller.',
       para: 'Es la portada de tu cuenta: tus citas y lo que necesita algo de ti van primero.',
@@ -237,6 +249,7 @@ export const GUIAS = {
   },
 
   seller: {
+    ...AUTOS_QUE_SIGO,
     resumen: {
       nombre: 'Resumen', bajada: 'Lo que tienes para hoy en tu tienda.',
       para: 'Es la portada de tu tienda: lo que necesita algo de ti va primero.',

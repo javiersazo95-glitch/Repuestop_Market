@@ -4,7 +4,8 @@ import { ArrowRight, Check, LogIn } from 'lucide-react';
 import { useMarketplace } from '../../context/MarketplaceContext';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import '../../styles/vista-perfil.css';
-import ZonaComunidad, { SECCIONES } from './ZonaComunidad';
+import { SECCIONES } from '../../data/seccionesComunidad';
+import ZonaComunidad from './ZonaComunidad';
 
 const TEXTOS = {
   publicaciones: {

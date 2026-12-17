@@ -8,6 +8,7 @@ import { vehiculoTitulo } from '../../utils/garage/garage';
 import { Aviso, HojaVista } from '../vista';
 import FotosSubir from './FotosSubir';
 import { useCuentaId } from './usarComunidad';
+import useTieneGarage from '../../hooks/useTieneGarage';
 
 export const TIPOS = [
   { id: 'CONSULTA', icono: HelpCircle, texto: 'Pregunta', ayuda: 'Tengo una duda', titulo: '¿Qué quieres saber?', ejemplo: 'Ej.: ¿Cada cuánto se cambia la correa?' },
@@ -29,7 +30,8 @@ export default function HojaPublicar({ yo, tipo: tipoInicial = 'CONSULTA', concu
   const [fotos, setFotos] = useState([]);
   const [subiendo, setSubiendo] = useState(false);
   const [acepta, setAcepta] = useState(false);
-  const autos = useQuery({ queryKey: ['comunidad', cuenta, 'mis-autos'], queryFn: listarGarage, staleTime: 60_000, retry: false });
+  const tieneGarage = useTieneGarage();
+  const autos = useQuery({ queryKey: ['comunidad', cuenta, 'mis-autos'], queryFn: listarGarage, staleTime: 60_000, retry: false, enabled: tieneGarage });
   const enviar = useMutation({
     mutationFn: () => publicar({ perfil, tipo, tema, titulo: titulo.trim(), texto: texto.trim(), fotos, vehiculoId: vehiculoId ? Number(vehiculoId) : null, ...(concurso ? { concursoId: concurso.id, aceptaBases: true } : {}) }),
     onSuccess: (nueva) => { cliente.invalidateQueries({ queryKey: ['comunidad', cuenta] }); onPublicada(nueva); },
@@ -72,7 +74,7 @@ export default function HojaPublicar({ yo, tipo: tipoInicial = 'CONSULTA', concu
         <label className="vp-campo">Tema
           <select value={tema} onChange={(e) => setTema(e.target.value)}>{Object.entries(ETIQUETA_TEMA).map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}</select>
         </label>
-        {autos.data?.length > 0 && (
+        {tieneGarage && autos.data?.length > 0 && (
           <label className="vp-campo">¿De qué auto hablas?
             <select value={vehiculoId} onChange={(e) => setVehiculoId(e.target.value)}>
               <option value="">De ninguno en especial</option>

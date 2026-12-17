@@ -21,7 +21,7 @@
 
 /* Cada sección entra al llegar a ella. Solo donde el navegador lo hace sin código; en los demás ya está puesta. */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) { .hogar > :is(.hc, .hb-offers, .hb-encargar, .hb-stores, .hb-duo, .testimonials-section) { animation: hv-llega linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; } }
+  @media (prefers-reduced-motion: no-preference) { .hogar > :is(.hc, .hb-offers, .hb-encargar, .hb-stores, .hb-vitrina, .hb-banner, .testimonials-section) { animation: hv-llega linear both; animation-timeline: view(); animation-range: entry 0% entry 45%; } }
 }
 @keyframes hv-llega { from { opacity: .25; transform: translateY(46px); } }
 @keyframes hv-trazo { from { transform: rotate(-2deg) scaleX(0); } }
