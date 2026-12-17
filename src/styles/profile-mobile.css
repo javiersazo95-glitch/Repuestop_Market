@@ -16,20 +16,20 @@
 
 /* Los elementos exclusivos de movil no existen en escritorio. */
 @media (min-width: 769px) {
-  .profile-bottom-bar,
   .profile-sheet,
   .profile-sheet-backdrop,
   .profile-mobile-back,
   .profile-mobile-title,
   .profile-mobile-heading,
   .profile-mobile-role,
-  .profile-mobile-home { display: none !important; }
+  .profile-mobile-home,
+  .profile-mobile-mas { display: none !important; }
 }
 
 @media (max-width: 768px) {
   :root {
     --pm-appbar-h: 56px;
-    --pm-bottombar-h: 62px;
+    --pm-bottombar-h: 64px;
     --pm-gutter: 12px;
     --pm-safe-bottom: env(safe-area-inset-bottom, 0px);
   }
@@ -153,6 +153,7 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
   }
+  .profile-dashboard .profile-mobile-mas { position: relative; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: #10366d; cursor: pointer; }
   .profile-dashboard .profile-mobile-home:active { background: #f1f5f9; }
   .profile-dashboard .profile-topbar-user { flex: 0 0 auto; gap: 4px; }
   .profile-dashboard .wallet-trigger--topbar { min-height: 40px; }
@@ -290,7 +291,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     margin: 0;
-    padding: var(--pm-gutter) var(--pm-gutter) calc(var(--pm-bottombar-h) + 28px + var(--pm-safe-bottom));
+    padding: var(--pm-gutter) var(--pm-gutter) 28px; /* el alto de la barra inferior lo deja el body (has-app-tabbar) */
   }
   .profile-dashboard .profile-sidebar { display: none; }
   /* Columna explicita: con `auto` la pista crece al ancho intrinseco de un input
@@ -319,58 +320,6 @@
     justify-content: center !important;
     white-space: normal !important;
   }
-
-  /* -------------------------------------------------------------------------
-     4. BARRA INFERIOR
-     ------------------------------------------------------------------------- */
-  .profile-dashboard .profile-bottom-bar {
-    position: fixed;
-    z-index: 60; /* sobre el contenido y el topbar (50); bajo cualquier modal (>=1000) */
-    right: 0;
-    bottom: 0;
-    left: 0;
-    height: calc(var(--pm-bottombar-h) + var(--pm-safe-bottom));
-    padding: 0 4px var(--pm-safe-bottom);
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    align-items: stretch;
-    background: rgba(255, 255, 255, .98);
-    border-top: 1px solid var(--border-subtle);
-    box-shadow: 0 -8px 24px rgba(15, 23, 42, .07);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
-  .profile-dashboard .profile-bottom-bar-item {
-    min-width: 0;
-    min-height: 44px;
-    margin: 6px 2px;
-    padding: 4px 2px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    border: 0;
-    border-radius: 12px;
-    color: #64748b;
-    background: transparent;
-    font: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.1;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: color .15s ease, background .15s ease;
-  }
-  .profile-dashboard .profile-bottom-bar-item svg { flex: 0 0 auto; }
-  .profile-dashboard .profile-bottom-bar-item span {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .profile-dashboard .profile-bottom-bar-item.active { color: #0066ff; background: transparent; }
-  .profile-dashboard .profile-bottom-bar-item:focus-visible { outline: 2px solid #0066ff; outline-offset: -2px; }
 
   /* Con un chat abierto (.dispute-workspace) la barra se esconde: ver chat-mobile.css. */
 
@@ -674,7 +623,6 @@
 /* Pantallas angostas (<=359px, p. ej. iPhone SE 1ra gen): un poco menos de aire. */
 @media (max-width: 359px) {
   .profile-dashboard .profile-body { padding-left: 8px; padding-right: 8px; }
-  .profile-dashboard .profile-bottom-bar-item { font-size: 11px; margin: 6px 0; }
   /* El catalogo se mantiene a dos columnas tambien aqui, con un poco menos de aire. */
   .profile-dashboard .facebook-hero-name { font-size: 18px; }
 }
@@ -693,13 +641,6 @@
 }
 
 /* Mi taller en el celular: sin la fila "Actualizar" + estado de acreditación (la acreditación se abre desde sus avisos y pasos). */
-
-/* Barra inferior como la de la app: 64 px, iconos de 24, etiqueta de 12 px y una marca azul arriba de la pestaña activa. */
-@media (max-width: 768px) {
-  .profile-dashboard .profile-bottom-bar { height: calc(64px + var(--pm-safe-bottom)); padding: 0 8px var(--pm-safe-bottom); background: #fff; border-top: 1px solid #d9e0e7; box-shadow: 0 -4px 16px rgba(15, 23, 42, .06); }
-  .profile-dashboard .profile-bottom-bar-item { position: relative; min-height: 64px; margin: 0; padding: 0; gap: 4px; border-radius: 0; color: #5a6b7a; font-size: 12px; font-weight: 600; line-height: 16px; }
-  .profile-dashboard .profile-bottom-bar-item.active::before { content: ''; position: absolute; top: 0; left: 50%; width: 28px; height: 3px; transform: translateX(-50%); border-radius: 0 0 3px 3px; background: #0066ff; }
-}
 
 /* ---------------------------------------------------------------------------
    HOJA "MÁS" como el menú de la app (ProfileMoreMenu): tarjeta de perfil, secciones con cabecera de color y grilla de 4 accesos

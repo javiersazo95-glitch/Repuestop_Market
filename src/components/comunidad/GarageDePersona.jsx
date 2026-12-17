@@ -17,15 +17,12 @@ export const useGarageDe = (usuarioId, enabled = true) => {
   return useQuery({ queryKey: ['comunidad', cuenta, 'garage', usuarioId], queryFn: () => flotaDeComunidad(usuarioId), enabled });
 };
 
-/** Los autos del Garage de alguien: los abiertos se visitan directo; los cerrados se piden o se abren con su PIN. */
-export default function GarageDePersona({ autor }) {
+/** Entrar a un auto del Garage de alguien: `ver` si está abierto, `pedir` permiso o `abrir` con su PIN. */
+export function useVisitarGarage(autor) {
   const cuenta = useCuentaId();
   const navegar = useNavigate();
   const cliente = useQueryClient();
   const clave = ['comunidad', cuenta, 'garage', autor.usuarioId];
-  const [conPin, setConPin] = useState(null);
-  const [pin, setPin] = useState('');
-  const { data, isPending, error } = useGarageDe(autor.usuarioId);
   // La patente va en el estado de la navegación, no en la dirección. La ficha ya llegó: se abre sin volver a consultar.
   const entrar = (ficha) => {
     cliente.setQueryData(['garage', 'visita', ficha.patente], ficha);
@@ -42,7 +39,16 @@ export default function GarageDePersona({ autor }) {
     mutationFn: (v) => pedirAccesoComunidad(autor.usuarioId, v.vehiculoId),
     onSuccess: (_, v) => cliente.setQueryData(clave, (l) => l.map((x) => (x.vehiculoId === v.vehiculoId ? { ...x, solicitud: 'EN_REVISION' } : x))),
   });
-  const abrir = useMutation({ mutationFn: (v) => abrirGarageComunidad(autor.usuarioId, v.vehiculoId, pin), onSuccess: (consulta) => { if (consulta.ficha) entrar(consulta.ficha); } });
+  const abrir = useMutation({ mutationFn: ({ v, pin }) => abrirGarageComunidad(autor.usuarioId, v.vehiculoId, pin), onSuccess: (consulta) => { if (consulta.ficha) entrar(consulta.ficha); } });
+  return { ver, pedir, abrir };
+}
+
+/** Los autos del Garage de alguien: los abiertos se visitan directo; los cerrados se piden o se abren con su PIN. */
+export default function GarageDePersona({ autor }) {
+  const [conPin, setConPin] = useState(null);
+  const [pin, setPin] = useState('');
+  const { data, isPending, error } = useGarageDe(autor.usuarioId);
+  const { ver, pedir, abrir } = useVisitarGarage(autor);
   const fallo = error || ver.error || pedir.error || abrir.error;
 
   return (
@@ -63,7 +69,7 @@ export default function GarageDePersona({ autor }) {
             {!v.patente && !enRevision && <button type="button" className="vp-boton" disabled={pedir.isPending} onClick={() => pedir.mutate(v)}>{v.solicitud === 'RECHAZADA' ? 'Pedir de nuevo' : 'Pedir verlo'}</button>}
             {!v.patente && v.requierePin && conPin !== v.vehiculoId && <button type="button" className="vp-boton is-suave" onClick={() => { setConPin(v.vehiculoId); setPin(''); abrir.reset(); }}><KeyRound size={17} aria-hidden="true" /> Tengo el PIN</button>}
             {conPin === v.vehiculoId && !v.patente && (
-              <form onSubmit={(e) => { e.preventDefault(); abrir.mutate(v); }}>
+              <form onSubmit={(e) => { e.preventDefault(); abrir.mutate({ v, pin }); }}>
                 <label className="vp-campo">PIN que te dio su dueño<input value={pin} inputMode="numeric" autoComplete="off" maxLength={6} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} /></label>
                 <button type="submit" className="vp-boton" disabled={pin.length < 4 || abrir.isPending}>{abrir.isPending ? 'Abriendo…' : 'Abrir'}</button>
               </form>

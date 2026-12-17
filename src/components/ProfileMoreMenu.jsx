@@ -4,7 +4,7 @@ import {
   Calendar, ChevronRight, Clipboard, Cog, Compass, FileText, Hammer, Headphones, Heart, HelpCircle, LifeBuoy, LogOut,
   MessageCircle, MessageSquare, MessagesSquare, PackageCheck, Activity, Search, Settings, ShieldCheck, Store, Tags, Telescope,
   Trash2, Lock, Wallet, X, Users, Inbox, Wrench, QrCode, Share2, FolderOpen, Truck, CreditCard, CarFront, Sparkles,
-  Trophy, Gauge, Building2, UserSearch,
+  Trophy, Gauge, Building2, UserSearch, Crown
 } from 'lucide-react';
 import EngineIcon from './EngineIcon';
 import { COMUNIDAD_ACTIVA } from '../config/comunidad';
@@ -44,6 +44,8 @@ const HELP_SECTION = [
   t('Política de privacidad', ShieldCheck, COLORS.privacy, { to: ROUTES.privacy }),
 ];
 
+const PLANES = t('Planes y precios', Crown, '#b26b00', { tab: 'planes' });
+
 const GARAGE_Y_COMUNIDAD = COMUNIDAD_ACTIVA ? [['Garage y Comunidad', [
   t(nombreVista('buyer', 'garage'), CarFront, COLORS.catalog, { tab: 'garage' }),
   t('Comunidad', MessagesSquare, COLORS.search, { to: ROUTES.community }),
@@ -65,6 +67,7 @@ const SOLO_COMUNIDAD = COMUNIDAD_ACTIVA ? [['Comunidad', [
 const MENUS = {
   dealer: [
     ['Mi automotora', [
+      PLANES,
       t(nombreVista('dealer', 'resumen'), Gauge, '#8f1d35', { tab: 'resumen' }),
       t(nombreVista('dealer', 'flota'), CarFront, COLORS.catalog, { tab: 'flota' }),
       t(nombreVista('dealer', 'bandeja'), Inbox, COLORS.questions, { tab: 'bandeja' }),
@@ -89,6 +92,7 @@ const MENUS = {
       t('Talleres y servicios', Hammer, COLORS.workshops, { to: ROUTES.talleres }),
     ]],
     ['Mi actividad', [
+      PLANES,
       t(nombreVista('buyer', 'cotizaciones'), Tags, COLORS.quotes, { tab: 'cotizaciones' }),
       t(nombreVista('buyer', 'pedidos'), PackageCheck, COLORS.orders, { tab: 'pedidos' }),
       t(nombreVista('buyer', 'mi_taller'), Calendar, COLORS.calendar, { tab: 'mi_taller' }),
@@ -105,6 +109,7 @@ const MENUS = {
       t(nombreVista('seller', 'favoritos'), Heart, COLORS.heart, { tab: 'favoritos' }),
     ]],
     ['Mi actividad', [
+      PLANES,
       t(nombreVista('seller', 'cotizaciones'), Clipboard, COLORS.quotes, { tab: 'cotizaciones' }),
       t(nombreVista('seller', 'pedidos'), Inbox, COLORS.orders, { tab: 'pedidos' }),
       t(nombreVista('seller', 'preguntas_productos'), MessageSquare, COLORS.questions, { tab: 'preguntas_productos' }),
@@ -137,6 +142,7 @@ const MENUS = {
       t('Casas de repuestos', Store, COLORS.stores, { to: ROUTES.stores }),
     ]],
     ['Gestión del taller', [
+      PLANES,
       t(nombreVista('workshop', 'cotizaciones'), Tags, COLORS.quotes, { tab: 'cotizaciones' }),
       t(nombreVista('workshop', 'pedidos'), PackageCheck, COLORS.orders, { tab: 'pedidos' }),
       t(nombreVista('workshop', 'mis_preguntas'), MessageSquare, COLORS.questions, { tab: 'mis_preguntas' }),

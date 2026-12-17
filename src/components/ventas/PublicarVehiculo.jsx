@@ -1,24 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, Ban, CarFront, CheckCircle2, Eye, Loader2, LockOpen, PartyPopper, Plus, ShieldAlert, Sparkles, Tag } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { garagePath, profilePath, vehicleSalePath } from '../../routes/paths';
 import { listarGarage } from '../../services/garageApi';
-import { borradorDeVenta, editarVenta, obtenerVenta, publicarVenta } from '../../services/ventasApi';
+import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import { vehiculoTitulo } from '../../utils/garage/garage';
 import { kmTexto, precioAvisoTexto, precioTexto, TRACCIONES } from '../../utils/ventas';
-import { celularValido, correoValido, diferenciaEnVivo, posicionEnVivo } from '../../utils/ventaValor';
+import { celularValido, correoValido } from '../../utils/ventaValor';
 import FotosSubir from '../comunidad/FotosSubir';
 import FotoAuto from '../garage/FotoAuto';
 import { Aviso, Cargando, Confeti, ErrorVista, Etapas, HojaVista, Vacio } from '../vista';
-import { AceptarNormas, MedidorPrecio, conPuntos, soloDigitos, useGeografia, useRefrescarVentas, useYo } from './comun';
+import { AceptarNormas, MedidorPrecio, conPuntos, soloDigitos } from './comun';
+import usePublicar, { EQUIPAMIENTO, celular } from './usePublicar';
 
-const EQUIPAMIENTO = ['Cámara de reversa', 'Sensores de estacionamiento', 'Bluetooth', 'Aire acondicionado', 'Airbags', 'ABS', 'Techo solar', 'Llantas de aleación', 'Control crucero', 'Asientos de cuero'];
+const PublicarMovil = lazy(() => import('../movil/ventas/Publicar'));
+
 const PASOS = ['Precio', 'Descripción', 'Contacto'];
 const IDEAS = ['Único dueño', 'Mantenciones al día', 'Sin choques', 'Revisión técnica al día', 'Dos llaves'];
-const VACIO = { precio: '', sinPrecio: false, ofertas: false, descripcion: '', fotos: [], traccion: '', equipamiento: [], telefono: '', correo: '', regionId: '', comunaId: '' };
-const celular = (texto) => String(texto || '').replace(/\D/g, '').replace(/^56(?=9\d{8})/, '').slice(0, 9);
 
 /** Lo que falta en cada paso, dicho para quien lo llena; null si está bien. */
 function faltaEnPaso(paso, f) {
@@ -55,50 +55,21 @@ function ElegirAuto({ onElegir, onCerrar }) {
 }
 
 /**
- * Publicar o editar el aviso de un auto, paso a paso. Con `ventaId` edita; con `garageId` parte de ese auto; sin nada, deja
- * elegir uno. Al terminar avisa con `onListo(detalle)` y muestra el resultado hasta que se cierra.
+ * Publicar o editar el aviso de un auto. Con `ventaId` edita; con `garageId` parte de ese auto; sin nada, deja elegir uno. Al terminar avisa con
+ * `onListo(detalle)` y muestra el resultado hasta que se cierra. En el celular es una pantalla completa, como en la app.
  */
-export default function PublicarVehiculo({ ventaId, garageId, onCerrar, onListo }) {
+export default function PublicarVehiculo(props) {
+  return useAnchoMinimo(769) ? <PorPasos {...props} /> : <Suspense fallback={null}><PublicarMovil {...props} /></Suspense>;
+}
+
+function PorPasos({ ventaId, garageId, onCerrar, onListo }) {
   const navigate = useNavigate();
-  const refrescar = useRefrescarVentas();
-  const editando = ventaId != null;
-  const [elegido, setElegido] = useState(garageId ?? null);
   const [paso, setPaso] = useState(0);
-  const [f, setF] = useState(VACIO);
-  const [llenado, setLlenado] = useState(false);
   const [mal, setMal] = useState(null);
   const [subiendo, setSubiendo] = useState(false);
   const caja = useRef(null);
-
-  const yo = useYo();
-  const venta = useQuery({ queryKey: ['ventas', 'editar', ventaId], queryFn: () => obtenerVenta(Number(ventaId)), enabled: editando, gcTime: 0, refetchOnWindowFocus: false });
-  const autoId = editando ? venta.data?.resumen.garageVehiculoId : elegido;
-  const borrador = useQuery({ queryKey: ['ventas', 'borrador', autoId], queryFn: () => borradorDeVenta(Number(autoId)), enabled: autoId != null, gcTime: 0, refetchOnWindowFocus: false });
-  const b = borrador.data;
-
-  useEffect(() => {
-    if (llenado || !b || (editando && !venta.data)) return;
-    const v = venta.data;
-    setF(editando ? {
-      precio: v.resumen.precio == null ? '' : String(v.resumen.precio), sinPrecio: v.resumen.precio == null, ofertas: v.resumen.modalidad === 'OFERTAS', descripcion: v.descripcion || '', fotos: v.fotos,
-      traccion: v.traccion || '', equipamiento: v.equipamiento, telefono: celular(v.contactoTelefono), correo: v.contactoEmail || '', regionId: String(v.regionId || ''), comunaId: String(v.comunaId || ''),
-    } : { ...VACIO, telefono: celular(b.contactoTelefono), correo: b.contactoEmail || '', regionId: String(b.regionId || ''), comunaId: String(b.comunaId || '') });
-    setLlenado(true);
-  }, [b, venta.data, editando, llenado]);
-
-  const { regiones, comunas } = useGeografia(f.regionId);
-
-  const poner = (cambio) => { setF((actual) => ({ ...actual, ...cambio })); setMal(null); };
-  const { mutate: guardar, isPending: guardando, error, data: listo } = useMutation({
-    mutationFn: () => {
-      const comun = {
-        descripcion: f.descripcion.trim(), modalidad: f.sinPrecio || f.ofertas ? 'OFERTAS' : 'FIJO', precio: f.sinPrecio ? undefined : Number(f.precio), traccion: f.traccion || undefined,
-        equipamiento: f.equipamiento, fotos: f.fotos, contactoTelefono: `+56${f.telefono}`, contactoEmail: f.correo.trim() || (editando ? '' : undefined), comunaId: Number(f.comunaId), garageAbierto: true,
-      };
-      return editando ? editarVenta(Number(ventaId), { ...comun, sinPrecio: f.sinPrecio || undefined }) : publicarVenta({ garageVehiculoId: b.garageVehiculoId, ...comun });
-    },
-    onSuccess: (detalle) => { refrescar(); onListo?.(detalle); },
-  });
+  const { f, poner: cambiar, editando, yo, venta, b, autoId, llenado, regiones, comunas, elegir, nombre, precio, posicion, diferencia, sinCupo, guardar, guardando, error, listo, fallo, reintentar } = usePublicar({ ventaId, garageId, onListo });
+  const poner = (cambio) => { cambiar(cambio); setMal(null); };
 
   const irA = (destino) => { setPaso(destino); setMal(null); caja.current?.closest('.vp-hoja-cuerpo')?.scrollTo({ top: 0 }); };
   const seguir = () => {
@@ -109,10 +80,6 @@ export default function PublicarVehiculo({ ventaId, garageId, onCerrar, onListo 
   const errorDe = (campo) => (mal?.[0] === campo ? { 'aria-invalid': true, 'aria-describedby': 've-mal' } : {});
   const ayudaMal = (campo) => mal?.[0] === campo && <small id="ve-mal" className="is-mal" role="alert">{mal[1]}</small>;
 
-  const nombre = b ? [b.marca, b.modelo, b.anio].filter(Boolean).join(' ') || b.titulo : '';
-  const precio = Number(f.precio) || null;
-  const posicion = posicionEnVivo(precio, b?.valor);
-  const sinCupo = b && !editando && !b.yaPublicado && b.avisosMax != null && (b.avisosVivos ?? 0) >= b.avisosMax;
   const ir = (ruta) => { onCerrar(); navigate(ruta); };
 
   let cuerpo;
@@ -128,9 +95,8 @@ export default function PublicarVehiculo({ ventaId, garageId, onCerrar, onListo 
       </div>
     );
     pie = <><button type="button" className="vp-boton is-suave" onClick={onCerrar}>Cerrar</button><button type="button" className="vp-boton" onClick={() => ir(vehicleSalePath(listo.resumen.id))}><Eye size={18} aria-hidden="true" /> Ver mi aviso</button></>;
-  } else if (venta.isError || borrador.isError || yo.isError) {
-    const fallo = venta.error || borrador.error || yo.error;
-    cuerpo = <ErrorVista titulo="No pudimos abrir el formulario" onReintentar={() => { if (venta.isError) venta.refetch(); if (borrador.isError) borrador.refetch(); if (yo.isError) yo.refetch(); }}>{fallo.message}</ErrorVista>;
+  } else if (fallo) {
+    cuerpo = <ErrorVista titulo="No pudimos abrir el formulario" onReintentar={reintentar}>{fallo.message}</ErrorVista>;
   } else if (yo.isPending || (autoId != null && !llenado) || (editando && !venta.data)) {
     cuerpo = <Cargando filas={2} texto="Preparando tu aviso…" />;
   } else if (yo.data.suspendido) {
@@ -138,7 +104,7 @@ export default function PublicarVehiculo({ ventaId, garageId, onCerrar, onListo 
   } else if (!yo.data.normasAceptadas) {
     cuerpo = <AceptarNormas />;
   } else if (autoId == null) {
-    cuerpo = <ElegirAuto onElegir={setElegido} onCerrar={onCerrar} />;
+    cuerpo = <ElegirAuto onElegir={elegir} onCerrar={onCerrar} />;
   } else if (!editando && b.yaPublicado) {
     cuerpo = <Vacio icono={Tag} titulo="Este auto ya está a la venta" accion={b.ventaId && <button type="button" className="vp-boton" onClick={() => ir(vehicleSalePath(b.ventaId))}>Ver mi aviso</button>}>Puedes editarlo desde el aviso.</Vacio>;
   } else if (!editando && b.bloqueo) {
@@ -164,7 +130,7 @@ export default function PublicarVehiculo({ ventaId, garageId, onCerrar, onListo 
                 {b.valor?.sugerido > 0 && (
                   <div className="ve-sugerido"><Sparkles size={20} aria-hidden="true" /><span>Precio sugerido: <b>{precioTexto(b.valor.sugerido)}</b></span><button type="button" className="vp-boton is-suave" disabled={precio === Math.round(b.valor.sugerido)} onClick={() => poner({ precio: String(Math.round(b.valor.sugerido)) })}>Usar</button></div>
                 )}
-                <MedidorPrecio precio={precio} valor={b.valor} posicion={posicion} diferencia={diferenciaEnVivo(precio, b.valor)} tipo={b.vendedorTipo} />
+                <MedidorPrecio precio={precio} valor={b.valor} posicion={posicion} diferencia={diferencia} tipo={b.vendedorTipo} />
                 <label className="ve-interruptor"><input type="checkbox" role="switch" checked={f.ofertas} onChange={(e) => poner({ ofertas: e.target.checked })} /><span><b>También recibo ofertas</b><small>Son privadas: las ven solo quien las hace y tú.</small></span></label>
               </>
             )}

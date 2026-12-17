@@ -1,17 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { Bookmark, CarFront, Heart, MessageCircle, Sparkles, Trophy } from 'lucide-react';
 import { postPath } from '../../routes/paths';
 import { resolveMediaUrl } from '../../services/api';
-import { eliminarPublicacion, listarPublicaciones } from '../../services/comunidadApi';
-import { ETIQUETA_TEMA, ETIQUETA_TIPO, haceCuanto, normalizar } from '../../utils/comunidad';
+import { eliminarPublicacion } from '../../services/comunidadApi';
+import { ETIQUETA_TEMA, ETIQUETA_TIPO, haceCuanto } from '../../utils/comunidad';
 import { Cargando, ErrorVista, SinResultados, Vacio } from '../vista';
 import Conversa, { Fotos } from './Conversa';
 import MenuContenido from './MenuContenido';
 import { Firma } from './Piezas';
 import { TIPOS } from './HojaPublicar';
-import { useCuentaId, useMarcar } from './usarComunidad';
+import { useMarcar, usePublicaciones } from './usarComunidad';
 
 /** Tipo, tema, concurso y auto de una publicación. */
 export function Marcas({ publicacion: p }) {
@@ -67,22 +66,8 @@ export function TarjetaPublicacion({ publicacion: p, marcar, onListo }) {
  * lo cargado (el servidor no busca por texto) y trae más páginas solo mientras no haya suficientes.
  */
 export default function Muro({ clave = 'todas', filtro = {}, buscar = '', vacio, decir, onLimpiar }) {
-  const cuenta = useCuentaId();
   const marcar = useMarcar(decir);
-  const { data, isPending, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: ['comunidad', cuenta, 'publicaciones', clave, filtro],
-    queryFn: ({ pageParam }) => listarPublicaciones({ ...filtro, pagina: pageParam }),
-    initialPageParam: 0,
-    getNextPageParam: (ultima, todas) => (ultima.hayMas ? todas.length : undefined),
-  });
-  const paginas = data?.pages.length || 0;
-  const vistas = new Set();
-  const todas = (data?.pages || []).flatMap((p) => p.items).filter((p) => !vistas.has(p.id) && vistas.add(p.id));
-  const palabras = normalizar(buscar).split(/\s+/).filter(Boolean);
-  const lista = palabras.length ? todas.filter((p) => { const t = normalizar([p.titulo, p.texto, p.vehiculo, p.autor.nombre].filter(Boolean).join(' ')); return palabras.every((x) => t.includes(x)); }) : todas;
-
-  const buscandoMas = palabras.length > 0 && lista.length < 6 && hasNextPage && paginas < 10;
-  useEffect(() => { if (buscandoMas && !isFetchingNextPage) fetchNextPage(); }, [buscandoMas, isFetchingNextPage, fetchNextPage]);
+  const { lista, palabras, buscandoMas, isPending, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = usePublicaciones({ clave, filtro, buscar });
 
   if (isPending) return <Cargando />;
   if (isError) return <ErrorVista onReintentar={refetch} />;

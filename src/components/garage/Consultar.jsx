@@ -1,24 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, ClipboardCheck, Clock, DoorOpen, Eye, History, KeyRound, Loader2, Lock, LockOpen, QrCode, Search, Send, ShieldCheck, Trash2, User } from 'lucide-react';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import { COMUNIDAD_ACTIVA } from '../../config/comunidad';
-import { garagePath, profilePath, ROUTES, vehicleGaragePath } from '../../routes/paths';
-import { abrirDeFlota, abrirGarageConPin, buscarCompradores, consultarGarage, flotaDeUsuario, listarConsultas, listarGarage, listarSolicitudesEnviadas, pedirAcceso, tokenDeEnlaceQr } from '../../services/garageApi';
+import { profilePath, ROUTES, vehicleGaragePath } from '../../routes/paths';
+import { buscarCompradores, flotaDeUsuario, tokenDeEnlaceQr } from '../../services/garageApi';
 import { fechaConsultaLabel, nombreVehiculo } from '../../utils/garage/garage';
 import { listarVentas } from '../../services/ventasApi';
 import { selloSalud } from '../../utils/automotora';
 import { kmTexto, precioAvisoTexto } from '../../utils/ventas';
-import { agruparPorAuto, estadoHistorialLabel, grupoHistorial, unirHistorial } from '../../utils/garage/historial';
-import { borrarRecientes, cargarRecientes, estadoDeConsulta, guardarReciente } from '../../utils/garage/recientes';
-import { isValidPlate, normalizePlate } from '../../utils/vehicleLookup';
+import { estadoHistorialLabel, grupoHistorial } from '../../utils/garage/historial';
+import { borrarRecientes } from '../../utils/garage/recientes';
 import { Anillo, Aviso, Cargando, CifraViva, Contadores, ErrorVista, Estado, Vacio, VistaPerfil, sinMovimiento, useInclinar, usePerfil } from '../vista';
 import { mensajeDe, Pestanas, Placa, plural, soloDigitos, useAccion, Volver } from './comun';
 import FichaInvitado from './FichaInvitado';
 import FotoAuto from './FotoAuto';
-import { AVISO_PATENTE, CampoPatente } from './Hojas';
+import { CampoPatente } from './Hojas';
 import { Persona } from './Llave';
+import useConsulta, { useHistorialConsultas } from './useConsulta';
 import useTieneGarage from '../../hooks/useTieneGarage';
 import '../../styles/garage-consultar.css';
 
@@ -85,12 +85,6 @@ function ConCodigo() {
     </form>
   );
 }
-
-/** Lo que miré y lo que pedí ver, un auto por tarjeta. */
-const useHistorial = () => useQuery({
-  queryKey: ['garage', 'consultas'], staleTime: 0,
-  queryFn: async () => { const [consultas, enviadas, recientes] = await Promise.all([listarConsultas().catch(() => []), listarSolicitudesEnviadas().catch(() => []), cargarRecientes()]); return { autos: agruparPorAuto(unirHistorial(consultas, enviadas, recientes)), locales: recientes.length }; },
-});
 
 const ESTADO = { COMPLETADA: 'Visto', CERRADO: 'Cerrado', ACEPTADA: 'Con permiso', CON_ACCESO: 'Con permiso', EN_REVISION: 'Esperando permiso', RECHAZADA: 'No aceptó' };
 const ACCION = { abiertos: 'Entrar a su Garage', espera: 'Ver si respondió', cerrados: 'Probar de nuevo' };
@@ -199,58 +193,15 @@ function Escenario({ auto, buscando, patente }) {
  */
 export default function Consultar() {
   const ir = useNavigate();
-  const cache = useQueryClient();
   const { esAutomotora } = useAutomotora();
   const tieneGarage = useTieneGarage();
-  const { state } = useLocation();
-  const [parametros] = useSearchParams();
   const [modo, setModo] = useState('patente');
-  const [patente, setPatente] = useState(normalizePlate(parametros.get('patente') || state?.patente || ''));
-  const [objetivo, setObjetivo] = useState(null);
-  const [directo] = useState(() => (state?.directo && state.patente ? state : null));
-  const [ficha, setFicha] = useState(() => (directo && cache.getQueryData(['garage', 'visita', directo.patente])) || null);
-  const yaAbrio = useRef(false);
-  const { ocupado, error, correr, setError } = useAccion();
+  const { patente, setPatente, objetivo, setObjetivo, ficha, setFicha, directo, ocupado, error, setError, abierto, porPatente, deFlota } = useConsulta();
   const abajo = useRef(null);
   const visor = useRef(null);
   const perfil = usePerfil();
-  const historial = useHistorial();
+  const historial = useHistorialConsultas();
   useEffect(() => { if (ficha) window.scrollTo({ top: 0 }); else if (objetivo) abajo.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [ficha, objetivo]);
-
-  const recordar = async (consulta, auto, extra = {}) => {
-    const f = consulta.ficha;
-    await guardarReciente({ clave: auto.vehiculoId != null ? `vehiculo-${auto.vehiculoId}` : `patente-${f?.patente ?? auto.patente}`, patente: f?.patente ?? auto.patente ?? null, vehiculoId: auto.vehiculoId, marca: auto.marca ?? f?.marca ?? null, modelo: auto.modelo ?? f?.modelo ?? null, anio: auto.anio ?? f?.anio ?? null, carroceria: auto.carroceria ?? f?.carroceria ?? null, color: auto.color ?? f?.color ?? null, imagenUrl: auto.imagenUrl ?? f?.imagenUrl ?? null, estado: estadoDeConsulta(consulta), ...extra });
-    cache.invalidateQueries({ queryKey: ['garage', 'consultas'] });
-  };
-  const abierto = (consulta, o) => { if (consulta.ficha) setFicha(consulta.ficha); recordar(consulta, o.auto, o.usuario ? { usuario: o.usuario } : {}); };
-
-  const porPatente = (valor = patente) => {
-    const limpia = normalizePlate(valor);
-    setObjetivo(null);
-    if (!isValidPlate(limpia)) { setError(AVISO_PATENTE); return; }
-    setPatente(limpia);
-    correr(async () => {
-      // Si es uno de los míos no hay nada que consultar: se abre mi ficha.
-      const mio = tieneGarage && (await cache.ensureQueryData({ queryKey: ['garage', 'lista'], queryFn: listarGarage }).catch(() => [])).find((v) => v.patente === limpia);
-      if (mio) { ir(garagePath(mio.id)); return; }
-      const c = await consultarGarage(limpia);
-      const auto = { patente: limpia, ...c.vehiculo };
-      if (c.acceso && c.ficha) { abierto(c, { auto }); return; }
-      recordar(c, auto);
-      setObjetivo({ auto, requierePin: c.requierePin, solicitud: c.solicitud, abrir: (pin) => abrirGarageConPin(limpia, pin), pedir: () => pedirAcceso({ patente: limpia }) });
-    });
-  };
-  useEffect(() => {
-    if (!directo || yaAbrio.current) return;
-    yaAbrio.current = true;
-    if (ficha) recordar({ acceso: true, ficha }, ficha); else porPatente(directo.patente);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const deFlota = (v, persona, texto) => {
-    if (v.via && v.patente) { porPatente(v.patente); return; }
-    setError('');
-    const ids = { usuarioId: persona.usuarioId, texto, vehiculoId: v.vehiculoId };
-    setObjetivo({ auto: v, requierePin: v.requierePin, solicitud: v.solicitud, usuario: { ...ids, nombre: persona.nombre }, abrir: (pin) => abrirDeFlota(persona.usuarioId, texto, v.vehiculoId, pin), pedir: () => pedirAcceso(ids) });
-  };
 
   const alPerfil = directo?.desde && { texto: 'Volver al perfil', alTocar: () => ir(directo.desde) };
   if (directo && !ficha && !objetivo && !error) return <div className="vp"><Cargando texto="Abriendo el Garage…" /></div>;

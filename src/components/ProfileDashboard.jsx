@@ -8,10 +8,14 @@ import {
   ShieldCheck, Loader2, Search,
   ArrowUpRight, Sparkles, Camera, Upload, Image as ImageIcon,
   AlertTriangle, ReceiptText, MessageCircleQuestion, Headphones, Wallet,
-  Menu, Home, PlayCircle, Gavel, PackageSearch, Wrench, CalendarClock,
-  Telescope, QrCode, CreditCard, LifeBuoy, Settings
+  Home, PlayCircle, Gavel, PackageSearch, Wrench, CalendarClock,
+  Telescope, QrCode, CreditCard, LifeBuoy, Settings,
+  Crown
 } from 'lucide-react';
 import EngineIcon from './EngineIcon';
+import { useAnchoMinimo } from '../hooks/useAnchoMinimo';
+import BotonMas from './BotonMas';
+import MobileAppTabBar from './MobileAppTabBar';
 import ProfileMoreMenu from './ProfileMoreMenu';
 import ProfileSidebar from './ProfileSidebar';
 import MiTiendaConfiguracion from './MiTiendaConfiguracion';
@@ -30,7 +34,6 @@ import MiTiendaPersonalizar from './MiTiendaPersonalizar';
 import { getActivacionTiendaApi } from '../services/api';
 import '../styles/assistant.css';
 import '../styles/assistant-visibility.css';
-import { MOBILE_APP_TABS } from '../data/mobileAppTabs';
 import { nombreVista, perfilDeRol } from '../data/guiasPerfil';
 import VideoTutorialModal from './VideoTutorialModal';
 import { useAuth } from '../context/AuthContext';
@@ -111,7 +114,10 @@ import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import AccesosComunidad from './comunidad/AccesosComunidad';
 
 // El Garage y las ventas van aparte: solo se descargan al abrirlos.
+const InicioGarageMovil = lazy(() => import('./movil/garage/Inicio'));
+const MisVentasMovil = lazy(() => import('./movil/ventas/MisVentas'));
 const MiGarage = lazy(() => import('./garage/MiGarage'));
+const PlanesCuenta = lazy(() => import('./planes/PlanesCuenta'));
 const MisVentas = lazy(() => import('./ventas/MisVentas'));
 
 function formatQuoteCLP(value) {
@@ -176,6 +182,7 @@ const SELLER_SIDEBAR_GROUPS = [
       { id: 'tienda_datos', label: nombreVista('seller', 'tienda_datos'), icon: Store },
       { id: 'retiros', label: nombreVista('seller', 'retiros'), icon: Wallet },
       // Solo para tiendas con el modelo de suscripcion.
+      { id: 'planes', label: 'Planes y precios', icon: Crown },
       { id: 'mi_plan', label: nombreVista('seller', 'mi_plan'), icon: CreditCard, href: ROUTES.activateStore, soloConPlan: true },
       // Acceso asistido: sale a produccion con el flag `global.acceso-asistido` (apagado si no hay bootstrap).
       { id: 'ayuda_carga', label: nombreVista('seller', 'ayuda_carga'), icon: LifeBuoy, flag: 'global.acceso-asistido', flagFallback: false },
@@ -209,6 +216,7 @@ const SELLER_REMOVED_TABS = ['compras', 'mis_cotizaciones', 'mis_preguntas', 'ch
 // se esconde para no chocar contra un 403. Las pestanas de comprador de una cuenta tienda (sus
 // propias compras) no cambian: la suspension de la tienda no le impide comprar.
 const SELLER_BLOCKED_HIDDEN_TABS = [
+  'planes',
   'productos',
   'tienda_asistente',
   'cotizaciones',
@@ -230,6 +238,7 @@ const SELLER_BLOCKED_HIDDEN_TABS = [
 // El comprador suspendido no reclama ni reporta: «Hablar con soporte» tambien se oculta. El Centro
 // de ayuda sigue (es una ruta propia, no una pestana del panel).
 const BUYER_BLOCKED_HIDDEN_TABS = [
+  'planes',
   'fallas_taller',
   'cotizaciones',
   'subastas',
@@ -267,7 +276,8 @@ const BUYER_SIDEBAR_GROUPS = [
     flag: 'market.perfil.comprador.mi-cuenta',
     items: [
       { id: 'datos', label: nombreVista('buyer', 'datos'), icon: UserCog },
-      { id: 'mi_taller', label: nombreVista('buyer', 'mi_taller'), icon: CalendarClock }
+      { id: 'mi_taller', label: nombreVista('buyer', 'mi_taller'), icon: CalendarClock },
+      ...(COMUNIDAD_ACTIVA ? [{ id: 'planes', label: 'Planes y precios', icon: Crown }] : [])
     ]
   },
   {
@@ -298,6 +308,7 @@ const WORKSHOP_SIDEBAR_GROUPS = [
       { id: 'mi_taller', label: nombreVista('workshop', 'mi_taller'), icon: Wrench },
       // Como en la app: solo con el plan de talleres encendido.
       { id: 'diagnostico', label: nombreVista('workshop', 'diagnostico'), icon: CreditCard, soloPlanTaller: true },
+      { id: 'planes', label: 'Planes y precios', icon: Crown },
       { id: 'citas_taller', label: nombreVista('workshop', 'citas_taller'), icon: CalendarClock },
       { id: 'clientes_taller', label: nombreVista('workshop', 'clientes_taller'), icon: Users },
       { id: 'invitar_compradores', label: nombreVista('workshop', 'invitar_compradores'), icon: QrCode }
@@ -361,6 +372,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // navega hacia allá desde el sidebar y los accesos rápidos.
   const navigate = useNavigate();
   const location = useLocation();
+  const celular = !useAnchoMinimo(769);
   const canGoBack = Boolean(location.key && location.key !== 'default');
   const [activeTab, setActiveTabState] = useState(initialTab);
   const [profileNavOpen, setProfileNavOpen] = useState(() => new URLSearchParams(location.search).get('mas') === '1');
@@ -769,11 +781,6 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       : []
   ), [sidebarItems, isSeller, isSellerBlocked]);
   const pestanasDisponibles = new Set([...sidebarItems.map((item) => item.id), ...funcionesVisibles, 'repuestos', 'buscan']);
-  const mobilePrimaryTabs = useMemo(() => (
-    MOBILE_APP_TABS[perfil]
-      // Una cuenta bloqueada no ve las secciones que el sidebar oculta.
-      .filter((item) => !item.tab || item.virtual || sidebarItems.some((entry) => entry.id === item.tab))
-  ), [sidebarItems, isSeller, isWorkshop]);
   const mobileSectionTitle = useMemo(() => {
     if (activeTab === 'repuestos') return 'Repuestos';
     if (SELLER_SETTINGS[activeTab]) return SELLER_SETTINGS[activeTab].title;
@@ -1401,9 +1408,12 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
               <span>{isSeller ? 'Cuenta vendedor' : isWorkshop ? 'Cuenta taller' : 'Cuenta comprador'}</span>
             </span>
           </span>
-          <button type="button" className="profile-mobile-home" onClick={onBackToStore} aria-label="Ir al inicio" title="Ir al inicio">
-            <Home size={20} />
-          </button>
+          {/* El comprador vuelve al inicio con la pestaña «Vehículo» de abajo. */}
+          {(isSeller || isWorkshop) && (
+            <button type="button" className="profile-mobile-home" onClick={onBackToStore} aria-label="Ir al inicio" title="Ir al inicio">
+              <Home size={20} />
+            </button>
+          )}
 
           <div className="profile-topbar-user">
             <div className={`profile-role-chip ${isSeller ? 'chip-seller' : 'chip-buyer'}`}>
@@ -1418,6 +1428,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
               <LogOut size={15} />
               <span>Salir</span>
             </button>
+            <BotonMas abierto={profileNavOpen} avisos={inquiryNewsCount} onAbrir={() => setProfileNavOpen(true)} />
           </div>
         </div>
       </div>
@@ -1827,9 +1838,11 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
               {COMUNIDAD_ACTIVA && !isSellerBlocked && !isBuyerBlocked && ['garage', 'mis_ventas'].includes(activeTab) && (
                 <Suspense fallback={<div className="vp"><Cargando /></div>}>
-                  {activeTab === 'garage' ? <MiGarage /> : <MisVentas />}
+                  {activeTab === 'garage' ? (celular ? <InicioGarageMovil /> : <MiGarage />) : celular ? <MisVentasMovil /> : <MisVentas />}
                 </Suspense>
               )}
+
+              {activeTab === 'planes' && !isSellerBlocked && !isBuyerBlocked && <Suspense fallback={<div className="vp"><Cargando /></div>}><PlanesCuenta /></Suspense>}
 
               {activeTab === 'feedback' && !isSellerBlocked && !isBuyerBlocked && <ProfileFeedbackPanel />}
 
@@ -1876,41 +1889,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       {/* Navegacion movil (<=768px). Hijos directos de .profile-dashboard: el topbar tiene
           backdrop-filter y seria el containing block de un `position: fixed`. Reutiliza los
           mismos items y el mismo onClick que el sidebar; en escritorio va display:none. */}
-      <nav className="profile-bottom-bar" aria-label="Secciones principales">
-        {mobilePrimaryTabs.map((item) => {
-          const Icon = item.icon;
-          const isActive = Boolean(item.tab) && activeTab === item.tab;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              className={`profile-bottom-bar-item ${isActive ? 'active' : ''}`}
-              aria-current={isActive ? 'page' : undefined}
-              onClick={() => {
-                setProfileNavOpen(false);
-                if (item.to) navigate(item.to);
-                else setActiveTab(item.tab);
-              }}
-            >
-              <Icon size={24} />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-        <button
-          type="button"
-          className={`profile-bottom-bar-item ${profileNavOpen ? 'active' : ''}`}
-          aria-expanded={profileNavOpen}
-          aria-controls="profile-more-sheet"
-          onClick={() => setProfileNavOpen(true)}
-          aria-label={inquiryNewsCount > 0 ? `Más, ${inquiryNewsCount} preguntas de disponibilidad nuevas` : undefined}
-          style={inquiryNewsCount > 0 ? { position: 'relative' } : undefined}
-        >
-          <Menu size={22} />
-          {inquiryNewsCount > 0 && <em className="inq-tab-count" aria-hidden="true">{inquiryNewsCount > 99 ? '99+' : inquiryNewsCount}</em>}
-          <span>Más</span>
-        </button>
-      </nav>
+      <MobileAppTabBar visibles={pestanasDisponibles} onIr={() => setProfileNavOpen(false)} onMas={() => setProfileNavOpen(true)} avisosMas={inquiryNewsCount} />
 
       <AssistantMissingPopup
         open={assistantReminder.showPopup && activeTab !== 'tienda_asistente'}

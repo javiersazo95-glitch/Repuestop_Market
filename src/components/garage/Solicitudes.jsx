@@ -19,7 +19,7 @@ export function useSolicitudes({ activa = true } = {}) {
   return { accesos, traspasos, pendientes };
 }
 
-const useRenovar = () => { const cache = useQueryClient(); return () => cache.invalidateQueries({ queryKey: ['garage'] }); };
+export const useRenovar = () => { const cache = useQueryClient(); return () => cache.invalidateQueries({ queryKey: ['garage'] }); };
 
 /** Alguien que tiene el código pide el auto: aceptarlo lo saca de mi Garage. */
 export function SolicitudTraspasoTarjeta({ solicitud: s, onListo }) {

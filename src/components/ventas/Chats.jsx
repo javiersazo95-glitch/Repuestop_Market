@@ -1,17 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowLeft, CarFront, CheckCheck, ChevronRight, Loader2, Lock, MessagesSquare, Send } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import { offerGaragePath, vehicleSalePath } from '../../routes/paths';
 import { panelDeAutomotora } from '../../services/automotoraApi';
-import { abrirChatDeVenta, chatsDeVenta, enviarMensajeDeVenta, leerChatDeVenta, ofrecerVehiculoEnChat } from '../../services/ventasApi';
+import { chatsDeVenta, ofrecerVehiculoEnChat } from '../../services/ventasApi';
 import { haceCuanto } from '../../utils/comunidad';
 import { lineaDatos, precioAvisoTexto, precioTexto } from '../../utils/ventas';
 import FotoAuto from '../garage/FotoAuto';
 import { Aviso, Cargando, ErrorVista, HojaVista, Vacio } from '../vista';
-import { AceptarNormas, AutoAdjunto, Cara, EstadoAviso, useNormas, useYo } from './comun';
+import { AceptarNormas, AutoAdjunto, Cara, EstadoAviso } from './comun';
 import { EstadoOferta, useDecidir } from './Ofertas';
+import useConversacion from './useConversacion';
 
 const hora = (iso) => new Date(iso).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
 const dia = (iso) => {
@@ -58,41 +59,18 @@ function OfrecerOtro({ chat, onCerrar, onListo }) {
  * la vista. `onVolver` muestra la flecha para volver a la lista (celular).
  */
 export function Conversacion({ id: idInicial, ventaId, onVolver }) {
-  const cliente = useQueryClient();
   const { esAutomotora } = useAutomotora();
-  const { data: yo, isError: sinYo } = useYo();
-  const { conNormas, hojaNormas } = useNormas();
-  const faltanNormas = idInicial == null && yo && !yo.normasAceptadas;
-  const [texto, setTexto] = useState('');
+  const { id, d, cuantos, texto, setTexto, conNormas, hojaNormas, faltanNormas, fallo, refrescar, mandar, enviando, error } = useConversacion({ id: idInicial, ventaId });
   const [ofreciendo, setOfreciendo] = useState(false);
   const navigate = useNavigate();
   const lista = useRef(null);
-  const abierta = useQuery({ queryKey: ['ventas', 'abrir-chat', ventaId], queryFn: () => abrirChatDeVenta(Number(ventaId)), enabled: idInicial == null && (sinYo || Boolean(yo?.normasAceptadas)), staleTime: Infinity, gcTime: 0 });
-  const id = idInicial ?? abierta.data?.chat.id;
-  const clave = ['ventas', 'chat', Number(id)];
-  const chat = useQuery({ queryKey: clave, queryFn: () => leerChatDeVenta(Number(id)), enabled: id != null, initialData: idInicial == null ? abierta.data : undefined, refetchInterval: 8000 });
-  const d = chat.data;
-  const cuantos = d?.mensajes.length ?? 0;
-
-  // Leerla la deja al día: los contadores se vuelven a pedir.
-  useEffect(() => {
-    if (!d) return;
-    cliente.invalidateQueries({ queryKey: ['ventas', 'chats'] });
-    cliente.invalidateQueries({ queryKey: ['automotora', 'estado'] });
-  }, [cuantos, Boolean(d)]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { lista.current?.scrollTo({ top: lista.current.scrollHeight }); }, [cuantos, id]);
-
-  const { mutate: enviar, isPending: enviando, error } = useMutation({
-    mutationFn: (mensaje) => enviarMensajeDeVenta(Number(id), mensaje),
-    onSuccess: (creado) => { setTexto(''); cliente.setQueryData(clave, (antes) => antes && { ...antes, mensajes: [...antes.mensajes.filter((m) => m.id !== creado.id), creado] }); },
-  });
   const { pedir, dialogo } = useDecidir();
 
   if (faltanNormas) return <div className="ve-chat"><AceptarNormas /></div>;
-  if (abierta.isError || (chat.isError && !d)) return <div className="ve-chat"><ErrorVista titulo="No pudimos abrir el chat" onReintentar={() => (abierta.isError ? abierta.refetch() : chat.refetch())}>{(abierta.error || chat.error).message}</ErrorVista></div>;
+  if (fallo) return <div className="ve-chat"><ErrorVista titulo="No pudimos abrir el chat" onReintentar={refrescar}>{fallo.message}</ErrorVista></div>;
   if (!d) return <div className="ve-chat"><Cargando filas={3} texto="Abriendo el chat…" /></div>;
   const { chat: c, oferta, puedeEscribir } = d;
-  const mandar = (event) => { event?.preventDefault(); if (texto.trim() && !enviando) conNormas(() => enviar(texto.trim())); };
   let ultimoDia = '';
 
   return (
@@ -143,7 +121,7 @@ export function Conversacion({ id: idInicial, ventaId, onVolver }) {
         </form>
       ) : <p className="ve-chat-cerrado"><Lock size={17} aria-hidden="true" /> Esta conversación ya no recibe mensajes.</p>}
 
-      {ofreciendo && <OfrecerOtro chat={c} onCerrar={() => setOfreciendo(false)} onListo={() => chat.refetch()} />}
+      {ofreciendo && <OfrecerOtro chat={c} onCerrar={() => setOfreciendo(false)} onListo={refrescar} />}
       {dialogo}{hojaNormas}
     </section>
   );

@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CircleDashed, PartyPopper } from 'lucide-react';
 import { garagePath } from '../../routes/paths';
-import { guardarDeclaracion, marcarMantencion, registrarKilometraje } from '../../services/garageApi';
+import { crearRegistro, guardarDeclaracion, marcarMantencion, registrarKilometraje } from '../../services/garageApi';
 import { cambiosDelHistorial, datosAutocompletados, historialDisponible, marcarHistorialCompleto, OPCIONES_TIEMPO } from '../../utils/garage/bienvenida';
 import { DECLARACION_VACIA, hayDeclaracion } from '../../utils/garage/declaracion';
 import { vehiculoTitulo } from '../../utils/garage/garage';
@@ -15,29 +15,44 @@ import { fechaHaceMeses } from './Hojas';
 import { ICONO_ZONA, iconoPieza } from './iconos';
 import FotoAuto from './FotoAuto';
 
-function Pasos({ id, detalle }) {
+/** Lo que se pregunta al estacionar un auto y cómo se guarda todo al final. */
+export function useBienvenida(id, { mantenciones }) {
   const ir = useNavigate();
   const refrescar = useRefrescar();
-  const { vehiculo, mantenciones } = detalle;
-  const [paso, setPaso] = useState(0);
   const [km, setKm] = useState('');
   const [respuestas, setRespuestas] = useState({});
   const [declaracion, setDeclaracion] = useState(DECLARACION_VACIA);
-  const { ocupado, error, correr } = useAccion();
+  const { ocupado, error, correr, setError } = useAccion();
   const filas = useMemo(() => historialDisponible(mantenciones), [mantenciones]);
-  const zonas = ORDEN_ZONAS.map((z) => ({ z, filas: filas.filter((f) => piezaDe(f.clave).zona === z) })).filter((g) => g.filas.length);
-  const datos = datosAutocompletados(vehiculo);
-  const contestadas = filas.filter((f) => respuestas[f.clave]).length;
-  const PASOS = ['Tu auto', 'Kilometraje', 'Sus piezas', 'Su historia'];
+  // Si un paso posterior falla y se reintenta, los arreglos ya guardados no se repiten.
+  const arreglosGuardados = useRef(new WeakSet());
 
-  const terminar = () => correr(async () => {
+  /** `arreglos`: los que se anotaron además de las mantenciones (`ArregloNuevo`). */
+  const terminar = (arreglos = []) => correr(async () => {
     if (soloDigitos(km)) await registrarKilometraje(id, Number(soloDigitos(km)));
     for (const { codigo, meses } of cambiosDelHistorial(respuestas, filas)) await marcarMantencion(id, codigo, { ultimaFecha: fechaHaceMeses(meses) });
+    for (const a of arreglos) {
+      if (arreglosGuardados.current.has(a)) continue;
+      await crearRegistro(id, { tipo: 'REPARACION', titulo: a.titulo, detalle: a.detalle || null, costo: a.costo, fecha: fechaHaceMeses(a.meses) });
+      arreglosGuardados.current.add(a);
+    }
     if (hayDeclaracion(declaracion)) await guardarDeclaracion(id, declaracion);
     await marcarHistorialCompleto(id);
     await refrescar(id);
     ir(garagePath(id), { replace: true });
   });
+  return { km, setKm, respuestas, setRespuestas, declaracion, setDeclaracion, filas, contestadas: filas.filter((f) => respuestas[f.clave]).length, terminar, ocupado, error, setError };
+}
+
+function Pasos({ id, detalle }) {
+  const ir = useNavigate();
+  const { vehiculo } = detalle;
+  const [paso, setPaso] = useState(0);
+  const { km, setKm, respuestas, setRespuestas, declaracion, setDeclaracion, filas, contestadas, terminar, ocupado, error } = useBienvenida(id, detalle);
+  const zonas = ORDEN_ZONAS.map((z) => ({ z, filas: filas.filter((f) => piezaDe(f.clave).zona === z) })).filter((g) => g.filas.length);
+  const datos = datosAutocompletados(vehiculo);
+  const PASOS = ['Tu auto', 'Kilometraje', 'Sus piezas', 'Su historia'];
+
   const seguir = () => { if (paso === PASOS.length - 1) terminar(); else { setPaso(paso + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
 
   return (

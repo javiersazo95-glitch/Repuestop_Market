@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, Building2, CarFront, Check, Clock3, Store, Wrench, X } from 'lucide-react';
+import { ArrowRight, Building2, CarFront, Check, Store, Wrench, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { COMUNIDAD_ACTIVA } from '../../config/comunidad';
 import { useAuth } from '../../context/AuthContext';
-import { PLANES_PROXIMOS, esMuestra } from '../../data/planesProximos';
+import { PLANES_PERFIL } from '../../data/planes';
 import { POPUP, REPUESTIN_SALUDA } from '../../data/repuestinPlanes';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import { usePlanesPublicos } from '../../hooks/usePlanesPublicos';
@@ -60,8 +60,8 @@ function Invitacion({ cuenta, onCerrar }) {
   const [saliendo, setSaliendo] = useState(false);
   const { perfil, ruta } = PERFILES[clave];
   const { lanzamiento } = usePlanesPublicos(perfil);
-  const proximo = PLANES_PROXIMOS[clave];
-  const { titulo, texto, puntos } = proximo?.popup || POPUP[cuenta ? 'cuenta' : 'visita'][clave];
+  const proximo = PLANES_PERFIL[clave];
+  const { titulo, texto, puntos } = proximo.popup || POPUP[cuenta ? 'cuenta' : 'visita'][clave];
   useDialogo(ref, onCerrar);
 
   const salir = () => { setSaliendo(true); setTimeout(onCerrar, DURA_SALIDA); };
@@ -87,14 +87,14 @@ function Invitacion({ cuenta, onCerrar }) {
             {puntos.map((punto, i) => <li key={punto} style={{ '--i': i }}><i><Check size={16} strokeWidth={3.5} aria-hidden="true" /></i>{punto}</li>)}
           </ul>
           {/* La rebaja es para cuentas nuevas: a quien ya tiene plan no se le ofrece. */}
-          {!cuenta && !proximo && lanzamiento && (
+          {!cuenta && lanzamiento && (
             <p className="pp-oferta">
               <small>Lanzamiento</small>
               <span><b>{montoCLP(lanzamiento.descuento)} menos</b> {lanzamiento.meses > 1 ? `cada mes, durante ${lanzamiento.meses} meses` : 'en tu primer mes'}</span>
             </p>
           )}
-          {proximo && esMuestra(proximo) && <p className="pp-oferta"><Clock3 size={18} aria-hidden="true" /> Precio pronto. Mira lo que podrás hacer.</p>}
-          <button type="button" className="pp-ver" onClick={() => { onCerrar(); navigate(ruta); }}>{proximo ? 'Conocer el plan' : 'Ver los planes'} <ArrowRight size={21} aria-hidden="true" /></button>
+          {proximo.popup && <p className="pp-oferta"><b>{proximo.planes[0].precio ? `Planes desde ${montoCLP(proximo.planes[0].precio)} al mes` : 'Parte gratis, sin tarjeta'}</b></p>}
+          <button type="button" className="pp-ver" onClick={() => { onCerrar(); navigate(ruta); }}>Ver los planes <ArrowRight size={21} aria-hidden="true" /></button>
           <button type="button" className="pp-luego" onClick={salir}>Ahora no</button>
         </div>
       </section>

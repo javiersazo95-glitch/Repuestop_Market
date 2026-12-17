@@ -14,6 +14,17 @@ export const fotoConsejo = (foto) => `/garage/consejo-${foto.replace(/[A-Z]/g, (
 const CLAVE = 'repuestop.garage.consejos-guardados';
 const leerGuardados = () => { try { const l = JSON.parse(localStorage.getItem(CLAVE)); return Array.isArray(l) ? l : []; } catch { return []; } };
 
+/** Los consejos guardados, en este navegador. */
+export function useGuardados() {
+  const [guardados, setGuardados] = useState(leerGuardados);
+  const guardar = (id) => setGuardados((antes) => {
+    const ahora = antes.includes(id) ? antes.filter((x) => x !== id) : [id, ...antes];
+    try { localStorage.setItem(CLAVE, JSON.stringify(ahora)); } catch { /* sin espacio: vale por esta visita */ }
+    return ahora;
+  });
+  return [guardados, guardar];
+}
+
 export default function Consejos() {
   const ir = useNavigate();
   const { esAutomotora } = useAutomotora();
@@ -22,17 +33,12 @@ export default function Consejos() {
   const [filtro, setFiltro] = useState('paraTi');
   const [categoria, setCategoria] = useState('todo');
   const [busqueda, setBusqueda] = useState('');
-  const [guardados, setGuardados] = useState(leerGuardados);
+  const [guardados, guardar] = useGuardados();
   const abierto = consejoPorId(parametros.get('consejo'));
   const entradas = soloProxima(esAutomotora ? [] : autos);
   const lista = listarConsejos({ entradas, filtro, categoria, busqueda, guardados, soloMisVehiculos: false });
   const [urgente] = recomendacionesDelGarage(entradas).filter((r) => r.vehiculoId && r.codigo);
   const abrir = (id) => setParametros(id ? { consejo: id } : {}, { replace: !id, preventScrollReset: true });
-  const guardar = (id) => setGuardados((antes) => {
-    const ahora = antes.includes(id) ? antes.filter((x) => x !== id) : [id, ...antes];
-    try { localStorage.setItem(CLAVE, JSON.stringify(ahora)); } catch { /* sin espacio: vale por esta visita */ }
-    return ahora;
-  });
   const esta = abierto && guardados.includes(abierto.id);
   return (
     <VistaPerfil vista="garage_consejos" perfil="buyer" icono={Lightbulb} titulo="Consejos del mecánico" bajada="Lo que todo dueño debería saber, en dos minutos." className="ga"

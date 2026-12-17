@@ -33,29 +33,19 @@ function Anteriores({ id, onAbrir, onCerrar }) {
   );
 }
 
-function Chat({ id, detalle }) {
-  const { vehiculo, mantenciones } = detalle;
+/** La conversación con Repuestín sobre un auto: lo dicho (guardado en el servidor), cómo preguntarle y cómo empezar otra o abrir una anterior. */
+export function useChatRepuestin(id, { vehiculo, mantenciones }) {
   const [mensajes, setMensajes] = useState(null);
-  const [texto, setTexto] = useState('');
   const [pensando, setPensando] = useState(false);
-  const [anteriores, setAnteriores] = useState(false);
   const permisos = usePermisos();
-  const { ejecutar, capas } = useAcciones(vehiculo);
   const nueva = useAccion();
-  const lista = useRef(null);
   const actual = useQuery({ queryKey: K.de(id, 'conversacion'), queryFn: () => obtenerConversacionActual(id), staleTime: 0, gcTime: 0, retry: 1 });
   const documentos = useQuery({ queryKey: K.de(id, 'documentos'), queryFn: () => obtenerDocumentos(id) });
   const declaracion = useQuery({ queryKey: K.de(id, 'declaracion'), queryFn: () => obtenerDeclaracion(id) });
   const registros = useQuery({ queryKey: K.de(id, 'registros-0'), queryFn: () => listarRegistros(id, 0) });
 
-  const guardados = (c) => c.mensajes.map((m) => ({ rol: m.rol, texto: m.texto, botones: m.rol === 'assistant' ? botonesDeAccion(m.accion, m.repuesto) : [] }));
+  const guardados = (c) => (c.mensajes || []).map((m) => ({ rol: m.rol, texto: m.texto, botones: m.rol === 'assistant' ? botonesDeAccion(m.accion, m.repuesto) : [] }));
   const dichos = mensajes ?? (actual.data ? guardados(actual.data) : []);
-  const cuantos = dichos.length;
-  useEffect(() => {
-    const el = lista.current;
-    if (cuantos) el?.scrollTo({ top: el.scrollHeight, behavior: sinMovimiento() ? 'auto' : 'smooth' });
-  }, [cuantos, pensando]);
-
   const puede = (b) => (b.accion.tipo === 'falla' ? permisos.falla : b.accion.tipo === 'encargar' ? permisos.encargar : b.accion.tipo === 'buscar' ? permisos.buscar : true);
   const decir = async (dicho) => {
     const mensaje = dicho.trim().slice(0, 600);
@@ -63,7 +53,6 @@ function Chat({ id, detalle }) {
     const antes = dichos;
     const conPregunta = [...antes, { rol: 'user', texto: mensaje }];
     setMensajes(conPregunta);
-    setTexto('');
     setPensando(true);
     const ia = await conversarConRepuestin({ mensaje, vehiculoId: id, historial: antes.slice(-TURNOS).map(({ rol, texto: t }) => ({ rol, texto: t })) });
     let respuesta;
@@ -78,6 +67,22 @@ function Chat({ id, detalle }) {
     guardarMensajes(id, [{ rol: 'user', texto: mensaje }, { rol: 'assistant', texto: respuesta.texto, accion: respuesta.accion, repuesto: respuesta.repuesto }]);
   };
   const empezar = () => nueva.correr(async () => { await nuevaConversacion(id); setMensajes([]); });
+  return { dichos, pensando, cargando: actual.isPending, decir, puede, permisos, nueva, empezar, abrir: (c) => setMensajes(guardados(c)) };
+}
+
+function Chat({ id, detalle }) {
+  const { vehiculo, mantenciones } = detalle;
+  const { dichos, pensando, cargando, decir: preguntar, puede, permisos, nueva, empezar, abrir } = useChatRepuestin(id, detalle);
+  const [texto, setTexto] = useState('');
+  const [anteriores, setAnteriores] = useState(false);
+  const { ejecutar, capas } = useAcciones(vehiculo);
+  const lista = useRef(null);
+  const cuantos = dichos.length;
+  useEffect(() => {
+    const el = lista.current;
+    if (cuantos) el?.scrollTo({ top: el.scrollHeight, behavior: sinMovimiento() ? 'auto' : 'smooth' });
+  }, [cuantos, pensando]);
+  const decir = (dicho) => { if (!dicho.trim() || pensando || cargando) return; setTexto(''); preguntar(dicho); };
 
   return (
     <section className="ga-chat" aria-label="Conversación con Repuestín">
@@ -102,10 +107,10 @@ function Chat({ id, detalle }) {
       {cuantos === 0 && <div className="ga-chat-ejemplos" aria-label="Preguntas de ejemplo">{PREGUNTAS_EJEMPLO.slice(0, 5).map((p) => <button key={p.id} type="button" className="vp-chip" onClick={() => decir(p.pregunta)}>{p.pregunta}</button>)}</div>}
       <form onSubmit={(e) => { e.preventDefault(); decir(texto); }}>
         <label><span className="vp-solo-lector">Escríbele a Repuestín</span><input value={texto} maxLength={600} onChange={(e) => setTexto(e.target.value)} placeholder="Cuéntame qué le pasa a tu auto…" autoComplete="off" /></label>
-        <button type="submit" disabled={!texto.trim() || pensando || actual.isPending} aria-label="Enviar"><SendHorizontal size={21} aria-hidden="true" /></button>
+        <button type="submit" disabled={!texto.trim() || pensando || cargando} aria-label="Enviar"><SendHorizontal size={21} aria-hidden="true" /></button>
       </form>
       <p className="ga-apoyo">Repuestín orienta, no reemplaza la revisión de un mecánico. Si el auto frena mal o se recalienta, no lo uses.</p>
-      {anteriores && <Anteriores id={id} onCerrar={() => setAnteriores(false)} onAbrir={(c, sigue) => { setMensajes(guardados(c)); if (!sigue) setAnteriores(false); }} />}
+      {anteriores && <Anteriores id={id} onCerrar={() => setAnteriores(false)} onAbrir={(c, sigue) => { abrir(c); if (!sigue) setAnteriores(false); }} />}
       {capas}
     </section>
   );

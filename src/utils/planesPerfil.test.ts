@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { PLANES_PERFIL } from '../data/planes';
+import { estadoPunto, planConveniente, planesAlDia } from './planesPerfil';
+
+const conviene = (perfil: string, n: number) => {
+  const p = PLANES_PERFIL[perfil];
+  const r = planConveniente(p.planes as never, n, p.extra)!;
+  return [r.plan.nombre, r.total];
+};
+
+describe('planes por perfil', () => {
+  it('recomienda el más barato para cada tamaño, contando adicionales', () => {
+    expect(conviene('tiendas', 500)).toEqual(['Básico', 10000]);
+    expect(conviene('tiendas', 1500)).toEqual(['Básico', 20000]);
+    expect(conviene('tiendas', 2500)).toEqual(['Medio', 24990]);
+    expect(conviene('tiendas', 5001)).toEqual(['Avanzado', 59990]);
+    expect(conviene('talleres', 25)).toEqual(['Básico', 19990]);
+    expect(conviene('talleres', 250)).toEqual(['Súper', 99990]);
+    expect(conviene('automotora', 40)).toEqual(['Medio', 99990]);
+    expect(conviene('garage', 1)).toEqual(['Gratis', 0]);
+  });
+
+  it('cada fila tiene un valor por plan', () => {
+    Object.values(PLANES_PERFIL).forEach((p) => p.filas.forEach((f: { valores: unknown[] }) => expect(f.valores).toHaveLength(p.planes.length)));
+  });
+
+  it('marca «pronto» lo que el servidor todavía no entrega', () => {
+    const servidor = { codigo: 'X', mensualidad: 1, beneficios: { a: 'SI', n: '4', v: 'CONTEO', t: 'SIN_LIMITE' } };
+    expect(estadoPunto({ clave: 'a' }, true, servidor)).toBe('');
+    expect(estadoPunto({ clave: 'n' }, 8, servidor)).toBe('pronto');
+    expect(estadoPunto({ clave: 't' }, 8, servidor)).toBe('');
+    expect(estadoPunto({ clave: 'v', acepta: ['BUSQUEDAS'] }, true, servidor)).toBe('pronto');
+    expect(estadoPunto({ clave: 'a' }, true, undefined)).toBe('pronto');
+    expect(estadoPunto({ confirmar: true }, true, servidor)).toBe('confirmar');
+  });
+
+  it('está al día solo con el mismo precio y tope', () => {
+    const { planes } = PLANES_PERFIL.tiendas;
+    const servidor = planes.map((p: { codigo: string; precio: number; tope: number | null }) => ({ codigo: p.codigo, mensualidad: p.precio, beneficios: { 'productos.max': p.tope == null ? 'SIN_LIMITE' : String(p.tope) } }));
+    expect(planesAlDia(planes, servidor, 'productos.max')).toBe(true);
+    expect(planesAlDia(planes, [...servidor.slice(0, 2), { ...servidor[2], mensualidad: 49990 }], 'productos.max')).toBe(false);
+  });
+});

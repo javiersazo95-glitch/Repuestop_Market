@@ -43,6 +43,12 @@ const OPINION = {
   para: 'Para contarnos qué mejorar. Lo lee el equipo que construye RepuesTop.',
   pasos: ['Elige de 1 a 5 estrellas.', 'Cuéntanos por qué, con tus palabras.', 'Listo: no necesitas hacer nada más.'],
 };
+const PLANES = {
+  nombre: 'Planes y precios',
+  bajada: 'Cuánto cuesta cada plan y qué trae.',
+  para: 'Para comparar los planes y saber cuál te conviene.',
+  pasos: ['Mueve la barra hasta la cantidad que necesitas.', 'Repuestín te dice qué plan sale más barato.', 'Lo que dice «Pronto» todavía no está disponible.'],
+};
 const FAVORITOS = {
   nombre: 'Favoritos',
   bajada: 'Lo que guardaste para mirar después.',
@@ -327,6 +333,7 @@ export const GUIAS = {
       para: 'Para dejar lista tu tienda: cada cuadro es una cosa distinta.',
       pasos: ['Empieza por los que dicen que falta algo.', 'Guarda y vuelve al tablero.'],
     },
+    planes: PLANES,
     favoritos: FAVORITOS,
     consultas: SOPORTE,
     feedback: OPINION,

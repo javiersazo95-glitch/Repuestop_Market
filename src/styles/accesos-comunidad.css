@@ -4,12 +4,14 @@
 .ac a:hover { background: #fff; color: #06307A; transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(2, 12, 40, .6); }
 .ac a:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
 .ac .is-garage { border-color: #ffd43b; background: #ffd43b; color: #1c1600; } .ac .is-garage:hover { border-color: #ffe07a; background: #ffe07a; color: #1c1600; }
+.ac .is-planes { border-color: #fff; background: #fff; color: #06307A; } .ac .is-planes svg { color: #b26b00; } .ac .is-planes:hover { background: #fff6d6; }
 .ac svg { transition: transform .3s cubic-bezier(.3, 1.8, .5, 1); } .ac a:hover svg { transform: rotate(-8deg) scale(1.15); }
 .ac + :is(.btn-hero-cta, .btn-withdraw-money-hero) { margin-left: 0 !important; }
 .ac.is-fila { display: none; }
 @media (max-width: 980px) { .ac:not(.is-fila) a { padding-inline: .8rem; } }
 @media (max-width: 768px) {
   .ac.is-fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+  .ac.is-fila .is-planes { grid-column: 1 / -1; order: 3; border-color: #cbd8ea !important; background: #fff !important; }
   .ac.is-fila a { min-height: 50px; padding-inline: .5rem; backdrop-filter: none; } .ac.is-fila a:not(.is-garage) { border-color: #06307A; background: #06307A; }
 }
 @media (prefers-reduced-motion: reduce) { .ac * { transition: none !important; } }

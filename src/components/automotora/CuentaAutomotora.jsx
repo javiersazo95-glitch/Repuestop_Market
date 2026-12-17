@@ -1,10 +1,9 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowUpRight, Building2, CarFront, Gauge, Headphones, Home, Inbox, LogOut, Menu, MessageSquare, Tags, UserCog, UserRound,
+  ArrowLeft, ArrowUpRight, Building2, CarFront, Crown, Gauge, Headphones, Home, Inbox, LogOut, Menu, MessageSquare, Tags, UserCog, UserRound,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { MOBILE_APP_TABS } from '../../data/mobileAppTabs';
 import { nombreVista } from '../../data/guiasPerfil';
 import { ESTADO_SOLICITUD, useAutomotora } from '../../hooks/useAutomotora';
 import { useBuyerBlocked } from '../../hooks/useBuyerBlocked';
@@ -16,6 +15,9 @@ import BlockedAccountReviewModal from '../BlockedAccountReviewModal';
 import SuspensionBanner from '../account-suspension/SuspensionBanner';
 import MisDatosPerfil from '../mis-datos/MisDatosPerfil';
 import ProfileFeedbackPanel from '../ProfileFeedbackPanel';
+import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
+import BotonMas from '../BotonMas';
+import MobileAppTabBar from '../MobileAppTabBar';
 import ProfileMoreMenu from '../ProfileMoreMenu';
 import ProfileNotificationsBell from '../ProfileNotificationsBell';
 import ProfileSidebar from '../ProfileSidebar';
@@ -25,9 +27,12 @@ import { Cargando } from '../vista';
 import MiAutomotora from './MiAutomotora';
 import '../../styles/automotora.css';
 
+const PlanesCuenta = lazy(() => import('../planes/PlanesCuenta'));
 const PanelAutomotora = lazy(() => import('./PanelAutomotora'));
 const FlotaAutomotora = lazy(() => import('./FlotaAutomotora'));
 const BandejaAutomotora = lazy(() => import('./BandejaAutomotora'));
+
+const MOVIL = { resumen: lazy(() => import('../movil/automotora/Panel')), flota: lazy(() => import('../movil/automotora/Flota')), bandeja: lazy(() => import('../movil/automotora/Bandeja')), mi_automotora: lazy(() => import('../movil/automotora/MiAutomotora')) };
 
 const item = (id, icon, extra) => ({ id, label: nombreVista('dealer', id), icon, ...extra });
 const GRUPOS = [
@@ -39,10 +44,10 @@ const GRUPOS = [
       { id: 'ir_vehiculos', label: 'Comprar vehículos', icon: Tags, href: ROUTES.vehicles },
     ],
   },
-  { title: 'MI AUTOMOTORA', items: [item('mi_automotora', Building2), { id: 'ir_perfil', label: 'Mi perfil público', icon: UserRound }, item('datos', UserCog)] },
+  { title: 'MI AUTOMOTORA', items: [item('mi_automotora', Building2), { id: 'planes', label: 'Planes y precios', icon: Crown }, { id: 'ir_perfil', label: 'Mi perfil público', icon: UserRound }, item('datos', UserCog)] },
   { title: 'SOPORTE', items: [item('consultas', MessageSquare), { id: 'soporte', label: 'Centro de ayuda', icon: Headphones, href: ROUTES.support }] },
 ];
-const PESTANAS = new Set(['resumen', 'flota', 'bandeja', 'mi_automotora', 'datos', 'consultas', 'feedback']);
+const PESTANAS = new Set(['resumen', 'flota', 'bandeja', 'mi_automotora', 'datos', 'consultas', 'feedback', 'planes']);
 /** Secciones de «Mi cuenta» que tienen dirección propia. */
 const DATOS = { mis_direcciones: 'direcciones', notificaciones: 'notificaciones', cambiar_clave: 'clave' };
 const iniciales = (nombre) => String(nombre || 'RT').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
@@ -54,9 +59,12 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
   const { estado, nombre, logoUrl, pendientes, totalPendientes } = useAutomotora();
   const { isBlocked, blockReason, suspension } = useBuyerBlocked();
   const [mas, setMas] = useState(Boolean(abrirMas));
+  // «Más» de una pantalla de la app llega con ?mas=1: se abre el menú una vez y se limpia la URL.
+  useEffect(() => { if (abrirMas) { setMas(true); navigate({ search: '' }, { replace: true }); } }, [abrirMas]); // eslint-disable-line react-hooks/exhaustive-deps
   const [cerrando, setCerrando] = useState(false);
   const [apelando, setApelando] = useState(false);
   const [fotoRota, setFotoRota] = useState(null);
+  const celular = !useAnchoMinimo(769);
   const activa = DATOS[tab] ? 'datos' : tab;
   const valida = PESTANAS.has(activa);
   const usuarioId = user?.userId ?? user?.id;
@@ -80,6 +88,7 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
     else onTabChange(id);
   };
   const foto = resolveMediaUrl(logoUrl);
+  const Movil = celular && MOVIL[activa];
   const texto = ESTADO_SOLICITUD[estado] || ESTADO_SOLICITUD.SIN_SOLICITUD;
 
   return (
@@ -101,6 +110,7 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
             <div className="profile-role-chip chip-buyer"><span>Automotora</span></div>
             <ProfileNotificationsBell user={user} />
             <button type="button" className="btn-topbar-logout" onClick={salir}><LogOut size={15} /><span>Salir</span></button>
+            <BotonMas abierto={mas} onAbrir={() => setMas(true)} />
           </div>
         </div>
       </div>
@@ -116,7 +126,7 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
             </div>
             <p className="facebook-hero-email">{user?.email}</p>
           </div>
-          {!isBlocked && <AccesosComunidad esAutomotora />}
+          {!isBlocked && <AccesosComunidad esAutomotora activa={activa} />}
           {activa === 'resumen' && <button type="button" className="btn-hero-cta" onClick={() => onTabChange('flota')}><CarFront size={16} /><span>Ver mi flota</span></button>}
         </div>
       </div>
@@ -127,25 +137,20 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
         <main className="profile-main">
           {isBlocked && <SuspensionBanner suspension={suspension} onOpen={() => setApelando(true)} />}
           <Suspense fallback={<div className="vp"><Cargando /></div>}>
-            {activa === 'resumen' && <PanelAutomotora onIr={onTabChange} />}
-            {activa === 'flota' && <FlotaAutomotora />}
-            {activa === 'bandeja' && <BandejaAutomotora pendientes={pendientes} />}
-            {activa === 'mi_automotora' && <MiAutomotora />}
+            {Movil && <Movil onIr={onTabChange} pendientes={pendientes} />}
+            {!Movil && activa === 'resumen' && <PanelAutomotora onIr={onTabChange} />}
+            {!Movil && activa === 'flota' && <FlotaAutomotora />}
+            {!Movil && activa === 'bandeja' && <BandejaAutomotora pendientes={pendientes} />}
+            {!Movil && activa === 'mi_automotora' && <MiAutomotora />}
             {activa === 'datos' && <MisDatosPerfil key={tab} user={user} seccionInicial={DATOS[tab]} disponibles={PESTANAS} onIr={onTabChange} onCambiarFoto={() => onTabChange('mi_automotora')} onCerrarCuenta={() => setCerrando(true)} />}
             {activa === 'consultas' && <ProfileSupportPanel user={user} deepLinkTicketId={ticketId} onClearDeepLink={onClearDeepLink} />}
+            {activa === 'planes' && <PlanesCuenta />}
             {activa === 'feedback' && <ProfileFeedbackPanel />}
           </Suspense>
         </main>
       </div>
 
-      <nav className="profile-bottom-bar" aria-label="Secciones de mi cuenta">
-        {MOBILE_APP_TABS.dealer.map(({ key, label, icon: Icono, tab: destino, to }) => (
-          <button key={key} type="button" className={`profile-bottom-bar-item ${destino === activa ? 'active' : ''}`} aria-current={destino === activa ? 'page' : undefined} onClick={() => { setMas(false); if (to) navigate(to); else onTabChange(destino); }} style={{ position: 'relative' }}>
-            <Icono size={24} />{key === 'bandeja' && totalPendientes > 0 && <em className="inq-tab-count" aria-label={`${totalPendientes} sin atender`}>{totalPendientes > 99 ? '99+' : totalPendientes}</em>}<span>{label}</span>
-          </button>
-        ))}
-        <button type="button" className={`profile-bottom-bar-item ${mas ? 'active' : ''}`} aria-expanded={mas} aria-controls="profile-more-sheet" onClick={() => setMas(true)}><Menu size={22} /><span>Más</span></button>
-      </nav>
+      <MobileAppTabBar visibles={PESTANAS} onIr={() => setMas(false)} onMas={() => setMas(true)} />
       {mas && (
         <>
           <button type="button" className="profile-sheet-backdrop" aria-label="Cerrar menú" onClick={() => setMas(false)} />

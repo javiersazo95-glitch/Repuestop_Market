@@ -4,15 +4,14 @@ import { CheckCircle2, Clock3, HandCoins, Loader2, Lock, MessageSquare, XCircle 
 import { useNavigate } from 'react-router-dom';
 import ConfirmDialog from '../ConfirmDialog';
 import { offerGaragePath, vehicleSalePath } from '../../routes/paths';
-import { listarGarage } from '../../services/garageApi';
-import { decidirOfertaDeVenta, misOfertasEnviadas, miOfertaDeVenta, ofertarPorVenta, ofertasDeMisAvisos, retirarOfertaDeVenta } from '../../services/ventasApi';
+import { decidirOfertaDeVenta, misOfertasEnviadas, ofertasDeMisAvisos } from '../../services/ventasApi';
 import { haceCuanto } from '../../utils/comunidad';
 import { vehiculoTitulo } from '../../utils/garage/garage';
 import { precioTexto } from '../../utils/ventas';
 import FotoAuto from '../garage/FotoAuto';
 import { Aviso, Cargando, Confeti, ErrorVista, Estado, Vacio } from '../vista';
-import { AutoAdjunto, Quien, conPuntos, soloDigitos, useNormas, useRefrescarVentas } from './comun';
-import useTieneGarage from '../../hooks/useTieneGarage';
+import { AutoAdjunto, Quien, conPuntos, soloDigitos, useRefrescarVentas } from './comun';
+import useMiOferta from './useMiOferta';
 
 export const COLOR_TONO = { green: '#12945a', amber: '#c47a00', red: '#d6161d', blue: '#0F4EC2', neutral: '#64748b' };
 const ESTADOS = {
@@ -33,8 +32,8 @@ const contraPrecio = (monto, precio) => {
   return `${Math.abs(pct)}% ${pct < 0 ? 'menos' : 'más'} de lo que pides (${precioTexto(precio)})`;
 };
 
-/** Aceptar o rechazar una oferta, con su confirmación. `pedir({ oferta, titulo }, 'ACEPTADA')` la abre. */
-export function useDecidir() {
+/** Aceptar o rechazar una oferta, con su confirmación. `pedir({ oferta, titulo }, 'ACEPTADA')` la abre. `Pregunta`: otra ventana con las mismas propiedades. */
+export function useDecidir(Pregunta = ConfirmDialog) {
   const refrescar = useRefrescarVentas();
   const [pedido, setPedido] = useState(null);
   const [respuesta, setRespuesta] = useState('');
@@ -52,15 +51,15 @@ export function useDecidir() {
     <>
       <Confeti clave={fiesta} />
       {pedido && (
-        <ConfirmDialog isOpen title={acepta ? '¿Aceptar esta oferta?' : '¿Rechazar esta oferta?'} tone={acepta ? 'success' : 'danger'} isBusy={isPending} error={error?.message}
+        <Pregunta isOpen title={acepta ? '¿Aceptar esta oferta?' : '¿Rechazar esta oferta?'} tone={acepta ? 'success' : 'danger'} isBusy={isPending} error={error?.message}
           message={acepta ? `${pedido.oferta.ofertante.nombre} ofreció ${precioTexto(pedido.oferta.monto)} por ${pedido.titulo}. No se cobra nada: se abre un chat para que coordinen.` : `Le avisaremos a ${pedido.oferta.ofertante.nombre}. Puede hacerte otra oferta.`}
           confirmLabel={acepta ? 'Sí, aceptar' : 'Sí, rechazar'} cancelLabel="Volver" onCancel={() => setPedido(null)} onConfirm={() => mutate()}>
           <label className="ve-dialogo-nota">Mensaje (opcional)<textarea rows={2} maxLength={300} value={respuesta} onChange={(e) => setRespuesta(e.target.value)} /></label>
-        </ConfirmDialog>
+        </Pregunta>
       )}
     </>
   );
-  return { pedir: (datos, decision) => { reset(); setRespuesta(''); setPedido({ ...datos, decision }); }, dialogo };
+  return { ocupado: isPending ? pedido?.oferta.id : null, pedir: (datos, decision) => { reset(); setRespuesta(''); setPedido({ ...datos, decision }); }, dialogo };
 }
 
 /** Una oferta que me hicieron, con el auto, cuánto es contra mi precio y los botones para responder. */
@@ -130,24 +129,9 @@ export function OfertasEnviadas({ onChats }) {
 
 /** Hacer, cambiar o retirar mi oferta en el aviso de otro. Se puede sumar uno de mis autos. */
 export function MiOferta({ ventaId, precio, quienVende, onChat }) {
-  const refrescar = useRefrescarVentas();
-  const { conNormas, hojaNormas } = useNormas();
-  const [editando, setEditando] = useState(false);
-  const [monto, setMonto] = useState('');
-  const [mensaje, setMensaje] = useState('');
-  const [autoId, setAutoId] = useState(null);
-  const [falta, setFalta] = useState(false);
-  const [retirando, setRetirando] = useState(false);
-  const { data: mia, isPending, isError, refetch } = useQuery({ queryKey: ['ventas', 'mi-oferta', ventaId], queryFn: () => miOfertaDeVenta(ventaId) });
-  const tieneGarage = useTieneGarage();
-  const formulario = !isPending && !isError && (!mia || editando);
-  const { data: autos = [] } = useQuery({ queryKey: ['ventas', 'garage'], queryFn: listarGarage, enabled: formulario && tieneGarage });
-  const enviar = useMutation({ mutationFn: () => ofertarPorVenta(ventaId, Number(monto), mensaje.trim(), autoId), onSuccess: () => { setEditando(false); refrescar(); } });
-  const retirar = useMutation({ mutationFn: () => retirarOfertaDeVenta(ventaId), onSuccess: () => { setRetirando(false); setEditando(false); setMonto(''); refrescar(); } });
+  const { mia, isPending, isError, refetch, formulario, hojaNormas, setEditando, monto, ponerMonto, mensaje, setMensaje, autoId, setAutoId, falta, retirando, setRetirando, enviar, retirar, autos, decidida, editar, mandar } = useMiOferta(ventaId);
   if (isPending) return <Cargando filas={1} />;
   if (isError) return <ErrorVista onReintentar={refetch} />;
-  const editar = (conMonto) => { setMonto(conMonto ? String(Math.round(mia.monto)) : ''); setMensaje(conMonto ? mia.mensaje || '' : ''); setAutoId(mia.vehiculo?.garageVehiculoId ?? null); setEditando(true); };
-  const decidida = mia?.estado === 'ACEPTADA' || mia?.estado === 'RECHAZADA';
 
   if (!formulario) {
     return (
@@ -165,12 +149,12 @@ export function MiOferta({ ventaId, precio, quienVende, onChat }) {
     );
   }
   return (
-    <form className="ve-mi-oferta" onSubmit={(e) => { e.preventDefault(); if (!(Number(monto) > 0)) { setFalta(true); return; } conNormas(() => enviar.mutate()); }}>
+    <form className="ve-mi-oferta" onSubmit={mandar}>
       {hojaNormas}
-      <label className="vp-campo ve-monto">¿Cuánto ofreces?<span><i aria-hidden="true">$</i><input inputMode="numeric" autoComplete="off" placeholder={precio ? conPuntos(String(Math.round(precio * 0.95))) : '8.000.000'} value={conPuntos(monto)} aria-invalid={falta || undefined} onChange={(e) => { setMonto(soloDigitos(e.target.value)); setFalta(false); }} /></span>{falta && <small className="is-mal" role="alert">Escribe cuánto ofreces.</small>}</label>
-      {precio > 0 && <div className="ve-ideas" aria-label="Montos rápidos">{[0.95, 0.9].map((parte) => { const n = Math.round((precio * parte) / 10000) * 10000; return <button key={parte} type="button" className="vp-chip" aria-pressed={Number(monto) === n} onClick={() => setMonto(String(n))}>{precioTexto(n)}</button>; })}</div>}
+      <label className="vp-campo ve-monto">¿Cuánto ofreces?<span><i aria-hidden="true">$</i><input inputMode="numeric" autoComplete="off" placeholder={precio ? conPuntos(String(Math.round(precio * 0.95))) : '8.000.000'} value={conPuntos(monto)} aria-invalid={falta || undefined} onChange={(e) => ponerMonto(soloDigitos(e.target.value))} /></span>{falta && <small className="is-mal" role="alert">Escribe cuánto ofreces.</small>}</label>
+      {precio > 0 && <div className="ve-ideas" aria-label="Montos rápidos">{[0.95, 0.9].map((parte) => { const n = Math.round((precio * parte) / 10000) * 10000; return <button key={parte} type="button" className="vp-chip" aria-pressed={Number(monto) === n} onClick={() => ponerMonto(String(n))}>{precioTexto(n)}</button>; })}</div>}
       <label className="vp-campo">Mensaje (opcional)<textarea rows={2} maxLength={300} placeholder="Puedo verlo este fin de semana." value={mensaje} onChange={(e) => setMensaje(e.target.value)} /></label>
-      {tieneGarage && autos.length > 0 && (
+      {autos.length > 0 && (
         <fieldset className="ve-mis-autos"><legend>¿Das un auto en parte de pago? (opcional)</legend>
           {autos.map((auto) => <button key={auto.id} type="button" aria-pressed={autoId === auto.id} onClick={() => setAutoId(autoId === auto.id ? null : auto.id)}><FotoAuto auto={auto} /><b>{vehiculoTitulo(auto)}</b><small>{auto.anio}</small></button>)}
         </fieldset>

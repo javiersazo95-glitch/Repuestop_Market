@@ -120,7 +120,7 @@ export default function ProfilePage() {
     );
   }
   // Pestañas de la automotora, o del Garage: con el interruptor apagado, o en una tienda o un taller.
-  if (['flota', 'bandeja', 'mi_automotora'].includes(tab) || (!COMUNIDAD_ACTIVA && ['garage', 'mis_ventas'].includes(tab)) || (tab === 'garage' && !rolTieneGarage(role))) {
+  if (['flota', 'bandeja', 'mi_automotora'].includes(tab) || (!COMUNIDAD_ACTIVA && ['garage', 'mis_ventas'].includes(tab)) || (!COMUNIDAD_ACTIVA && tab === 'planes' && perfilDeCuenta(role, user) === 'buyer') || (tab === 'garage' && !rolTieneGarage(role))) {
     return <Navigate to={profilePath('resumen')} replace />;
   }
 

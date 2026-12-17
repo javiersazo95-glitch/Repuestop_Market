@@ -1,34 +1,13 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { ChevronLeft, ChevronRight, ImagePlus, Loader2, X } from 'lucide-react';
 import { resolveMediaUrl } from '../../services/api';
-import { subirFotoComunidad } from '../../services/comunidadApi';
+import { useSubirFotos } from './formularios';
 import '../../styles/fotos-subir.css';
 
 /** Elegir, ordenar y quitar fotos. Cada una se sube al elegirla; `fotos` son las direcciones ya subidas. La primera es la portada. */
 export default function FotosSubir({ fotos, onCambio, maximo = 6, ayuda, onSubiendo }) {
   const campo = useRef(null);
-  const [subiendo, setSubiendo] = useState(0);
-  const [error, setError] = useState('');
-
-  const elegir = async (event) => {
-    const archivos = [...event.target.files].filter((f) => f.type.startsWith('image/')).slice(0, maximo - fotos.length);
-    event.target.value = '';
-    if (!archivos.length) return;
-    setError('');
-    setSubiendo(archivos.length);
-    onSubiendo?.(true);
-    let actuales = fotos;
-    for (const archivo of archivos) {
-      try {
-        actuales = [...actuales, await subirFotoComunidad(archivo)];
-        onCambio(actuales);
-      } catch (e) {
-        setError(e.message);
-      }
-      setSubiendo((n) => n - 1);
-    }
-    onSubiendo?.(false);
-  };
+  const { subiendo, error, elegir } = useSubirFotos({ fotos, onCambio, maximo, onSubiendo });
   const mover = (i, paso) => {
     const lista = [...fotos];
     [lista[i], lista[i + paso]] = [lista[i + paso], lista[i]];

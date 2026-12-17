@@ -1,14 +1,10 @@
-import React, { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import React from 'react';
 import { HelpCircle, Lightbulb, MessagesSquare, Trophy } from 'lucide-react';
-import { publicar } from '../../services/comunidadApi';
-import { listarGarage } from '../../services/garageApi';
-import { ETIQUETA_PERFIL, ETIQUETA_TEMA, parrafosBases, perfilPorDefecto } from '../../utils/comunidad';
+import { ETIQUETA_PERFIL, ETIQUETA_TEMA, parrafosBases } from '../../utils/comunidad';
 import { vehiculoTitulo } from '../../utils/garage/garage';
 import { Aviso, HojaVista } from '../vista';
 import FotosSubir from './FotosSubir';
-import { useCuentaId } from './usarComunidad';
-import useTieneGarage from '../../hooks/useTieneGarage';
+import { usePublicar } from './formularios';
 
 export const TIPOS = [
   { id: 'CONSULTA', icono: HelpCircle, texto: 'Pregunta', ayuda: 'Tengo una duda', titulo: '¿Qué quieres saber?', ejemplo: 'Ej.: ¿Cada cuánto se cambia la correa?' },
@@ -18,27 +14,10 @@ export const TIPOS = [
 
 /** Escribir una publicación. Con `concurso`, es la participación y pide aceptar sus bases. */
 export default function HojaPublicar({ yo, tipo: tipoInicial = 'CONSULTA', concurso, onCerrar, onPublicada }) {
-  const cuenta = useCuentaId();
-  const cliente = useQueryClient();
-  const perfiles = concurso?.soloCompradores ? yo.perfiles.filter((p) => p.perfil === 'COMPRADOR') : yo.perfiles;
-  const [perfil, setPerfil] = useState(() => perfilPorDefecto(perfiles)?.perfil);
-  const [tipo, setTipo] = useState(concurso ? 'EXPERIENCIA' : tipoInicial);
-  const [tema, setTema] = useState(concurso ? 'OTRO' : 'MANTENIMIENTO');
-  const [titulo, setTitulo] = useState('');
-  const [texto, setTexto] = useState('');
-  const [vehiculoId, setVehiculoId] = useState('');
-  const [fotos, setFotos] = useState([]);
-  const [subiendo, setSubiendo] = useState(false);
-  const [acepta, setAcepta] = useState(false);
-  const tieneGarage = useTieneGarage();
-  const autos = useQuery({ queryKey: ['comunidad', cuenta, 'mis-autos'], queryFn: listarGarage, staleTime: 60_000, retry: false, enabled: tieneGarage });
-  const enviar = useMutation({
-    mutationFn: () => publicar({ perfil, tipo, tema, titulo: titulo.trim(), texto: texto.trim(), fotos, vehiculoId: vehiculoId ? Number(vehiculoId) : null, ...(concurso ? { concursoId: concurso.id, aceptaBases: true } : {}) }),
-    onSuccess: (nueva) => { cliente.invalidateQueries({ queryKey: ['comunidad', cuenta] }); onPublicada(nueva); },
-  });
+  const {
+    perfiles, perfil, setPerfil, tipo, setTipo, tema, setTema, titulo, setTitulo, texto, setTexto, vehiculoId, setVehiculoId, fotos, setFotos, subiendo, setSubiendo, acepta, setAcepta, autos, enviar, falta, listo,
+  } = usePublicar({ yo, tipo: tipoInicial, concurso, onPublicada });
   const guia = TIPOS.find((t) => t.id === tipo);
-  const falta = !titulo.trim() ? 'Escribe un título.' : !texto.trim() ? 'Cuéntalo con tus palabras.' : concurso && !acepta ? 'Acepta las bases para participar.' : '';
-  const listo = !falta && !subiendo && !enviar.isPending;
 
   return (
     <HojaVista
@@ -74,11 +53,11 @@ export default function HojaPublicar({ yo, tipo: tipoInicial = 'CONSULTA', concu
         <label className="vp-campo">Tema
           <select value={tema} onChange={(e) => setTema(e.target.value)}>{Object.entries(ETIQUETA_TEMA).map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}</select>
         </label>
-        {tieneGarage && autos.data?.length > 0 && (
+        {autos.length > 0 && (
           <label className="vp-campo">¿De qué auto hablas?
             <select value={vehiculoId} onChange={(e) => setVehiculoId(e.target.value)}>
               <option value="">De ninguno en especial</option>
-              {autos.data.map((v) => <option key={v.id} value={v.id}>{[vehiculoTitulo(v), v.anio].filter(Boolean).join(' ')}</option>)}
+              {autos.map((v) => <option key={v.id} value={v.id}>{[vehiculoTitulo(v), v.anio].filter(Boolean).join(' ')}</option>)}
             </select>
           </label>
         )}

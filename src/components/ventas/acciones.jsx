@@ -10,8 +10,8 @@ const PREGUNTAS = {
   ELIMINAR: { titulo: '¿Eliminar este aviso?', texto: 'Dejará de verse para todos. Tu auto sigue en el Garage.', si: 'Sí, eliminar', tono: 'danger' },
 };
 
-/** Pausar, reactivar, marcar vendido o eliminar mis avisos. `hacer(ventaId, 'PAUSADO')`; vendido y eliminar preguntan antes. */
-export function useAccionesAviso({ alEliminar } = {}) {
+/** Pausar, reactivar, marcar vendido o eliminar mis avisos. `hacer(ventaId, 'PAUSADO')`; vendido y eliminar preguntan antes. `Pregunta`: otra ventana con las mismas propiedades. */
+export function useAccionesAviso({ alEliminar, Pregunta = ConfirmDialog } = {}) {
   const refrescar = useRefrescarVentas();
   const [pregunta, setPregunta] = useState(null);
   const [fiesta, setFiesta] = useState(null);
@@ -32,7 +32,7 @@ export function useAccionesAviso({ alEliminar } = {}) {
       <>
         <Confeti clave={fiesta} />
         {error && !pregunta && <Aviso tono="rojo" titulo="No pudimos cambiar el aviso">{error.message}</Aviso>}
-        {p && <ConfirmDialog isOpen title={p.titulo} message={p.texto} confirmLabel={p.si} cancelLabel="Volver" tone={p.tono} isBusy={isPending} error={error?.message} onCancel={() => setPregunta(null)} onConfirm={() => mutate(pregunta)} />}
+        {p && <Pregunta isOpen title={p.titulo} message={p.texto} confirmLabel={p.si} cancelLabel="Volver" tone={p.tono} isBusy={isPending} error={error?.message} onCancel={() => setPregunta(null)} onConfirm={() => mutate(pregunta)} />}
       </>
     ),
   };

@@ -1,18 +1,19 @@
 import React, { useEffect, useId, useState } from 'react';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { BadgePercent, Building2, CalendarDays, Car, CarFront, Check, ChevronDown, CircleDollarSign, Cog, Fuel, Gauge, LifeBuoy, Loader2, MapPin, Palette, Search, Tag, Tags, UserRound, UsersRound } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import { profilePath } from '../../routes/paths';
-import { chatsDeVentaPendientes, listarVentas, opcionesVentas } from '../../services/ventasApi';
-import { ATAJOS_KM, ATAJOS_PRECIO, FILTRO_VACIO, alternar, contarFiltros, kmTexto, numeroDeCampo, parametrosDeFiltro } from '../../utils/ventas';
+import { chatsDeVentaPendientes, opcionesVentas } from '../../services/ventasApi';
+import { ATAJOS_KM, ATAJOS_PRECIO, FILTRO_VACIO, alternar, contarFiltros, kmTexto, numeroDeCampo } from '../../utils/ventas';
 import { millones } from '../../utils/ventaValor';
 import { BarraBuscar, Cargando, CifraViva, Elegir, ErrorVista, FiltroOpciones, SinResultados, Vacio, VistaPerfil } from '../vista';
 import PublicarVehiculo from './PublicarVehiculo';
 import TarjetaVehiculo from './TarjetaVehiculo';
 import { conPuntos, plural, soloDigitos, useGeografia } from './comun';
 import useTieneGarage from '../../hooks/useTieneGarage';
+import useVitrina from './useVitrina';
 
 const ORDENES = [['recientes', 'Más nuevos'], ['precio_asc', 'Menor precio'], ['precio_desc', 'Mayor precio'], ['km_asc', 'Menos kilómetros'], ['anio_desc', 'Año más nuevo']].map(([id, texto]) => ({ id, texto }));
 const VENDEDORES = [
@@ -115,35 +116,15 @@ export default function Vitrina() {
   const navigate = useNavigate();
   const { esAutomotora } = useAutomotora();
   const [params, setParams] = useSearchParams();
-  const [busqueda, setBusqueda] = useState(params.get('q') || '');
-  const [q, setQ] = useState(busqueda);
-  const [orden, setOrden] = useState('recientes');
-  const [filtro, setFiltro] = useState(FILTRO_VACIO);
+  const { busqueda, setBusqueda, q, orden, setOrden, filtro, setFiltro, cambiar, lista, autos } = useVitrina(params.get('q') || '');
   const escritorio = useAnchoMinimo(1180);
   const puedeVender = useTieneGarage();
   const vendiendo = puedeVender && params.has('vender');
   const abrirVender = (abrir) => setParams((p) => { if (abrir) p.set('vender', '1'); else p.delete('vender'); return p; }, { replace: !abrir });
 
-  useEffect(() => { const espera = setTimeout(() => setQ(busqueda.trim()), 350); return () => clearTimeout(espera); }, [busqueda]);
-
-  const cambiar = (cambio) => setFiltro((actual) => {
-    const nuevo = { ...actual, ...cambio };
-    // Otra región deja sin sentido las comunas; otra marca, el modelo; otro vendedor, las automotoras.
-    if ('regionId' in cambio) nuevo.comunaIds = [];
-    if ('marca' in cambio) nuevo.modelo = '';
-    if (nuevo.vendedor !== 'AUTOMOTORA') nuevo.automotoras = [];
-    return nuevo;
-  });
-  const consulta = parametrosDeFiltro(filtro);
-  const lista = useInfiniteQuery({
-    queryKey: ['ventas', 'lista', filtro.vendedor, q, orden, consulta], initialPageParam: 0, placeholderData: (antes) => antes,
-    queryFn: ({ pageParam }) => listarVentas({ tipo: filtro.vendedor, q, orden, pagina: pageParam, filtro: consulta }),
-    getNextPageParam: (ultima, paginas) => (ultima.hayMas ? paginas.length : undefined),
-  });
   const { data: total } = useQuery({ queryKey: ['ventas', 'opciones', 'TODOS', '', ''], queryFn: () => opcionesVentas({ tipo: 'TODOS' }) });
   const { data: sinLeer = 0 } = useQuery({ queryKey: ['ventas', 'chats', 'pendientes'], queryFn: chatsDeVentaPendientes });
 
-  const autos = [...new Map((lista.data?.pages || []).flatMap((p) => p.items).map((v) => [v.id, v])).values()];
   const activos = contarFiltros({ ...filtro, vendedor: 'TODOS' });
   const buscando = Boolean(q || activos || filtro.vendedor !== 'TODOS');
   const limpiar = () => { setFiltro(FILTRO_VACIO); setBusqueda(''); };

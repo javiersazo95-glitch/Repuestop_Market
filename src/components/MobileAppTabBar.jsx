@@ -3,36 +3,43 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { perfilDeCuenta } from '../data/guiasPerfil';
-import { MOBILE_APP_TABS } from '../data/mobileAppTabs';
+import { pestanasDeCelular } from '../data/mobileAppTabs';
+import { useAutomotora } from '../hooks/useAutomotora';
 import { profilePath, ROUTES } from '../routes/paths';
 import '../styles/mobile-app-tabbar.css';
 
 // Rutas donde la barra estorba: el pago (ya trae su propia barra fija de compra) y el éxito de la compra.
 const isHidden = (pathname) => pathname.startsWith(ROUTES.checkout) || pathname.startsWith(ROUTES.purchaseSuccess) || /^\/subastas\/[^/]+\/pago/.test(pathname);
 
-/** ¿Qué pestaña corresponde a la vista pública en la que está la persona? (para marcarla como actual) */
+/** ¿Qué pestaña corresponde a la vista en la que está la persona? (para marcarla como actual) */
 function activeKeyFor(pathname, items) {
+  const by = (...keys) => keys.map((key) => items.find((item) => item.key === key)?.key).find(Boolean) || null;
   const exact = items.find((item) => (item.tab ? pathname === profilePath(item.tab) : item.to === pathname));
   if (exact) return exact.key;
-  const by = (key) => items.find((item) => item.key === key)?.key;
-  if (pathname.startsWith(ROUTES.catalog)) return by('repuestos');
+  const seccion = pathname.startsWith('/perfil/') ? pathname.split('/')[2] : null;
+  if (seccion === 'pedidos' && items.some((i) => i.key === 'pedidos')) return 'pedidos';
+  if (seccion === 'fallas_taller') return by('fallas');
+  if (pathname.startsWith(ROUTES.catalog)) return by('repuestos', 'inventario');
   if (pathname.startsWith(ROUTES.faults)) return by('fallas');
+  if (pathname.startsWith(ROUTES.vehicles)) return by('comprar', 'comunidad');
   if (pathname.startsWith(ROUTES.community)) return by('comunidad');
-  if (pathname.startsWith(ROUTES.auctions)) return by('busco') || by('buscan');
+  if (pathname.startsWith(ROUTES.auctions)) return by('busco', 'buscan');
+  if (pathname.startsWith('/garage')) return by('flota');
   return null;
 }
 
 /**
- * Barra de navegación inferior del market en el celular para quien ya inició sesión: las mismas pestañas, etiquetas e iconos
- * que la de la intranet (`AppBottomTabBar.tsx` de la app) y siempre a la vista, también en el catálogo, las fallas, los encargos, las
- * tiendas y los talleres, para saltar a otra vista sin volver al panel. Dentro del panel `/perfil` la pone el propio panel.
+ * Barra de navegación inferior del celular para quien ya inició sesión: la de la app (`AppBottomTabBar.tsx`), siempre a la vista en el market y en
+ * la cuenta. `visibles`: en la cuenta, las secciones que el perfil puede ver (una cuenta bloqueada no ve todas). `onMas` y `avisosMas`: el menú
+ * completo, cuando la cuenta ya está abierta.
  */
-export default function MobileAppTabBar() {
+export default function MobileAppTabBar({ visibles, onIr, onMas, avisosMas = 0 }) {
   const { isLoggedIn, role, user } = useAuth();
-  const location = useLocation();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const profile = ['SELLER', 'WORKSHOP', 'BUYER'].includes(role) ? perfilDeCuenta(role, user) : null;
-  const visible = isLoggedIn && Boolean(profile) && !isHidden(location.pathname);
+  const { totalPendientes } = useAutomotora();
+  const visible = isLoggedIn && Boolean(profile) && !isHidden(pathname);
   useEffect(() => {
     if (!visible) return undefined;
     document.body.classList.add('has-app-tabbar');
@@ -40,32 +47,25 @@ export default function MobileAppTabBar() {
   }, [visible]);
   if (!visible) return null;
 
-  const items = MOBILE_APP_TABS[profile];
-  const activeKey = activeKeyFor(location.pathname, items);
+  const items = pestanasDeCelular(profile).filter((item) => !item.tab || !visibles || visibles.has(item.tab));
+  const activeKey = activeKeyFor(pathname, items);
+  const abrir = (item) => {
+    onIr?.();
+    if (item.mas) { if (onMas) onMas(); else navigate(`${profilePath('resumen')}?mas=1`); } else navigate(item.to || profilePath(item.tab));
+  };
 
   return (
     <nav className="mobile-app-tabbar" aria-label="Secciones principales">
       {items.map((item) => {
-        const Icon = item.icon;
-        const isActive = item.key === activeKey;
+        const avisos = item.mas ? avisosMas : item.key === 'bandeja' ? totalPendientes : 0;
         return (
-          <button
-            key={item.key}
-            type="button"
-            className={isActive ? 'active' : ''}
-            aria-current={isActive ? 'page' : undefined}
-            onClick={() => navigate(item.to || profilePath(item.tab))}
-          >
-            <Icon size={24} />
+          <button key={item.key} type="button" aria-current={item.key === activeKey ? 'page' : undefined} aria-haspopup={item.mas ? 'dialog' : undefined} onClick={() => abrir(item)}>
+            {item.mas ? <Menu size={24} aria-hidden="true" /> : <img src={`/iconos/${item.icono}.webp`} width="30" height="30" alt="" />}
             <span>{item.label}</span>
+            {avisos > 0 && <em aria-label={`${avisos} sin atender`}>{avisos > 99 ? '99+' : avisos}</em>}
           </button>
         );
       })}
-      {/* «Más» abre el menú completo dentro del panel de la cuenta. */}
-      <button type="button" aria-haspopup="dialog" onClick={() => navigate(`${profilePath('resumen')}?mas=1`)}>
-        <Menu size={22} />
-        <span>Más</span>
-      </button>
     </nav>
   );
 }

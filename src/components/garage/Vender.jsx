@@ -19,14 +19,19 @@ import { SolicitudTraspasoTarjeta } from './Solicitudes';
 const SE_VA = ['Sus mantenciones', 'Los arreglos que verificó un taller', 'El kilometraje', 'Las fechas de sus papeles'];
 const SE_QUEDA = ['Tus notas y lo que tú anotaste', 'Tu PIN y tus accesos', 'Quién lo miró', 'Tu nombre y tu contacto'];
 
-function Publicar({ id, vehiculo }) {
-  const ir = useNavigate();
+/** El aviso de venta que ya tiene un auto del Garage (si tiene) y en cuánto anda en el mercado. */
+export function useVentaDelAuto(id) {
   const cache = useQueryClient();
-  const [abierto, setAbierto] = useState(false);
   const ventas = useQuery({ queryKey: K.de(id, 'ventas'), queryFn: misVentas });
   const tasacion = useQuery({ queryKey: K.de(id, 'tasacion'), queryFn: () => obtenerTasacion(id) });
   const aviso = ventas.data?.find((v) => v.garageVehiculoId === id && v.estado !== 'VENDIDO');
-  const t = tasacion.data;
+  return { ventas, aviso, t: tasacion.data, publicado: () => cache.invalidateQueries({ queryKey: K.de(id, 'ventas') }) };
+}
+
+function Publicar({ id, vehiculo }) {
+  const ir = useNavigate();
+  const [abierto, setAbierto] = useState(false);
+  const { ventas, aviso, t, publicado } = useVentaDelAuto(id);
   return (
     <section className="ga-vender">
       <div>
@@ -38,18 +43,17 @@ function Publicar({ id, vehiculo }) {
             : <button type="button" className="vp-guia-boton" disabled={ventas.isPending} onClick={() => setAbierto(true)}><BadgeDollarSign size={19} aria-hidden="true" /> Publicar a la venta</button>}
         </div>
       </div>
-      {abierto && <PublicarVehiculo garageId={id} onCerrar={() => setAbierto(false)} onListo={() => cache.invalidateQueries({ queryKey: K.de(id, 'ventas') })} />}
+      {abierto && <PublicarVehiculo garageId={id} onCerrar={() => setAbierto(false)} onListo={publicado} />}
     </section>
   );
 }
 
-function Entregar({ id, vehiculo }) {
+/** La entrega de un auto al comprador: el código vigente, la solicitud que llega al usarlo y cómo crearlo o anularlo. */
+export function useEntrega(id) {
   const { esAutomotora } = useAutomotora();
   const ir = useNavigate();
   const cache = useQueryClient();
   const [creado, setCreado] = useState(null);
-  const [anulando, setAnulando] = useState(false);
-  const [copiado, copiar] = useCopiar();
   const { ocupado, error, correr } = useAccion();
   const estado = useQuery({ queryKey: K.de(id, 'traspaso'), queryFn: () => estadoTraspaso(id) });
   const vigente = Boolean(estado.data?.pendiente);
@@ -64,21 +68,29 @@ function Entregar({ id, vehiculo }) {
     return () => { sigue = false; };
   }, [id, vigente, expira]);
 
-  if (estado.isPending) return <Cargando filas={2} />;
-  if (!estado.data) return <ErrorVista onReintentar={estado.refetch}>{mensajeDe(estado.error)}</ErrorVista>;
   const generar = () => correr(async () => {
     const nuevo = await crearTraspaso(id);
     await guardarTraspaso(id, nuevo);
     setCreado(nuevo);
     cache.setQueryData(K.de(id, 'traspaso'), { pendiente: true, expiraAt: nuevo.expiraAt });
   });
-  const anular = async () => { if (await correr(async () => { await cancelarTraspaso(id); await borrarTraspaso(id); setCreado(null); await estado.refetch(); })) setAnulando(false); };
+  const anular = () => correr(async () => { await cancelarTraspaso(id); await borrarTraspaso(id); setCreado(null); await estado.refetch(); });
+  const alResponder = (aceptada) => { if (aceptada) { borrarTraspaso(id); ir(profilePath(esAutomotora ? 'flota' : 'garage')); } else { setCreado(null); estado.refetch(); } };
+  return { estado, creado, vigente, expira, pedido, generar, anular, alResponder, ocupado, error };
+}
+
+function Entregar({ id, vehiculo }) {
+  const { estado, creado, vigente, expira, pedido, generar, anular, alResponder, ocupado, error } = useEntrega(id);
+  const [anulando, setAnulando] = useState(false);
+  const [copiado, copiar] = useCopiar();
+  if (estado.isPending) return <Cargando filas={2} />;
+  if (!estado.data) return <ErrorVista onReintentar={estado.refetch}>{mensajeDe(estado.error)}</ErrorVista>;
   const enlace = creado && enlaceTraspaso(vehiculo.patente, creado.codigo);
   const codigo = creado && formatearCodigoEntrega(creado.codigo);
   return (
     <>
       <Etapas actual={pedido ? 2 : vigente ? 1 : 0} pasos={['Crea el código', 'Pásaselo al comprador', 'Tú lo apruebas']} />
-      {pedido && <SolicitudTraspasoTarjeta solicitud={pedido} onListo={(aceptada) => { if (aceptada) { borrarTraspaso(id); ir(profilePath(esAutomotora ? 'flota' : 'garage')); } else { setCreado(null); estado.refetch(); } }} />}
+      {pedido && <SolicitudTraspasoTarjeta solicitud={pedido} onListo={alResponder} />}
       {pedido ? null : vigente ? (
         <section className="vp-caja ga-entrega">
           {creado ? (
@@ -106,7 +118,7 @@ function Entregar({ id, vehiculo }) {
         <section className="vp-caja"><h3>Se queda contigo</h3><ul className="es-queda">{SE_QUEDA.map((t) => <li key={t}><Minus size={18} aria-hidden="true" /> {t}</li>)}</ul></section>
       </div>
       <p className="ga-apoyo">Esto mueve el auto entre cuentas de RepuesTop. La transferencia legal se hace en una notaría o en el Registro Civil.</p>
-      <ConfirmDialog isOpen={anulando} title="¿Anular el código?" message="Quien lo tenga ya no podrá pedir tu auto. Puedes crear otro cuando quieras." confirmLabel="Sí, anularlo" cancelLabel="Dejarlo" isBusy={ocupado} error={anulando ? error : ''} onConfirm={anular} onCancel={() => setAnulando(false)} />
+      <ConfirmDialog isOpen={anulando} title="¿Anular el código?" message="Quien lo tenga ya no podrá pedir tu auto. Puedes crear otro cuando quieras." confirmLabel="Sí, anularlo" cancelLabel="Dejarlo" isBusy={ocupado} error={anulando ? error : ''} onConfirm={async () => { if (await anular()) setAnulando(false); }} onCancel={() => setAnulando(false)} />
     </>
   );
 }

@@ -1,8 +1,7 @@
 /**
  * Contenido de las páginas de beneficios por perfil (`/beneficios/tiendas` y `/beneficios/talleres`),
  * pensadas para enlazarse desde la publicidad de cada público. Solo dice lo que la plataforma ya hace:
- * nada de promesas de posición en Google. Los planes de cada perfil están en `planesTienda.js` y
- * `planesTaller.js`; sus precios y topes vienen del servidor.
+ * nada de promesas de posición en Google. Los planes de cada perfil están en `planes.js`.
  *
  * Ideas tomadas de las referencias: abrir con lo que el comprador usa (la compatibilidad por patente),
  * un resumen arriba, «para quién es» y «cuándo no te conviene», y un ejemplo de cálculo del costo.
@@ -37,7 +36,7 @@ export const PERFILES = {
       ['¿Cuánto tarda mi tienda en estar publicada?', 'Depende de que tus documentos estén completos. Cuando los aprobamos, activas tu tienda y se publica.'],
       ['¿Puedo vender repuestos usados?', 'Sí, indicando su condición real y cumpliendo las reglas de la plataforma para productos usados y reacondicionados.'],
       ['¿Cuándo recibo el dinero de mis ventas?', 'Una vez entregado el pedido y sin reclamos vigentes, lo retiras por transferencia bancaria.'],
-      ['¿Hay límite de productos?', 'Depende del plan: hasta 5.000 en el Básico, hasta 20.000 en el Medio y sin límite en el Avanzado.'],
+      ['¿Hay límite de productos?', 'Depende del plan: 500 en el Básico, 5.000 en el Medio y sin límite en el Avanzado. Solo cuentan los publicados y con stock.'],
     ],
   },
   talleres: {
@@ -66,7 +65,7 @@ export const PERFILES = {
     ],
     preguntas: [
       ['¿Los clientes pagan a RepuesTop?', 'No. El servicio se paga directamente al taller, y RepuesTop no cobra comisión por tus trabajos.'],
-      ['¿Hay límite de servicios publicados?', 'Depende del plan: hasta 10 en el Básico, hasta 30 en el Medio y hasta 60 en el Avanzado.'],
+      ['¿Hay límite de servicios publicados?', 'Depende del plan: 10 en el Básico, 20 en el Medio y 30 en el Avanzado y el Súper.'],
       ['¿Quién fija los precios?', 'Tú. Los precios «desde» son referenciales y tú confirmas el valor final al revisar el vehículo.'],
       ['¿Cómo recibo las citas?', 'Los clientes reservan desde tu perfil y tú las confirmas. El contacto por WhatsApp se abre una vez agendada la cita.'],
       ['¿Qué es el código de referido?', 'Es tu código para invitar a compradores. Al registrarse suficientes con él, ganas períodos gratis de tu plan.'],

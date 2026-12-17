@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Crown,
   Truck, ShieldCheck, Store, HelpCircle, Search, ShoppingCart, User,
   ChevronDown, ChevronRight, ArrowLeft, X, LogOut, LayoutDashboard, MessageSquare, Menu,
@@ -588,6 +588,7 @@ export default function Header({
             >
               {isLoggedIn ? 'Ir a mi perfil' : 'Iniciar sesión'}
             </button>
+            {isLoggedIn && <Link className="mobile-drawer-account" to={`${profilePath('resumen')}?mas=1`} onClick={() => setShowMobileNav(false)}>Ver todas mis opciones</Link>}
           </div>
 
           {/* Solo movil (public-mobile.css): lo que mas se busca al abrir el menu. */}

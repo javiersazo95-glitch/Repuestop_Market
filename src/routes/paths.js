@@ -180,7 +180,7 @@ export const PROFILE_TABS = [
   // Garage del comprador, la tienda y el taller, y lo que tienen en venta (avisos, ofertas y chats).
   'garage', 'mis_ventas',
   // Cuenta de automotora.
-  'flota', 'bandeja', 'mi_automotora',
+  'flota', 'bandeja', 'mi_automotora', 'planes',
 ];
 
 /** `/fallas/12`: el detalle de una falla automotriz con los diagnosticos de los talleres. */

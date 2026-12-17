@@ -87,22 +87,32 @@ function HojaQr({ id, onCerrar, onListo }) {
   );
 }
 
-function Control({ id }) {
+/** La llave de un auto: su estado, quién tiene acceso, quién lo miró y lo que puede cambiar el dueño. */
+export function useLlave(id) {
   const cache = useQueryClient();
   const refrescar = useRefrescar();
   const llave = useQuery({ queryKey: K.de(id, 'llave'), queryFn: () => obtenerLlave(id) });
   const permisos = useQuery({ queryKey: K.de(id, 'permisos'), queryFn: () => listarPermisos(id) });
   const preferencias = useQuery({ queryKey: ['garage', 'preferencias'], queryFn: obtenerPreferenciasGarage });
   const vistas = useInfiniteQuery({ queryKey: K.de(id, 'vistas'), queryFn: ({ pageParam }) => listarVistas(id, pageParam), initialPageParam: 0, getNextPageParam: (u, p) => (u.length === VISTAS_POR_PAGINA ? p.length : undefined) });
+  const accion = useAccion();
+  const guardado = (nueva) => { cache.setQueryData(K.de(id, 'llave'), nueva); refrescar(id); };
+  return {
+    llave, permisos, preferencias, vistas, guardado, ...accion,
+    miradas: vistas.data?.pages.flat() || [],
+    cambiarModo: (modo) => modo !== llave.data.modo && accion.correr(async () => guardado(await configurarLlave(id, { modo }))),
+    aparecer: (valor) => accion.correr(async () => cache.setQueryData(['garage', 'preferencias'], await guardarPreferenciasGarage(valor))),
+    quitarAcceso: (permisoId) => accion.correr(async () => { await revocarPermiso(id, permisoId); await permisos.refetch(); }),
+  };
+}
+
+function Control({ id }) {
+  const { llave, permisos, preferencias, vistas, miradas, guardado, cambiarModo, aparecer, quitarAcceso, ocupado, error } = useLlave(id);
   const [hoja, setHoja] = useState(null);
   const [quitar, setQuitar] = useState(null);
-  const { ocupado, error, correr } = useAccion();
   if (llave.isPending) return <Cargando />;
   if (!llave.data) return <ErrorVista titulo="No pudimos abrir la llave" onReintentar={llave.refetch}>{mensajeDe(llave.error)}</ErrorVista>;
   const abierto = llave.data.modo === 'ABIERTO';
-  const guardado = (nueva) => { cache.setQueryData(K.de(id, 'llave'), nueva); refrescar(id); };
-  const cambiarModo = (modo) => modo !== llave.data.modo && correr(async () => guardado(await configurarLlave(id, { modo })));
-  const miradas = vistas.data?.pages.flat() || [];
   return (
     <>
       <section className={`ga-llavero ${abierto ? 'is-abierto' : ''}`}>
@@ -136,14 +146,14 @@ function Control({ id }) {
       {preferencias.data && (
         <label className="vp-caja ga-interruptor">
           <span><strong>Aparecer en búsquedas por nombre</strong><small>Si está apagado, solo te encuentran con la patente. Vale para todos tus autos.</small></span>
-          <input type="checkbox" role="switch" checked={preferencias.data.apareceEnBusqueda} disabled={ocupado} onChange={(e) => { const valor = e.target.checked; correr(async () => cache.setQueryData(['garage', 'preferencias'], await guardarPreferenciasGarage(valor))); }} />
+          <input type="checkbox" role="switch" checked={preferencias.data.apareceEnBusqueda} disabled={ocupado} onChange={(e) => aparecer(e.target.checked)} />
         </label>
       )}
       {hoja === 'pin' && <HojaPin id={id} tienePin={llave.data.tienePin} onCerrar={() => setHoja(null)} onListo={(n) => { guardado(n); permisos.refetch(); }} />}
       {hoja === 'acceso' && <HojaAcceso id={id} onCerrar={() => setHoja(null)} onListo={permisos.refetch} />}
       {hoja === 'qr' && <HojaQr id={id} onCerrar={() => setHoja(null)} onListo={permisos.refetch} />}
       <ConfirmDialog isOpen={Boolean(quitar)} title="¿Quitar este acceso?" message={`${quitar?.nombre || 'Quien tenga el código QR'} dejará de ver tu auto ahora mismo.`} confirmLabel="Sí, quitar" cancelLabel="Dejarlo" isBusy={ocupado} error={quitar ? error : ''} onCancel={() => setQuitar(null)}
-        onConfirm={async () => { if (await correr(async () => { await revocarPermiso(id, quitar.id); await permisos.refetch(); })) setQuitar(null); }} />
+        onConfirm={async () => { if (await quitarAcceso(quitar.id)) setQuitar(null); }} />
     </>
   );
 }

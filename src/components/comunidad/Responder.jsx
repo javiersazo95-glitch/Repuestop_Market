@@ -1,16 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { CarFront, MessageCircle, Package, Search, Stethoscope, Truck, Wrench, X } from 'lucide-react';
 import { ROUTES } from '../../routes/paths';
 import { resolveMediaUrl } from '../../services/api';
-import { comentar, listarMisRepuestos } from '../../services/comunidadApi';
-import { misVentas } from '../../services/ventasApi';
-import { ETIQUETA_PERFIL, perfilPorDefecto } from '../../utils/comunidad';
+import { ETIQUETA_PERFIL } from '../../utils/comunidad';
 import { precioAvisoTexto } from '../../utils/ventas';
 import { Aviso, Cargando, FotoVista, HojaVista, Vacio } from '../vista';
 import { Cara } from './Piezas';
-import { useCuentaId } from './usarComunidad';
+import { useMisAvisos, useMisRepuestos, useResponder } from './formularios';
 import useTieneGarage from '../../hooks/useTieneGarage';
 
 const MODOS = {
@@ -29,14 +26,9 @@ const GUIA = {
   COMENTARIO: 'Escribe tu comentario', LO_TENGO: 'Cuéntale el precio y cómo se lo entregas', LO_PUEDO_TRAER: 'Cuéntale el precio y lo que necesite saber',
   DIAGNOSTICO: 'Qué crees que puede ser', RECOMENDACION: 'Qué le recomiendas hacer',
 };
-const DE_RESPALDO = { LO_TENGO: 'Lo tengo disponible.', LO_PUEDO_TRAER: 'Lo puedo traer.' };
 
 function ElegirRepuesto({ sellerId, onElegir, onCerrar }) {
-  const cuenta = useCuentaId();
-  const [texto, setTexto] = useState('');
-  const [q, setQ] = useState('');
-  useEffect(() => { const t = setTimeout(() => setQ(texto.trim()), 300); return () => clearTimeout(t); }, [texto]);
-  const { data, isPending, error } = useQuery({ queryKey: ['comunidad', cuenta, 'mis-repuestos', sellerId, q], queryFn: () => listarMisRepuestos(sellerId, q), placeholderData: (antes) => antes });
+  const { texto, setTexto, data, isPending, error } = useMisRepuestos(sellerId);
   return (
     <HojaVista titulo="¿Cuál repuesto tienes?" bajada="De los que publicaste en tu tienda." onCerrar={onCerrar}>
       <label className="vp-buscar-campo"><Search size={18} aria-hidden="true" /><input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar en mis repuestos" aria-label="Buscar en mis repuestos" /></label>
@@ -50,10 +42,8 @@ function ElegirRepuesto({ sellerId, onElegir, onCerrar }) {
 }
 
 function ElegirMiAuto({ onElegir, onCerrar }) {
-  const cuenta = useCuentaId();
   const navegar = useNavigate();
-  const { data, isPending, error } = useQuery({ queryKey: ['comunidad', cuenta, 'mis-avisos'], queryFn: misVentas });
-  const activos = data?.filter((v) => v.estado === 'ACTIVO') || [];
+  const { activos, isPending, error } = useMisAvisos();
   return (
     <HojaVista titulo="Ofrecer mi auto" bajada="Elige cuál de tus autos en venta quieres mostrar." onCerrar={onCerrar}>
       {isPending ? <Cargando filas={2} /> : error ? <Aviso tono="rojo">{error.message}</Aviso> : !activos.length ? (
@@ -72,37 +62,15 @@ export default function Responder({ yo, publicacionId, respondeA, sellerId, onCa
   const propio = useRef(null);
   const campo = campoRef || propio;
   const tieneGarage = useTieneGarage();
-  const [perfil, setPerfil] = useState(() => perfilPorDefecto(yo.perfiles)?.perfil);
-  const [elegido, setModo] = useState('COMENTARIO');
-  const [texto, setTexto] = useState('');
-  const [producto, setProducto] = useState(null);
-  const [repuesto, setRepuesto] = useState('');
-  const [dias, setDias] = useState('');
-  const [auto, setAuto] = useState(null);
   const [hoja, setHoja] = useState(null);
-  const modos = respondeA ? null : MODOS[perfil];
-  const modo = modos ? elegido : 'COMENTARIO';
-  const autor = yo.perfiles.find((p) => p.perfil === perfil);
+  const { perfil, elegirPerfil, autor, modos, modo, setModo, texto, setTexto, producto, setProducto, repuesto, setRepuesto, dias, setDias, plazoBien, auto, setAuto, listo, enviar } = useResponder({ yo, publicacionId, respondeA, conModos: MODOS, onEnviado });
   useEffect(() => { if (respondeA) campo.current?.focus(); }, [respondeA, campo]);
-
-  const enviar = useMutation({
-    mutationFn: () => comentar(publicacionId, {
-      perfil, tipo: modo, respondeAId: respondeA?.id ?? null,
-      texto: texto.trim() || (auto && modo === 'COMENTARIO' ? 'Te ofrezco mi vehículo.' : DE_RESPALDO[modo]) || '',
-      ...(modo === 'LO_TENGO' ? { productoId: producto.id } : {}),
-      ...(modo === 'LO_PUEDO_TRAER' ? { repuesto: repuesto.trim(), plazoDias: Number(dias) } : {}),
-      ...(modo === 'COMENTARIO' && auto ? { ventaId: auto.id } : {}),
-    }),
-    onSuccess: (nuevo) => { setTexto(''); setProducto(null); setRepuesto(''); setDias(''); setAuto(null); setModo('COMENTARIO'); onEnviado(nuevo); },
-  });
-  const plazoBien = Number(dias) >= 1 && Number(dias) <= 90;
-  const listo = modo === 'LO_TENGO' ? Boolean(producto) : modo === 'LO_PUEDO_TRAER' ? Boolean(repuesto.trim()) && plazoBien : Boolean(texto.trim() || (modo === 'COMENTARIO' && auto));
 
   return (
     <form className={`co-responder ${respondeA ? 'is-respuesta' : ''}`} onSubmit={(e) => { e.preventDefault(); if (listo && !enviar.isPending) enviar.mutate(); }}>
       {yo.perfiles.length > 1 && (
         <div className="co-como" role="group" aria-label="Comentar como">
-          {yo.perfiles.map((p) => <button key={p.perfil} type="button" className="vp-chip" aria-pressed={perfil === p.perfil} onClick={() => { setPerfil(p.perfil); setModo('COMENTARIO'); }}>{p.nombre} · {ETIQUETA_PERFIL[p.perfil]}</button>)}
+          {yo.perfiles.map((p) => <button key={p.perfil} type="button" className="vp-chip" aria-pressed={perfil === p.perfil} onClick={() => elegirPerfil(p.perfil)}>{p.nombre} · {ETIQUETA_PERFIL[p.perfil]}</button>)}
         </div>
       )}
       {modos && (
@@ -116,7 +84,7 @@ export default function Responder({ yo, publicacionId, respondeA, sellerId, onCa
       {modo === 'LO_PUEDO_TRAER' && (
         <div className="vp-campos">
           <label className="vp-campo">¿Qué repuesto?<input value={repuesto} maxLength={120} onChange={(e) => setRepuesto(e.target.value)} placeholder="Ej.: Alternador Yaris 2015" /></label>
-          <label className="vp-campo">¿En cuántos días?<input value={dias} inputMode="numeric" maxLength={2} onChange={(e) => setDias(e.target.value.replace(/\D/g, ''))} placeholder="De 1 a 90" />{dias && !plazoBien && <small className="is-mal">Entre 1 y 90 días.</small>}</label>
+          <label className="vp-campo">¿En cuántos días?<input value={dias} inputMode="numeric" maxLength={2} onChange={(e) => setDias(e.target.value)} placeholder="De 1 a 90" />{dias && !plazoBien && <small className="is-mal">Entre 1 y 90 días.</small>}</label>
         </div>
       )}
       {modo === 'COMENTARIO' && auto && <div className="co-adjunto"><span><FotoVista src={resolveMediaUrl(auto.imagenUrl)} icono={CarFront} /></span><b>{auto.titulo}</b><button type="button" className="co-icono" onClick={() => setAuto(null)} aria-label="Quitar el auto"><X size={18} /></button></div>}

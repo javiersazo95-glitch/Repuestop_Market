@@ -9,6 +9,7 @@ import CartAddedToast from '../components/CartAddedToast';
 import QuotationRequestModal from '../components/QuotationRequestModal';
 import { useAuth } from '../context/AuthContext';
 import { useMarketplace } from '../context/MarketplaceContext';
+import { useAnchoMinimo } from '../hooks/useAnchoMinimo';
 import { useAutomotora } from '../hooks/useAutomotora';
 import { rutaProhibidaAutomotora } from '../utils/automotora';
 import { useAppNavigation } from './useAppNavigation';
@@ -30,8 +31,11 @@ export default function AppLayout() {
     quoteProduct, closeQuote,
     searchQuery, setSearchQuery,
   } = useMarketplace();
-  const { isLoggedIn, user } = useAuth();
+  const { isLoggedIn, isRestoringSession, user } = useAuth();
   const { esAutomotora } = useAutomotora();
+  // En el celular, el Garage y la Comunidad se ven como en la app: traen su propia barra de arriba y no llevan el encabezado ni el pie del market.
+  const celular = !useAnchoMinimo(769);
+  const comoApp = celular && (isLoggedIn || isRestoringSession) && /^\/(garage|comunidad)(\/|$)/.test(location.pathname);
   const isAboutPage = location.pathname === ROUTES.about;
 
   // Detección de link de referido o solicitud directa de registro:
@@ -88,7 +92,7 @@ export default function AppLayout() {
 
   return (
     <div className="repuestop-high-trust-app">
-      {isAboutPage ? (
+      {comoApp ? null : isAboutPage ? (
         <AboutHeader
           onBack={nav.goBack}
           onHome={nav.goHome}
@@ -117,7 +121,7 @@ export default function AppLayout() {
       {/* Una automotora solo vende y compra vehículos: lo de repuestos y talleres la devuelve a su panel. */}
       {esAutomotora && rutaProhibidaAutomotora(location.pathname) ? <Navigate to={profilePath('resumen')} replace /> : <Outlet />}
 
-      <Footer />
+      {!comoApp && <Footer />}
 
       <AuthModal
         isOpen={isAuthModalOpen}

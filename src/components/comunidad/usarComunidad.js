@@ -1,6 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
-import { listarSeguidos, marcarPublicacion, obtenerMiComunidad, seguirUsuario } from '../../services/comunidadApi';
+import { listarPublicaciones, listarSeguidos, marcarPublicacion, obtenerMiComunidad, seguirUsuario } from '../../services/comunidadApi';
+import { normalizar } from '../../utils/comunidad';
 
 /** El id de la cuenta: separa la memoria de datos, para que al cambiar de sesión no se vean los de otra persona. */
 export function useCuentaId() {
@@ -61,4 +63,32 @@ export function useSeguir(alFallar) {
       cliente.invalidateQueries({ queryKey: clavePerfil(autor.usuarioId) });
     },
   });
+}
+
+/**
+ * Publicaciones de a páginas. `clave` distingue la lista y `filtro` es lo que se pide al servidor; `buscar` filtra lo cargado (el servidor
+ * no busca por texto) y trae más páginas solo mientras no haya suficientes.
+ */
+export function usePublicaciones({ clave = 'todas', filtro = {}, buscar = '' }) {
+  const cuenta = useCuentaId();
+  const { data, hasNextPage, fetchNextPage, isFetchingNextPage, ...resto } = useInfiniteQuery({
+    queryKey: ['comunidad', cuenta, 'publicaciones', clave, filtro],
+    queryFn: ({ pageParam }) => listarPublicaciones({ ...filtro, pagina: pageParam }),
+    initialPageParam: 0,
+    getNextPageParam: (ultima, todas) => (ultima.hayMas ? todas.length : undefined),
+  });
+  const vistas = new Set();
+  const todas = (data?.pages || []).flatMap((p) => p.items).filter((p) => !vistas.has(p.id) && vistas.add(p.id));
+  const palabras = normalizar(buscar).split(/\s+/).filter(Boolean);
+  const lista = palabras.length ? todas.filter((p) => { const t = normalizar([p.titulo, p.texto, p.vehiculo, p.autor.nombre].filter(Boolean).join(' ')); return palabras.every((x) => t.includes(x)); }) : todas;
+  const buscandoMas = palabras.length > 0 && lista.length < 6 && hasNextPage && (data?.pages.length || 0) < 10;
+  useEffect(() => { if (buscandoMas && !isFetchingNextPage) fetchNextPage(); }, [buscandoMas, isFetchingNextPage, fetchNextPage]);
+  return { ...resto, lista, palabras, buscandoMas, hasNextPage, fetchNextPage, isFetchingNextPage };
+}
+
+/** Tras comentar o borrar un comentario se vuelven a pedir la publicación y las listas que la cuentan. */
+export function useRecargarPublicacion(id) {
+  const cuenta = useCuentaId();
+  const cliente = useQueryClient();
+  return () => ['publicacion', 'publicaciones', 'temas', 'sin-responder'].forEach((que) => cliente.invalidateQueries({ queryKey: ['comunidad', cuenta, que, ...(que === 'publicacion' ? [id] : [])] }));
 }

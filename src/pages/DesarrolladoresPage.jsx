@@ -15,7 +15,7 @@ export default function DesarrolladoresPage() {
       <h1>API de RepuesTop</h1>
       <p>
         Conecta tu sistema de ventas o inventario para actualizar stock y precios y leer tus ventas. Disponible para
-        tiendas con el plan Avanzado activo y al día.
+        tiendas con un plan activo y al día.
       </p>
 
       <h2>Cómo empezar</h2>

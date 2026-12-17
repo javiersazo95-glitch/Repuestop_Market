@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, CalendarPlus, CarFront, ChevronLeft, ChevronRight, CornerDownRight, Info, MessageCircle, Package, PenLine, Stethoscope, Truck, Wrench } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { auctionDetailPath, productPath, tallerPath, vehicleSalePath } from '../../routes/paths';
@@ -14,7 +14,7 @@ import MenuContenido from './MenuContenido';
 import { AvisoSuspendido, useNormas } from './Normas';
 import { Firma } from './Piezas';
 import Responder from './Responder';
-import { useCuentaId } from './usarComunidad';
+import { useCuentaId, useRecargarPublicacion } from './usarComunidad';
 
 const CreateAuctionModal = lazy(() => import('../CreateAuctionModal'));
 
@@ -101,9 +101,8 @@ export function usePublicacion(id) {
  * vista y el cuadro al final; si no, van completos en la página de la publicación. `campoRef` es el cuadro de texto.
  */
 export default function Conversa({ id, enLista = false, decir, campoRef }) {
-  const cuenta = useCuentaId();
   const { user, role } = useAuth();
-  const cliente = useQueryClient();
+  const recargar = useRecargarPublicacion(id);
   const { yo, exigir, hojaNormas } = useNormas();
   const [respondeA, setRespondeA] = useState(null);
   const [todos, setTodos] = useState(!enLista);
@@ -118,7 +117,6 @@ export default function Conversa({ id, enLista = false, decir, campoRef }) {
   if (isError) return <ErrorVista titulo="No pudimos cargar los comentarios" onReintentar={refetch}>{error.message}</ErrorVista>;
 
   const { comentarios } = data;
-  const recargar = () => ['publicacion', 'publicaciones', 'temas', 'sin-responder'].forEach((que) => cliente.invalidateQueries({ queryKey: ['comunidad', cuenta, que, ...(que === 'publicacion' ? [id] : [])] }));
   const ids = new Set(comentarios.map((c) => c.id));
   const raices = comentarios.filter((c) => !c.respondeAId || !ids.has(c.respondeAId));
   const visibles = todos ? raices : raices.slice(0, PRIMEROS);
