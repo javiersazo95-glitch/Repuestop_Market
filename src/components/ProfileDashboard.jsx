@@ -92,7 +92,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES, productPath, storePath } from '../routes/paths';
 import { orderDisplayCode } from '../data/orderIdentity';
 import { deliveryTermsLabel, isConversationPaused, quoteChargeBase, quoteShippingCost } from '../utils/quoteFlow';
-import { founderDaysLeft, founderShortLabel } from '../utils/founderBenefit';
+import { founderChipLabel, founderDaysLeft, tieneDistintivoFundador } from '../utils/founderBenefit';
 import FounderBenefitInfo from './FounderBenefitInfo';
 import { useRemoteData } from '../remoteConfig/hooks';
 import { readFlag } from '../remoteConfig/remoteConfig';
@@ -1633,16 +1633,16 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   Marcha blanca (2026-10-18): servicio 0% desde la aprobación (2 meses si postulo hasta el 10-nov, 1 mes desde el 11-nov);
                   `founderUntil` (puede venir null) alimenta el contador de días. Con 7 días
                   o menos el chip sube un poco el tono (`is-ending`). */}
-              {isSeller && storeInfo?.founder && (() => {
+              {isSeller && tieneDistintivoFundador(storeInfo) && (() => {
                 const founderUntil = storeInfo.founderUntil ?? user?.founderUntil ?? null;
                 const founderSince = storeInfo.founderSince ?? user?.founderSince ?? null;
-                const { daysLeft, endsAt } = founderDaysLeft(founderUntil);
-                const isEnding = Boolean(endsAt) && daysLeft !== null && daysLeft <= 7;
+                const { daysLeft, endsAt, isExpired } = founderDaysLeft(founderUntil);
+                const isEnding = Boolean(endsAt) && !isExpired && daysLeft !== null && daysLeft <= 7;
                 // 19-oct: el "i" abre el detalle del servicio gratis (en que consiste, comision,
                 // de cuanto es, cuando empieza y termina); la corona queda para verlo de un vistazo.
                 return (
                   <span className={`hero-tag founder-tag-contrast${isEnding ? ' is-ending' : ''}`}>
-                    Fundador · {founderShortLabel(founderUntil)}
+                    {founderChipLabel(founderUntil)}
                     <FounderBenefitInfo founderSince={founderSince} founderUntil={founderUntil} />
                   </span>
                 );
@@ -1886,7 +1886,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   city={storeInfo?.ciudad || storeInfo?.comuna || user?.city}
                   isOpen={storeInfo?.isOpen ?? storeInfo?.abierto ?? null}
                   logo={resolveMediaUrl(user?.userProfileUrl || storeInfo?.logoUrl || '')}
-                  founder={storeInfo?.founder ? { since: storeInfo.founderSince ?? user?.founderSince ?? null, until: storeInfo.founderUntil ?? user?.founderUntil ?? null } : null}
+                  founder={tieneDistintivoFundador(storeInfo) ? { since: storeInfo.founderSince ?? user?.founderSince ?? null, until: storeInfo.founderUntil ?? user?.founderUntil ?? null } : null}
                   orders={orders || []}
                   loading={ordersQuery.isLoading}
                   openChats={(conversations || []).filter((conversation) => (

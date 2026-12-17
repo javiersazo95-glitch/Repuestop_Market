@@ -11,7 +11,7 @@ import { resolverUbicacionPorNombre } from '../../services/geoLookup';
 import { qk } from '../../services/queryKeys';
 import { DEFAULT_STORE_COVER, isValidClPhone } from '../../services/adapters';
 import { storePath } from '../../routes/paths';
-import { founderShortLabel } from '../../utils/founderBenefit';
+import { founderChipLabel, tieneDistintivoFundador } from '../../utils/founderBenefit';
 import FounderBenefitInfo from '../FounderBenefitInfo';
 import '../../styles/store-profile-mobile.css';
 
@@ -213,9 +213,9 @@ export default function StoreProfileMobile({
       <div className="spm-hero">
         <div className="spm-cover">
           <img src={cover} alt="Portada de la tienda" />
-          {storeInfo?.founder && (
+          {tieneDistintivoFundador(storeInfo) && (
             <span className="spm-founder">
-              Fundador · {founderShortLabel(storeInfo.founderUntil ?? user?.founderUntil ?? null)}
+              {founderChipLabel(storeInfo.founderUntil ?? user?.founderUntil ?? null)}
               <FounderBenefitInfo founderSince={storeInfo.founderSince ?? user?.founderSince ?? null} founderUntil={storeInfo.founderUntil ?? user?.founderUntil ?? null} />
             </span>
           )}
