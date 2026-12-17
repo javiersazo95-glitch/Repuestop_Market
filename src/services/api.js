@@ -2369,11 +2369,11 @@ export async function rateAppointmentWorkshopApi(appointmentId, stars, comment) 
   });
 }
 
-/** El taller registra lo que pasó con una cita ya terminada (una vez): resultado, detalle y costo final opcional. */
-export async function registerAppointmentResultApi(appointmentId, { outcome, detail, cost, customerRating }) {
+/** El taller registra lo que pasó con una cita ya terminada (una vez): resultado, detalle, kilometraje y mantenciones al día. */
+export async function registerAppointmentResultApi(appointmentId, { outcome, detail, km, maintenanceItems, customerRating }) {
   return fetchApi(`/agendamientos/${appointmentId}/resultado`, {
     method: 'POST',
-    body: JSON.stringify({ resultado: outcome, detalle: detail?.trim(), costo: cost ?? null, calificacionCliente: customerRating })
+    body: JSON.stringify({ resultado: outcome, detalle: detail?.trim(), kmIngreso: km ?? null, itemsMantencion: maintenanceItems ?? null, calificacionCliente: customerRating })
   });
 }
 

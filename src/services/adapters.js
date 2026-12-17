@@ -817,6 +817,8 @@ export function adaptAppointment(dto) {
     vehiclePatent: dto.vehiclePatent || '',
     vehicleModel: dto.vehicleModel || '',
     notes: dto.notes || '',
+    // Repuestos que el cliente compró y lleva a la cita, con la mantención del Garage que cubre cada uno.
+    parts: Array.isArray(dto.parts) ? dto.parts : [],
     homeService: dto.homeService === true,
     homeAddress: dto.homeAddress || '',
     // Falla automotriz de la que nace la cita (se agendo desde el diagnostico de un taller).
