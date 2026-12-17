@@ -75,6 +75,9 @@ export default function AppointmentDetailDialog({ appointment, viewer, ahora, on
         <Dato nombre="Falla">{appointment.fallaTitle}</Dato>
       </dl>
       {appointment.fallaDescription && <p className="vg-texto">{appointment.fallaDescription}</p>}
+      {appointment.parts?.length > 0 && (
+        <p className="vg-texto"><strong>{asProvider ? 'Repuestos que trae el cliente' : 'Repuestos que llevas'}:</strong> {appointment.parts.map((p) => ((p.quantity ?? 1) > 1 ? `${p.quantity} × ${p.name}` : p.name)).join(', ')}</p>
+      )}
       {notes && <p className="vg-texto"><strong>{asProvider ? 'Nota del cliente' : 'Tu nota'}:</strong> {notes}</p>}
 
       <h4>{asProvider ? 'Contacto del cliente' : 'Contacto del taller'}</h4>
