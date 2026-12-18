@@ -217,3 +217,12 @@
   .tp-datos { padding: 0.7rem; }
   .tp-patente.is-catalogo { display: block; }
 }
+
+/* Perfil de tienda y de taller a ancho completo en escritorio: sin el tope de
+   1320/1560 px de .container, con un margen lateral que crece con la pantalla. */
+@media (min-width: 768px) {
+  .store-public-profile-wrapper .container { width: 100%; max-width: none !important; padding-inline: clamp(20px, 2.6vw, 56px); box-sizing: border-box; }
+}
+@media (min-width: 1600px) {
+  .tp-cuerpo { grid-template-columns: minmax(0, 1fr) clamp(370px, 22vw, 460px); gap: 1.6rem; }
+}
