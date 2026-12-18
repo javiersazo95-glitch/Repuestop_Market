@@ -346,6 +346,13 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
     navigate(ROUTES.workshopRegister, { state: correo ? { email: correo } : undefined });
   };
 
+  /** La automotora se registra en `/automotora/registro` (empresa, RUT y dirección), con el formato del taller. */
+  const goToDealerRegister = () => {
+    setErrorMessage(null);
+    handleClose();
+    navigate(ROUTES.dealerRegister);
+  };
+
   const handleContinueFromRole = () => {
     setErrorMessage(null);
     if (isRegistrationFlow) {
@@ -353,6 +360,8 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
         goToSellerRegister();
       } else if (selectedRole === 'WORKSHOP') {
         goToWorkshopRegister();
+      } else if (esAutomotora) {
+        goToDealerRegister();
       } else {
         setStep('register_buyer');
       }
@@ -1202,10 +1211,14 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
                 <div className="role-badge-tag">Para talleres automotrices</div>
               </div>
               {COMUNIDAD_ACTIVA && isRegistrationFlow && (
-                <button type="button" className="role-option-card dealer-card"
-                  onClick={() => { setErrorMessage(null); setSelectedRole('DEALER'); setStep('register_buyer'); }}>
+                <button type="button" className={`role-option-card dealer-card ${selectedRole === 'DEALER' ? 'selected' : ''}`}
+                  // Como el taller: elegir Automotora lleva directo a su formulario de registro.
+                  onClick={goToDealerRegister}>
                   <div className="role-card-header">
                     <div className="role-icon-box dealer-icon"><Building2 size={30} /></div>
+                    <div className="role-radio">
+                      <div className={`radio-dot ${selectedRole === 'DEALER' ? 'active' : ''}`} />
+                    </div>
                   </div>
                   <div className="role-card-content">
                     <h3>Automotora</h3>
@@ -1227,7 +1240,7 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
               >
                 <span>
                   {isRegistrationFlow
-                    ? (selectedRole === 'SELLER' ? 'Continuar a crear cuenta de Proveedor / Tienda' : selectedRole === 'WORKSHOP' ? 'Continuar a crear cuenta de Taller' : 'Continuar a crear cuenta de Comprador')
+                    ? (selectedRole === 'SELLER' ? 'Continuar a crear cuenta de Proveedor / Tienda' : selectedRole === 'WORKSHOP' ? 'Continuar a crear cuenta de Taller' : esAutomotora ? 'Continuar a crear cuenta de Automotora' : 'Continuar a crear cuenta de Comprador')
                     : 'Continuar a Iniciar Sesión'}
                 </span>
                 <ChevronRight size={18} />

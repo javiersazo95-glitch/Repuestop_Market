@@ -1,0 +1,40 @@
+/* Registro de automotora: el mismo formato del registro de taller (.taller-reg-*), con la identidad de automotora
+   del selector de cuentas (burdeo #8f1d35) y la foto del local con su flota. */
+.automotora-register-page {
+  --auto-tinta: #4a0d1f;
+  --auto-acento: #8f1d35;
+  --auto-suave: #fbe1e7;
+  background: radial-gradient(circle at 0% 0%, rgba(143, 29, 53, .07), transparent 42%), var(--bg-page);
+}
+
+.automotora-register-page .automotora-reg-showcase {
+  background:
+    linear-gradient(180deg, rgba(23, 6, 12, .5) 0%, rgba(23, 6, 12, .86) 46%, #17060c 100%),
+    url('/automotora/portada-panel.webp') 70% top / cover no-repeat;
+  box-shadow: 0 24px 48px rgba(74, 13, 31, .25);
+}
+/* La franja de arriba, en el burdeo de la automotora en vez del ámbar de taller. */
+.automotora-register-page .automotora-reg-showcase::before {
+  background: repeating-linear-gradient(-45deg, var(--auto-acento) 0 14px, #17060c 14px 28px);
+}
+.automotora-register-page .taller-reg-kicker { color: #ffe3ea; background: rgba(143, 29, 53, .55); border-color: rgba(255, 201, 214, .35); }
+.automotora-register-page .taller-reg-benefit-icon { color: #ffc9d6; background: rgba(143, 29, 53, .28); border-color: rgba(255, 201, 214, .28); }
+.automotora-register-page .taller-reg-step-number { background: #ffc9d6; color: var(--auto-tinta); }
+.automotora-register-page .taller-reg-showcase-inner > p { color: #e9d5da; }
+.automotora-register-page :is(.taller-reg-benefits, .taller-reg-steps) small { color: #c9aab2; }
+
+.automotora-register-page .taller-reg-card-header { background: linear-gradient(180deg, #fff6f8, #fff); }
+.automotora-register-page .taller-reg-card-icon { background: linear-gradient(135deg, var(--auto-tinta), var(--auto-acento)); box-shadow: 0 8px 18px rgba(143, 29, 53, .3); }
+.automotora-register-page .taller-reg-card-kicker { color: var(--auto-acento); }
+.automotora-register-page .taller-reg-section-number:not(.is-done) { background: var(--auto-acento); }
+.automotora-register-page .taller-reg-progress-bar i { background: linear-gradient(90deg, var(--auto-acento), #059669); }
+
+.automotora-register-page .taller-reg-giros button:hover { border-color: #e7a3b3; }
+.automotora-register-page .taller-reg-giros button:focus-visible { box-shadow: 0 0 0 3px rgba(143, 29, 53, .2); }
+.automotora-register-page .taller-reg-giros button.is-selected { border-color: var(--auto-acento); background: #fff3f6; color: var(--auto-tinta); box-shadow: 0 0 0 3px rgba(143, 29, 53, .12); }
+.automotora-register-page .taller-reg-giros button.is-selected svg:first-child,
+.automotora-register-page .taller-reg-giro-check { color: var(--auto-acento); }
+
+.automotora-register-page .btn-auth-primary:not(:disabled) { background: linear-gradient(135deg, var(--auto-tinta), var(--auto-acento)); box-shadow: 0 10px 22px -10px rgba(143, 29, 53, .7); }
+.automotora-register-page .btn-auth-primary:not(:disabled):hover { filter: brightness(1.08); }
+.automotora-register-page .auth-terms a { color: var(--auto-acento); }

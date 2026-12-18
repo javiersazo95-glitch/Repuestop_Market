@@ -47,6 +47,7 @@ export const ROUTES = {
   faultDetail: '/fallas/:id',
   // Registro del taller como cuenta propia y su perfil publico.
   workshopRegister: '/taller/registro',
+  dealerRegister: '/automotora/registro',
   workshop: '/talleres/:workshopId',
   sellerRegister: '/vender',
   // Beneficios por perfil: las paginas que se enlazan desde la publicidad de cada publico.

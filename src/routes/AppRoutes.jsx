@@ -38,6 +38,7 @@ const FaultsPage = lazy(() => import('../pages/FaultsPage'));
 const FaultDetailPage = lazy(() => import('../pages/FaultDetailPage'));
 const TallerPage = lazy(() => import('../pages/TallerPage'));
 const WorkshopRegisterPage = lazy(() => import('../pages/WorkshopRegisterPage'));
+const DealerRegisterPage = lazy(() => import('../pages/DealerRegisterPage'));
 const ReferralLandingPage = lazy(() => import('../pages/ReferralLandingPage'));
 const CartPage = lazy(() => import('../pages/CartPage'));
 const CheckoutPage = lazy(() => import('../pages/CheckoutPage'));
@@ -85,6 +86,7 @@ export default function AppRoutes() {
               {/* Perfil publico del taller y su registro como cuenta propia. */}
               <Route path={ROUTES.workshop} element={<TallerPage />} />
               <Route path={ROUTES.workshopRegister} element={<WorkshopRegisterPage />} />
+              {COMUNIDAD_ACTIVA && <Route path={ROUTES.dealerRegister} element={<DealerRegisterPage />} />}
               {/* QR del taller: página pública de bienvenida con su código de invitación. */}
               <Route path={ROUTES.referral} element={<ReferralLandingPage />} />
               <Route path={ROUTES.about} element={<AboutPage />} />

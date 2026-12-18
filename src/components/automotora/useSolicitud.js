@@ -5,6 +5,7 @@ import { getComunasApi, getPaisesApi, getRegionesApi, resolveMediaUrl, uploadPro
 import { isValidRut } from '../../services/adapters';
 import { enviarAutomotora, miAutomotora } from '../../services/automotoraApi';
 import { FILE_LIMITS, validateUpload } from '../../utils/fileValidation';
+import { borrarBorradorAutomotora, leerBorradorAutomotora } from '../../utils/borradorAutomotora';
 
 export const DOCUMENTOS = [
   { id: 'identidad', campo: 'documentoIdentidadNombre', titulo: 'Cédula del representante', detalle: 'Por ambos lados, en PDF o foto.' },
@@ -52,10 +53,13 @@ export default function useSolicitud() {
     },
     staleTime: Infinity,
   });
+  // Lo que escribió al crear la cuenta (RUT, razón social, dirección) llena lo que el expediente aún no tiene.
+  const b = leerBorradorAutomotora(user?.email);
   const datos = {
-    nombreFantasia: a?.nombreFantasia || user?.dealerName || '', razonSocial: a?.razonSocial || '', rutEmpresa: a?.rutEmpresa || '', giro: a?.giro || '',
-    responsable: a?.responsable || user?.userName || '', regionId: a?.regionId || '', comunaId: a?.comunaId || '', direccion: a?.direccion || '',
-    telefono: soloCelular(a?.telefono || user?.phone), ...cambios,
+    nombreFantasia: a?.nombreFantasia || user?.dealerName || b.nombreFantasia || '', razonSocial: a?.razonSocial || b.razonSocial || '',
+    rutEmpresa: a?.rutEmpresa || b.rutEmpresa || '', giro: a?.giro || b.giro || '',
+    responsable: a?.responsable || user?.userName || b.responsable || '', regionId: a?.regionId || b.regionId || '', comunaId: a?.comunaId || b.comunaId || '',
+    direccion: a?.direccion || b.direccion || '', telefono: soloCelular(a?.telefono || user?.phone || b.telefono), ...cambios,
   };
   const comunas = useQuery({ queryKey: ['geografia', 'comunas', String(datos.regionId)], queryFn: () => getComunasApi(datos.regionId), enabled: Boolean(datos.regionId), staleTime: Infinity });
 
@@ -90,6 +94,7 @@ export default function useSolicitud() {
       setCambios({});
       setArchivos({});
       setEnviada(Date.now());
+      borrarBorradorAutomotora();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     onError: (e) => setError(e.message),
