@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowUpRight, Building2, CarFront, Crown, Gauge, Headphones, Home, Inbox, LogOut, Menu, MessageSquare, Tags, UserCog, UserRound,
+  ArrowLeft, ArrowUpRight, Building2, CarFront, Crown, Gauge, Headphones, Home, Inbox, LogOut, Menu, MessageSquare, PlayCircle, Tags, UserCog, UserRound,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { nombreVista } from '../../data/guiasPerfil';
@@ -21,6 +21,7 @@ import MobileAppTabBar from '../MobileAppTabBar';
 import ProfileMoreMenu from '../ProfileMoreMenu';
 import ProfileNotificationsBell from '../ProfileNotificationsBell';
 import ProfileSidebar from '../ProfileSidebar';
+import TienditaBoton, { abrirTiendita } from '../tiendita/Tiendita';
 import ProfileSupportPanel from '../ProfileSupportPanel';
 import RepuesTopLogo from '../RepuesTopLogo';
 import { Cargando } from '../vista';
@@ -44,10 +45,10 @@ const GRUPOS = [
       { id: 'ir_vehiculos', label: 'Comprar vehículos', icon: Tags, href: ROUTES.vehicles },
     ],
   },
-  { title: 'MI AUTOMOTORA', items: [item('mi_automotora', Building2), { id: 'planes', label: 'Planes y precios', icon: Crown }, { id: 'ir_perfil', label: 'Mi perfil público', icon: UserRound }, item('datos', UserCog)] },
+  { title: 'MI AUTOMOTORA', items: [item('mi_automotora', Building2), { id: 'planes', label: 'Planes y precios', icon: Crown }, { id: 'reels_publicidad', label: 'Reels de publicidad', icon: PlayCircle }, { id: 'ir_perfil', label: 'Mi perfil público', icon: UserRound }, item('datos', UserCog)] },
   { title: 'SOPORTE', items: [item('consultas', MessageSquare), { id: 'soporte', label: 'Centro de ayuda', icon: Headphones, href: ROUTES.support }] },
 ];
-const PESTANAS = new Set(['resumen', 'flota', 'bandeja', 'mi_automotora', 'datos', 'consultas', 'feedback', 'planes']);
+const PESTANAS = new Set(['resumen', 'flota', 'bandeja', 'mi_automotora', 'datos', 'consultas', 'feedback', 'planes', 'reels_publicidad']);
 /** Secciones de «Mi cuenta» que tienen dirección propia. */
 const DATOS = { mis_direcciones: 'direcciones', notificaciones: 'notificaciones', cambiar_clave: 'clave' };
 const iniciales = (nombre) => String(nombre || 'RT').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
@@ -83,7 +84,8 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
   const salir = () => { logout(); onBackToStore(); };
   const elegir = ({ id, href }) => {
     setMas(false);
-    if (id === 'ir_perfil') navigate(personPath(usuarioId));
+    if (id === 'reels_publicidad') abrirTiendita('reels');
+    else if (id === 'ir_perfil') navigate(personPath(usuarioId));
     else if (href) navigate(href);
     else onTabChange(id);
   };
@@ -108,7 +110,7 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
           <button type="button" className="profile-mobile-home" onClick={onBackToStore} aria-label="Ir al inicio"><Home size={20} /></button>
           <div className="profile-topbar-user">
             <div className="profile-role-chip chip-buyer"><span>Automotora</span></div>
-            <ProfileNotificationsBell user={user} />
+            <TienditaBoton variant="topbar" /><ProfileNotificationsBell user={user} />
             <button type="button" className="btn-topbar-logout" onClick={salir}><LogOut size={15} /><span>Salir</span></button>
             <BotonMas abierto={mas} onAbrir={() => setMas(true)} />
           </div>
@@ -156,7 +158,7 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
           <button type="button" className="profile-sheet-backdrop" aria-label="Cerrar menú" onClick={() => setMas(false)} />
           <div id="profile-more-sheet" className="profile-sheet">
             <ProfileMoreMenu profile="dealer" displayName={nombre} email={user?.email} avatarUrl={foto} initials={iniciales(nombre)} availableTabs={PESTANAS} activeTab={activa} counts={{ bandeja: totalPendientes }}
-              onTab={onTabChange} onTo={navigate} onFeedback={() => onTabChange('feedback')} onProfile={() => navigate(personPath(usuarioId))} onDeleteAccount={() => setCerrando(true)} onLogout={salir} onClose={() => setMas(false)} />
+              onTab={(id) => { if (id === 'reels_publicidad') { setMas(false); abrirTiendita('reels'); } else onTabChange(id); }} onTo={navigate} onFeedback={() => onTabChange('feedback')} onProfile={() => navigate(personPath(usuarioId))} onDeleteAccount={() => setCerrando(true)} onLogout={salir} onClose={() => setMas(false)} />
           </div>
         </>
       )}

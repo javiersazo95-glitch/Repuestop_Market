@@ -1,5 +1,6 @@
 import React from 'react';
 import { Crown } from 'lucide-react';
+import ExtraPlanes from '../tiendita/ExtraPlanes';
 import { useNavigate } from 'react-router-dom';
 import { PLANES_DE_CUENTA, PLANES_PERFIL } from '../../data/planes';
 import { useCuentaConPlan } from '../../hooks/useCuentaConPlan';
@@ -30,7 +31,9 @@ export default function PlanesCuenta() {
     <VistaPerfil vista="planes" icono={Crown} titulo="Planes y precios" bajada={`${perfil.tituloPlanes}.`.replace('..', '.')}
       accion={cuenta?.puedeCambiar && <button type="button" className="vp-boton" onClick={irMiPlan}>Ver mi plan</button>}
       consejo={{ texto: nombreActual ? `Hoy tienes el plan ${nombreActual}. Mueve la barra y te digo cuál te conviene.` : 'Mueve la barra y te digo qué plan te conviene.' }}>
+      <ExtraPlanes />
       <div className="pl es-cuenta"><CatalogoPlanes perfil={perfil} actual={actual} esCuenta={['tiendas', 'talleres'].includes(perfil.clave)} accionDe={accionDe} /></div>
+      <ExtraPlanes compacta />
     </VistaPerfil>
   );
 }

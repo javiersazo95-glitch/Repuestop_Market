@@ -15,7 +15,7 @@ import { useAutomotora } from '../hooks/useAutomotora';
 import EngineIcon from './EngineIcon';
 import { useAuth } from '../context/AuthContext';
 import { INVENTORY_PANEL_URL } from '../config/inventoryPanel';
-import HeaderWalletButton from './wallet/HeaderWalletButton';
+import TienditaBoton from './tiendita/Tiendita';
 import WithdrawalFailureAlert from './WithdrawalFailureAlert';
 import AccesoAsistidoBanner from './acceso-asistido/AccesoAsistidoBanner';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
@@ -505,7 +505,7 @@ export default function Header({
           {isLoggedIn && (
             <>
               <div className="header-divider" />
-              <HeaderWalletButton variant="header" />
+              <TienditaBoton variant="header" />
             </>
           )}
 

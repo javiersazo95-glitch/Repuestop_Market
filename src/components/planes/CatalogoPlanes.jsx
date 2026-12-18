@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { ArrowRight, BarChart3, Check, ChevronDown, Clock3, Crown, Layers, Minus, Plus, Rocket } from 'lucide-react';
+import { ArrowRight, BarChart3, Check, ChevronDown, Clock3, Crown, Layers, Minus, Rocket } from 'lucide-react';
 import { usePlanesPublicos } from '../../hooks/usePlanesPublicos';
 import { montoCLP } from '../../utils/activacionTienda';
 import { estadoPunto, planConveniente, planesAlDia } from '../../utils/planesPerfil';
@@ -153,7 +153,6 @@ export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = fa
       <Comparar perfil={{ ...perfil, planes }} delServidor={delServidor} />
       {!perfil.primeroLoGratis && <EnTodos perfil={perfil} servidor={servidor} />}
       <div className="pl-detalles">
-        <section aria-label="Si necesitas más"><h3>¿Necesitas un poco más?</h3><ul className="pl-extras">{perfil.adicionales.map((a) => <li key={a.titulo}><i><Plus size={22} aria-hidden="true" /></i><p><b>{a.titulo}</b>{a.texto}</p><strong>{a.precio}<Marca estado={a.pronto && 'pronto'} /></strong></li>)}</ul></section>
         <section aria-label="Cómo funciona"><h3>Cuentas claras</h3><ul className="pl-claras">{perfil.notas.map(([b, t]) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" /><p><b>{b}</b> {t}</p></li>)}</ul></section>
       </div>
       {esCuenta && perfil.notaCuenta && <p className="pl-nota">{perfil.notaCuenta}</p>}

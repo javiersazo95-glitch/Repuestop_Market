@@ -81,7 +81,7 @@ import { INVENTORY_PANEL_URL } from '../config/inventoryPanel';
 import SellerChatsView from './SellerChatsView';
 import ProfileNotificationsBell from './ProfileNotificationsBell';
 import ProfileAppointmentsButton from './ProfileAppointmentsButton';
-import HeaderWalletButton from './wallet/HeaderWalletButton';
+import TienditaBoton, { abrirTiendita } from './tiendita/Tiendita';
 import AccesoAsistidoPanel from './acceso-asistido/AccesoAsistidoPanel';
 import AccesoAsistidoResumen from './acceso-asistido/AccesoAsistidoResumen';
 import NewCatalogProductModal from './NewCatalogProductModal';
@@ -183,6 +183,7 @@ const SELLER_SIDEBAR_GROUPS = [
       { id: 'retiros', label: nombreVista('seller', 'retiros'), icon: Wallet },
       // Solo para tiendas con el modelo de suscripcion.
       { id: 'planes', label: 'Planes y precios', icon: Crown },
+      { id: 'reels_publicidad', label: 'Reels de publicidad', icon: PlayCircle, action: 'reels' },
       { id: 'mi_plan', label: nombreVista('seller', 'mi_plan'), icon: CreditCard, href: ROUTES.activateStore, soloConPlan: true },
       // Acceso asistido: sale a produccion con el flag `global.acceso-asistido` (apagado si no hay bootstrap).
       { id: 'ayuda_carga', label: nombreVista('seller', 'ayuda_carga'), icon: LifeBuoy, flag: 'global.acceso-asistido', flagFallback: false },
@@ -309,6 +310,7 @@ const WORKSHOP_SIDEBAR_GROUPS = [
       // Como en la app: solo con el plan de talleres encendido.
       { id: 'diagnostico', label: nombreVista('workshop', 'diagnostico'), icon: CreditCard, soloPlanTaller: true },
       { id: 'planes', label: 'Planes y precios', icon: Crown },
+      { id: 'reels_publicidad', label: 'Reels de publicidad', icon: PlayCircle, action: 'reels' },
       { id: 'citas_taller', label: nombreVista('workshop', 'citas_taller'), icon: CalendarClock },
       { id: 'clientes_taller', label: nombreVista('workshop', 'clientes_taller'), icon: Users },
       { id: 'invitar_compradores', label: nombreVista('workshop', 'invitar_compradores'), icon: QrCode }
@@ -1419,7 +1421,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             <div className={`profile-role-chip ${isSeller ? 'chip-seller' : 'chip-buyer'}`}>
               <span>{isSeller ? 'Proveedor' : isWorkshop ? 'Taller' : 'Comprador'}</span>
             </div>
-            <HeaderWalletButton variant="topbar" />
+            <TienditaBoton variant="topbar" />
             {/* Las citas son de compradores y talleres; una tienda no las pide ni las recibe. */}
             {!isSeller && <ProfileAppointmentsButton user={user} />}
             {assistantReminder.showHeaderIcon && activeTab !== 'tienda_asistente' && <AssistantReminderIcon onPress={openAssistantScreen} />}
@@ -1560,7 +1562,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
           esVisible={(item) => !item.soloConPlan || tienePlan}
           onElegir={(item) => {
             setProfileNavOpen(false);
-            if (item.action === 'video_tutorial') setVideoTutorialOpen(true);
+            if (item.action === 'reels') abrirTiendita('reels');
+            else if (item.action === 'video_tutorial') setVideoTutorialOpen(true);
             else if (item.href) navigate(item.href);
             else setActiveTab(item.id);
           }}
@@ -1930,7 +1933,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
               ]}
               capturer={isWorkshop ? (user?.captadorPublicidad || user?.captadorCasaRepuestos || null) : null}
               storeLink={isSeller && user?.sellerId ? storePath({ id: user.sellerId, nombre: storeInfo?.storeName || user?.storeName }) : null}
-              onTab={setActiveTab}
+              onTab={(id) => { if (id === 'reels_publicidad') { setProfileNavOpen(false); abrirTiendita('reels'); } else setActiveTab(id); }}
               onTo={(path) => navigate(path)}
               onFeedback={openFeedback}
               onProfile={() => (isSeller ? setActiveTab('tienda_datos') : abrirDatos('cuenta'))}

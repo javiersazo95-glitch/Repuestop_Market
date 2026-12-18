@@ -1,0 +1,72 @@
+// Tiendita RepuesTop: lo que se vende y a quién. Precios referenciales en pesos chilenos: se editan aquí.
+//
+// Cada oferta: { id, categoria, titulo, gancho, precio, antes?, periodo, perfiles, escena, zona, sello?, popular?, incluye? }
+// - `escena`: qué vista previa se arma (ver Escenas.jsx).
+// - `zona`: dónde aparece, en palabras del cliente.
+// - `sello`: la cinta de la tarjeta («Más vendido», «Nuevo»…).
+// - `popular`: orden en «Lo más comprado» (1 = el primero). Sin él no sale ahí.
+// - `incluye`: en los packs, los ids que trae.
+
+const COMERCIOS = ['seller', 'workshop', 'dealer'];
+const NEGOCIOS = ['seller', 'workshop'];
+
+export const OFERTAS = [
+  // Destacar perfil
+  { id: 'perfil-home', categoria: 'perfil', titulo: 'Portada del inicio', gancho: 'Lo primero que ve quien entra a RepuesTop.', precio: 19990, periodo: '30 días', perfiles: COMERCIOS, escena: 'home-perfil', zona: 'Inicio · vitrina destacada', sello: 'La más vista', popular: 1, tono: '#ff8a1f' },
+  { id: 'perfil-comunidad', categoria: 'perfil', titulo: 'Bordes de la Comunidad', gancho: 'Acceso rápido a tu perfil mientras la gente conversa de autos.', precio: 9990, periodo: '30 días', perfiles: COMERCIOS, escena: 'comunidad', zona: 'Comunidad · columna lateral', popular: 4, tono: '#7c3aed' },
+  { id: 'perfil-personas', categoria: 'perfil', titulo: 'Sugerido en «Personas»', gancho: 'Te recomendamos a quien busca gente en la Comunidad.', precio: 7990, periodo: '30 días', perfiles: NEGOCIOS, escena: 'personas', zona: 'Comunidad · búsqueda de personas', tono: '#0ea5e9' },
+  { id: 'perfil-directorio', categoria: 'perfil', titulo: 'Primero en el directorio', gancho: 'Arriba de la lista, con sello de destacado.', precio: 4990, periodo: '30 días', perfiles: NEGOCIOS, escena: 'directorio', zona: 'Listado de tu rubro', sello: 'Precio de entrada', popular: 3, tono: '#0e8a52' },
+  { id: 'taller-compra', categoria: 'perfil', titulo: 'Taller sugerido al comprar', gancho: 'Cuando alguien compra un repuesto, tu taller sale primero para instalarlo.', precio: 12990, periodo: '30 días', perfiles: ['workshop'], escena: 'taller-compra', zona: 'Ficha del repuesto · ¿Quién te lo instala?', sello: 'Clientes listos', popular: 2, tono: '#0b6b44' },
+
+  // Destacar repuesto
+  { id: 'repuesto-home', categoria: 'repuesto', titulo: 'Repuesto en portada', gancho: 'Tu producto en «Las mejores ofertas» del inicio.', precio: 14990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-home', zona: 'Inicio · mejores ofertas', sello: 'La más vista', popular: 2, tono: '#ff8a1f' },
+  { id: 'repuesto-top', categoria: 'repuesto', titulo: 'Sello Top Ventas', gancho: 'La chapa dorada que da confianza en el catálogo y en la ficha.', precio: 7990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-top', zona: 'Catálogo y ficha del repuesto', sello: 'Más vendido', popular: 1, tono: '#f2a000' },
+  { id: 'repuesto-perfil', categoria: 'repuesto', titulo: 'Vitrina de tu tienda', gancho: 'Lo primero que se ve al entrar a tu perfil.', precio: 3990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-perfil', zona: 'Tu perfil · destacados', tono: '#0F4EC2' },
+
+  // Reels
+  { id: 'reel', categoria: 'reels', titulo: 'Reel publicitario', gancho: 'Te armamos un video vertical de 15 s y lo mostramos en tu perfil.', precio: 14990, periodo: 'por reel', perfiles: COMERCIOS, escena: 'reel-perfil', zona: 'Tu perfil público', popular: 5, tono: '#e11d74' },
+  { id: 'reel-home', categoria: 'reels', titulo: 'Reel en el inicio', gancho: 'Tu reel en la franja de videos de la portada, 30 días.', precio: 24990, periodo: '30 días', perfiles: COMERCIOS, escena: 'reel-home', zona: 'Inicio · reels', sello: 'Nuevo', tono: '#e11d74' },
+
+  // Comprador: priorizar consultas
+  { id: 'encargo', categoria: 'prioridad', titulo: 'Encargo prioritario', gancho: 'Tu encargo arriba de la lista que revisan las tiendas.', precio: 2990, periodo: 'por encargo', perfiles: ['buyer'], escena: 'encargo', zona: 'Encargos · lo que ven las tiendas', sello: 'Más vendido', popular: 1, tono: '#ff8a1f' },
+  { id: 'falla', categoria: 'prioridad', titulo: 'Falla prioritaria', gancho: 'Tu consulta primero para que los talleres la respondan antes.', precio: 2990, periodo: 'por consulta', perfiles: ['buyer'], escena: 'falla', zona: 'Fallas automotrices', popular: 2, tono: '#c8141b' },
+
+  // Extras de plan (el «agrandado»)
+  { id: 'productos', categoria: 'extras', titulo: '+500 repuestos', gancho: 'Publica más sin cambiarte de plan.', precio: 5000, periodo: 'al mes', perfiles: ['seller'], escena: 'extra', zona: 'Tu cupo de productos', medida: ['Repuestos publicados', 1000, 1500], tono: '#0F4EC2' },
+  { id: 'citas', categoria: 'extras', titulo: '+10 citas', gancho: 'Más horas para recibir autos en tu agenda.', precio: 5000, periodo: 'al mes', perfiles: ['workshop'], escena: 'extra', zona: 'Tu agenda', medida: ['Citas del mes', 20, 30], tono: '#0b6b44' },
+  { id: 'autos', categoria: 'extras', titulo: '+5 autos en venta', gancho: 'Amplía tu flota publicada.', precio: 9990, periodo: 'al mes', perfiles: ['dealer'], escena: 'extra', zona: 'Tu flota', medida: ['Autos publicados', 10, 15], tono: '#8f1d35' },
+  { id: 'informe-dealer', categoria: 'extras', titulo: 'Informe de vehículo', gancho: 'Uno más, para el auto que estás por comprar.', precio: 2990, periodo: 'por informe', perfiles: ['dealer'], escena: 'extra', zona: 'Informes', medida: ['Informes del mes', 3, 4], tono: '#8f1d35' },
+  { id: 'vehiculo', categoria: 'extras', titulo: 'Otro auto en tu Garage', gancho: 'Cuida un vehículo más con recordatorios y bitácora.', precio: 2990, periodo: 'al mes', perfiles: ['buyer'], escena: 'extra', zona: 'Mi Garage', medida: ['Vehículos', 1, 2], popular: 3, tono: '#0F4EC2' },
+  { id: 'informe', categoria: 'extras', titulo: 'Informe de otro auto', gancho: 'Revisa un auto antes de comprarlo.', precio: 3990, periodo: 'por informe', perfiles: ['buyer'], escena: 'extra', zona: 'Informes', medida: ['Informes', 1, 2], tono: '#0e8a52' },
+  { id: 'viajes', categoria: 'extras', titulo: '+5 viajes guiados', gancho: 'Más rutas con Repuestín al volante.', precio: 1990, periodo: 'por 5 viajes', perfiles: ['buyer'], escena: 'extra', zona: 'Viajes', medida: ['Viajes', 5, 10], tono: '#7c3aed' },
+  { id: 'conversaciones', categoria: 'extras', titulo: '+50 consultas a Repuestín', gancho: 'Sigue conversando cuando se te acaban.', precio: 1990, periodo: 'por 50 consultas', perfiles: ['buyer'], escena: 'extra', zona: 'Repuestín', medida: ['Consultas', 50, 100], tono: '#0ea5e9' },
+
+  // Packs (resumen)
+  { id: 'pack-vitrina', categoria: 'resumen', titulo: 'Pack Vitrina Top', gancho: 'Tu tienda y tus repuestos en la portada, con sello dorado.', precio: 34990, periodo: '30 días', perfiles: ['seller'], escena: 'pack', incluye: ['perfil-home', 'repuesto-home', 'repuesto-top'], sello: 'Más vendido', tono: '#ff8a1f' },
+  { id: 'pack-despega', categoria: 'resumen', titulo: 'Pack Despega', gancho: 'Para que te descubran en todos lados por menos.', precio: 24990, periodo: '30 días', perfiles: NEGOCIOS, escena: 'pack', incluye: ['perfil-home', 'perfil-comunidad', 'perfil-directorio'], tono: '#0F4EC2' },
+  { id: 'pack-taller', categoria: 'resumen', titulo: 'Pack Taller Primero', gancho: 'Sales primero cuando alguien necesita instalar.', precio: 29990, periodo: '30 días', perfiles: ['workshop'], escena: 'pack', incluye: ['perfil-home', 'taller-compra', 'perfil-directorio'], sello: 'Más vendido', tono: '#0b6b44' },
+  { id: 'pack-estrella', categoria: 'resumen', titulo: 'Pack Estrella', gancho: 'Portada, Comunidad y tu reel. Todo junto.', precio: 44990, periodo: '30 días', perfiles: COMERCIOS, escena: 'pack', incluye: ['perfil-home', 'perfil-comunidad', 'reel-home'], sello: 'Todo incluido', tono: '#e11d74' },
+  { id: 'pack-automotora', categoria: 'resumen', titulo: 'Pack Automotora Visible', gancho: 'Tu automotora en la portada y en la Comunidad.', precio: 24990, periodo: '30 días', perfiles: ['dealer'], escena: 'pack', incluye: ['perfil-home', 'perfil-comunidad'], sello: 'Más vendido', tono: '#8f1d35' },
+  { id: 'pack-garage', categoria: 'resumen', titulo: 'Pack Garage Plus', gancho: 'Más autos, más viajes y más Repuestín.', precio: 6990, periodo: '30 días', perfiles: ['buyer'], escena: 'pack', incluye: ['vehiculo', 'viajes', 'conversaciones'], sello: 'Más vendido', tono: '#0F4EC2' },
+  { id: 'pack-urgente', categoria: 'resumen', titulo: 'Pack Lo Necesito Ya', gancho: 'Tu encargo y tu falla primero en la fila.', precio: 4990, periodo: 'una vez', perfiles: ['buyer'], escena: 'pack', incluye: ['encargo', 'falla'], tono: '#c8141b' },
+];
+
+export const porId = (id) => OFERTAS.find((o) => o.id === id);
+
+/** Lo que cuesta un pack si se compra cada cosa por separado. */
+export const precioSuelto = (oferta) => (oferta.incluye ? oferta.incluye.reduce((total, id) => total + (porId(id)?.precio || 0), 0) : null);
+
+/** Nombre de cada menú, según el perfil. */
+export const categoriasDe = (perfil) => {
+  const quien = { seller: 'mi tienda', workshop: 'mi taller', dealer: 'mi automotora' }[perfil];
+  return [
+    { id: 'resumen', nombre: 'Lo más comprado', bajada: 'Packs y favoritos' },
+    quien && { id: 'perfil', nombre: `Destacar ${quien}`, bajada: 'Zonas estratégicas' },
+    perfil === 'seller' && { id: 'repuesto', nombre: 'Destacar repuestos', bajada: 'Portada y sello Top' },
+    perfil !== 'buyer' && { id: 'reels', nombre: 'Reels', bajada: 'Videos publicitarios' },
+    perfil === 'buyer' && { id: 'prioridad', nombre: 'Pasar primero', bajada: 'Encargos y fallas' },
+    { id: 'extras', nombre: 'Agranda tu plan', bajada: 'Extras sin cambiar de plan' },
+  ].filter(Boolean);
+};
+
+export const dinero = (n) => `$${Number(n).toLocaleString('es-CL')}`;
