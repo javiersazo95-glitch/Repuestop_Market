@@ -1,0 +1,119 @@
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
+import { getDatosDocumentoRecargaApi, iniciarCompraTienditaApi } from '../../services/api';
+import { apiErrorMessage } from '../../services/walletStorage';
+import { formatRut, isValidRut } from '../../services/adapters';
+import { RepuestinAvatar } from '../assistant/AssistantBits';
+import { PERFIL_API, dinero, porId } from './catalogo';
+
+/**
+ * El último paso de la Tiendita: lo que se paga, boleta o factura, y a Flow. La boleta o factura se pregunta antes de cobrar,
+ * igual que en la recarga: una factura mal pedida después obliga a devolver la plata. Lo que se cobra lo calcula el backend.
+ */
+export default function CajaTiendita({ bolsa, perfil, onVolver, onRepetidas }) {
+  const items = bolsa.map(porId).filter(Boolean);
+  const total = items.reduce((suma, o) => suma + o.precio, 0);
+  const [documento, setDocumento] = useState({ tipo: 'BOLETA', rut: '', razonSocial: '', giro: '' });
+  const [rutTocado, setRutTocado] = useState(false);
+  const [pagando, setPagando] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const control = new AbortController();
+    getDatosDocumentoRecargaApi({ signal: control.signal })
+      .then((d) => d && setDocumento({ tipo: d.tipoSugerido || 'BOLETA', rut: d.rut ? formatRut(d.rut) : '', razonSocial: d.razonSocial || '', giro: d.giro || '' }))
+      // Sin prellenado igual se puede pagar: queda en boleta y elige.
+      .catch(() => {});
+    return () => control.abort();
+  }, []);
+
+  const factura = documento.tipo === 'FACTURA';
+  const rutValido = !factura || isValidRut(documento.rut);
+  const faltaFactura = factura && (!documento.razonSocial.trim() || !documento.giro.trim());
+
+  const pagar = async (evento) => {
+    evento.preventDefault();
+    if (factura && !rutValido) { setRutTocado(true); setError('Revisa el RUT: no es válido.'); return; }
+    if (faltaFactura) { setError('Para la factura necesitamos la razón social y el giro.'); return; }
+    setPagando(true);
+    setError('');
+    try {
+      const { url } = await iniciarCompraTienditaApi({
+        ofertas: bolsa,
+        perfil: PERFIL_API[perfil],
+        tipoDocumento: documento.tipo,
+        facturaRut: factura ? documento.rut : null,
+        facturaRazonSocial: factura ? documento.razonSocial : null,
+        facturaGiro: factura ? documento.giro : null,
+      });
+      if (!url) throw new Error('La pasarela no devolvió una URL de pago.');
+      // La misma pestaña va a Flow y vuelve a tu perfil, donde Repuestín te muestra lo comprado.
+      window.location.href = url;
+    } catch (e) {
+      setPagando(false);
+      if (e?.status === 409 && Array.isArray(e?.data?.repetidas)) {
+        onRepetidas(e.data.repetidas);
+        return;
+      }
+      setError(apiErrorMessage(e, 'No pudimos iniciar el pago. Intenta nuevamente.'));
+    }
+  };
+
+  return (
+    <div className="tt-pago" role="dialog" aria-modal="true" aria-labelledby="tt-pago-titulo">
+      <form className="tt-pago-caja" onSubmit={pagar}>
+        <header>
+          <button type="button" className="tt-pago-volver" onClick={onVolver} disabled={pagando}><ArrowLeft size={16} aria-hidden="true" /> Seguir mirando</button>
+          <h3 id="tt-pago-titulo">Tu compra</h3>
+        </header>
+        <div className="tt-pago-dice">
+          <RepuestinAvatar size={44} />
+          <p>Pagas seguro con Flow. Apenas se confirme el pago, lo comprado se activa y en tu perfil te muestro dónde quedó y cómo usarlo.</p>
+        </div>
+        <ul className="tt-pago-lista">
+          {items.map((o) => (
+            <li key={o.id} style={{ '--tono': o.tono }}>
+              <span><b>{o.titulo}</b><small>{o.incluye ? o.incluye.map((id) => porId(id)?.titulo).join(' · ') : o.zona}</small></span>
+              <strong>{dinero(o.precio)}<small>{o.periodo}</small></strong>
+            </li>
+          ))}
+        </ul>
+        <fieldset className="tt-pago-doc">
+          <legend>¿Boleta o factura?</legend>
+          <div className="tt-pago-tipos">
+            {['BOLETA', 'FACTURA'].map((tipo) => (
+              <label key={tipo} className={documento.tipo === tipo ? 'is-elegido' : ''}>
+                <input type="radio" name="tt-documento" value={tipo} checked={documento.tipo === tipo}
+                  onChange={() => setDocumento((d) => ({ ...d, tipo }))} />
+                <b>{tipo === 'BOLETA' ? 'Boleta' : 'Factura'}</b>
+                <small>{tipo === 'BOLETA' ? 'Para ti' : 'Usa el IVA como crédito fiscal'}</small>
+              </label>
+            ))}
+          </div>
+          {factura && (
+            <div className="tt-pago-factura">
+              <label>RUT
+                <input value={documento.rut} onChange={(e) => setDocumento((d) => ({ ...d, rut: formatRut(e.target.value) }))}
+                  onBlur={() => setRutTocado(true)} aria-invalid={rutTocado && !rutValido} placeholder="76.123.456-7" />
+              </label>
+              <label>Razón social
+                <input value={documento.razonSocial} maxLength={180} onChange={(e) => setDocumento((d) => ({ ...d, razonSocial: e.target.value }))} />
+              </label>
+              <label>Giro
+                <input value={documento.giro} maxLength={150} onChange={(e) => setDocumento((d) => ({ ...d, giro: e.target.value }))} />
+              </label>
+            </div>
+          )}
+        </fieldset>
+        {error && <p className="tt-pago-error" role="alert">{error}</p>}
+        <footer>
+          <span><small>Total con IVA</small><b>{dinero(total)}</b></span>
+          <button type="submit" className="tt-pagar" disabled={pagando || !items.length}>
+            <Lock size={17} aria-hidden="true" /> {pagando ? 'Te llevamos a Flow…' : `Pagar ${dinero(total)}`}
+          </button>
+        </footer>
+        <p className="tt-pago-seguro"><ShieldCheck size={14} aria-hidden="true" /> No guardamos los datos de tu tarjeta: los ingresas en Flow.</p>
+      </form>
+    </div>
+  );
+}

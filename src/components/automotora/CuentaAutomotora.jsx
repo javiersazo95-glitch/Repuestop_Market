@@ -22,6 +22,7 @@ import ProfileMoreMenu from '../ProfileMoreMenu';
 import ProfileNotificationsBell from '../ProfileNotificationsBell';
 import ProfileSidebar from '../ProfileSidebar';
 import TienditaBoton, { abrirTiendita } from '../tiendita/Tiendita';
+import CompraLista from '../tiendita/CompraLista';
 import ProfileSupportPanel from '../ProfileSupportPanel';
 import RepuesTopLogo from '../RepuesTopLogo';
 import { Cargando } from '../vista';
@@ -131,6 +132,14 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
           {!isBlocked && <AccesosComunidad esAutomotora activa={activa} />}
           {activa === 'resumen' && <button type="button" className="btn-hero-cta" onClick={() => onTabChange('flota')}><CarFront size={16} /><span>Ver mi flota</span></button>}
         </div>
+        {/* Lo comprado en la Tiendita: Repuestín dice dónde quedó y lleva directo a usarlo. */}
+        {activa === 'resumen' && !isBlocked && (
+          <CompraLista perfil="dealer" onIr={(destino) => {
+            const rutas = { inicio: ROUTES.home, comunidad: ROUTES.community, directorio: ROUTES.vehicles, perfil: personPath(usuarioId) };
+            if (rutas[destino]) navigate(rutas[destino]);
+            else onTabChange('flota');
+          }} />
+        )}
       </div>
 
       <div className="profile-body">

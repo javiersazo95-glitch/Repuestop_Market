@@ -1,4 +1,5 @@
-// Tiendita RepuesTop: lo que se vende y a quién. Precios referenciales en pesos chilenos: se editan aquí.
+// Tiendita RepuesTop: lo que se vende y a quién, en pesos chilenos con IVA. Lo que se cobra sale del backend
+// (CatalogoTiendita.java, la misma lista): un cambio de precio va en los dos lados.
 //
 // Cada oferta: { id, categoria, titulo, gancho, precio, antes?, periodo, perfiles, escena, zona, sello?, popular?, incluye? }
 // - `escena`: qué vista previa se arma (ver Escenas.jsx).
@@ -70,3 +71,37 @@ export const categoriasDe = (perfil) => {
 };
 
 export const dinero = (n) => `$${Number(n).toLocaleString('es-CL')}`;
+
+/** Lo que trae una oferta: un pack, sus piezas; lo suelto, sí mismo. */
+export const piezas = (oferta) => (oferta?.incluye?.length ? oferta.incluye : [oferta?.id].filter(Boolean));
+
+/**
+ * Los lugares donde te muestran (portada, directorio, Comunidad…) no se pueden tener dos veces a la vez. Un reel suelto, un
+ * repuesto destacado, un encargo o un cupo extra sí se pueden volver a comprar: son otro uso. Igual que en el backend.
+ */
+export const exclusiva = (id) => porId(id)?.categoria === 'perfil' || id === 'reel-home';
+
+/**
+ * Por qué no se puede agregar `oferta` a la bolsa: cada lugar exclusivo que ya viene en otra oferta de la bolsa (`con`) o que
+ * la cuenta ya tiene activo (`hasta`, de `vigentes`: pieza -> fecha). Vacío si se puede.
+ */
+export function choques(oferta, bolsa, vigentes = {}) {
+  const salida = [];
+  for (const pieza of piezas(oferta)) {
+    // Dentro de la bolsa solo choca un lugar exclusivo: un segundo sello Top o otros +500 son otro uso, no lo mismo dos veces.
+    const con = exclusiva(pieza) && bolsa.map(porId).find((otra) => otra && otra.id !== oferta.id && piezas(otra).includes(pieza));
+    if (con) salida.push({ pieza, titulo: porId(pieza)?.titulo || pieza, con });
+    else if (exclusiva(pieza) && vigentes[pieza]) salida.push({ pieza, titulo: porId(pieza)?.titulo || pieza, hasta: vigentes[pieza] });
+  }
+  return salida;
+}
+
+/** El perfil del Market como lo nombra el backend. */
+export const PERFIL_API = { seller: 'TIENDA', workshop: 'TALLER', dealer: 'AUTOMOTORA', buyer: 'COMPRADOR' };
+
+/** «12-01» para decir hasta cuándo. */
+export const diaMes = (fecha) => {
+  if (!fecha) return '';
+  const [, m, d] = String(fecha).slice(0, 10).split('-');
+  return `${d}-${m}`;
+};

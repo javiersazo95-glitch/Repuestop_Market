@@ -82,6 +82,7 @@ import SellerChatsView from './SellerChatsView';
 import ProfileNotificationsBell from './ProfileNotificationsBell';
 import ProfileAppointmentsButton from './ProfileAppointmentsButton';
 import TienditaBoton, { abrirTiendita } from './tiendita/Tiendita';
+import CompraLista from './tiendita/CompraLista';
 import AccesoAsistidoPanel from './acceso-asistido/AccesoAsistidoPanel';
 import AccesoAsistidoResumen from './acceso-asistido/AccesoAsistidoResumen';
 import NewCatalogProductModal from './NewCatalogProductModal';
@@ -711,6 +712,17 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // Una cosa a la vez: primero el aviso «Estás perdiendo clientes», si está a la vista.
   const invitacion = personalizacion && invitar && activeTab === 'resumen' && !assistantReminder.showPopup && (
     <InvitacionTienda avance={avanceTienda} onAbrir={abrirEstudio} onCerrar={cerrarInvitacion} onNoMostrarMas={noMostrarMas} />
+  );
+  // Lo comprado en la Tiendita va primero: Repuestín muestra dónde quedó y el acceso directo para usarlo.
+  const irDesdeCompra = (destino) => {
+    const rutas = { inicio: ROUTES.home, directorio: isWorkshop ? ROUTES.talleres : ROUTES.stores, comunidad: ROUTES.community };
+    if (rutas[destino]) navigate(rutas[destino]);
+    else if (destino === 'perfil') { if (isSeller) abrirEstudio('portada'); else setActiveTab(isWorkshop ? 'mi_taller' : 'resumen'); }
+    else if (destino === 'citas') setActiveTab('citas_taller');
+    else setActiveTab(destino);
+  };
+  const portadaPerfil = activeTab === 'resumen' && !assistantReminder.showPopup && (
+    <CompraLista perfil={perfil} sellerId={isSeller ? effectiveSellerId : null} onIr={irDesdeCompra} alternativa={invitacion || null} />
   );
   const openAssistantScreen = useCallback(() => setActiveTab('tienda_asistente'), [setActiveTab]);
   // Guia de inicio (I10): los pasos de «Completa tu tienda» salen del backend, que es la misma fuente que ve el backoffice.
@@ -1547,7 +1559,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             </button>
           )}
         </div>
-        {!isMobileView && invitacion}
+        {!isMobileView && (portadaPerfil || invitacion)}
       </div>
 
       <div className="profile-body">
@@ -1649,7 +1661,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                       {/* Si soporte pide entrar (o ya está dentro), el contador va a la vista. */}
                       {isSeller && accesoAsistidoHabilitado && <AccesoAsistidoResumen sellerId={effectiveSellerId} onVerDetalle={() => setActiveTab('ayuda_carga')} />}
                       {/* En el celular no hay portada: la invitación va aquí. */}
-                      {isMobileView && invitacion}
+                      {isMobileView && (portadaPerfil || invitacion)}
                     </>
                   )}
                 >

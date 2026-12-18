@@ -1,15 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import {
-  Award, CalendarPlus, CarFront, Check, Clapperboard, Expand, Eye, FileSearch, FileText, Flame, Gift, Home, LayoutGrid, ListOrdered, MapPin, MessageCircle,
+  Award, CalendarPlus, CarFront, Check, Clapperboard, Expand, Eye, FileSearch, FileText, Flame, Gift, Home, Info, LayoutGrid, ListOrdered, Lock, MapPin, MessageCircle,
   MessagesSquare, Package, PackagePlus, Play, Rocket, Route, ShoppingBag, Siren, Sparkles, Star, Store, Tag, Users, Wrench, X, Zap,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { getMisComprasTienditaApi } from '../../services/api';
 import { perfilDeCuenta } from '../../data/guiasPerfil';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import Escena from './Escenas';
 import TienditaDibujo from './TienditaDibujo';
-import { OFERTAS, categoriasDe, dinero, porId, precioSuelto } from './catalogo';
+import { OFERTAS, categoriasDe, choques, diaMes, dinero, porId, precioSuelto } from './catalogo';
+import CajaTiendita from './CajaTiendita';
 import './tiendita.css';
 
 /** Abre la Tiendita desde cualquier parte: `abrirTiendita('reels')`. */
@@ -59,7 +62,7 @@ function Precio({ oferta, grande = false }) {
   );
 }
 
-function Producto({ oferta, elegido, enBolsa, onVer, onLlevar, i }) {
+function Producto({ oferta, elegido, enBolsa, choca, onVer, onLlevar, i }) {
   const Icono = ICONO_OFERTA[oferta.id] || ICONOS[oferta.categoria];
   return (
     <article className={`tt-producto ${elegido ? 'is-elegido' : ''} ${oferta.incluye ? 'es-pack' : ''}`} style={{ '--tono': oferta.tono, '--i': i }}>
@@ -77,15 +80,24 @@ function Producto({ oferta, elegido, enBolsa, onVer, onLlevar, i }) {
       </button>
       <footer>
         <Precio oferta={oferta} />
-        <button type="button" className={`tt-llevar ${enBolsa ? 'is-adentro' : ''}`} onClick={onLlevar} aria-pressed={enBolsa}>
-          {enBolsa ? <><Check size={17} strokeWidth={3} aria-hidden="true" /> En tu bolsa</> : <><ShoppingBag size={17} aria-hidden="true" /> Lo quiero</>}
-        </button>
+        <BotonLlevar enBolsa={enBolsa} choca={choca} onLlevar={onLlevar} />
       </footer>
     </article>
   );
 }
 
-function Vista({ oferta, perfil, yo, enBolsa, onLlevar }) {
+/** «Lo quiero», «En tu bolsa» o, si se cruza con algo, por qué (al tocarlo Repuestín lo explica y ofrece cambiar). */
+function BotonLlevar({ enBolsa, choca, onLlevar, grande = false }) {
+  if (enBolsa) {
+    return <button type="button" className={`tt-llevar is-adentro ${grande ? 'is-grande' : ''}`} onClick={onLlevar} aria-pressed="true"><Check size={grande ? 19 : 17} strokeWidth={3} aria-hidden="true" /> En tu bolsa</button>;
+  }
+  if (choca) {
+    return <button type="button" className={`tt-llevar is-choca ${grande ? 'is-grande' : ''}`} onClick={onLlevar} title={choca}><Info size={grande ? 18 : 16} aria-hidden="true" /> {choca}</button>;
+  }
+  return <button type="button" className={`tt-llevar ${grande ? 'is-grande' : ''}`} onClick={onLlevar} aria-pressed="false"><ShoppingBag size={grande ? 19 : 17} aria-hidden="true" /> Lo quiero</button>;
+}
+
+function Vista({ oferta, perfil, yo, enBolsa, choca, onLlevar }) {
   const [paso, setPaso] = useState(0);
   const [quieto, setQuieto] = useState(false);
   const total = oferta.incluye?.length || 0;
@@ -145,11 +157,33 @@ function Vista({ oferta, perfil, yo, enBolsa, onLlevar }) {
       </div>
       <footer>
         <Precio oferta={oferta} grande />
-        <button type="button" className={`tt-llevar is-grande ${enBolsa ? 'is-adentro' : ''}`} onClick={onLlevar} aria-pressed={enBolsa}>
-          {enBolsa ? <><Check size={19} strokeWidth={3} aria-hidden="true" /> En tu bolsa</> : <><ShoppingBag size={19} aria-hidden="true" /> Lo quiero</>}
-        </button>
+        <BotonLlevar enBolsa={enBolsa} choca={choca} onLlevar={onLlevar} grande />
       </footer>
     </aside>
+  );
+}
+
+/**
+ * Repuestín explica por qué algo no entra a la bolsa: lo que ya viene en otro pack (ofrece cambiarlo) o lo que ya tiene activo
+ * (no hace falta pagarlo de nuevo).
+ */
+function Choque({ choque, onCambiar, onCerrar }) {
+  const { oferta, lista, servidor } = choque;
+  const vigente = lista.find((c) => c.hasta);
+  const titulos = [...new Set(lista.map((c) => `«${c.titulo}»`))].join(' y ');
+  const conQue = [...new Set(lista.filter((c) => c.con).map((c) => c.con.titulo))].join(' y ');
+  const texto = vigente
+    ? `Ya tienes ${titulos} activo hasta el ${diaMes(vigente.hasta)}. No hace falta pagarlo de nuevo: cuando venza, vuelves a comprarlo aquí.`
+    : `«${oferta.titulo}» trae ${titulos}, y eso ya viene en ${conQue}, que está en tu bolsa. Si lo agregas, pagarías dos veces lo mismo.`;
+  return (
+    <div className="tt-choque" role="alertdialog" aria-live="assertive" aria-label="Algo se repite en tu bolsa">
+      <RepuestinAvatar size={48} />
+      <p><b>{servidor ? 'Antes de cobrar, revisé tu bolsa' : '¡Ojo! Esto se repite'}</b>{texto}</p>
+      <div>
+        {!vigente && <button type="button" className="tt-choque-cambiar" onClick={onCambiar}>Cambiar por «{oferta.titulo}»</button>}
+        <button type="button" className="tt-choque-dejar" onClick={onCerrar}>{vigente ? 'Entendido' : 'Dejarlo así'}</button>
+      </div>
+    </div>
   );
 }
 
@@ -165,6 +199,8 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
   const yo = useYo(perfil, user);
   const caja = useRef(null);
   const contenido = useRef(null);
+  // Escape cierra primero lo que esté encima (la caja de pago o el aviso), y recién después la Tiendita.
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
     const antes = document.activeElement;
@@ -172,9 +208,9 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
     document.body.style.overflow = 'hidden';
     caja.current?.focus();
     const tecla = (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); onClose(); }
+      if (e.key === 'Escape') { e.preventDefault(); onCloseRef.current(); }
       if (e.key !== 'Tab') return;
-      const focos = [...(caja.current?.querySelectorAll('button:not([disabled]), [href]') || [])];
+      const focos = [...(caja.current?.querySelectorAll('button:not([disabled]), [href], input:not([disabled])') || [])];
       if (!focos.length) return;
       const [a, z] = [focos[0], focos[focos.length - 1]];
       if (e.shiftKey && (document.activeElement === a || document.activeElement === caja.current)) { e.preventDefault(); z.focus(); }
@@ -189,9 +225,63 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
     setElegida(o);
     if (window.innerWidth <= 980) requestAnimationFrame(() => caja.current?.querySelector('.tt-vista')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
+  // Lo que la cuenta ya tiene activo (pieza -> hasta cuándo): no se vende dos veces el mismo lugar.
+  const { data: misCompras } = useQuery({
+    queryKey: ['tiendita', 'mis-compras'],
+    queryFn: ({ signal }) => getMisComprasTienditaApi({ signal }),
+    staleTime: 30 * 1000,
+    retry: false,
+  });
+  const vigentes = useMemo(() => {
+    const salida = {};
+    (Array.isArray(misCompras) ? misCompras : []).filter((c) => c.activa && c.vigenteHasta).forEach((c) => {
+      (c.piezas || []).forEach((p) => { if (!salida[p] || salida[p] < c.vigenteHasta) salida[p] = c.vigenteHasta; });
+    });
+    return salida;
+  }, [misCompras]);
+  const [choque, setChoque] = useState(null);
+  const [pagoAbierto, setPagoAbierto] = useState(false);
+  onCloseRef.current = () => {
+    if (pagoAbierto) setPagoAbierto(false);
+    else if (choque) setChoque(null);
+    else onClose();
+  };
+
+  /** Por qué no se agrega, en pocas palabras para el botón; null si se puede. */
+  const chocaCon = (o) => {
+    if (bolsa.includes(o.id)) return null;
+    const [primero] = choques(o, bolsa, vigentes);
+    if (!primero) return null;
+    return primero.hasta ? `Lo tienes hasta el ${diaMes(primero.hasta)}` : `Ya viene en ${primero.con.titulo}`;
+  };
   const llevar = (o) => {
-    setBolsa((b) => (b.includes(o.id) ? b.filter((x) => x !== o.id) : [...b, o.id]));
-    if (!bolsa.includes(o.id)) setSalto((n) => n + 1);
+    if (bolsa.includes(o.id)) {
+      setBolsa((b) => b.filter((x) => x !== o.id));
+      setChoque(null);
+      return;
+    }
+    const lista = choques(o, bolsa, vigentes);
+    if (lista.length) { setChoque({ oferta: o, lista }); return; }
+    setBolsa((b) => [...b, o.id]);
+    setSalto((n) => n + 1);
+    setChoque(null);
+  };
+  /** Saca de la bolsa lo que se cruza y deja la oferta nueva. */
+  const cambiar = () => {
+    const fuera = new Set(choque.lista.map((c) => c.con?.id).filter(Boolean));
+    setBolsa((b) => [...b.filter((x) => !fuera.has(x)), choque.oferta.id]);
+    setSalto((n) => n + 1);
+    setChoque(null);
+  };
+  /** El backend encontró algo repetido al cobrar (otra pestaña, una compra recién pagada): se explica igual. */
+  const repetidasDelServidor = (repetidas) => {
+    setPagoAbierto(false);
+    const oferta = porId(repetidas[0]?.oferta) || porId(bolsa[0]);
+    setChoque({
+      oferta,
+      lista: repetidas.map((r) => ({ pieza: r.pieza, titulo: r.titulo, con: r.conOferta ? porId(r.conOferta) : null, hasta: r.vigenteHasta })),
+      servidor: true,
+    });
   };
 
   const enBolsa = bolsa.map(porId);
@@ -200,7 +290,7 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
   const lista = disponibles.filter((o) => o.categoria === categoria);
   const favoritos = categoria === 'resumen' ? disponibles.filter((o) => o.popular).sort((a, b) => a.popular - b.popular).slice(0, 4) : [];
   const actual = categorias.find((c) => c.id === categoria);
-  const tarjeta = (o, i) => <Producto key={o.id} i={i} oferta={o} elegido={elegida?.id === o.id} enBolsa={bolsa.includes(o.id)} onVer={() => ver(o)} onLlevar={() => llevar(o)} />;
+  const tarjeta = (o, i) => <Producto key={o.id} i={i} oferta={o} elegido={elegida?.id === o.id} enBolsa={bolsa.includes(o.id)} choca={chocaCon(o)} onVer={() => ver(o)} onLlevar={() => llevar(o)} />;
 
   return createPortal(
     <div className="tt-fondo" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -258,17 +348,23 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
                 <div className="tt-productos">{favoritos.map((o, i) => tarjeta(o, i + lista.length))}</div>
               </>
             )}
-            <p className="tt-aviso"><Tag size={14} aria-hidden="true" /> Precios referenciales en pesos chilenos. La compra se habilita muy pronto: por ahora puedes armar tu bolsa y ver cómo se vería.</p>
+            <p className="tt-aviso"><Tag size={14} aria-hidden="true" /> Precios en pesos chilenos con IVA. Pagas seguro con Flow y lo comprado se activa apenas se confirma el pago. Los packs no se cruzan en tu bolsa: si algo ya viene incluido, te aviso.</p>
           </main>
 
-          {elegida && <Vista key={elegida.id} oferta={elegida} perfil={perfil} yo={yo} enBolsa={bolsa.includes(elegida.id)} onLlevar={() => llevar(elegida)} />}
+          {elegida && <Vista key={elegida.id} oferta={elegida} perfil={perfil} yo={yo} enBolsa={bolsa.includes(elegida.id)} choca={chocaCon(elegida)} onLlevar={() => llevar(elegida)} />}
         </div>
+
+        {choque && <Choque choque={choque} onCambiar={cambiar} onCerrar={() => setChoque(null)} />}
+
+        {pagoAbierto && bolsa.length > 0 && (
+          <CajaTiendita bolsa={bolsa} perfil={perfil} onVolver={() => setPagoAbierto(false)} onRepetidas={repetidasDelServidor} />
+        )}
 
         {bolsa.length > 0 && (
           <footer className="tt-caja">
             <span className="tt-caja-items">{enBolsa.map((o) => <span key={o.id} style={{ '--tono': o.tono }}>{o.titulo}<button type="button" onClick={() => llevar(o)} aria-label={`Quitar ${o.titulo}`}><X size={13} /></button></span>)}</span>
             <span className="tt-caja-total"><small>{bolsa.length} {bolsa.length === 1 ? 'extra' : 'extras'}{ahorro > 0 && <em> · ahorras {dinero(ahorro)}</em>}</small><b>{dinero(total)}</b></span>
-            <button type="button" className="tt-pagar" disabled title="Muy pronto">Pagar <small>Muy pronto</small></button>
+            <button type="button" className="tt-pagar" onClick={() => { setChoque(null); setPagoAbierto(true); }}><Lock size={16} aria-hidden="true" /> Pagar</button>
           </footer>
         )}
       </section>

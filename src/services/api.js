@@ -2483,6 +2483,37 @@ export async function iniciarRecargaFichasApi(payload) {
   return fetchApi('/fichas/recargas', { method: 'POST', body: JSON.stringify(payload) });
 }
 
+// ------------------------------------------------------------- Tiendita RepuesTop
+
+/** Arranca el pago de la bolsa: `{ url, token }` de Flow. Si repite algo responde 409 con `repetidas`. */
+export async function iniciarCompraTienditaApi(payload) {
+  return fetchApi('/tiendita/compras', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+/** Lo que compró la cuenta: lo activo, lo pendiente de usar y lo que se está confirmando. */
+export async function getMisComprasTienditaApi({ signal } = {}) {
+  return fetchApi('/tiendita/mis-compras', { method: 'GET', signal });
+}
+
+/** Elige el repuesto, el encargo o la falla donde se usa una compra. */
+export async function usarCompraTienditaApi(id, destino, detalle) {
+  return fetchApi(`/tiendita/mis-compras/${id}/uso`, { method: 'PATCH', body: JSON.stringify({ destino: String(destino), detalle }) });
+}
+
+/** Lo que quiere en su reel. */
+export async function pedirReelTienditaApi(id, texto) {
+  return fetchApi(`/tiendita/mis-compras/${id}/reel`, { method: 'PATCH', body: JSON.stringify({ texto }) });
+}
+
+export async function avisoTienditaVistoApi() {
+  return fetchApi('/tiendita/mis-compras/aviso-visto', { method: 'POST' });
+}
+
+/** Ids de las tiendas o talleres que compraron «Primero en el directorio». */
+export async function getPrimerosDirectorioApi(tipo, { signal } = {}) {
+  return fetchApi(`/${tipo}/primeros`, { method: 'GET', signal, anonymous: true });
+}
+
 export async function registrarCompraFichasApi(payload) {
   return fetchApi('/fichas/compras', { method: 'POST', body: JSON.stringify(payload) });
 }
