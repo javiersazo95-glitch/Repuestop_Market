@@ -1,11 +1,13 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  ArrowRight, BadgeCheck, CalendarCheck, Flame, Heart, MapPin, MessagesSquare, Play, Search, ShoppingCart, Star, Store, Truck, UserPlus, Users, Volume2, Wrench,
+  ArrowRight, BadgeCheck, CalendarCheck, Check, Package, ShieldCheck, Flame, Heart, MapPin, MessagesSquare, Play, Search, ShoppingCart, Star, Store, Truck, UserPlus, Users, Volume2, Wrench,
 } from 'lucide-react';
 import TarjetaDestacada from '../home/TarjetaDestacada';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import { porId } from './catalogo';
 import '../../styles/home-sections.css';
+import '../../styles/vivo.css';
+import '../../styles/compra-vivo.css';
 
 /*
  * Las vistas previas de la Tiendita: cada escena es una maqueta de la página real (con las mismas tarjetas y colores
@@ -20,12 +22,14 @@ const OTROS = {
   dealer: [['Autos Pacífico', 'Viña del Mar', '#0F4EC2'], ['Motorshop', 'Vitacura', '#0e8a52'], ['Car Center', 'La Florida', '#ff8a1f']],
   buyer: [['Repuestos del Sur', 'Chillán', '#0e8a52'], ['Taller Los Andes', 'Maipú', '#0F4EC2'], ['Autos Pacífico', 'Viña del Mar', '#8f1d35']],
 };
+// Fotos de producto que ya usa el catálogo (fondo blanco, la pieza completa).
+const P = '/category-parts';
 const REPUESTOS = [
-  ['Pastillas de freno delanteras', '/cat_frenos.jpg', 24990, 32990],
-  ['Kit de embrague completo', '/cat_motor.jpg', 89990, 104990],
-  ['Amortiguador trasero', '/cat_suspension.jpg', 39990, null],
-  ['Aceite sintético 5W-30 4L', '/cat_aceites.jpg', 31990, 35990],
-  ['Foco delantero LED', '/cat_iluminacion.jpg', 45990, null],
+  ['Pastillas de freno delanteras', `${P}/brakes-subcategories/pastillas-freno.png`, 24990, 32990],
+  ['Kit de embrague completo', `${P}/clutch-subcategories/kit-embragues.png`, 89990, 104990],
+  ['Amortiguador trasero', `${P}/suspension-subcategories/amortiguadores.png`, 39990, null],
+  ['Filtro de aceite', `${P}/filters-subcategories/filtro-aceite.png`, 6990, 8990],
+  ['Alternador 90A', `${P}/electrical-subcategories/alternador.png`, 129990, null],
 ];
 const nf = (n) => n.toLocaleString('es-CL');
 const iniciales = (nombre) => String(nombre).split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
@@ -161,7 +165,7 @@ function Comunidad({ perfil, yo }) {
       <div className="tm-pagina tm-tres">
         <aside className="tm-caja tm-menu"><h3>Comunidad</h3>{['Recientes', 'Siguiendo', 'Mis publicaciones', 'Concursos'].map((t, i) => <span key={t} className={i === 0 ? 'is-activa' : ''}>{t}</span>)}</aside>
         <div className="tm-feed">
-          <Publicacion nombre="Camila R." color="#7c3aed" texto="Mi Yaris 2017 hace un ruido al frenar. ¿Pastillas o discos?" foto="/cat_frenos.jpg" />
+          <Publicacion nombre="Camila R." color="#7c3aed" texto="Mi Yaris 2017 hace un ruido al frenar. ¿Pastillas o discos?" foto={`${P}/brakes-subcategories/discos.png`} />
           <Publicacion nombre="Pedro M." color="#0e8a52" texto="¿Alguien sabe dónde encontrar el filtro de cabina del Tucson?" />
         </div>
         <aside><CajaLado perfil={perfil} yo={yo} titulo="Acceso rápido" /><section className="tm-caja"><h3>Más comentados</h3><p className="tm-gris" /><p className="tm-gris" /></section></aside>
@@ -209,24 +213,45 @@ function Directorio({ perfil, yo }) {
   );
 }
 
+/** Lo que ve quien acaba de pagar un repuesto: la página real de compra lista, con los talleres para instalarlo. */
 function TallerCompra({ yo }) {
+  const [nombre, foto, precio] = REPUESTOS[0];
   return (
-    <Pantalla ruta="/repuesto/pastillas-de-freno">
-      <Cabecera activa="Catálogo de repuestos" />
-      <div className="tm-pagina tm-ficha">
-        <div className="tm-ficha-foto"><img src="/cat_frenos.jpg" alt="" /></div>
-        <div className="tm-ficha-info">
-          <small>Frenos · Toyota Yaris 2015-2020</small>
-          <h2>Pastillas de freno delanteras cerámicas</h2>
-          <strong>$24.990 <del>$32.990</del></strong>
-          <span className="tm-boton"><ShoppingCart size={18} /> Agregar al carro</span>
-          <section className="tm-instala">
-            <h3><Wrench size={18} /> ¿Quién te lo instala?</h3>
-            <div className="tm-instala-item is-tuyo"><Tu texto="Primero tú" /><Cara nombre={yo.nombre} foto={yo.foto} /><span><b>{yo.nombre}</b><small>A 1,2 km · ★ 4,9 · Instalación desde $15.000</small></span><em>Recomendado</em><span className="tm-boton is-chico"><CalendarCheck size={15} /> Agendar</span></div>
-            {OTROS.workshop.slice(0, 2).map(([n, c, color]) => <div key={n} className="tm-instala-item"><Cara nombre={n} color={color} /><span><b>{n}</b><small>{c} · ★ 4,5</small></span><span className="tm-boton is-chico is-claro">Ver</span></div>)}
-          </section>
-        </div>
-      </div>
+    <Pantalla ruta="/compra-exitosa" fondo="#eaf1fc">
+      <Cabecera />
+      <main className="purchase-success-page es-vivo tm-compra">
+        <section className="ps-fiesta">
+          <span className="ps-fiesta-check"><Check size={30} strokeWidth={3} /></span>
+          <div className="ps-fiesta-copy">
+            <span className="vm-etiqueta"><ShieldCheck size={15} /> Compra protegida</span>
+            <h2>¡Listo! <em>Tu compra quedó pagada</em></h2>
+          </div>
+          <div className="vm-dice"><span className="hc-sello"><RepuestinAvatar size={64} /></span><p><small>Repuestín dice</small>La tienda ya recibió tu pedido. ¿Necesitas quien te lo instale? Mira abajo.</p></div>
+        </section>
+        <section className="purchase-success-card">
+          <header className="purchase-receipt-head">
+            <div><div className="purchase-receipt-tags"><span className="purchase-receipt-label">Comprobante de compra</span></div><h1>Pedido RT-10482</h1><p>18 de diciembre de 2026</p></div>
+            <span className="purchase-receipt-state"><Check size={13} strokeWidth={3} /> Pagado</span>
+          </header>
+          <div className="purchase-success-content">
+            <section className="purchase-success-products">
+              <h2><Package size={19} /> Productos comprados</h2>
+              <div className="purchase-success-items">
+                <article className="purchase-success-item"><img src={foto} alt="" /><div><strong>{nombre}</strong><span>Repuestos del Sur</span><small>Cantidad: 1</small></div><b>${nf(precio)}</b></article>
+              </div>
+              <section className="tm-instala">
+                <h3><Wrench size={18} /> ¿Quién te lo instala?</h3>
+                <div className="tm-instala-item is-tuyo"><Tu texto="Primero tú" /><Cara nombre={yo.nombre} foto={yo.foto} /><span><b>{yo.nombre}</b><small>A 1,2 km · ★ 4,9 · Instalación desde $15.000</small></span><em>Recomendado</em><span className="tm-boton is-chico"><CalendarCheck size={15} /> Agendar</span></div>
+                {OTROS.workshop.slice(0, 2).map(([n, c, color]) => <div key={n} className="tm-instala-item"><Cara nombre={n} color={color} /><span><b>{n}</b><small>{c} · ★ 4,5</small></span><span className="tm-boton is-chico is-claro">Ver</span></div>)}
+              </section>
+            </section>
+            <aside className="purchase-success-summary">
+              <div className="purchase-success-totals"><div><span>Subtotal</span><strong>${nf(precio)}</strong></div><div><span>Envío</span><strong>$3.990</strong></div><div className="purchase-success-total"><span>Total pagado</span><strong>${nf(precio + 3990)}</strong></div></div>
+              <div className="purchase-success-actions"><button type="button" className="purchase-success-primary">Ver detalle del pedido</button><button type="button" className="purchase-success-secondary">Seguir comprando</button></div>
+            </aside>
+          </div>
+        </section>
+      </main>
     </Pantalla>
   );
 }

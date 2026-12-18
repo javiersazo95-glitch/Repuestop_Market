@@ -240,7 +240,12 @@
 .tm-dir-item > span:last-child { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; border-radius: 99px; background: #a84a00; color: #fff; font-weight: 800; }
 .tm-dir-item.is-tuyo { background: #fffbea; }
 
-/* Ficha de repuesto con «¿Quién te lo instala?». */
+/* Compra lista con «¿Quién te lo instala?». */
+.tt-pantalla-hoja .tm-compra { min-height: 0; padding: 24px 28px 0; }
+.tt-pantalla-hoja .tm-compra .purchase-success-card { width: 100%; } .tt-pantalla-hoja .tm-compra .vm-dice p small { display: block; }
+.tt-pantalla-hoja .tm-compra .purchase-success-content { grid-template-columns: minmax(0, 1fr) 300px; }
+.tt-pantalla-hoja .tm-compra .purchase-success-item img { object-fit: contain; background: #fff; }
+.tt-pantalla-hoja .tm-post > img { object-fit: contain; background: #f4f7fc; }
 .tm-ficha { display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 30px; }
 .tm-ficha-foto img { width: 100%; height: 420px; border-radius: 24px; object-fit: cover; }
 .tm-ficha-info { display: grid; align-content: start; justify-items: start; gap: 12px; }
