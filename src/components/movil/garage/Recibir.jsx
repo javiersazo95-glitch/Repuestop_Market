@@ -1,6 +1,7 @@
 import React, { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { GOOGLE_PLAY_URL } from '../../../config/mobileApp';
+import { garagePath } from '../../../routes/paths';
 import { leerEnlaceTraspaso } from '../../../services/garageApi';
 import { useRecibir } from '../../garage/Recibir';
 import { Boton, Campo, Ico, Txt } from '../ui';
@@ -35,12 +36,22 @@ function PorQr({ onLeido }) {
 /** El comprador de un auto usado lo pide con el código que le dio el vendedor (`app/garage/recibir.tsx`). */
 export default function Recibir() {
   const ir = useNavigate();
-  const { esAutomotora, lista, patente, escribirPatente, codigo, escribirCodigo, pedido, enviar, ocupado, error, setError } = useRecibir();
+  const { esAutomotora, lista, patente, escribirPatente, codigo, escribirCodigo, pedido, llegado, enviar, ocupado, error, setError } = useRecibir();
   const [modo, setModo] = useState('codigo');
   const [aviso, setAviso] = useState('');
   const elegir = (m) => { setModo(m); setError(''); setAviso(''); };
   if (pedido) {
     const nombre = [pedido.marca, pedido.modelo].filter(Boolean).join(' ');
+    if (llegado) {
+      return (
+        <Pantalla titulo="Recibir un auto" lisa volver={lista} className="al-enviada">
+          <i><Ico n="checkmark-circle" s={40} c="var(--bien)" /></i>
+          <Txt v="h2" centro role="status">Ya está en tu Garage</Txt>
+          <Txt c="muted" as="p" centro>{`Te entregaron ${nombre ? `el ${nombre}` : 'el auto'} (${pedido.patente || patente}) con su historial.`}</Txt>
+          <Boton ancho alto="lg" onClick={() => ir(garagePath(llegado.id), { replace: true })}>Ver mi auto</Boton>
+        </Pantalla>
+      );
+    }
     return (
       <Pantalla titulo="Recibir un auto" lisa volver={lista} className="al-enviada">
         <i><Ico n="paper-plane" s={40} /></i>

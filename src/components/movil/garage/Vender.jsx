@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { QRCodeSVG } from 'qrcode.react';
 import { garagePath, vehicleSalePath } from '../../../routes/paths';
@@ -13,8 +13,8 @@ import { Ayuda, Opcion } from './comunes';
 import { Banner, FotoLibre, PantallaAuto } from './piezasLlave';
 import { useResponder, TarjetaEntrega } from './SolicitudesTarjetas';
 
-const PASA = ['Mantenciones y sus barras', 'Arreglos verificados por talleres', 'Kilometraje registrado', 'Documentos y revisión técnica'];
-const NO_PASA = ['Tus notas personales', 'Tu PIN y los accesos que diste', 'Quién miró tu Garage', 'Tu nombre y tu contacto'];
+const PASA = ['Mantenciones y sus barras', 'Arreglos verificados por talleres', 'Kilometraje registrado', 'Fechas de sus papeles (los PDF se borran)'];
+const NO_PASA = ['Tus notas personales (se borran)', 'Tu PIN y los accesos que diste (se borran)', 'Quién miró tu Garage', 'Tu nombre y tu contacto'];
 const PASOS = [['key', 'Genera el código', 'Vale 72 horas y se usa una sola vez.'], ['qr-code', 'Compártelo', 'El comprador escanea el QR o lo escribe.'], ['checkmark-done', 'Tú lo apruebas', 'Te llega una solicitud para aceptar o rechazar.']];
 const AYUDA = [
   'Cuando vendas tu auto, entrégale la llave digital al comprador: el vehículo pasa a su Garage con todo su historial.',
@@ -59,6 +59,9 @@ function Entregar({ id, vehiculo }) {
   const respuesta = useResponder(alResponder);
   const [anulando, setAnulando] = useState(false);
   const [copiado, copiar] = useCopiar();
+  // Recién generado, el código aparece bajo la pantalla: se baja hasta él.
+  const caja = useRef(null);
+  const generarYBajar = async () => { if (await generar()) requestAnimationFrame(() => caja.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })); };
   if (!estado.data) return estado.isPending ? <Cargando /> : <Fallo titulo="No pudimos cargar el vehículo" onReintentar={estado.refetch}>{mensajeDe(estado.error)}</Fallo>;
   const codigo = creado && formatearCodigoEntrega(creado.codigo);
   const enlace = creado && enlaceTraspaso(vehiculo.patente, creado.codigo);
@@ -75,11 +78,11 @@ function Entregar({ id, vehiculo }) {
       {pedido && <><TarjetaEntrega solicitud={pedido} enviando={respuesta.ocupada === `t${pedido.id}`} ocupado={Boolean(respuesta.ocupada)} onAceptar={() => respuesta.entregar(pedido)} onRechazar={() => respuesta.responderEntrega(pedido, false)} />{respuesta.error && <Txt v="caption" c="error" as="p" role="alert">{respuesta.error}</Txt>}{respuesta.confirmacion}</>}
       <header className="al-como"><Txt v="h3" as="h3">¿Cómo funciona?</Txt><Ayuda seccion="traspaso" titulo="Entregar la llave al vender" parrafos={AYUDA} /></header>
       <ol className="al-pasos">{PASOS.map(([icono, titulo, detalle], i) => <li key={titulo}><em aria-hidden="true">{i + 1}</em><i><Ico n={icono} s={24} /></i><Txt v="label">{titulo}</Txt><Txt v="overline" w={400} c="muted">{detalle}</Txt></li>)}</ol>
-      <div className="al-listas"><Lista className="es-pasa" titulo="SE TRASPASA AL COMPRADOR" icono="car-sport" marca="checkmark-circle" items={PASA} /><Lista titulo="SE QUEDA CONTIGO" icono="person-outline" marca="lock-closed" items={NO_PASA} /></div>
+      <div className="al-listas"><Lista className="es-pasa" titulo="SE TRASPASA AL COMPRADOR" icono="car-sport" marca="checkmark-circle" items={PASA} /><Lista titulo="NO SE TRASPASA" icono="person-outline" marca="lock-closed" items={NO_PASA} /></div>
       {!pedido && (
         <>
           {creado ? (
-            <section className="al-codigo">
+            <section className="al-codigo" ref={caja}>
               <Txt v="label" c="muted" as="h3">CÓDIGO PARA EL COMPRADOR</Txt>
               <div className="al-qr"><QRCodeSVG value={enlace} size={176} fgColor="#0F172A" level="M" title="Código de entrega" /></div>
               <Txt v="caption" c="muted" as="p" centro>Que lo escanee con la cámara del teléfono, o dale el código:</Txt>
@@ -89,7 +92,7 @@ function Entregar({ id, vehiculo }) {
             </section>
           ) : vigente && <div className="al-pendiente"><Ico n="hourglass" s={20} c="var(--ojo-t)" /><Txt v="caption" as="p"><b>Ya hay un código esperando al comprador</b> ({expira ? venceEnLabel(expira).toLowerCase() : 'vigente'}). Si lo perdiste, genera otro: el anterior deja de servir.</Txt></div>}
           {error && !anulando && <Txt v="caption" c="error" as="p" role="alert">{error}</Txt>}
-          <Boton ancho tipo={creado ? 'borde' : 'primario'} icono="key" cargando={ocupado && !anulando} onClick={generar}>{vigente ? 'Generar un código nuevo' : 'Generar código de entrega'}</Boton>
+          <Boton ancho tipo={creado ? 'borde' : 'primario'} icono="key" cargando={ocupado && !anulando} onClick={generarYBajar}>{vigente ? 'Generar un código nuevo' : 'Generar código de entrega'}</Boton>
           {vigente && <Boton ancho tipo="borde" disabled={ocupado} onClick={() => setAnulando(true)}>Anular el código</Boton>}
         </>
       )}
@@ -102,5 +105,5 @@ function Entregar({ id, vehiculo }) {
 export default function Vender({ id }) {
   const [parametros] = useSearchParams();
   const entregar = parametros.get('ver') === 'entregar';
-  return <PantallaAuto key={entregar ? 'entregar' : 'vender'} id={id} titulo={entregar ? 'Entregar la llave' : 'Vender o transferir'} volver={garagePath(id)}>{({ vehiculo }) => (entregar ? <Entregar id={id} vehiculo={vehiculo} /> : <Inicio id={id} vehiculo={vehiculo} />)}</PantallaAuto>;
+  return <PantallaAuto key={entregar ? 'entregar' : 'vender'} id={id} titulo={entregar ? 'Entregar la llave' : 'Vender o entregar'} volver={garagePath(id)}>{({ vehiculo }) => (entregar ? <Entregar id={id} vehiculo={vehiculo} /> : <Inicio id={id} vehiculo={vehiculo} />)}</PantallaAuto>;
 }

@@ -17,7 +17,7 @@ import { K, MarcoAuto, mensajeDe, Pestanas, useAccion, useCopiar } from './comun
 import { SolicitudTraspasoTarjeta } from './Solicitudes';
 
 const SE_VA = ['Sus mantenciones', 'Los arreglos que verificó un taller', 'El kilometraje', 'Las fechas de sus papeles'];
-const SE_QUEDA = ['Tus notas y lo que tú anotaste', 'Tu PIN y tus accesos', 'Quién lo miró', 'Tu nombre y tu contacto'];
+const SE_QUEDA = ['Tus notas personales (se borran)', 'Tu PIN y tus accesos (se borran)', 'Quién lo miró', 'Tu nombre y tu contacto'];
 
 /** El aviso de venta que ya tiene un auto del Garage (si tiene) y en cuánto anda en el mercado. */
 export function useVentaDelAuto(id) {
@@ -96,7 +96,7 @@ function Entregar({ id, vehiculo }) {
           {creado ? (
             <>
               <QRCodeSVG value={enlace} size={196} marginSize={2} title="Código de entrega" />
-              <div><h3>Este es el código de entrega</h3><p className="ga-codigo" aria-label={`Código ${codigo}`}>{codigo}</p><p className="ga-apoyo">Que lo escanee con su teléfono o escriba el código con la patente {vehiculo.patente}. {expira && `Sirve ${venceEnLabel(expira)}.`}</p>
+              <div><h3>Este es el código de entrega</h3><p className="ga-codigo" aria-label={`Código ${codigo}`}>{codigo}</p><p className="ga-apoyo">Que lo escanee con su teléfono o escriba el código con la patente {vehiculo.patente}. {expira && `${venceEnLabel(expira)}.`}</p>
                 <div className="ga-botones">
                   <button type="button" className="vp-boton" onClick={() => copiar(enlace)}>{copiado ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />} {copiado ? 'Enlace copiado' : 'Copiar enlace'}</button>
                   {navigator.share && <button type="button" className="vp-boton is-suave" onClick={() => navigator.share({ title: `Te entrego mi ${vehiculoTitulo(vehiculo)}`, url: enlace }).catch(() => {})}><Share2 size={18} aria-hidden="true" /> Compartir</button>}
@@ -115,7 +115,7 @@ function Entregar({ id, vehiculo }) {
       {error && !anulando && <Aviso tono="rojo">{error}</Aviso>}
       <div className="ga-se-va">
         <section className="vp-caja"><h3>Se va con el auto</h3><ul>{SE_VA.map((t) => <li key={t}><Check size={18} aria-hidden="true" /> {t}</li>)}</ul></section>
-        <section className="vp-caja"><h3>Se queda contigo</h3><ul className="es-queda">{SE_QUEDA.map((t) => <li key={t}><Minus size={18} aria-hidden="true" /> {t}</li>)}</ul></section>
+        <section className="vp-caja"><h3>No se traspasa</h3><ul className="es-queda">{SE_QUEDA.map((t) => <li key={t}><Minus size={18} aria-hidden="true" /> {t}</li>)}</ul></section>
       </div>
       <p className="ga-apoyo">Esto mueve el auto entre cuentas de RepuesTop. La transferencia legal se hace en una notaría o en el Registro Civil.</p>
       <ConfirmDialog isOpen={anulando} title="¿Anular el código?" message="Quien lo tenga ya no podrá pedir tu auto. Puedes crear otro cuando quieras." confirmLabel="Sí, anularlo" cancelLabel="Dejarlo" isBusy={ocupado} error={anulando ? error : ''} onConfirm={async () => { if (await anular()) setAnulando(false); }} onCancel={() => setAnulando(false)} />
