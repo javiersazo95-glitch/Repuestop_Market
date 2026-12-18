@@ -25,7 +25,8 @@ import { useEffectAfterMount, useRestoredState } from '../routes/useRestoredStat
 import { useScrollMemory } from '../routes/useScrollMemory';
 import { useIsMobile } from '../hooks/useIsMobile';
 import PortadaVista, { RepuestinTip } from './vivo/PortadaVista';
-import { dichoTiendas } from '../data/repuestinMarket';
+import { dichoTiendas, consejosTiendas } from '../data/repuestinMarket';
+import tiendasEscena from '../assets/stores-directory-banner-desktop-art.webp';
 import '../styles/catalogo-vivo.css';
 import '../styles/tiendas-vivo.css';
 
@@ -490,8 +491,8 @@ export default function StoresDirectoryView({ onBackToStore, onSelectStore }) {
           compacta={hasActiveStoreContext}
           titulo="Casas de repuestos"
           fuerte="en las que puedes confiar"
-          bajada="Tiendas de todo Chile con documentos revisados antes de publicar. Mira su catálogo, sus marcas y cómo despachan."
-          puntos={['Documentos revisados', 'Pagas protegido hasta recibir', 'Despacho a todo Chile']}
+          bajada="Tiendas de todo Chile revisadas antes de publicar. Mira su catálogo, sus marcas y cómo despachan."
+          escena={{ foto: tiendasEscena, punto: '40% 60%', consejos: consejosTiendas }}
           repuestin={dichoTiendas({ total: totalElements, filtrando: hasActiveStoreContext && !isLoading })}
           cifras={[
             !hasActiveStoreContext && totalElements > 0 && { icono: Store, valor: totalElements, etiqueta: 'casas de repuestos' },

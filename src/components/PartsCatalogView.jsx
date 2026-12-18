@@ -41,7 +41,7 @@ import { orderPrefill, toAssistantContext } from '../utils/partAssistant';
 import '../styles/catalog-app-mobile.css';
 import '../styles/catalogo-vivo.css';
 import PortadaVista from './vivo/PortadaVista';
-import { dichoCatalogo } from '../data/repuestinMarket';
+import { dichoCatalogo, consejosCatalogo } from '../data/repuestinMarket';
 
 const CreateAuctionModal = lazy(() => import('./CreateAuctionModal'));
 
@@ -1318,8 +1318,8 @@ export default function PartsCatalogView({
             compacta={hasActiveContext}
             titulo={activeVehicle && onlyCompatible ? 'Repuestos para tu' : 'Encuentra el repuesto'}
             fuerte={activeVehicle && onlyCompatible ? [activeVehicle.marca, activeVehicle.modelo, activeVehicle.anio].filter(Boolean).join(' ') : 'que le sirve a tu auto'}
-            bajada="Busca por nombre o código OEM, o pon tu patente para ver solo lo compatible. Compras a casas de repuestos verificadas."
-            puntos={['Originales y alternativos', 'Envío a todo Chile', 'Pago protegido hasta recibir']}
+            bajada="Repuestos originales y alternativos de casas verificadas, con envío a todo Chile."
+            escena={{ foto: '/repuestos_warehouse_bg.jpg', punto: '50% 40%', consejos: consejosCatalogo }}
             repuestin={dichoCatalogo({
               vehiculo: activeVehicle && onlyCompatible ? activeVehicle : null,
               total: hasActiveContext ? totalProducts : undefined,

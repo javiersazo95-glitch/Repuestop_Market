@@ -61,9 +61,19 @@ export function CifrasVivas({ cifras }) {
  */
 export default function PortadaVista({
   tono = 'catalogo', etiqueta, icono: Icono, titulo, fuerte, bajada, puntos = [], acciones, repuestin, cifras, children,
-  compacta = false, id,
+  compacta = false, id, escena,
 }) {
   const tituloId = id || `vm-portada-${tono}`;
+  if (escena) {
+    return (
+      <PortadaEscena
+        tono={tono} tituloId={tituloId} etiqueta={etiqueta} Icono={Icono} titulo={titulo} fuerte={fuerte} bajada={bajada}
+        acciones={acciones} repuestin={repuestin} cifras={cifras} compacta={compacta} escena={escena}
+      >
+        {children}
+      </PortadaEscena>
+    );
+  }
   return (
     <section className={`vm-portada is-${tono} ${compacta ? 'es-compacta' : ''}`} aria-labelledby={tituloId}>
       <div className="vm-portada-fila">
@@ -84,6 +94,62 @@ export default function PortadaVista({
             <CifrasVivas cifras={cifras} />
           </div>
         )}
+      </div>
+      {children && <div className="vm-portada-pie">{children}</div>}
+    </section>
+  );
+}
+
+const REPUESTIN_FOTO = '/planes/repuestin-saluda.webp';
+
+/**
+ * Portada con escena: una foto real de la sección a todo el ancho, con un velo oscuro parejo para leer el texto,
+ * y Repuestín de cuerpo presente a la derecha, asomado sobre el buscador, con lo que dice y consejos de esa vista.
+ * `escena`: { foto, punto?, consejos?: { titulo, items: [{ icono, texto }] } }.
+ */
+function PortadaEscena({
+  tono, tituloId, etiqueta, Icono, titulo, fuerte, bajada, acciones, repuestin, cifras, compacta, escena, children,
+}) {
+  const { foto, punto, consejos } = escena;
+  const items = compacta ? [] : (consejos?.items || []);
+  return (
+    <section
+      className={`vm-portada es-escena is-${tono} ${compacta ? 'es-compacta' : ''}`}
+      style={{ '--foto': `url(${foto})`, ...(punto ? { '--punto': punto } : {}) }}
+      aria-labelledby={tituloId}
+    >
+      <div className="vm-escena-fila">
+        <div className="vm-portada-copy">
+          {etiqueta && (
+            <span className="vm-etiqueta">{Icono && <Icono size={15} aria-hidden="true" />}{etiqueta}</span>
+          )}
+          <h1 id={tituloId}>{titulo}{fuerte && <em>{fuerte}</em>}</h1>
+          {bajada && <p className="vm-bajada">{bajada}</p>}
+          {acciones && <div className="vm-acciones">{acciones}</div>}
+          <CifrasVivas cifras={cifras} />
+        </div>
+        <div className="vm-escena-lado">
+          {(repuestin || items.length > 0) && (
+            <div className="vm-escena-globo" aria-live="polite">
+              <small>Repuestín dice</small>
+              {repuestin && <p key={typeof repuestin === 'string' ? repuestin : undefined}>{repuestin}</p>}
+              {items.length > 0 && (
+                <>
+                  {consejos.titulo && <strong>{consejos.titulo}</strong>}
+                  <ul>
+                    {items.map(({ icono: IconoConsejo, texto }, i) => (
+                      <li key={texto} style={{ '--i': i }}>
+                        <i aria-hidden="true">{IconoConsejo ? <IconoConsejo size={16} /> : <Check size={16} />}</i>
+                        <span>{texto}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          )}
+          <img className="vm-escena-repuestin" src={REPUESTIN_FOTO} alt="" width="658" height="693" decoding="async" />
+        </div>
       </div>
       {children && <div className="vm-portada-pie">{children}</div>}
     </section>

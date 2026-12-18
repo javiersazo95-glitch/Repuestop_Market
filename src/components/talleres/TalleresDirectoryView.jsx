@@ -41,7 +41,7 @@ import { canBookTaller } from '../../utils/tallerBooking';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import PortadaVista, { RepuestinTip } from '../vivo/PortadaVista';
 import '../../styles/vivo-market.css';
-import { dichoTalleres } from '../../data/repuestinMarket';
+import { dichoTalleres, consejosTalleres } from '../../data/repuestinMarket';
 import '../../styles/talleres-vivo.css';
 
 const PAGE_SIZE = 12;
@@ -824,8 +824,8 @@ export default function TalleresDirectoryView() {
             compacta={activeFiltersCount > 0 || Boolean(searchQuery.trim()) || Boolean(plateVehicle)}
             titulo="Talleres"
             fuerte="que cuidan tu auto"
-            bajada="Compara servicios, precios desde y horarios. Pide hora en línea con talleres de documentos revisados."
-            puntos={['Documentos revisados', 'Precio desde a la vista', 'Agenda en línea']}
+            bajada="Compara servicios, precios y horarios, y pide hora en línea con talleres revisados."
+            escena={{ foto: '/taller_cover.webp', punto: '50% 55%', consejos: consejosTalleres }}
             repuestin={dichoTalleres({ total: filteredTalleres.length, filtrando: activeFiltersCount > 0 || Boolean(searchQuery.trim()) || Boolean(plateVehicle) })}
             cifras={[
               talleres.length > 0 && { icono: Wrench, valor: talleres.length, etiqueta: 'talleres' },

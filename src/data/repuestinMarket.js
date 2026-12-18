@@ -1,3 +1,5 @@
+import { BadgeCheck, CalendarCheck, Camera, Clock3, Gauge, Hash, LayoutGrid, MapPin, ScanLine, Star, Tag, Truck } from 'lucide-react';
+
 /**
  * Lo que dice Repuestín en las vistas del market, según lo que la persona está haciendo. Frases cortas, que digan qué hacer
  * ahí y por qué conviene. Sin chistes ni promesas que la plataforma no cumple.
@@ -74,3 +76,52 @@ export const dichoPago = (paso) => ({
   entrega: 'Elige cómo recibirlo. Si retiras, la tienda te avisa cuando esté listo.',
   pago: 'Revisa tu pedido, elige cómo recibirlo y paga en Flow. Tu compra queda protegida hasta que la recibas.',
 }[paso] || 'Revisa tu pedido y paga protegido.');
+
+/* Consejos de Repuestín en la portada con escena de cada vista: contenido de la vista, no promesas generales. */
+
+export const consejosCatalogo = {
+  titulo: '3 formas de encontrar tu repuesto',
+  items: [
+    { icono: ScanLine, texto: 'Con tu patente ves solo lo que le sirve a tu auto' },
+    { icono: Hash, texto: 'Con el código OEM, si lo tienes a mano' },
+    { icono: LayoutGrid, texto: 'Por categoría, si sabes qué pieza es' },
+  ],
+};
+
+export function consejosFallas({ esTaller } = {}) {
+  return esTaller
+    ? {
+      titulo: 'Para que el cliente te elija',
+      items: [
+        { icono: Tag, texto: 'Da un rango de precio, aunque sea aproximado' },
+        { icono: Gauge, texto: 'Explica qué revisarías primero y por qué' },
+        { icono: MapPin, texto: 'Parte por las fallas de tu comuna' },
+      ],
+    }
+    : {
+      titulo: 'Para un mejor diagnóstico, cuenta',
+      items: [
+        { icono: Clock3, texto: 'Cuándo pasa: en frío, al frenar, en curvas' },
+        { icono: Camera, texto: 'Una foto o video del ruido o del tablero' },
+        { icono: Gauge, texto: 'Qué luces se encienden en el tablero' },
+      ],
+    };
+}
+
+export const consejosTiendas = {
+  titulo: 'Antes de comprar, fíjate en',
+  items: [
+    { icono: BadgeCheck, texto: 'El sello de documentos revisados' },
+    { icono: Truck, texto: 'Cómo despacha y a qué comunas llega' },
+    { icono: Tag, texto: 'Las marcas en que se especializa' },
+  ],
+};
+
+export const consejosTalleres = {
+  titulo: 'Antes de agendar, compara',
+  items: [
+    { icono: Tag, texto: 'El precio desde de cada servicio' },
+    { icono: Star, texto: 'Las opiniones de otros clientes' },
+    { icono: CalendarCheck, texto: 'Si te da hora en línea' },
+  ],
+};

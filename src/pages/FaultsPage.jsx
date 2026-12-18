@@ -12,7 +12,7 @@ import { useAuth } from '../context/AuthContext';
 import '../styles/faults.css';
 import '../styles/fallas-vivo.css';
 import PortadaVista, { RepuestinTip } from '../components/vivo/PortadaVista';
-import { dichoFallas } from '../data/repuestinMarket';
+import { dichoFallas, consejosFallas } from '../data/repuestinMarket';
 
 /** `/fallas`: fallas automotrices (el comprador registra las suyas; el taller diagnostica las de los clientes). */
 export default function FaultsPage() {
@@ -86,7 +86,7 @@ export default function FaultsPage() {
           bajada={isWorkshop
             ? 'Revisa lo que le pasa a cada auto y responde con tu diagnóstico y un rango de precio. Así te conocen nuevos clientes.'
             : 'Registra lo que le ocurre a tu vehículo y conecta con talleres que pueden ayudarte.'}
-          puntos={isWorkshop ? ['Fallas de todo Chile', 'Respondes desde tu taller'] : ['Los talleres te orientan sin costo', 'Conoces el rango de precio antes de ir']}
+          escena={{ foto: '/cat_motor.jpg', punto: '50% 45%', consejos: consejosFallas({ esTaller: isWorkshop }) }}
           repuestin={isWorkshop ? 'Responde las fallas de tu comuna primero: es más probable que ese cliente llegue a tu taller.' : dichoFallas({})}
           cifras={[
             { icono: ClipboardList, valor: daily ? daily.fallasAbiertas : (metrics.loading || metrics.failed ? null : metrics.faults), etiqueta: 'fallas abiertas' },
