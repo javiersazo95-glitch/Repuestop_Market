@@ -22,6 +22,7 @@ import MobileStickyBar from '../MobileStickyBar';
 import { HojaOpciones, MenuCompartir, PerfilAviso, PerfilCifras, PerfilPestanas } from '../PerfilPublico';
 import TiendaSobre from '../TiendaSobre';
 import { TiendaIdentidad, TiendaPortada } from '../TiendaPortada';
+import { useDestacados } from '../../hooks/useDestacados';
 import { FichaDatos, TiendaCinta, TiendaComparte, TiendaGaleria, TiendaPorQue } from '../TiendaVitrina';
 import { OpinionesEnPagina } from '../reviews/ProductReviewsSection';
 import TallerLateral from '../taller-perfil/TallerLateral';
@@ -58,6 +59,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
   const compartir = useCompartir({ titulo: taller.name, texto: `Mira el taller ${taller.name} en RepuesTop` });
 
   const propio = isOwn(taller);
+  const esDestacado = useDestacados('talleres').es(taller.id);
   const guardado = isTallerSaved(taller.id);
   const agenda = canBookTaller(taller);
 
@@ -145,13 +147,14 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
   );
 
   return (
-    <div className="store-public-profile-wrapper">
+    <div className={`store-public-profile-wrapper${esDestacado ? ' tp-destacada' : ''}`}>
       <TiendaCinta texto={taller.notice} etiqueta="Aviso del taller" />
 
       <TiendaPortada
         nombre={taller.name}
         verificada
         imagen={taller.cover}
+        destacada={esDestacado ? 'Taller destacado' : null}
         rubro="Servicio Automotriz"
         especialidad={taller.specialistBrands.length ? `Especialistas en ${taller.specialistBrands.slice(0, 3).join(', ')}` : areas.slice(0, 3).join(' · ')}
       >
@@ -180,6 +183,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
           </div>
         )}
         nombre={taller.name}
+        destacada={esDestacado ? 'Destacado' : null}
         verificada
         lema="Taller verificado en RepuesTop"
         rating={taller.rating}

@@ -2,8 +2,9 @@ import React, { useMemo, useState } from 'react';
 import TallerRating from './TallerRating';
 import {
   MapPin, MessageCircle, Phone, Calendar, ShieldCheck, ArrowRight, Heart, Navigation,
-  AlarmClock, Home, Clock, UserCheck, CheckCircle2, ChevronDown, ChevronUp, Wrench
+  AlarmClock, Home, Clock, UserCheck, CheckCircle2, ChevronDown, ChevronUp, Crown, Wrench
 } from 'lucide-react';
+import '../../styles/vitrina-destacados.css';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { SERVICE_CATEGORIES } from '../../data/talleresData';
 import { getCategoryIcon } from './categoryIcons';
@@ -46,6 +47,7 @@ export default function TallerCard({
   highlightTerms = [],
   plateBrand = null,
   filterMatch = null,
+  destacado = false,
 }) {
   const [blockNotice, setBlockNotice] = useState(null);
   const [expanded, setExpanded] = useState(false);
@@ -119,7 +121,8 @@ export default function TallerCard({
   const handleBooking = () => guard('booking', () => onOpenBooking?.(taller));
 
   return (
-    <article className={`taller-card ${isOwnCard ? 'is-own' : ''} ${compact ? 'is-compact' : ''}`} id={`taller-${taller.id}`}>
+    <article className={`taller-card ${isOwnCard ? 'is-own' : ''} ${compact ? 'is-compact' : ''} ${destacado ? 'vd-marca' : ''}`} id={`taller-${taller.id}`}>
+      {destacado && <span className="vd-marca-rotulo"><Crown size={12} aria-hidden="true" /> Destacado</span>}
       {compact && (
         <div className="taller-card__compact">
           <button

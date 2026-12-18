@@ -1,16 +1,17 @@
 import React from 'react';
-import { ArrowRight, CarFront, Clock, Heart, MapPin, Navigation, Package, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CarFront, Clock, Crown, Heart, MapPin, Navigation, Package, ShieldCheck } from 'lucide-react';
 import VehicleBrandLogo from './VehicleBrandLogo';
 import { parseShippingMethods, resolveShippingService } from '../data/shippingMethods';
 import { formatDistanceKm } from '../utils/geoDistance';
 import { storePath } from '../routes/paths';
 import { isModifiedClick } from '../utils/linkClick';
+import '../styles/vitrina-destacados.css';
 
 function initials(name) {
   return String(name || 'RT').split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
 }
 
-export default function MarketplaceSellerCard({ store, avatarPhoto, onView, isFavorite = false, onToggleFavorite, vehicleBrand = null, vehicleResolved = false, distanceKm = null }) {
+export default function MarketplaceSellerCard({ store, destacada = false, avatarPhoto, onView, isFavorite = false, onToggleFavorite, vehicleBrand = null, vehicleResolved = false, distanceKm = null }) {
   const rating = Number(store.rating ?? 0);
   const publications = Number(store.totalPublicaciones ?? 0);
   const averageResponseTime = store.averageResponseTime || store.tiempoPromedioRespuesta || '15 min';
@@ -40,7 +41,8 @@ export default function MarketplaceSellerCard({ store, avatarPhoto, onView, isFa
   const hasReviews = reviewCount > 0;
 
   return (
-    <article className="market-seller-card">
+    <article className={`market-seller-card${destacada ? ' vd-marca' : ''}`}>
+      {destacada && <span className="vd-marca-rotulo"><Crown size={12} aria-hidden="true" /> Destacada</span>}
       {onToggleFavorite && (
         <button
           className={`market-seller-favorite ${isFavorite ? 'is-active' : ''}`}

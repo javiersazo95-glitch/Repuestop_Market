@@ -22,6 +22,7 @@ import TiendaLateral from './TiendaLateral';
 import TiendaPatente from './TiendaPatente';
 import TiendaPestanas from './TiendaPestanas';
 import TiendaPoliticas from './TiendaPoliticas';
+import { useDestacados } from '../hooks/useDestacados';
 import { TiendaCifras, TiendaIdentidad, TiendaPortada, TiendaPromos } from './TiendaPortada';
 import { TiendaBanners, TiendaDestacados, TiendaPromocion } from './TiendaPromociones';
 import TiendaPreguntas from './TiendaPreguntas';
@@ -125,6 +126,7 @@ export default function StorePublicProfileView({
   // directorio ya cargado en otra pestana mostraria igual una tienda que acaba de dejar de
   // publicar. El 404 manda sobre lo que traiamos en la mano.
   const currentStore = storeNotPublished ? null : (fetchedStore || previewStore);
+  const esDestacada = useDestacados('tiendas').es(currentStore?.id ?? store?.id);
   // No existe, o dejo de ser publica (suspendida o bloqueada por mediacion, que responden
   // 404). Un fallo pasajero no cuenta: ver utils/publicacion.
   const storeUnavailable = storeNotPublished || (!currentStore && !storeLoading && !storeError);
@@ -255,7 +257,7 @@ export default function StorePublicProfileView({
   );
 
   return (
-    <div className="store-public-profile-wrapper">
+    <div className={`store-public-profile-wrapper${esDestacada ? ' tp-destacada' : ''}`}>
       <TiendaCinta texto={currentStore.avisoTienda} />
 
       {/* En el celular la portada queda limpia: solo la imagen, con volver y las opciones encima. */}
@@ -263,6 +265,7 @@ export default function StorePublicProfileView({
         nombre={currentStore.nombre}
         verificada={isVerified}
         imagen={portada}
+        destacada={esDestacada ? 'Tienda destacada' : null}
         especialidad={specialistBrands.length ? `Especialistas en ${specialistBrands.slice(0, 3).join(', ')}` : currentStore.ciudad}
       >
         {isMobile ? (
@@ -291,6 +294,7 @@ export default function StorePublicProfileView({
 
       <TiendaIdentidad
         logo={logo}
+        destacada={esDestacada ? 'Destacada' : null}
         nombre={currentStore.nombre}
         verificada={isVerified}
         rating={rating}

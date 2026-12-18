@@ -25,6 +25,8 @@ import { useEffectAfterMount, useRestoredState } from '../routes/useRestoredStat
 import { useScrollMemory } from '../routes/useScrollMemory';
 import { useIsMobile } from '../hooks/useIsMobile';
 import PortadaVista, { RepuestinTip } from './vivo/PortadaVista';
+import VitrinaDestacados from './vivo/VitrinaDestacados';
+import { useDestacados } from '../hooks/useDestacados';
 import { dichoTiendas, consejosTiendas } from '../data/repuestinMarket';
 import tiendasEscena from '../assets/stores-directory-banner-desktop-art.webp';
 import '../styles/catalogo-vivo.css';
@@ -64,6 +66,7 @@ function keepSelectedOption(options, selected) {
 const optionText = (option) => `${option.value} (${option.count})`;
 
 export default function StoresDirectoryView({ onBackToStore, onSelectStore }) {
+  const destacadas = useDestacados('tiendas');
   const { user } = useAuth();
   const { openAuthModal, activeVehicle, setActiveVehicle } = useMarketplace();
   const { isStoreSaved, toggleStore } = useSavedMarketplaceItems(user?.userId ?? user?.id);
@@ -330,7 +333,11 @@ export default function StoresDirectoryView({ onBackToStore, onSelectStore }) {
     : Math.max(1, pageData?.totalPages || 1);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = Math.min(totalElements, currentPage * itemsPerPage);
-  const paginatedStores = needsClientSort ? sortedPoolStores.slice(startIndex, endIndex) : pageStores;
+  const paginaOrdenada = needsClientSort ? sortedPoolStores.slice(startIndex, endIndex) : pageStores;
+  // En «Recomendados», las destacadas por su plan van primero en la página; los demás órdenes no cambian.
+  const paginatedStores = sortBy === 'relevancia' && !isNearbySortActive
+    ? [...paginaOrdenada].sort((a, b) => Number(destacadas.es(b.id)) - Number(destacadas.es(a.id)))
+    : paginaOrdenada;
   // El pool tiene tope 100: si lo alcanza, puede haber más tiendas que coinciden y que el
   // orden local no llegó a ver.
   const poolMayBeIncomplete = needsClientSort && poolItems.length >= SORT_POOL_SIZE;
@@ -670,6 +677,7 @@ export default function StoresDirectoryView({ onBackToStore, onSelectStore }) {
 
           {/* Stores Cards Column (Right Grid) */}
           <main className="directory-stores-main">
+            <VitrinaDestacados tipo="tiendas" alAbrir={onSelectStore} />
             <div className="directory-stores-section-header">
               <div>
                 <h2>Casas de repuestos recién publicadas</h2>
@@ -757,6 +765,7 @@ export default function StoresDirectoryView({ onBackToStore, onSelectStore }) {
                       <MarketplaceSellerCard
                         key={store.id}
                         store={store}
+                        destacada={destacadas.es(store.id)}
                         avatarPhoto={avatarPhoto}
                         onView={onSelectStore}
                         isFavorite={isStoreSaved(store.id)}

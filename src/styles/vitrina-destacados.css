@@ -1,0 +1,118 @@
+/* Destacados de tiendas y talleres: la vitrina del directorio, la marca en su tarjeta del listado y en su perfil.
+   El dorado es solo de lo destacado; el resto de la plataforma sigue azul. */
+
+.vd, .vd-marca, .tp-destacada { --oro: #ffc93c; --oro-claro: #ffe9a3; --oro-hondo: #c98a00; --suave: cubic-bezier(.2, .8, .3, 1); }
+
+/* ---------- Vitrina ---------- */
+.vd { position: relative; isolation: isolate; margin: 0 0 1.6rem; padding: 1.6rem 1.6rem 1.2rem; overflow: hidden; border-radius: 28px; color: #fff;
+  background: radial-gradient(120% 140% at 0% 0%, #133c8f 0%, #071a45 55%, #040d26 100%); box-shadow: 0 26px 50px -30px rgba(4, 13, 38, .9); font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif); }
+.vd::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from var(--vd-giro, 0deg), transparent 0 60%, var(--oro) 75%, #fff6d0 80%, var(--oro) 85%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: vd-giro 7s linear infinite; }
+@property --vd-giro { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes vd-giro { to { --vd-giro: 360deg; } }
+.vd::after { content: ''; position: absolute; inset: 0; z-index: -2; opacity: .5; pointer-events: none;
+  background-image: radial-gradient(rgba(255, 255, 255, .14) 1px, transparent 1.4px); background-size: 22px 22px; -webkit-mask: linear-gradient(120deg, #000, transparent 70%); mask: linear-gradient(120deg, #000, transparent 70%); }
+.vd-luz { position: absolute; top: -40%; right: -10%; z-index: -1; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 201, 60, .28), transparent 62%); animation: vd-respira 6s ease-in-out infinite; pointer-events: none; }
+@keyframes vd-respira { 50% { transform: scale(1.12) translate(-20px, 10px); opacity: .75; } }
+
+.vd-cabeza { display: grid; justify-items: start; gap: .35rem; margin-bottom: 1rem; padding-right: 7rem; }
+.vd-sello { display: inline-flex; align-items: center; gap: .4rem; padding: .32rem .8rem; border-radius: 999px; background: linear-gradient(90deg, var(--oro), #ffdf7e, var(--oro)); background-size: 200% 100%; color: #3a2700; font-size: .78rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; animation: vd-oro 3.5s linear infinite; box-shadow: 0 6px 18px -6px rgba(255, 201, 60, .8); }
+@keyframes vd-oro { to { background-position: -200% 0; } }
+.vd h2 { margin: 0; color: #fff; font-size: clamp(1.5rem, 2.4vw, 2.1rem); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+.vd h2 em { color: var(--oro); font-style: normal; }
+.vd-cabeza p { margin: 0; color: rgba(255, 255, 255, .78); font-size: var(--l-apoyo, 1rem); line-height: 1.45; }
+
+.vd .hb-carrusel-fila { gap: 1.1rem; padding: 8px 4px 16px; }
+.vd .hb-carrusel-flecha { top: -64px; background: rgba(255, 255, 255, .12); color: #fff; box-shadow: none; backdrop-filter: blur(6px); }
+.vd .hb-carrusel-flecha:hover { background: var(--oro); color: #2a1c00; }
+.vd .hb-carrusel-flecha.is-prev { left: auto; right: 56px; }
+.vd .hb-carrusel-flecha.is-next { right: 4px; }
+
+/* Tarjeta premium */
+.vd-tarjeta { position: relative; flex: 0 0 clamp(270px, 30%, 340px); scroll-snap-align: start; border-radius: 22px; padding: 2px;
+  background: linear-gradient(140deg, var(--oro-claro), var(--oro) 35%, var(--oro-hondo) 70%, var(--oro-claro)); box-shadow: 0 18px 34px -18px rgba(0, 0, 0, .8);
+  transition: transform .35s var(--suave), box-shadow .35s var(--suave); animation: vd-llega .6s var(--suave) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.vd-tarjeta:hover { box-shadow: 0 26px 44px -18px rgba(255, 201, 60, .45); }
+@keyframes vd-llega { from { opacity: 0; transform: translateY(18px) scale(.97); } }
+.vd-enlace { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 20px; background: #fff; color: #0b1736; text-decoration: none; }
+.vd-enlace:focus-visible { outline: 3px solid var(--oro); outline-offset: 3px; }
+
+.vd-portada { position: relative; height: 150px; overflow: hidden; background: linear-gradient(135deg, var(--marca), #071a45); }
+.vd-portada img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--suave); }
+.vd-tarjeta:hover .vd-portada img { transform: scale(1.08); }
+.vd-portada-vacia { position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(255, 201, 60, .35), transparent 55%); }
+.vd-portada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4, 13, 38, .05) 40%, rgba(4, 13, 38, .55)); }
+.vd-rotulo { position: absolute; top: 12px; left: 12px; z-index: 2; display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; overflow: hidden; border-radius: 999px;
+  background: linear-gradient(135deg, var(--oro-claro), var(--oro)); color: #3a2700; font-size: .78rem; font-weight: 900; letter-spacing: .02em; box-shadow: 0 6px 14px -4px rgba(0, 0, 0, .45); }
+.vd-rotulo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%); transform: translateX(-120%); animation: vd-destello 3.2s ease-in-out infinite; }
+@keyframes vd-destello { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+.vd-brillo { position: absolute; inset: 0; z-index: 1; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .35) 48%, transparent 62%); transform: translateX(-110%); transition: transform .9s var(--suave); }
+.vd-tarjeta:hover .vd-brillo { transform: translateX(110%); }
+
+.vd-cuerpo { position: relative; display: flex; flex: 1; flex-direction: column; gap: .4rem; padding: 2.3rem 1.1rem 1.1rem; }
+.vd-logo { position: absolute; top: -34px; left: 1rem; display: grid; place-items: center; width: 64px; height: 64px; overflow: hidden; border-radius: 18px; background: #fff;
+  box-shadow: 0 0 0 3px var(--oro), 0 10px 20px -8px rgba(0, 0, 0, .5); }
+.vd-logo img { width: 100%; height: 100%; object-fit: contain; }
+.vd-logo b { display: grid; place-items: center; width: 100%; height: 100%; background: linear-gradient(145deg, var(--marca), #071934); color: #fff; font-size: 1.2rem; }
+.vd-cuerpo h3 { display: flex; align-items: center; gap: .35rem; margin: 0; color: #0b1736; font-size: 1.12rem; font-weight: 800; letter-spacing: -.01em; }
+.vd-cuerpo h3 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vd-cuerpo h3 svg { flex: none; color: #0F4EC2; }
+.vd-nota { display: flex; align-items: center; gap: .3rem; margin: 0; color: #b37400; font-size: .92rem; }
+.vd-nota b { color: #0b1736; }
+.vd-nota em { color: #64748b; font-style: normal; }
+.vd-datos { display: grid; gap: .25rem; margin: .15rem 0 0; padding: 0; list-style: none; }
+.vd-datos li { display: flex; align-items: center; gap: .4rem; overflow: hidden; color: #43536b; font-size: .88rem; white-space: nowrap; text-overflow: ellipsis; }
+.vd-datos svg { flex: none; color: #0F4EC2; }
+.vd-datos li.is-ok { color: #0b6b44; font-weight: 700; }
+.vd-datos li.is-ok svg { color: #17915e; }
+.vd-chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.vd-chips span { padding: .2rem .6rem; border-radius: 999px; background: #fff6d6; color: #7a5200; font-size: .76rem; font-weight: 800; }
+.vd-boton { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; margin-top: auto; padding: .7rem 1rem; border-radius: 999px; background: #0b1736; color: #fff; font-weight: 800; transition: background .25s, color .25s, gap .25s; }
+.vd-cuerpo .vd-chips + .vd-boton, .vd-cuerpo .vd-datos + .vd-boton { margin-top: .55rem; }
+.vd-tarjeta:hover .vd-boton { gap: .7rem; background: var(--oro); color: #2a1c00; }
+
+.vd-cupo { display: inline-flex; align-items: center; gap: .4rem; margin-top: .2rem; color: rgba(255, 255, 255, .72); font-size: .85rem; font-weight: 700; text-decoration: none; }
+.vd-cupo svg:first-child { color: var(--oro); }
+.vd-cupo:hover { color: var(--oro); }
+
+/* ---------- Marca en la tarjeta del listado ---------- */
+.vd-marca { position: relative; overflow: visible !important; outline: 2px solid var(--oro); outline-offset: 2px; box-shadow: 0 0 0 6px rgba(255, 201, 60, .16), 0 20px 36px -20px rgba(201, 138, 0, .7) !important; animation: vd-aura-tarjeta 3.2s ease-in-out infinite; }
+@keyframes vd-aura-tarjeta { 50% { box-shadow: 0 0 0 9px rgba(255, 201, 60, .1), 0 20px 40px -16px rgba(201, 138, 0, .75) !important; } }
+.vd-marca-rotulo { position: absolute; top: -12px; left: 50%; z-index: 6; transform: translateX(-50%); white-space: nowrap; display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .6rem; overflow: hidden; border-radius: 999px;
+  background: linear-gradient(135deg, #ffe9a3, #ffc93c); color: #3a2700; font-size: .74rem; font-weight: 900; box-shadow: 0 6px 14px -4px rgba(0, 0, 0, .4); }
+.vd-marca-rotulo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%); transform: translateX(-120%); animation: vd-destello 3.2s ease-in-out infinite; }
+
+/* ---------- Perfil destacado ---------- */
+.tp-destacada .tp-portada::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(115deg, transparent 35%, rgba(255, 233, 163, .28) 50%, transparent 65%); transform: translateX(-100%); animation: vd-barrido 6s ease-in-out infinite; }
+@keyframes vd-barrido { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+.tp-destacada .tp-portada { box-shadow: inset 0 -4px 0 var(--oro); }
+.tp-destacada .tp-portada-franja { background: linear-gradient(115deg, #040d26 0%, #0b2a6e 60%, rgba(11, 42, 110, 0) 100%) !important; }
+.tp-destacada .tp-portada-texto strong svg { color: var(--oro); }
+.tp-destacada .tp-portada-texto i { background: var(--oro) !important; }
+.tp-portada { position: relative; }
+.tp-sello-destacada { position: absolute; top: 18px; right: 18px; z-index: 3; display: inline-flex; align-items: center; gap: .45rem; padding: .5rem 1rem; overflow: hidden; border-radius: 999px;
+  background: linear-gradient(135deg, var(--oro-claro), var(--oro)); color: #3a2700; font-size: .8rem; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 8px 20px -6px rgba(255, 201, 60, .7); }
+.tp-sello-destacada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .85) 50%, transparent 65%); transform: translateX(-120%); animation: vd-destello 3.2s ease-in-out infinite; }
+.tp-destacada .tp-identidad > :first-child { outline: 4px solid var(--oro); outline-offset: 2px; animation: vd-aura 3s ease-in-out infinite; }
+@keyframes vd-aura { 0%, 100% { filter: drop-shadow(0 8px 16px rgba(201, 138, 0, .35)); } 50% { filter: drop-shadow(0 0 22px rgba(255, 201, 60, .85)); } }
+.tp-identidad-texto h1 .tp-chip-destacada svg { vertical-align: 0; color: #c98a00; fill: #ffc93c; }
+.tp-chip-destacada { display: inline-flex; align-items: center; gap: .3rem; margin-left: .2rem; padding: .2rem .6rem; border-radius: 999px; background: #fff6d6; color: #8a5d00; font-size: .78rem; font-weight: 900; letter-spacing: .02em; vertical-align: middle; box-shadow: inset 0 0 0 1px #ffd76a; }
+.tp-destacada .tp-cifras { box-shadow: inset 0 3px 0 var(--oro), 0 18px 36px -26px rgba(201, 138, 0, .6); }
+.tp-destacada .tp-cifras svg { color: var(--oro-hondo); }
+
+@media (max-width: 900px) {
+  .vd-tarjeta { flex-basis: 300px; }
+}
+@media (max-width: 767px) {
+  .vd { margin: 0 0 1.2rem; padding: 1.2rem .9rem 1rem; border-radius: 22px; }
+  .vd-cabeza { padding-right: 0; }
+  .vd-tarjeta { flex-basis: 82%; }
+  .vd-portada { height: 130px; }
+  .vd-luz { width: 320px; height: 320px; }
+  .tp-sello-destacada { top: auto; right: 12px; bottom: 12px; padding: .35rem .75rem; font-size: .72rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vd::before, .vd-luz, .vd-sello, .vd-rotulo::after, .vd-marca, .vd-marca-rotulo::after, .tp-sello-destacada::after, .tp-destacada .tp-portada::after,
+  .tp-destacada .tp-identidad > :first-child, .vd-tarjeta { animation: none; }
+}

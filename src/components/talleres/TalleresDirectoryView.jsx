@@ -27,7 +27,8 @@ import { useUserLocation } from '../../hooks/useUserLocation';
 import { distanceKmTo, sortByDistance } from '../../utils/geoDistance';
 import { useSavedMarketplaceItems } from '../../hooks/useSavedMarketplaceItems';
 import TallerCard from './TallerCard';
-import HomeFeaturedWorkshops from '../home/HomeFeaturedWorkshops';
+import VitrinaDestacados from '../vivo/VitrinaDestacados';
+import { useDestacados } from '../../hooks/useDestacados';
 import TalleresSearchBar from './TalleresSearchBar';
 import TalleresFiltersSidebar, { ALL_BRANDS, ALL_COMMUNES, ALL_TAGS } from './TalleresFiltersSidebar';
 import TalleresFilterModal from './TalleresFilterModal';
@@ -78,6 +79,7 @@ export default function TalleresDirectoryView() {
   const showWorkshopInvite = !isLoggedIn || role !== 'BUYER';
   const { openAuthModal } = useMarketplace();
   const nav = useAppNavigation();
+  const destacados = useDestacados('talleres');
   const { isTallerSaved, toggleTaller } = useSavedMarketplaceItems(user?.userId ?? user?.id);
 
   const userComuna = (user?.comuna || '').trim();
@@ -501,9 +503,13 @@ export default function TalleresDirectoryView() {
   const availableCategories = SERVICE_CATEGORIES.filter((cat) => cat.id !== 'TODAS'
     && (categoryCounts[cat.id] > 0 || selectedCategory === cat.id));
 
+  // En «Más relevantes», los destacados por su plan van primero; los demás órdenes no cambian.
+  const ordenados = useMemo(() => (sortBy === 'relevancia'
+    ? [...filteredTalleres].sort((a, b) => Number(destacados.es(b.id)) - Number(destacados.es(a.id)))
+    : filteredTalleres), [filteredTalleres, sortBy, destacados]);
   const visibleTalleres = useMemo(
-    () => filteredTalleres.slice(0, visibleCount),
-    [filteredTalleres, visibleCount]
+    () => ordenados.slice(0, visibleCount),
+    [ordenados, visibleCount]
   );
   const hasMoreTalleres = filteredTalleres.length > visibleTalleres.length;
 
@@ -917,7 +923,7 @@ export default function TalleresDirectoryView() {
             </label>
           </div>
 
-          <HomeFeaturedWorkshops />
+          <VitrinaDestacados tipo="talleres" alAbrir={(data) => nav.goTaller(data)} />
           <div className="ads-results-bar">
             <span className="ads-results-count">
               {isLoading && talleres.length === 0 ? (
@@ -1004,6 +1010,7 @@ export default function TalleresDirectoryView() {
                   <TallerCard
                     key={taller.id}
                     taller={taller}
+                    destacado={destacados.es(taller.id)}
                     onOpenProfile={(data) => nav.goTaller(data)}
                     onOpenBooking={(data) => setSelectedTallerForBooking(data)}
                     onSelectCategory={selectCategory}

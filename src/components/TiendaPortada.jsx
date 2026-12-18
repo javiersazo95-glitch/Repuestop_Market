@@ -1,16 +1,18 @@
 import React from 'react';
-import { BadgeCheck, Calendar, ReceiptText, ShieldCheck, ShoppingBag, Star, Truck } from 'lucide-react';
+import { BadgeCheck, Calendar, Crown, ReceiptText, ShieldCheck, ShoppingBag, Star, Truck } from 'lucide-react';
 import { resumenDespacho } from '../utils/despachoTienda';
 import { formatRating } from '../services/reviews';
 import { PerfilCifras } from './PerfilPublico';
 import '../styles/tienda-perfil.css';
+import '../styles/vitrina-destacados.css';
 
 /** La portada de una tienda o un taller: a la izquierda el nombre sobre azul y a la derecha su imagen, entera y sin texto encima. */
-export function TiendaPortada({ nombre, verificada, imagen, especialidad, rubro = 'Repuestos Automotrices', children }) {
+export function TiendaPortada({ nombre, verificada, imagen, especialidad, rubro = 'Repuestos Automotrices', destacada, children }) {
   return (
     <div className="tp-portada">
       <img className="tp-portada-foto" src={imagen} alt="" />
       <span className="tp-portada-franja" aria-hidden="true" />
+      {destacada && <span className="tp-sello-destacada"><Crown size={16} aria-hidden="true" /> {destacada}</span>}
       <div className="container tp-portada-texto">
         {children}
         {/* El nombre ya va en el <h1> de abajo: aqui es parte del diseño. */}
@@ -26,12 +28,12 @@ export function TiendaPortada({ nombre, verificada, imagen, especialidad, rubro 
 }
 
 /** Logo, nombre, nota y los botones (que llegan como hijos). `detalle`: una línea más bajo la nota. */
-export function TiendaIdentidad({ logo, nombre, verificada, rating, opiniones, onOpiniones, lema, detalle, children }) {
+export function TiendaIdentidad({ logo, nombre, verificada, rating, opiniones, onOpiniones, lema, detalle, destacada, children }) {
   return (
     <div className="container tp-identidad">
       {logo}
       <div className="tp-identidad-texto">
-        <h1>{nombre} {verificada && <BadgeCheck size={22} aria-label="Verificado por RepuesTop" />}</h1>
+        <h1>{nombre} {verificada && <BadgeCheck size={22} aria-label="Verificado por RepuesTop" />}{destacada && <span className="tp-chip-destacada"><Crown size={13} aria-hidden="true" /> {destacada}</span>}</h1>
         <p>{lema || (verificada ? 'Tienda verificada en RepuesTop' : 'Casa de repuestos en RepuesTop')}</p>
         <button type="button" onClick={onOpiniones} title="Ver las opiniones">
           {opiniones > 0 ? (
