@@ -3,6 +3,7 @@ import {
   ArrowRight, BadgeCheck, CalendarCheck, Check, Package, ShieldCheck, Flame, Heart, MapPin, MessagesSquare, Play, Search, ShoppingCart, Star, Store, Truck, UserPlus, Users, Volume2, Wrench,
 } from 'lucide-react';
 import TarjetaDestacada from '../home/TarjetaDestacada';
+import ProductTopBadge from '../ProductTopBadge';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import { porId } from './catalogo';
 import '../../styles/home-sections.css';
@@ -262,7 +263,7 @@ function Repuesto({ yo, datos, badge, top, tuyo }) {
     <article className="hb-part">
       <div className="hb-part-media">
         {badge && <span className={`hb-part-badge is-${badge[1]}`}>{badge[0]}</span>}
-        {top && <img className="tm-top" src="/top-ventas-badge-transparent.png" alt="Top Ventas" />}
+        {top && <ProductTopBadge compact className="market-product-top-badge" />}
         <span className="hb-part-fav"><Heart size={20} /></span>
         <img src={foto} alt="" />
       </div>

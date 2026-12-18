@@ -196,7 +196,6 @@
 .tt-pantalla-hoja .hb-dice { display: grid !important; }
 .tm-catalogo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding-top: 22px; }
 .tm-tuyo-card { display: grid; border-radius: 22px; } .tm-tuyo-card > .hb-part { height: 100%; } .tm-tuyo-card .tm-tu { top: -16px; }
-.tm-top { position: absolute; z-index: 2; top: 8px; left: 8px; width: 58px; height: 58px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .3)); animation: tt-sello 2.6s ease-in-out infinite; }
 
 /* Comunidad. */
 .tm-tres { display: grid; grid-template-columns: 230px minmax(0, 1fr) 320px; gap: 22px; }
