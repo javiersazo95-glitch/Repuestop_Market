@@ -30,18 +30,21 @@ const AVISOS = {
 /** Cobros por pagina, igual que en «Mi plan» de las tiendas. */
 const COBROS_POR_PAGINA = 4;
 
-/** Los dos caminos para sumar días sin mensualidad: se ven aquí porque corren la fecha del primer cobro. */
-function Premios({ referidos, servicio, enCobro }) {
+/**
+ * Las dos misiones del taller. Con el plan, cada premio es un descuento en el próximo cobro, también si ya paga
+ * (❌5, 18-dic): 1 al mes y 3 en 12 meses. El monto sale del backend (`premioMonto`).
+ */
+function Premios({ referidos, servicio }) {
   const porGratis = Number(servicio?.necesidadesPorGratis || 0);
   const hechas = porGratis - Number(servicio?.necesidadesParaProximoGratis || 0);
-  const dias = Number(servicio?.vigenciaDias || 30);
+  const monto = Number(servicio?.premioMonto ?? referidos?.premioMonto ?? 0);
   if (!porGratis && !referidos) return null;
   return (
     <section className="vp-caja">
-      <h3><Gift size={20} aria-hidden="true" /> {enCobro ? 'Tus premios' : 'Suma días sin mensualidad'}</h3>
-      <p>{enCobro
-        ? 'Con tu plan ya en cobro, un premio no cambia tus pagos: solo corre el primer cobro de quien está en el período sin mensualidad.'
-        : `Cada premio corre tu primer cobro ${dias} días.`}</p>
+      <h3><Gift size={20} aria-hidden="true" /> Tus premios</h3>
+      <p>{monto > 0
+        ? `Cada premio te da ${montoCLP(monto)} de descuento en tu próximo cobro. Hasta 1 al mes y 3 al año.`
+        : `Cada premio te da ${Number(servicio?.vigenciaDias || 30)} días de agendamiento gratis.`}</p>
       <div className="vg-premios">
         {porGratis > 0 && <Avance valor={hechas} meta={porGratis} parte={prizeProgress(servicio)} que="encargos de repuestos pagados" />}
         {referidos && (
@@ -337,7 +340,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
 
       <VisitasTaller />
 
-      {!impaga && !pausada && <Premios referidos={referidos} servicio={servicio} enCobro={datos.estadoSuscripcion === 'ACTIVA'} />}
+      {!impaga && !pausada && <Premios referidos={referidos} servicio={servicio} />}
     </>,
   );
 }

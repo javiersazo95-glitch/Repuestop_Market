@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { montoCLP } from '../../utils/activacionTienda';
 import { Check, Copy, Gift, QrCode, Share2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { getReferralsSummary, referralsInCycle, referralsProgress } from '../../services/workshopApi';
@@ -80,7 +81,7 @@ export default function WorkshopReferralsPanel() {
           <div className="vg-columna">
             <section className="vp-caja" aria-label="Tu avance">
               <h3><Gift size={20} aria-hidden="true" /> Tu avance</h3>
-              <p>Por cada {summary.porPremio} compradores que se registren con tu código, ganas {summary.diasPorPeriodo} días de agendamiento gratis.</p>
+              <p>Por cada {summary.porPremio} compradores que se registren con tu código, ganas {summary.premioMonto ? `${montoCLP(summary.premioMonto)} de descuento en tu próximo cobro (hasta 1 al mes y 3 al año)` : `${summary.diasPorPeriodo} días de agendamiento gratis`}.</p>
               <Avance valor={referralsInCycle(summary)} meta={summary.porPremio} parte={referralsProgress(summary)} que="compradores">Te faltan {summary.paraProximo}</Avance>
               <p className="vg-nota-pie">
                 {summary.periodosGanados > 0

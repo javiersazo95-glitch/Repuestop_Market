@@ -6,7 +6,9 @@
  * Lo que se cobra lo decide el servidor (`/config/planes`). Lo que lleva `clave` se contrasta con él y se lee «Pronto» mientras
  * no lo entregue; `pronto` marca lo que todavía no existe y `confirmar`, lo que depende de un permiso de terceros.
  *
- * `filas`: un valor por plan, en orden; null = no lo trae. `en(valor)` es cómo se lee en la tarjeta.
+ * `filas`: un valor por plan, en orden; null = no lo trae. `en(valor)` es cómo se lee en la tarjeta. `exacto`: el servidor debe
+ * entregar ese mismo valor (la comisión: un número menor no es «más»). `medida.pronto`: el tope todavía no se aplica (las
+ * citas de talleres). Una nota con `true` de tercer elemento se lee «Pronto».
  */
 import { MARCA_PERFIL } from './planesPortadas';
 
@@ -29,6 +31,7 @@ const PLANES = {
     ],
     lanzamiento: { descuento: 10000, meses: 6, titulo: '$10.000 menos', texto: 'cada mes, durante 6 meses', quienes: 'Primeras 100 tiendas de cada plan' },
     filas: [
+      { nombre: 'Comisión por venta', valores: [7, 6, 5], clave: 'comision.porcentaje', exacto: true, en: (v) => `Comisión de ${v} % + IVA por venta` },
       { nombre: 'Promociones a la vez', valores: [1, 3, 10], clave: 'promociones.max', en: cuantos('promoción a la vez', 'promociones a la vez') },
       { nombre: 'Fotos en su página', valores: [4, 8, 12], clave: 'pagina.fotos_local', en: cuantos('foto en tu página', 'fotos en tu página') },
       { nombre: 'Repuestos destacados en su página', valores: [6, 12, 24], clave: 'pagina.destacados', en: cuantos('repuesto destacado', 'repuestos destacados') },
@@ -51,14 +54,14 @@ const PLANES = {
     ],
     notas: [
       ['Ingreso de $50.000, una sola vez.', 'Te ayudamos a cargar hasta 500 productos con foto y compatibilidad.'],
-      ['Comisión de 7 % + IVA por venta,', 'igual en los tres planes, más el procesamiento del pago.'],
+      ['La comisión baja al subir de plan:', '7 %, 6 % o 5 % + IVA por venta, más el procesamiento del pago.'],
       ['Los agotados y pausados no ocupan cupo.', 'Solo cuenta lo publicado y con stock.'],
     ],
     notaCuenta: 'Si tu tienda ya está en RepuesTop, conservas lo que tienes hoy.',
   },
   talleres: {
     tituloPlanes: 'Clientes que llegan a tu taller',
-    medida: { pregunta: '¿Cuántas citas quieres recibir al mes?', uno: 'cita', varios: 'citas', detalle: 'al mes por RepuesTop', pasos: [5, 10, 15, 25, 40, 60, 80, 100, 150, 250], inicial: 4 },
+    medida: { pregunta: '¿Cuántas citas quieres recibir al mes?', uno: 'cita', varios: 'citas', detalle: 'al mes por RepuesTop', pasos: [5, 10, 15, 25, 40, 60, 80, 100, 150, 250], inicial: 4, pronto: true },
     extra: { por: 10, precio: 5000 },
     planes: [
       { codigo: 'TALLER_BASICO', nombre: 'Básico', lema: 'Hazte visible en tu comuna', precio: 14990, tope: 15 },
@@ -83,7 +86,7 @@ const PLANES = {
     adicionales: [{ titulo: '10 citas más', precio: '$5.000', texto: 'Cuando un mes viene con más trabajo.', pronto: true }],
     notas: [
       ['Sin inscripción y sin comisión.', 'El cliente te paga directamente a ti.'],
-      ['Solo cuenta la cita que confirmas.', 'Tiene que haber llegado por RepuesTop, y te avisamos al usar el 80 %.'],
+      ['Solo cuenta la cita que confirmas.', 'Tiene que haber llegado por RepuesTop, y te avisamos al usar el 80 %.', true],
       ['Si llegas al tope, no se anula nada.', 'El cliente te puede seguir escribiendo.'],
     ],
   },
@@ -116,7 +119,7 @@ const PLANES = {
   garage: {
     tituloPlanes: 'Todo tu auto, en un solo lugar',
     primeroLoGratis: true,
-    medida: { pregunta: '¿Cuántos vehículos tienes?', uno: 'vehículo', varios: 'vehículos', detalle: 'en tu Garage', pasos: [1, 2, 3, 4, 5], inicial: 0 },
+    medida: { pregunta: '¿Cuántos vehículos tienes?', uno: 'vehículo', varios: 'vehículos', detalle: 'en tu Garage', pasos: [1, 2, 3, 4, 5], inicial: 0, pronto: true },
     extra: { por: 1, precio: 5000 },
     planes: [
       { codigo: 'GARAGE_BASICO', nombre: 'Gratis', lema: 'Para cuidar tu auto', precio: 0, tope: 1 },
@@ -128,11 +131,11 @@ const PLANES = {
       { nombre: 'Avisos de multas y robo', valores: [null, true, true], pronto: true, en: () => 'Avisos de multas y robo' },
       { nombre: 'Avisos de TAG', valores: [null, true, true], confirmar: true, en: () => 'Avisos de TAG' },
       { nombre: 'Revisiones, SOAP, remates y dueños de su auto', valores: [null, null, true], confirmar: true, en: () => 'Revisiones, SOAP, remates y cantidad de dueños' },
-      { nombre: 'Valor estimado del auto', valores: [null, true, true], en: () => 'Valor estimado de tu auto' },
-      { nombre: 'Consultas a Repuestín al mes', valores: [5, 100, 300], en: cuantos('consulta a Repuestín al mes', 'consultas a Repuestín al mes') },
-      { nombre: 'Viajes guiados con costo de combustible, en la app', valores: ['1 de prueba', '10 al mes, hasta 600 km', '25 al mes, hasta 1.500 km'], en: (v) => `Viajes guiados en la app: ${v}` },
+      { nombre: 'Valor estimado del auto', valores: [null, true, true], pronto: true, en: () => 'Valor estimado de tu auto' },
+      { nombre: 'Consultas a Repuestín al mes', valores: [5, 100, 300], pronto: true, en: cuantos('consulta a Repuestín al mes', 'consultas a Repuestín al mes') },
+      { nombre: 'Viajes guiados con costo de combustible, en la app', valores: ['1 de prueba', '10 al mes, hasta 600 km', '25 al mes, hasta 1.500 km'], pronto: true, en: (v) => `Viajes guiados en la app: ${v}` },
       { nombre: 'Frases nuevas con la voz de Repuestín al mes', valores: [null, 'Unas 160', 'Unas 400'], pronto: true, en: (v) => `${v} frases nuevas con la voz de Repuestín` },
-      { nombre: 'Autos en venta', valores: [1, 5, 10], en: cuantos('auto en venta', 'autos en venta') },
+      { nombre: 'Autos en venta', valores: [1, 5, 10], pronto: true, en: cuantos('auto en venta', 'autos en venta') },
     ],
     enTodos: ['Mantenciones', 'Avisos de fábrica (recall)', 'Permiso de circulación', 'Revisión técnica', 'Buscar por patente', 'Comprar y cotizar', 'Encargar repuestos', 'Publicar fallas', 'Pedir hora', 'Comunidad'].map((texto) => ({ texto })),
     adicionales: [

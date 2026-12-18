@@ -40,4 +40,13 @@ describe('planes por perfil', () => {
     expect(planesAlDia(planes, servidor, 'productos.max')).toBe(true);
     expect(planesAlDia(planes, [...servidor.slice(0, 2), { ...servidor[2], mensualidad: 49990 }], 'productos.max')).toBe(false);
   });
+
+  it('la comisión debe ser exactamente la del servidor: un número menor no es «más»', () => {
+    const comision = PLANES_PERFIL.tiendas.filas.find((f: { clave?: string }) => f.clave === 'comision.porcentaje');
+    const medio = (valor: string) => ({ codigo: 'MEDIO', beneficios: { 'comision.porcentaje': valor } });
+    expect(comision.valores).toEqual([7, 6, 5]);
+    expect(estadoPunto(comision, 6, medio('6') as never)).toBe('');
+    expect(estadoPunto(comision, 6, medio('7') as never)).toBe('pronto');
+    expect(estadoPunto(comision, 6, medio('5') as never)).toBe('pronto');
+  });
 });

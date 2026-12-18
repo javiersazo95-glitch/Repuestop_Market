@@ -3,7 +3,7 @@ import { Check, Loader2 } from 'lucide-react';
 import { montoCLP } from '../utils/activacionTienda';
 import { beneficiosParaRegistro } from '../utils/planBeneficios';
 import { precioLanzamiento } from './ElegirPlanPaso';
-import { founderOfferLabel, founderRateIsDiscounted, founderRateLabel, standardRateLabel } from '../utils/pricing';
+import { founderOfferLabel, founderRateIsDiscounted, founderRateLabel, planRatesText } from '../utils/pricing';
 import { remoteConfig } from '../remoteConfig/remoteConfig';
 import '../styles/activar-tienda.css';
 
@@ -78,7 +78,7 @@ export default function ElegirPlanRegistro({ planes, elegido, onElegir }) {
         <strong>Costos de cualquier plan.</strong>{' '}
         {implementacion > 0 && `Implementación única de ${montoCLP(implementacion)}, que se paga al activar. `}
         {implementacion === null && 'Implementación única según el plan, que se paga al activar. '}
-        {`Comisión de ${standardRateLabel()} + IVA por venta. Los montos incluyen IVA.`}
+        {`Comisión por venta ${planRatesText()}. Los montos incluyen IVA.`}
       </p>
     </div>
   );

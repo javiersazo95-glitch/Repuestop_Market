@@ -66,7 +66,7 @@ function Tarjeta({ perfil, plan, i, servidor, conveniente, actual, anual, lanzam
         {actual ? <em>Tu plan</em> : plan.recomendado && !conveniente && <em>Recomendado</em>}
       </header>
       <Precio plan={plan} servidor={servidor} lanzamiento={lanzamiento} anual={anual} />
-      <p className="pl-tope"><b>{plan.tope == null ? 'Sin límite' : numero(plan.tope)}</b><span>{plan.tope == null ? `de ${medida.varios}` : plan.tope === 1 ? medida.uno : medida.varios} {medida.detalle}</span></p>
+      <p className="pl-tope"><b>{plan.tope == null ? 'Sin límite' : numero(plan.tope)}</b><span>{plan.tope == null ? `de ${medida.varios}` : plan.tope === 1 ? medida.uno : medida.varios} {medida.detalle}</span>{medida.pronto && <Marca estado="pronto" />}</p>
       <ul className="pl-puntos">
         {puntos.map((f) => <li key={f.nombre}><Check size={17} strokeWidth={3} aria-hidden="true" /><span>{f.en(f.valores[i])} <Marca estado={plan.pronto ? f.confirmar && 'confirmar' : estadoPunto(f, f.valores[i], servidor, i)} /></span></li>)}
       </ul>
@@ -89,7 +89,7 @@ function Comparar({ perfil, delServidor }) {
         <table>
           <thead><tr><th scope="col"><span className="pl-oculto">Beneficio</span></th>{planes.map((p) => <th key={p.codigo} scope="col">{p.nombre}<small>{p.precio ? montoCLP(p.precio) : '$0'}</small></th>)}</tr></thead>
           <tbody>
-            <tr className="es-tope"><th scope="row">{medida.varios[0].toUpperCase() + medida.varios.slice(1)} {medida.detalle}</th>{planes.map((p) => <td key={p.codigo}>{p.tope == null ? 'Sin límite' : numero(p.tope)}</td>)}</tr>
+            <tr className="es-tope"><th scope="row">{medida.varios[0].toUpperCase() + medida.varios.slice(1)} {medida.detalle} {medida.pronto && <Marca estado="pronto" />}</th>{planes.map((p) => <td key={p.codigo}>{p.tope == null ? 'Sin límite' : numero(p.tope)}</td>)}</tr>
             {filas.map((f) => <tr key={f.nombre}><th scope="row">{f.nombre}</th>{planes.map((p, i) => <td key={p.codigo}><Celda valor={f.valores[i]} estado={p.pronto ? f.confirmar && 'confirmar' : estadoPunto(f, f.valores[i], delServidor(p), i)} /></td>)}</tr>)}
           </tbody>
         </table>
@@ -153,7 +153,7 @@ export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = fa
       <Comparar perfil={{ ...perfil, planes }} delServidor={delServidor} />
       {!perfil.primeroLoGratis && <EnTodos perfil={perfil} servidor={servidor} />}
       <div className="pl-detalles">
-        <section aria-label="Cómo funciona"><h3>Cuentas claras</h3><ul className="pl-claras">{perfil.notas.map(([b, t]) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" /><p><b>{b}</b> {t}</p></li>)}</ul></section>
+        <section aria-label="Cómo funciona"><h3>Cuentas claras</h3><ul className="pl-claras">{perfil.notas.map(([b, t, pronto]) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" /><p><b>{b}</b> {t} <Marca estado={pronto && 'pronto'} /></p></li>)}</ul></section>
       </div>
       {esCuenta && perfil.notaCuenta && <p className="pl-nota">{perfil.notaCuenta}</p>}
     </div>

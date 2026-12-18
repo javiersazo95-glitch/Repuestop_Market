@@ -62,8 +62,19 @@ export const COMMISSION_IVA_INCLUDED = false;
  * diferenciar los tramos, esta simulacion habria que hacerla por tramo; el cobro real siempre lo
  * calcula el backend.
  */
+// Comision de la tienda con sesion (la de su plan: 7/6/5 %, o la estandar sin plan), que entrega el login como
+// `serviceRate` (18-dic). Con ella, los textos y calculadoras del vendedor dicen lo que esa tienda paga de verdad.
+let tasaDeLaTienda = null;
+
+/** La fija el AuthContext al iniciar o renovar la sesion; null la quita (comprador, sin sesion). */
+export function usarTasaDeLaTienda(rate) {
+  const n = Number(rate);
+  tasaDeLaTienda = rate == null || rate === '' || !Number.isFinite(n) ? null : n;
+}
+
 export function pricingRates() {
-  const standardRate = remoteConfig.parametro('comision.tasa.alta', STANDARD_APP_RATE);
+  const baseRate = remoteConfig.parametro('comision.tasa.alta', STANDARD_APP_RATE);
+  const standardRate = tasaDeLaTienda ?? baseRate;
   const founderRate = remoteConfig.parametro('comision.fundador.porcentaje', FOUNDER_APP_RATE);
   const commissionIva = remoteConfig.parametro('comision.iva', COMMISSION_IVA);
   const commissionIvaIncluded = remoteConfig.parametro('comision.iva.incluido', COMMISSION_IVA_INCLUDED);
@@ -71,6 +82,7 @@ export function pricingRates() {
   const flowIva = remoteConfig.parametro('pasarela.iva', FLOW_IVA);
   return {
     standardRate,
+    baseRate,
     founderRate,
     commissionIva,
     commissionIvaIncluded,
@@ -92,6 +104,16 @@ function percentLabel(rate, decimals) {
 /** Tarifa estandar vigente como texto ("7%"); reemplaza a `STANDARD_RATE_LABEL` en los copys. */
 export function standardRateLabel() {
   return percentLabel(pricingRates().standardRate);
+}
+
+/** Tarifa del plan Básico / sin plan ("7%"), para los textos generales que no son de una tienda con sesión. */
+export function baseRateLabel() {
+  return percentLabel(pricingRates().baseRate);
+}
+
+/** "Comisión por venta según tu plan: 7% + IVA en el Básico y menos en Medio y Avanzado". */
+export function planRatesText() {
+  return `según tu plan: ${baseRateLabel()} + IVA en el Básico y menos en Medio y Avanzado`;
 }
 
 /** Comisión de las fundadoras en su marcha blanca como texto ("0%"). */

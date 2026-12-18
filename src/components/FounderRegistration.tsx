@@ -48,7 +48,7 @@ import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../routes/paths';
 import { useAuth } from '../context/AuthContext';
 import '../styles/product-condition.css';
-import { standardRateLabel } from '../utils/pricing';
+import { planRatesText } from '../utils/pricing';
 import { useRemoteData } from '../remoteConfig/hooks';
 
 type LegalDoc = 'terms' | 'privacy';
@@ -1710,7 +1710,7 @@ function ApprovedInfo({ approved, onHome }: { approved: boolean; onHome: () => v
         <p>
           Nuestro equipo ya validó tu tienda. Activa tu plan desde <strong>Mi plan</strong> en tu perfil y entra al
           <strong> panel de carga masiva</strong> para cargar tu inventario y empezar a vender. Por cada venta se cobra
-          una comisión de {standardRateLabel()} + IVA.
+          una comisión {planRatesText()}.
         </p>
         <button type="button" className="button founder-reg-submit" onClick={() => navigate(ROUTES.profile)}>
           <UserRound size={18} /> Ir a mi perfil
@@ -1734,7 +1734,7 @@ function ApprovedInfo({ approved, onHome }: { approved: boolean; onHome: () => v
       </p>
       <ul className="founder-reg-checklist">
         <li><Check size={16} /> Activas tu plan desde «Mi plan»: antes de pagar ves el precio y las condiciones vigentes.</li>
-        <li><Check size={16} /> Comisión de {standardRateLabel()} + IVA por venta, en cualquier plan.</li>
+        <li><Check size={16} /> Comisión por venta {planRatesText()}.</li>
         <li><Check size={16} /> Te encuentran por patente, con cotizaciones y chat con compradores.</li>
         <li><Check size={16} /> Cargas tu catálogo uno a uno o con el panel de carga masiva.</li>
       </ul>

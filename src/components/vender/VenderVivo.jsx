@@ -4,7 +4,7 @@ import PortadaVista from '../vivo/PortadaVista';
 import CatalogoPlanes from '../planes/CatalogoPlanes';
 import { PLANES_PERFIL } from '../../data/planes';
 import { montoCLP } from '../../utils/activacionTienda';
-import { standardRateLabel } from '../../utils/pricing';
+import { planRatesText } from '../../utils/pricing';
 import tiendasEscena from '../../assets/stores-directory-banner-desktop-art.webp';
 import '../../styles/planes.css';
 import '../../styles/vender-vivo.css';
@@ -87,7 +87,7 @@ export function VenderPlanes({ onElegir, onSinPlan }) {
     <section className="pl vv-planes" aria-labelledby="vv-planes-titulo">
       <div className="vv-planes-cabeza">
         <h2 id="vv-planes-titulo">{TIENDAS.tituloPlanes}</h2>
-        <p>Hoy solo eliges. Pagas cuando aprobemos tu tienda, desde «Mi plan». Comisión de {standardRateLabel()} + IVA por venta.</p>
+        <p>Hoy solo eliges. Pagas cuando aprobemos tu tienda, desde «Mi plan». Comisión por venta {planRatesText()}.</p>
       </div>
       <CatalogoPlanes perfil={TIENDAS} accionDe={accionDe} />
     </section>

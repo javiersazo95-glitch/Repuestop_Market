@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { registerWorkshopApi } from '../services/workshopApi';
 import { loginApi, loginByTaxIdApi, loginGoogleApi, logoutApi, getProfileApi, updateProfileApi, deleteAccountApi, registerBuyerApi, registerSellerApi, verifyRegisterEmailApi, resendRegisterCodeApi, resolveMediaUrl, acceptTermsApi } from '../services/api';
 import { clearSessionData } from '../utils/sessionCleanup';
+import { usarTasaDeLaTienda } from '../utils/pricing';
 
 const AuthContext = createContext(null);
 
@@ -52,6 +53,11 @@ export function AuthProvider({ children }) {
   });
 
   const [isLoading, setIsLoading] = useState(false);
+
+  // La comisión de la tienda con sesión manda en los textos y calculadoras de precios (18-dic).
+  useEffect(() => {
+    usarTasaDeLaTienda(user?.serviceRate ?? null);
+  }, [user?.serviceRate]);
 
   // Validar siempre la sesión en segundo plano al montar si hay token
   useEffect(() => {
@@ -152,6 +158,8 @@ export function AuthProvider({ children }) {
       comuna: authResponse.comuna ?? baseUser.comuna,
       address: authResponse.address ?? baseUser.address,
       shippingMethods: authResponse.shippingMethods ?? baseUser.shippingMethods,
+      // Comisión de la tienda (la de su plan, o la estándar): los textos y calculadoras del vendedor la usan.
+      serviceRate: authResponse.serviceRate ?? baseUser.serviceRate ?? null,
       // `sellerBlocked` / `sellerBlockReason` / `sellerCanAppeal` viajan en la RAIZ de
       // LoginResponseDTO, no dentro de `usuario`, asi que sin copiarlos aqui se perdian
       // enteros. Son el respaldo del banner cuando `GET /proveedores/{id}/estado-cuenta`

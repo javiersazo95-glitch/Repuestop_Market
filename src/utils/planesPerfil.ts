@@ -2,7 +2,7 @@
 export interface Plan { codigo: string; nombre: string; precio: number; tope: number | null; pronto?: boolean }
 export interface Extra { por: number; precio: number; hasta?: number; solo?: string }
 export interface PlanServidor { codigo: string; mensualidad: number | string; disponible?: boolean; beneficios?: Record<string, string> }
-interface Punto { clave?: string; acepta?: string[]; pronto?: boolean | boolean[]; confirmar?: boolean }
+interface Punto { clave?: string; acepta?: string[]; exacto?: boolean; pronto?: boolean | boolean[]; confirmar?: boolean }
 
 /** Lo que cuesta al mes ese plan para esa cantidad, con adicionales; null si no alcanza. */
 export function costoPara(plan: Plan, cantidad: number, extra?: Extra): { total: number; adicional: number } | null {
@@ -20,8 +20,9 @@ export function planConveniente<T extends Plan>(planes: T[], cantidad: number, e
   }, null);
 }
 
-const entrega = (valorServidor: string | undefined, valor: unknown, acepta?: string[]): boolean => {
+const entrega = (valorServidor: string | undefined, valor: unknown, acepta?: string[], exacto?: boolean): boolean => {
   if (acepta) return acepta.includes(valorServidor || '');
+  if (exacto) return valorServidor === String(valor);
   if (valor === true) return valorServidor === 'SI';
   return valorServidor === 'SIN_LIMITE' || Number(valorServidor) >= Number(valor);
 };
@@ -30,7 +31,7 @@ const entrega = (valorServidor: string | undefined, valor: unknown, acepta?: str
 export function estadoPunto(punto: Punto, valor: unknown, servidor: PlanServidor | undefined, i = 0): '' | 'pronto' | 'confirmar' {
   if (punto.confirmar) return 'confirmar';
   if (Array.isArray(punto.pronto) ? punto.pronto[i] : punto.pronto) return 'pronto';
-  return punto.clave && !entrega(servidor?.beneficios?.[punto.clave], valor, punto.acepta) ? 'pronto' : '';
+  return punto.clave && !entrega(servidor?.beneficios?.[punto.clave], valor, punto.acepta, punto.exacto) ? 'pronto' : '';
 }
 
 /** El servidor ya vende estos planes, con este precio y al menos este tope. */
