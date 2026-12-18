@@ -130,7 +130,10 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
   useEffect(() => {
     if (isOpen) {
       if (modalOptions?.initialStep) {
-        setStep(modalOptions.initialStep);
+        // «Crear cuenta» desde la Comunidad, Talleres, Planes o `?registro`: primero se elige cómo crearla
+        // (Google o correo) y después el perfil, igual que desde el acceso.
+        const registro = modalOptions.initialStep === 'select_role' && modalOptions.isRegistrationFlow;
+        setStep(registro ? 'register_method' : modalOptions.initialStep);
       } else {
         setStep('login_form');
       }
@@ -979,6 +982,13 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
             </>
           )}
 
+          {step === 'register_method' && (
+            <>
+              <h2>Crea tu cuenta</h2>
+              <p>Elige cómo quieres crearla. Después eliges el perfil: {COMUNIDAD_ACTIVA ? 'comprador, tienda, taller o automotora' : 'comprador, tienda o taller'}.</p>
+            </>
+          )}
+
           {step === 'google_register' && (
             <>
               <h2>Crea tu cuenta con Google</h2>
@@ -1018,6 +1028,41 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
           <div className="auth-alert alert-success">
             <CheckCircle2 size={18} />
             <span>{successMessage}</span>
+          </div>
+        )}
+
+        {/* CREAR CUENTA: primero el método. Google sigue a «google_role» con los datos de su cuenta;
+            con correo sigue a «select_role» y al formulario de cada perfil. */}
+        {step === 'register_method' && (
+          <div className="auth-modal-body">
+            <div className="auth-google-panel">
+              <GoogleSignInButton onCredential={handleGoogleCredential} disabled={isSubmitting} text="signup_with" />
+              <small className="auth-method-note">Rápido y sin contraseña. Si ese correo ya tiene cuenta, entrarás directamente.</small>
+            </div>
+            <div className="auth-divider">o</div>
+            <button
+              type="button"
+              className="btn-auth-secondary auth-method-manual"
+              onClick={() => { setErrorMessage(null); setStep('select_role'); }}
+            >
+              <Mail size={18} /> <span>Crear cuenta con correo y contraseña</span> <ChevronRight size={18} />
+            </button>
+            <div className="auth-footer-switch">
+              <p>
+                ¿Ya tienes cuenta?{' '}
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => {
+                    setErrorMessage(null);
+                    setIsRegistrationFlow(false);
+                    setStep('login_form');
+                  }}
+                >
+                  Iniciar sesión
+                </button>
+              </p>
+            </div>
           </div>
         )}
 

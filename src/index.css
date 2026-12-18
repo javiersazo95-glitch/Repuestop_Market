@@ -17066,3 +17066,5 @@ input.has-success {
 @media (min-width: 1201px) and (max-width: 1290px) {
   .light-market-header .primary-nav-inner:has(> .nav-item-community) > button:not(.nav-item-plans) { padding: 0 6px; font-size: .9rem; }
 }
+.auth-method-manual { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 46px; }
+.auth-method-manual > span { flex: 1; text-align: center; }

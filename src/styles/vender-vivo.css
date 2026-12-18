@@ -1,0 +1,94 @@
+/* Registro de casas de repuestos (/vender) con el estilo de las vistas del market: portada con foto y Repuestín,
+   fases en fila, los planes vigentes a todo el ancho y, desde el registro, el formulario con un panel lateral.
+   Va dentro de `.repuestop-about-page` (founder.css): aquí se le ganan sus reglas generales de títulos e imágenes. */
+
+.repuestop-about-page .founder-reg { --sol: #ffd43b; --suave: cubic-bezier(.2, .8, .3, 1); background: linear-gradient(180deg, #eaf1fc 0, #f6f9fe 900px); }
+.repuestop-about-page .founder-reg-topbar { max-width: 1520px; padding: 16px 20px 0; }
+.repuestop-about-page .founder-reg-back { border-radius: 999px; }
+
+/* La portada: founder.css pinta todos los h1/p en azul y fija `img { height: auto }`. */
+.repuestop-about-page .vm-portada { margin-top: 14px; }
+.repuestop-about-page .vm-portada.es-escena :is(h1, .vm-bajada) { color: #fff; letter-spacing: -.03em; }
+.repuestop-about-page .vm-portada.es-escena h1 em { color: var(--sol); }
+.repuestop-about-page .vm-portada .vm-bajada { margin: 0; line-height: 1.45; }
+.repuestop-about-page .vm-escena-globo > p { margin: 0; color: #0b1736; line-height: 1.42; }
+.repuestop-about-page .vm-escena-repuestin { height: 330px; max-width: none; }
+.repuestop-about-page .vm-portada.es-compacta .vm-escena-repuestin { height: 200px; }
+.repuestop-about-page .vm-portada .hb-btn { text-decoration: none; }
+
+/* Fases en fila, dentro de la portada */
+.vv-fases { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin: 0; padding: .55rem; border-radius: 22px; background: #fff; list-style: none; box-shadow: 0 18px 34px -24px rgba(0, 0, 0, .6); }
+.vv-fases li { display: flex; align-items: center; gap: .65rem; min-width: 0; padding: .6rem .75rem; border-radius: 16px; color: #64748b; transition: background .3s var(--suave); }
+.vv-fases li.is-actual { background: #fff6d6; color: #0b1736; box-shadow: inset 0 0 0 1.5px var(--sol); }
+.vv-fases li.is-lista { color: #0b6b44; }
+.vv-fase-marca { display: grid; flex: none; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #eef3fb; color: #64748b; }
+.vv-fase-marca svg { width: 18px; height: 18px; }
+.vv-fases li.is-actual .vv-fase-marca { background: var(--sol); color: #1c1600; animation: vv-late 2.4s ease-in-out infinite; }
+.vv-fases li.is-lista .vv-fase-marca { background: #17915e; color: #fff; }
+.vv-fase-texto { display: grid; min-width: 0; line-height: 1.2; }
+.vv-fase-texto small { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .75; }
+.vv-fase-texto strong { overflow: hidden; font-size: var(--l-mini); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes vv-late { 50% { box-shadow: 0 0 0 6px rgba(255, 212, 59, .3); } }
+
+/* Cuerpo: planes a todo el ancho; desde el registro, formulario y panel lateral */
+.vv-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 1.4rem; width: calc(100% - 40px); max-width: 1520px; margin: 22px auto 0; padding-bottom: 64px; }
+.vv-cuerpo.es-planes { grid-template-columns: minmax(0, 1fr); }
+.vv-cuerpo:not(:has(.vv-lado)) { grid-template-columns: minmax(0, 1fr); max-width: 980px; }
+.vv-cuerpo.es-planes:not(:has(.vv-lado)) { max-width: 1520px; }
+.repuestop-about-page .vv-principal .founder-reg-card { border: 0; border-radius: 28px; box-shadow: 0 22px 44px -28px rgba(10, 42, 99, .55); animation: vm-sube .45s var(--suave) both; }
+
+/* Planes: el catálogo de la página de Planes, sobre fondo blanco */
+.repuestop-about-page .vv-planes { padding: clamp(1.4rem, 3vw, 2.4rem); border-radius: 28px; background: #fff; box-shadow: 0 22px 44px -28px rgba(10, 42, 99, .55); }
+.vv-planes-cabeza { display: grid; justify-items: center; gap: .5rem; margin-bottom: 1.4rem; text-align: center; }
+.repuestop-about-page .vv-planes-cabeza p { max-width: 62ch; margin: 0; color: #43536b; font-size: var(--l-apoyo); line-height: 1.5; }
+.repuestop-about-page .vv-planes p { line-height: 1.5; }
+.repuestop-about-page .vv-planes img { height: auto; }
+
+/* Panel lateral */
+.vv-lado { position: sticky; top: 24px; display: grid; gap: 1rem; font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif); }
+.vv-lado > section { padding: 1.2rem 1.3rem; border-radius: 24px; background: #fff; box-shadow: 0 18px 36px -26px rgba(10, 42, 99, .55); }
+.vv-lado-plan { position: relative; display: grid; gap: .35rem; overflow: hidden; background: linear-gradient(135deg, #06307A, #0F4EC2) !important; color: #fff; }
+.vv-lado-plan::after { content: ''; position: absolute; top: -40px; right: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255, 255, 255, .08); }
+.vv-lado-plan small { color: var(--sol); font-size: var(--l-mini); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.vv-lado-plan strong { font-size: var(--l-cifra); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+.repuestop-about-page .vv-lado-plan p { margin: 0; color: rgba(255, 255, 255, .88); font-size: var(--l-mini); line-height: 1.45; }
+.repuestop-about-page .vv-lado-plan p b { color: #fff; font-size: var(--l-ficha); }
+.repuestop-about-page .vv-lado-plan .vv-lado-cupon { display: flex; gap: .45rem; margin-top: .35rem; padding: .55rem .7rem; border-radius: 14px; background: rgba(255, 212, 59, .16); color: #fff3c4; font-weight: 700; }
+.vv-lado-cupon svg { flex: none; margin-top: 2px; color: var(--sol); }
+.repuestop-about-page .vv-lado-plan .vv-lado-nota { opacity: .8; }
+.vv-lado-cambiar { justify-self: start; position: relative; z-index: 1; margin-top: .4rem; padding: .5rem 1rem; border: 0; border-radius: 999px; background: #fff; color: #06307A; font-weight: 800; cursor: pointer; transition: transform .2s var(--suave); }
+.vv-lado-cambiar:hover { transform: translateY(-2px); }
+.repuestop-about-page .vv-lado-mano h3 { margin: 0 0 .7rem; color: #0b1736; font-size: var(--l-apoyo); letter-spacing: -.01em; }
+.vv-lado-mano ul { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.vv-lado-mano li { display: flex; align-items: center; gap: .6rem; color: #43536b; font-size: var(--l-mini); font-weight: 650; line-height: 1.3; }
+.vv-lado-mano i { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: #fff3e5; color: #c25a00; }
+
+@media (max-width: 1100px) {
+  .vv-fases { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .vv-fase-texto small { display: none; }
+  .vv-cuerpo { grid-template-columns: minmax(0, 1fr) 300px; }
+}
+@media (max-width: 900px) {
+  .vv-cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .vv-lado { position: static; order: -1; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .vv-lado-mano { display: none; }
+}
+@media (max-width: 767px) {
+  .repuestop-about-page .founder-reg-topbar { padding: 12px 12px 0; }
+  .vv-cuerpo { width: calc(100% - 24px); margin-top: 14px; }
+  .vv-fases { display: flex; gap: .35rem; overflow-x: auto; padding: .4rem; scrollbar-width: none; }
+  .vv-fases li { flex: 0 0 auto; padding: .4rem .55rem; }
+  .vv-fases li:not(.is-actual) .vv-fase-texto { display: none; }
+  .vv-fase-marca { width: 32px; height: 32px; border-radius: 10px; }
+  .repuestop-about-page .vm-portada.es-compacta .vm-escena-repuestin { height: 140px; }
+  .repuestop-about-page .vm-escena-fila > * { min-width: 0; }
+  .repuestop-about-page .vm-acciones .hb-btn { white-space: normal; text-align: left; }
+  .repuestop-about-page .vm-portada.es-escena .vm-escena-lado { justify-content: flex-end; }
+  .repuestop-about-page .vm-portada.es-escena .vm-escena-globo { flex: 1 1 auto; width: auto; padding: .8rem .9rem; }
+  .repuestop-about-page .vm-escena-globo > :is(strong, ul) { display: none; }
+  .repuestop-about-page .vm-portada.es-escena .vm-escena-repuestin { height: 160px; margin-right: -.4rem; }
+  .repuestop-about-page .vm-portada.es-escena { padding: 1.2rem 1rem 1rem; }
+  .repuestop-about-page .vm-portada.es-escena .vm-escena-lado { margin-bottom: -1rem; }
+  .repuestop-about-page .vv-planes { padding: 1.1rem .8rem; border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .vv-fases li.is-actual .vv-fase-marca { animation: none; } }

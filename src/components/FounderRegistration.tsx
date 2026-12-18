@@ -15,12 +15,11 @@ import { createDefaultSchedule, formatOpeningHours } from '../data/openingHours'
 import { defaultShippingSelections, buildShippingMethodsString } from '../data/shippingMethods';
 import { CreditCard,
   ArrowLeft, ArrowRight, Crown, Check, Eye, EyeOff, UploadCloud, FileText,
-  UserRound, Store, ClipboardCheck, ShieldCheck, MailCheck, Sparkles, PartyPopper, X,
-  RotateCcw, Search, KeyRound, AlertTriangle, Mail, RefreshCw, Boxes, House,
+  UserRound, Store, ClipboardCheck, ShieldCheck, MailCheck, PartyPopper, X,
+  Search, KeyRound, AlertTriangle, Mail, RefreshCw, Boxes, House,
 } from 'lucide-react';
-import ElegirPlanRegistro, { beneficiosFundadora } from './ElegirPlanRegistro';
+import { VenderFases, VenderLado, VenderPlanes, VenderPortada } from './vender/VenderVivo';
 import { getPlanesPublicosApi } from '../services/api';
-import { montoCLP } from '../utils/activacionTienda';
 import {
   registerSeller, validateReferral, verifyRegistrationCode, resendRegistrationCode,
   fetchPaises, fetchRegiones, fetchComunas,
@@ -49,7 +48,7 @@ import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../routes/paths';
 import { useAuth } from '../context/AuthContext';
 import '../styles/product-condition.css';
-import { flowRateLabel, founderOfferLabel, founderQuota, standardRateLabel } from '../utils/pricing';
+import { standardRateLabel } from '../utils/pricing';
 import { useRemoteData } from '../remoteConfig/hooks';
 
 type LegalDoc = 'terms' | 'privacy';
@@ -64,7 +63,7 @@ const GIRO_OPTIONS = [
 // Fases: 0 plan, 1 registro, 2 documentos, 3 validación, 4 aprobación. El plan se elige primero y viaja con el registro.
 const PHASES = [
   { icon: <CreditCard />, title: 'Tu plan', text: 'Eliges el plan que contratas.' },
-  { icon: <UserRound />, title: 'Registro', text: 'Crea tu cuenta de tienda fundadora.' },
+  { icon: <UserRound />, title: 'Registro', text: 'Crea la cuenta de tu tienda.' },
   { icon: <Store />, title: 'Documentos', text: 'Sube los documentos de tu tienda.' },
   { icon: <ClipboardCheck />, title: 'Validación', text: 'Nuestro equipo revisa tu tienda.' },
   { icon: <PartyPopper />, title: 'Aprobación', text: 'Activas tu plan y empiezas a vender.' },
@@ -681,37 +680,19 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
         </button>
       </header>
 
-      <div className={`founder-reg-shell${activePhase === 2 && session ? ' founder-reg-shell--igual' : ''}${activePhase === 0 ? ' founder-reg-shell--planes' : ''}`}>
-        {/* ---------------- columna izquierda: contexto + timeline ---------------- */}
-        <aside className="founder-reg-aside">
-          <span className="founder-reg-ribbon"><Sparkles size={13} /> Postulación tienda fundadora</span>
-          <h1>Únete como <em>tienda fundadora</em> de RepuesTop</h1>
-          <p className="founder-reg-lead">
-            Completa tu registro y sigue las 5 fases para activar tu tienda con beneficios de fundador:
-            tarifa de servicio RepuesTop 0% (gratis) durante tu marcha blanca de {founderOfferLabel()} (primeras {founderQuota()} tiendas aprobadas), distintivo oficial y mayor visibilidad. Después: {standardRateLabel()} + IVA por venta; el costo de Flow se mantiene.
-          </p>
-          <Timeline activePhase={activePhase} />
+      {/* Portada con la foto de una tienda y Repuestín, y las 5 fases en fila. */}
+      <VenderPortada
+        fase={activePhase}
+        fases={PHASES}
+        verificando={Boolean(pendingEmail)}
+        alRetomar={activePhase <= 1 && !blocked && !showResume ? () => setShowResume(true) : null}
+      >
+        <VenderFases fase={activePhase} fases={PHASES} />
+      </VenderPortada>
 
-          {activePhase === 0 && (
-            <div className="founder-reg-fundadora">
-              <strong><Crown size={14} /> Primeras {founderQuota()} tiendas</strong>
-              <ul>{beneficiosFundadora().map((b) => <li key={String(b)}>{b}</li>)}</ul>
-            </div>
-          )}
-
-          {activePhase <= 1 && !blocked && (
-            <button type="button" className="founder-reg-resume-link" onClick={() => setShowResume(true)}>
-              <span className="founder-reg-resume-link-icon"><RotateCcw size={16} /></span>
-              <span className="founder-reg-resume-link-text">
-                <strong>¿Ya iniciaste tu postulación?</strong>
-                <span>Continuar donde quedé</span>
-              </span>
-            </button>
-          )}
-        </aside>
-
+      <div className={`vv-cuerpo${activePhase === 0 && !blocked && !showResume ? ' es-planes' : ''}`}>
         {/* ---------------- columna derecha: contenido por fase ---------------- */}
-        <section className="founder-reg-main">
+        <section className="founder-reg-main vv-principal">
           {blocked ? (
             <BlockedInfo reason={blocked} />
           ) : showResume ? (
@@ -723,19 +704,15 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
           ) : (
             <>
               {activePhase === 0 && (
-                <ElegirPlanRegistro
-                  planes={planes}
-                  elegido={planElegido}
+                <VenderPlanes
                   onElegir={(codigo: string) => {
                     window.sessionStorage.setItem('rt_plan_elegido', codigo);
                     setPlanElegido(codigo);
                     setActivePhase(1);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
+                  onSinPlan={() => setActivePhase(1)}
                 />
-              )}
-
-              {activePhase === 1 && !pendingEmail && (
-                <PlanElegidoFranja plan={planes.find((p) => p.codigo === planElegido)} onCambiar={() => setActivePhase(0)} />
               )}
 
               {activePhase === 1 && !pendingEmail && (
@@ -789,6 +766,14 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
             </>
           )}
         </section>
+
+        {activePhase > 0 && !blocked && !showResume && (
+          <VenderLado
+            plan={planes.find((p) => p.codigo === planElegido)}
+            puedeCambiar={activePhase === 1 && !pendingEmail}
+            onCambiar={() => { setActivePhase(0); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+          />
+        )}
       </div>
 
       <LegalModal
@@ -807,38 +792,6 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
 /** Plan que quedó elegido en esta pestaña (lo guarda la página de planes o la fase 1). */
 function leerPlanElegido(): string {
   try { return window.sessionStorage.getItem('rt_plan_elegido') || ''; } catch { return ''; }
-}
-
-/** Franja de la fase de registro: el plan ya elegido y cómo cambiarlo. */
-function PlanElegidoFranja({ plan, onCambiar }: { plan?: { nombre: string; mensualidad: number }; onCambiar: () => void }) {
-  if (!plan) return null;
-  return (
-    <div className="founder-reg-plan-franja">
-      <span><Check size={16} /> Plan elegido: <strong>{plan.nombre}</strong> · {montoCLP(plan.mensualidad)} al mes</span>
-      <button type="button" onClick={onCambiar}>Cambiar</button>
-    </div>
-  );
-}
-
-function Timeline({ activePhase }: { activePhase: number }) {
-  return (
-    <ol className="founder-timeline">
-      {PHASES.map((phase, i) => {
-        const state = i < activePhase ? 'done' : i === activePhase ? 'active' : 'todo';
-        return (
-          <li key={phase.title} className={`founder-timeline-step is-${state}`}>
-            <span className="founder-timeline-marker">
-              {state === 'done' ? <Check size={16} /> : phase.icon}
-            </span>
-            <div className="founder-timeline-body">
-              <strong>Fase {i + 1} · {phase.title}</strong>
-              <span>{phase.text}</span>
-            </div>
-          </li>
-        );
-      })}
-    </ol>
-  );
 }
 
 /* ==================================================================== *
@@ -926,7 +879,7 @@ function RegistrationForm(p: RegFormProps) {
   return (
     <div className="founder-reg-card">
       <div className="founder-reg-head">
-        <h2>Crea tu cuenta de tienda fundadora</h2>
+        <h2>Crea la cuenta de tu tienda</h2>
         <p>Ingresa los datos del responsable y de tu tienda. Podrás subir los documentos en el siguiente paso.</p>
       </div>
 
@@ -1755,10 +1708,9 @@ function ApprovedInfo({ approved, onHome }: { approved: boolean; onHome: () => v
         <div className="founder-reg-icon-badge founder-reg-icon-approved"><Crown size={28} /></div>
         <h2>¡Tu tienda ya está aprobada!</h2>
         <p>
-          Tu cuenta de tienda fundadora ya fue validada por nuestro equipo. Revisa tu <strong>perfil</strong> o entra
-          al <strong>panel de carga masiva</strong> para cargar tu inventario y empezar a vender. Si tu tienda está entre
-          las primeras {founderQuota()} aprobadas, tienes <strong>{founderOfferLabel()} de servicio gratis</strong> desde la aprobación: 0% de tarifa
-          RepuesTop, solo pagas Flow ({flowRateLabel()} + IVA). Después: {standardRateLabel()} + IVA por venta.
+          Nuestro equipo ya validó tu tienda. Activa tu plan desde <strong>Mi plan</strong> en tu perfil y entra al
+          <strong> panel de carga masiva</strong> para cargar tu inventario y empezar a vender. Por cada venta se cobra
+          una comisión de {standardRateLabel()} + IVA.
         </p>
         <button type="button" className="button founder-reg-submit" onClick={() => navigate(ROUTES.profile)}>
           <UserRound size={18} /> Ir a mi perfil
@@ -1777,14 +1729,14 @@ function ApprovedInfo({ approved, onHome }: { approved: boolean; onHome: () => v
       <div className="founder-reg-icon-badge founder-reg-icon-approved"><Crown size={28} /></div>
       <h2>Último paso: aprobación e ingreso</h2>
       <p>
-        Cuando el equipo apruebe tu tienda, recibirás un correo con el acceso al <strong>panel de vendedores</strong>,
-        donde podrás cargar tu inventario y empezar a vender. Las primeras {founderQuota()} tiendas aprobadas tienen {founderOfferLabel()} de marcha blanca con tarifa de servicio RepuesTop 0% desde la aprobación; después, {standardRateLabel()} + IVA por venta.
+        Cuando el equipo apruebe tu tienda, recibirás un correo con el acceso al <strong>panel de vendedores</strong>.
+        Ahí activas el plan que elegiste y cargas tu inventario para empezar a vender.
       </p>
       <ul className="founder-reg-checklist">
-        <li><Check size={16} /> Servicio RepuesTop gratis por {founderOfferLabel()}: solo pagas Flow ({flowRateLabel()} + IVA).</li>
-        <li><Check size={16} /> Distintivo oficial de Fundador en tus publicaciones.</li>
-        <li><Check size={16} /> Mayor visibilidad en las búsquedas por patente.</li>
-        <li><Check size={16} /> Acceso anticipado a la gestión de inventario.</li>
+        <li><Check size={16} /> Activas tu plan desde «Mi plan»: antes de pagar ves el precio y las condiciones vigentes.</li>
+        <li><Check size={16} /> Comisión de {standardRateLabel()} + IVA por venta, en cualquier plan.</li>
+        <li><Check size={16} /> Te encuentran por patente, con cotizaciones y chat con compradores.</li>
+        <li><Check size={16} /> Cargas tu catálogo uno a uno o con el panel de carga masiva.</li>
       </ul>
       <button className="button founder-reg-submit" onClick={onHome}>Volver al inicio</button>
     </div>
