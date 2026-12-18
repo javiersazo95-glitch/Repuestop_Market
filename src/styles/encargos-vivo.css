@@ -1,0 +1,43 @@
+/* Encargar repuestos con el estilo del inicio: la portada azul noche con los tres pasos y tarjetas de encargo vivas. */
+.aw-page.es-vivo { --sol: #ffd43b; --suave: cubic-bezier(.2, .8, .3, 1); --aw-primary: #0F4EC2; --aw-primary-dark: #06307A; background: linear-gradient(180deg, #eaf1fc 0, #f6f9fe 900px); font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif); }
+@media (min-width: 768px) {
+  .es-vivo.aw-page .aw-shell.container { max-width: 1520px; margin: 0 auto; padding: 22px 20px 0; }
+  .es-vivo .aw-shell > .vm-portada { width: 100%; margin: 0 0 26px; }
+  .es-vivo .aw-sidebar .aw-filters, .es-vivo .aw-filters { border: 0; border-radius: 24px; box-shadow: 0 14px 32px -20px rgba(10, 42, 99, .5); }
+  .es-vivo .aw-sidebar { top: 96px; }
+  .es-vivo .aw-toolbar { padding: .5rem .6rem .5rem 1rem; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 10px 26px -18px rgba(10, 42, 99, .45); }
+  .es-vivo .aw-tabs button, .es-vivo .aw-scope-chips button { border-radius: 999px; }
+  .es-vivo .aw-card { border: 0; border-radius: 22px; box-shadow: 0 10px 26px -14px rgba(10, 42, 99, .32); transition: transform .28s var(--suave), box-shadow .28s; animation: vm-sube .45s var(--suave) both; }
+  .es-vivo .aw-card:nth-child(2) { animation-delay: .04s; } .es-vivo .aw-card:nth-child(3) { animation-delay: .08s; } .es-vivo .aw-card:nth-child(4) { animation-delay: .12s; }
+  .es-vivo .aw-card:is(:hover, :focus-within) { border: 0; box-shadow: 0 0 0 3px #0F4EC2, 0 24px 36px -20px rgba(10, 42, 99, .6); transform: translateY(-4px); }
+  .es-vivo .aw-card-thumb { border-radius: 16px; background: linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, .5) 58% 72%, rgba(255, 255, 255, .25) 72%), linear-gradient(135deg, #dce8fb, #f3f7fe); color: #0F4EC2; }
+  .es-vivo .aw-card-thumb img { transition: transform .6s var(--suave); }
+  .es-vivo .aw-card:hover .aw-card-thumb img { transform: scale(1.07); }
+  .es-vivo .aw-card-thumb svg { transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
+  .es-vivo .aw-card:hover .aw-card-thumb svg { transform: rotate(-8deg) scale(1.12); }
+  .es-vivo .aw-card-title { color: #0b1736; font-weight: 800; letter-spacing: -.015em; }
+  .es-vivo .aw-card-chips span { border-radius: 999px; }
+  .es-vivo .aw-card-cta { min-height: 46px; padding: 0 1.4rem; border: 0; border-radius: 999px; background: #0F4EC2; color: #fff; font-weight: 800; transition: background .2s, transform .2s var(--suave); }
+  .es-vivo .aw-card:hover .aw-card-cta, .es-vivo .aw-card-cta:hover { background: #06307A; color: #fff; }
+  .es-vivo .aw-btn-publish { border-radius: 999px; }
+  .es-vivo .aw-empty { border: 0; border-radius: 28px; background: linear-gradient(160deg, #f3f7fe, #fff); box-shadow: inset 0 0 0 1.5px #dbe6f7; }
+}
+@media (prefers-reduced-motion: reduce) { .es-vivo .aw-card { animation: none; } .es-vivo .aw-card:hover { transform: none; } }
+
+/* Detalle del encargo */
+.av-page.es-vivo { --sol: #ffd43b; --suave: cubic-bezier(.2, .8, .3, 1); background: linear-gradient(180deg, #eaf1fc 0, #f6f9fe 900px); font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif); }
+@media (min-width: 768px) {
+  .av-page.es-vivo .av-shell.container { max-width: 1520px; margin: 0 auto; padding: 18px 20px 0; }
+  .es-vivo.av-page .as-card { border: 0; border-radius: 24px; box-shadow: 0 14px 32px -22px rgba(10, 42, 99, .5); animation: vm-sube .45s var(--suave) both; }
+  .es-vivo .av-top-info { position: relative; overflow: hidden; }
+  .es-vivo .av-top-info::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: linear-gradient(90deg, #06307A, #0F4EC2 60%, #ffd43b); }
+  .es-vivo .as-title { color: #0b1736; font-weight: 800; letter-spacing: -.03em; }
+  .es-vivo .av-gallery-main { border-radius: 18px; }
+  .es-vivo .av-offers-banner { border-radius: 24px 24px 0 0; background: linear-gradient(115deg, #061a3d, #06307A 55%, #0F4EC2); }
+  .es-vivo .av-send-offer-btn, .es-vivo .av-action-btn { min-height: 46px; border-radius: 999px; font-weight: 800; }
+  .es-vivo .av-send-offer-btn { background: #ffd43b; color: #1c1600; border: 0; }
+  .es-vivo .av-send-offer-btn:hover { background: #ffe07a; }
+  .es-vivo .av-repuestin { margin-bottom: 14px; }
+  .es-vivo .av-repuestin .hc-sello { box-shadow: 0 0 0 3px #ffd43b, 0 8px 16px rgba(2, 14, 46, .25); }
+  .es-vivo .av-repuestin p { background: #fff; box-shadow: 0 10px 24px -16px rgba(10, 42, 99, .5); }
+}

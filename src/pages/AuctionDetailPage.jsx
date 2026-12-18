@@ -32,6 +32,9 @@ import { useDocumentTitle } from '../routes/useDocumentTitle';
 import '../styles/auctions.css';
 import '../styles/auction-social.css';
 import '../styles/auction-detail.css';
+import '../styles/encargos-vivo.css';
+import { RepuestinDice } from '../components/vivo/PortadaVista';
+import { dichoEncargo } from '../data/repuestinMarket';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -234,7 +237,7 @@ export default function AuctionDetailPage() {
 
   if (loading && !auction) {
     return (
-      <main className="av-page">
+      <main className={`av-page${isMobile ? '' : ' es-vivo'}`}>
         <div className="container av-shell"><div className="as-card av-state"><p className="as-muted">Cargando información del encargo de repuestos…</p></div></div>
       </main>
     );
@@ -502,6 +505,7 @@ export default function AuctionDetailPage() {
           </div>
 
           <aside className="av-side">
+            <RepuestinDice claro={false} tamano={56} className="av-repuestin" texto={dichoEncargo({ esCreador: Boolean(esCreador), esTienda: isSeller, ofertas: cotizaciones.length, abierto: isOpen })} />
             <div className={`av-fold av-fold-buyer ${openFolds.buyer ? 'is-open' : ''}`}>
               <button type="button" className="av-fold-toggle" onClick={() => toggleFold('buyer')} aria-expanded={Boolean(openFolds.buyer)} aria-label="Mostrar u ocultar los datos del comprador"><ChevronDown size={18} /></button>
               <AuctionBuyerCard auctionId={auction.id} vehicle={[marca, modelo].filter(Boolean).join(' ')} region={region} />

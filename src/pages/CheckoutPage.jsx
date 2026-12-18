@@ -1,9 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeft, CheckCircle2, FileText, Loader2, Lock, PackageSearch, Sparkles, Store, Truck, User,
+  AlertTriangle, ArrowLeft, CheckCircle2, FileText, Loader2, Lock, PackageSearch, ShieldCheck, Sparkles, Store, Truck, User,
 } from 'lucide-react';
 import '../styles/auction-purchase.css';
+import '../styles/compra-vivo.css';
+import { useIsMobile } from '../hooks/useIsMobile';
+import PortadaVista from '../components/vivo/PortadaVista';
+import { dichoPago } from '../data/repuestinMarket';
 import { useQueryClient } from '@tanstack/react-query';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { qk } from '../services/queryKeys';
@@ -85,6 +89,7 @@ function toCheckoutVehiculo(vehicle) {
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
+  const esCelular = useIsMobile();
   const { isBlocked: isSellerBlockedAccount } = useSellerBlocked();
   const { isBlocked: isBuyerBlockedAccount } = useBuyerBlocked();
   const isBlockedAccount = isSellerBlockedAccount || isBuyerBlockedAccount;
@@ -969,17 +974,33 @@ export default function CheckoutPage() {
   };
 
   return (
-    <main className="checkout-page apc-page">
+    <main className={`checkout-page apc-page${esCelular ? '' : ' es-vivo'}`}>
       <div className="cart-page-shell">
-        <header className="cart-page-head checkout-shopify-header">
-          {isQuoteMode
-            ? <Link className="apc-back" to={buyerQuotesPath}><ArrowLeft size={15} /> Volver a mis cotizaciones</Link>
-            : <Link className="apc-back" to={ROUTES.cart}><ArrowLeft size={15} /> Volver al carrito</Link>}
-          <h1 className="apc-title">Pagar pedido</h1>
-          <p className="apc-sub">
-            {isQuoteMode ? 'Cotización' : 'Compra'} de {groups.length} {groups.length === 1 ? 'tienda' : 'tiendas'}, un solo pago.
-          </p>
-        </header>
+        {esCelular ? (
+          <header className="cart-page-head checkout-shopify-header">
+            {isQuoteMode
+              ? <Link className="apc-back" to={buyerQuotesPath}><ArrowLeft size={15} /> Volver a mis cotizaciones</Link>
+              : <Link className="apc-back" to={ROUTES.cart}><ArrowLeft size={15} /> Volver al carrito</Link>}
+            <h1 className="apc-title">Pagar pedido</h1>
+            <p className="apc-sub">
+              {isQuoteMode ? 'Cotización' : 'Compra'} de {groups.length} {groups.length === 1 ? 'tienda' : 'tiendas'}, un solo pago.
+            </p>
+          </header>
+        ) : (
+          <PortadaVista
+            tono="carrito"
+            id="pago-titulo"
+            etiqueta="Pago protegido"
+            icono={ShieldCheck}
+            compacta
+            titulo="Pagar pedido"
+            fuerte={`${isQuoteMode ? 'Cotización' : 'Compra'} de ${groups.length} ${groups.length === 1 ? 'tienda' : 'tiendas'}, un solo pago`}
+            repuestin={dichoPago(paymentMethod === 'FLOW' ? 'pago' : 'general')}
+            acciones={isQuoteMode
+              ? <Link className="hb-btn is-vidrio" to={buyerQuotesPath}><ArrowLeft size={18} aria-hidden="true" /> Volver a mis cotizaciones</Link>
+              : <Link className="hb-btn is-vidrio" to={ROUTES.cart}><ArrowLeft size={18} aria-hidden="true" /> Volver al carrito</Link>}
+          />
+        )}
 
         <div className="cart-page-layout">
           <div className="checkout-main">

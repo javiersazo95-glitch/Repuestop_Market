@@ -35,6 +35,9 @@ import DiagnosticoDesglose from '../components/tracking/DiagnosticoDesglose';
 import { useIsMobile } from '../hooks/useIsMobile';
 import '../styles/faults.css';
 import '../styles/fault-threads.css';
+import '../styles/fallas-vivo.css';
+import { RepuestinDice } from '../components/vivo/PortadaVista';
+import { dichoFalla } from '../data/repuestinMarket';
 
 const formatMonthYear = (value) => {
   if (!value) return 'No informado';
@@ -339,7 +342,7 @@ export default function FaultDetailPage() {
   const nextPhoto = (step) => setActivePhoto((current) => (current + step + photos.length) % photos.length);
 
   return (
-    <div className="ft-page ft-detail-page">
+    <div className={`ft-page ft-detail-page${isMobile ? '' : ' es-vivo'}`}>
       {isMobile ? (
         <FaultDetailMobile
           fault={fault} vehicleTitle={vehicleTitle} place={place} photos={photos}
@@ -406,6 +409,7 @@ export default function FaultDetailPage() {
               </div>
             ); })()}
             <div className="ft-detail-hero-actions">{fault.propia && fault.vigente && <button type="button" className={`ft-btn ${fault.edicion === 'BLOQUEADA' ? 'ft-btn-outline is-locked ft-tip' : 'ft-btn-primary'}`} onClick={startEditing} data-tip={fault.edicion === 'BLOQUEADA' ? (fault.motivoEdicion || 'Esta falla ya no se puede editar.') : undefined} aria-label={fault.edicion === 'BLOQUEADA' ? `Editar falla no disponible: ${fault.motivoEdicion || ''}` : undefined}>{fault.edicion === 'BLOQUEADA' ? <Lock size={17} /> : <Pencil size={17} />} Editar falla</button>}{fault.propia && fault.vigente && <button type="button" className="ft-btn ft-btn-danger-outline" onClick={() => { setCloseError(''); setCloseConfirm(true); }}><XCircle size={17} /> Cerrar falla</button>}<button type="button" className="ft-detail-icon-action" onClick={share} aria-label="Compartir"><Share2 size={20} /></button>{!fault.propia && isLoggedIn && <button type="button" className={`ft-btn ft-btn-outline ${saved ? 'is-saved' : ''}`} aria-pressed={saved} onClick={toggleSaved}><Bookmark size={17} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Guardado' : 'Guardar'}</button>}{!fault.propia && <ContextualReportButton tipoObjeto="FALLA" objetoId={fault.id} objetoTitulo={fault.titulo} className="ft-btn ft-btn-outline" />}</div>
+            <RepuestinDice claro={false} tamano={56} className="ft-detail-repuestin" texto={dichoFalla({ propia: fault.propia, vigente: fault.vigente, diagnosticos: diagnosisCount, esTaller: isWorkshop, yaDiagnostico: Boolean(myDiagnosis) })} />
           </div>
         </section>
 

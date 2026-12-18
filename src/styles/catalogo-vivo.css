@@ -1,0 +1,109 @@
+/* Catálogo de repuestos con el estilo del inicio (fondo, portada azul, tarjetas que se levantan). Solo fuera de una tienda. */
+.parts-catalog-view-wrapper.es-vivo { --sol: #ffd43b; --suave: cubic-bezier(.2, .8, .3, 1); background: linear-gradient(180deg, #eaf1fc 0, #f6f9fe 900px); font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif); }
+
+@media (min-width: 768px) {
+  .es-vivo .catalog-main-container { max-width: 1520px; margin-top: 0; padding-inline: 20px; }
+  .es-vivo .vm-portada { width: 100%; }
+  .es-vivo .catalog-mobile-actions-row { display: none; }
+
+  /* El buscador de la portada: primero la patente, que es lo que más ayuda; después el nombre y la comuna */
+  .vm-buscador-catalogo { padding: .6rem; }
+  .vm-buscador-catalogo .catalog-showcase-search-controls { display: flex; flex: 1; flex-direction: row-reverse; flex-wrap: wrap; align-items: stretch; gap: .6rem; width: 100%; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  .vm-buscador-catalogo .catalog-text-search { flex: 1 1 300px; height: 56px; min-width: 0; padding: 0 1.1rem; border: 0; border-radius: 16px; background: #f2f6fc; box-shadow: none; }
+  .vm-buscador-catalogo .catalog-text-search:focus-within { background: #fff; box-shadow: inset 0 0 0 2px #0F4EC2; }
+  .vm-buscador-catalogo .catalog-text-search input { font-size: var(--l-texto); font-weight: 600; }
+  .vm-buscador-catalogo .catalog-vehicle-location-filters { flex: 1 1 520px; gap: .6rem; padding: 0; border: 0; }
+  .vm-buscador-catalogo .catalog-showcase-patente-control { flex: 1 1 auto; min-width: 0; }
+  .vm-buscador-catalogo .catalog-quick-patente-bar { height: 56px; width: 100%; max-width: none; padding: 0 .4rem 0 1.1rem; border: 0; border-radius: 16px; background: #fff7d6; box-shadow: inset 0 0 0 2px #ffd43b; }
+  .vm-buscador-catalogo .catalog-quick-patente-bar:focus-within { box-shadow: inset 0 0 0 2px #0F4EC2; background: #fff; }
+  .vm-buscador-catalogo .catalog-quick-patente-bar .patente-icon { color: #06307A; }
+  .vm-buscador-catalogo .patente-quick-input { font-size: var(--l-texto); font-weight: 800; letter-spacing: .04em; }
+  .vm-buscador-catalogo .patente-quick-input::placeholder { font-weight: 600; letter-spacing: 0; }
+  .vm-buscador-catalogo .btn-quick-patente-submit { min-height: 44px; padding: 0 1.4rem; border-radius: 999px; background: #0F4EC2; color: #fff; font-size: var(--l-apoyo); font-weight: 800; transition: background .2s, transform .2s var(--suave); }
+  .vm-buscador-catalogo .btn-quick-patente-submit:hover { background: #06307A; transform: translateY(-1px); }
+  .vm-buscador-catalogo .catalog-showcase-vehicle-filter { height: 56px; padding: 0 .5rem 0 1.1rem; border: 0; border-radius: 16px; background: #e3f7ed; color: #0b4d31; box-shadow: inset 0 0 0 2px #12945a; }
+  .vm-buscador-catalogo .btn-comuna-toggle-pill { height: 56px; padding: 0 1.2rem; border: 0; border-radius: 16px; background: #f2f6fc; box-shadow: none; font-size: var(--l-apoyo); }
+  .vm-buscador-catalogo .btn-comuna-toggle-pill.active { background: #0F4EC2; color: #fff; }
+  .vm-buscador-catalogo .quick-patente-error { color: #b3272b; font-weight: 700; }
+
+  /* Explorador de categorías: el panel blanco del inicio, las categorías con su foto y la elegida en azul */
+  .es-vivo .cbw { margin: 26px 0 8px; border: 0; border-radius: 28px; box-shadow: 0 18px 40px -26px rgba(10, 42, 99, .45); animation: vm-sube .5s var(--suave) both; }
+  .es-vivo .cbw-left { gap: 4px; padding: 12px; border-right: 0; background: #f3f7fe; }
+  .es-vivo .cbw-cat { gap: 12px; padding: 8px 12px 8px 8px; border: 0; border-radius: 18px; color: #0b1736; transition: background .2s, transform .25s var(--suave), box-shadow .2s; }
+  .es-vivo .cbw-cat:hover { background: #fff; transform: translateX(3px); }
+  .es-vivo .cbw-cat.is-active { background: #0F4EC2; color: #fff; box-shadow: 0 12px 22px -14px rgba(6, 30, 80, .8); }
+  .es-vivo .cbw-cat-img { flex-basis: 64px; width: 64px; height: 64px; border: 3px solid #fff; background: #fff; box-shadow: 0 6px 12px -6px rgba(10, 42, 99, .35); }
+  .es-vivo .cbw-cat.is-active .cbw-cat-img { border-color: #fff; box-shadow: 0 0 0 3px var(--sol); }
+  .es-vivo .cbw-cat-copy strong { font-size: var(--l-texto); font-weight: 800; }
+  .es-vivo .cbw-cat-copy small { color: inherit; font-size: var(--l-mini); opacity: .75; }
+  .es-vivo .cbw-cat.is-active > svg { color: var(--sol); }
+  .es-vivo .cbw-cat.is-empty { opacity: .62; }
+  .es-vivo .cbw-right { padding: 24px 28px 28px; }
+  .es-vivo .cbw-head { align-items: center; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1.5px solid #e6eef9; }
+  .es-vivo .cbw-head h2 { color: #0b1736; font-size: clamp(1.4rem, 1rem + 1vw, 1.9rem); letter-spacing: -.025em; }
+  .es-vivo .cbw-head p { color: #475569; font-size: var(--l-apoyo); }
+  .es-vivo .cbw-all { min-height: 46px; padding: 0 1.2rem; border: 0; background: #fff; color: #0F4EC2; box-shadow: inset 0 0 0 1.5px #b9cff3; font-size: var(--l-apoyo); font-weight: 800; transition: background .2s, color .2s, transform .2s var(--suave); }
+  .es-vivo .cbw-all:hover:not(:disabled) { background: #0F4EC2; color: #fff; transform: translateY(-2px); }
+  .es-vivo .cbw-all-products { background: #ffd43b; color: #1c1600; box-shadow: none; }
+  .es-vivo .cbw-all-products:hover { background: #ffe07a !important; color: #1c1600 !important; }
+  .es-vivo .cbw-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .es-vivo .cbw-sub { gap: 8px; padding: 14px 10px 16px; border: 0; border-radius: 22px; background: linear-gradient(160deg, #f3f7fe, #fff 70%); box-shadow: inset 0 0 0 1.5px #e3ecf9; transition: transform .28s var(--suave), box-shadow .28s, background .28s; }
+  .es-vivo .cbw-sub:hover:not(:disabled) { border: 0; background: #fff; box-shadow: 0 0 0 3px #0F4EC2, 0 20px 30px -18px rgba(10, 42, 99, .6); transform: translateY(-6px); }
+  .es-vivo .cbw-sub-img { max-width: 120px; border: 4px solid #fff; background: #fff; box-shadow: 0 10px 18px -10px rgba(10, 42, 99, .45); transition: transform .5s var(--suave); }
+  .es-vivo .cbw-sub:hover:not(:disabled) .cbw-sub-img { transform: scale(1.06) rotate(-2deg); }
+  .es-vivo .cbw-sub-name { color: #0b1736; font-size: var(--l-apoyo); font-weight: 800; }
+  .es-vivo .cbw-sub-count { padding: .1rem .7rem; border-radius: 99px; background: #e7f0ff; color: #0F4EC2; font-size: var(--l-mini); font-weight: 800; }
+  .es-vivo .cbw-sub.is-empty { opacity: .55; }
+  .es-vivo .cbw-sub.is-empty .cbw-sub-count { background: #eef2f7; color: #64748b; }
+
+  /* Vehículo y filtros aplicados */
+  .es-vivo .catalog-applied-card { margin-top: 18px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 10px 26px -16px rgba(10, 42, 99, .4); }
+  .es-vivo .catalog-applied-filter-notice { margin-top: 18px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px #d6e3f8; }
+
+  /* Barra de resultados */
+  .es-vivo .catalog-control-bar { margin: 22px 0 16px; padding: .7rem .8rem .7rem 1.2rem; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 10px 26px -18px rgba(10, 42, 99, .45); }
+  .es-vivo .results-count-badge { color: #0b1736; font-size: var(--l-texto); }
+  .es-vivo .results-count-badge strong { color: #0F4EC2; }
+  .es-vivo .catalog-back-categories { min-height: 44px; padding: 0 1.1rem; border: 0; background: #06307A; color: #fff; font-size: var(--l-apoyo); }
+  .es-vivo .sort-select-input { min-height: 44px; border-radius: 999px; }
+  .es-vivo .ra-entry-cta { border-radius: 999px; }
+
+  /* Columna de filtros: el mismo panel blanco redondeado */
+  .es-vivo .catalog-content-grid { grid-template-columns: 300px minmax(0, 1fr); gap: 22px; margin-top: 6px; }
+  .es-vivo .catalog-sidebar-filters { top: 96px; padding: 18px; border: 0; border-radius: 24px; background: #fff; box-shadow: 0 14px 32px -20px rgba(10, 42, 99, .5); }
+  .es-vivo .sidebar-filters-header svg { color: #0F4EC2; }
+
+  /* Tarjetas de repuesto: las de «Las mejores ofertas» del inicio */
+  .es-vivo .parts-cards-grid-catalog { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+  .es-vivo .market-product-card { border: 0; border-radius: 22px; box-shadow: 0 10px 26px -14px rgba(10, 42, 99, .35); transition: transform .28s var(--suave), box-shadow .28s; animation: vm-sube .45s var(--suave) both; }
+  .es-vivo .market-product-card:nth-child(4n + 2) { animation-delay: .04s; } .es-vivo .market-product-card:nth-child(4n + 3) { animation-delay: .08s; } .es-vivo .market-product-card:nth-child(4n) { animation-delay: .12s; }
+  .es-vivo .market-product-card:is(:hover, :focus-within) { border: 0; box-shadow: 0 0 0 3px #0F4EC2, 0 24px 36px -20px rgba(10, 42, 99, .6); transform: translateY(-6px); }
+  .es-vivo .market-product-media { height: 190px; background: #f4f7fc; }
+  .es-vivo .market-product-media .category-tile-photo { background: transparent; mix-blend-mode: multiply; transition: transform .5s var(--suave); }
+  .es-vivo .market-product-media .category-icon-tile.has-photo { background: #f4f7fc; }
+  .es-vivo .market-product-card:hover .category-tile-photo { transform: scale(1.08); }
+  .es-vivo .market-product-favorite { width: 40px; height: 40px; background: #fff; color: #475569; filter: none; box-shadow: 0 3px 10px rgba(8, 20, 45, .16); transition: transform .2s; }
+  .es-vivo .market-product-favorite:hover { transform: scale(1.1); }
+  .es-vivo .market-product-badge { border-radius: 999px; }
+  .es-vivo .market-product-badge.offer { background: #c8141b; }
+  .es-vivo .market-product-content { gap: 2px; padding: .85rem 1rem 1rem; }
+  .es-vivo .market-product-content h3 { color: #0b1736; font-size: var(--l-texto); font-weight: 800; }
+  .es-vivo .market-product-compatibility { font-size: var(--l-mini); }
+  .es-vivo .market-product-tags > span { height: 22px; padding: 3px 8px; border-radius: 99px; font-size: 12px; }
+  .es-vivo .market-product-store { font-size: 13px; }
+  .es-vivo .market-product-meta { font-size: 12.5px; }
+  .es-vivo .market-product-price { margin-top: .4rem; }
+  .es-vivo .market-product-price strong { color: #0b1736; font-size: var(--l-cifra); font-weight: 800; letter-spacing: -.02em; }
+  .es-vivo .market-product-detail { min-height: 46px; margin-top: .5rem; border: 0; border-radius: 999px; background: #0F4EC2; color: #fff; font-size: var(--l-apoyo); font-weight: 800; transition: background .2s; }
+  .es-vivo .market-product-card:hover .market-product-detail { background: #06307A; }
+
+  /* Sin resultados: Repuestín propone qué hacer */
+  .es-vivo .directory-empty-state { border: 0; border-radius: 28px; background: linear-gradient(160deg, #f3f7fe, #fff); box-shadow: inset 0 0 0 1.5px #dbe6f7; }
+  .es-vivo .directory-empty-state h3 { color: #0b1736; font-size: var(--l-titulo); font-weight: 800; }
+  .es-vivo .vm-vacio-sello { margin-bottom: .4rem; }
+  .es-vivo .ra-missing-notice { border: 0; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1.5px #d6e3f8; }
+}
+
+@keyframes vm-sube { from { opacity: 0; transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce) { .es-vivo :is(.cbw, .market-product-card) { animation: none; } .es-vivo .market-product-card:hover { transform: none; } }
+@media (min-width: 768px) and (max-width: 1100px) { .es-vivo .catalog-content-grid { grid-template-columns: 260px minmax(0, 1fr); } .es-vivo .cbw { grid-template-columns: 250px minmax(0, 1fr); } }

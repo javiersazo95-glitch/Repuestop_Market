@@ -1,0 +1,53 @@
+/* Ficha del repuesto con el estilo del inicio: fondo azul suave, tarjetas sin borde que respiran y la compra en pastillas. */
+.product-marketplace-page { --sol: #ffd43b; --suave: cubic-bezier(.2, .8, .3, 1); }
+.pdd-repuestin p { font-size: var(--l-mini); }
+
+@media (min-width: 769px) {
+  .product-marketplace-page { background: linear-gradient(180deg, #eaf1fc 0, #f6f9fe 900px); font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif); }
+  .product-marketplace-container { width: min(calc(100% - 40px), 1440px); max-width: 1440px; }
+  .product-marketplace-back { min-height: 40px; padding: 0 1rem 0 .7rem; border-radius: 999px; background: #fff; box-shadow: 0 6px 16px -10px rgba(10, 42, 99, .45); transition: transform .2s var(--suave); }
+  .product-marketplace-back:hover { transform: translateX(-3px); }
+
+  .pdd-layout { gap: 24px; }
+  .pdd-main { gap: 18px; }
+  .pdd-card { border: 0; border-radius: 24px; box-shadow: 0 14px 32px -22px rgba(10, 42, 99, .5); animation: vm-sube .45s var(--suave) both; }
+  .pdd-main > .pdd-card:nth-child(2) { animation-delay: .05s; } .pdd-main > .pdd-card:nth-child(3) { animation-delay: .1s; }
+  .pdd-gallery { padding: 14px; }
+  .pdd-photo { border-radius: 18px; background: radial-gradient(circle at 50% 45%, #fff 0, #f2f6fc 70%); }
+  .pdd-photo > img { mix-blend-mode: multiply; transition: transform .6s var(--suave); }
+  .pdd-photo:hover > img { transform: scale(1.05); }
+  .pdd-thumbs button { border-radius: 14px; transition: transform .2s var(--suave), border-color .2s; }
+  .pdd-thumbs button:hover { transform: translateY(-2px); }
+  .pdd-thumbs button.is-active { border-color: #0F4EC2; box-shadow: 0 0 0 2px #ffd43b; }
+
+  .pdd-section { gap: 14px; padding: 22px 24px; }
+  .pdd-section > h2 { color: #0b1736; font-size: var(--l-seccion); letter-spacing: -.015em; }
+  .pdd-section > h2 svg { display: grid; box-sizing: content-box; width: 20px; height: 20px; padding: 8px; border-radius: 12px; background: #e7f0ff; color: #0F4EC2; }
+  .pdd-specs > div { border: 0; border-radius: 14px; background: #f3f7fe; }
+  .pdd-match { border-radius: 999px; padding: 8px 14px; box-shadow: inset 0 0 0 1.5px #12945a; }
+  .pdd-compat-chips li { border-radius: 14px; }
+  .pdd-link-btn { color: #0F4EC2; font-weight: 800; }
+
+  /* Panel de compra: sigue al bajar, con el precio grande y los botones en pastilla */
+  .pdd-panel { gap: 14px; padding: 22px 24px; top: 96px; max-height: calc(100vh - 116px); box-shadow: 0 22px 44px -26px rgba(10, 42, 99, .6); }
+  .pdd-panel::before { content: ''; display: block; height: 5px; margin: -22px -24px 6px; border-radius: 24px 24px 0 0; background: linear-gradient(90deg, #06307A, #0F4EC2 60%, #ffd43b); }
+  .pdd-title { color: #0b1736; font-size: clamp(1.4rem, 1.1rem + .8vw, 1.75rem); letter-spacing: -.025em; }
+  .pdd-price { color: #0b1736; font-size: 2.5rem; letter-spacing: -.03em; }
+  .pdd-chip { min-height: 26px; padding: 0 11px; font-size: 12px; }
+  .pdd-btn { min-height: 54px; border-radius: 999px; font-size: var(--l-texto); font-weight: 800; transition: transform .2s var(--suave), background .2s, box-shadow .2s; }
+  .pdd-btn.is-primary { background: #0F4EC2; }
+  .pdd-btn.is-primary:hover:not(:disabled) { background: #06307A; transform: translateY(-2px); box-shadow: 0 14px 24px -14px rgba(6, 30, 80, .8); }
+  .pdd-btn.is-secondary { border: 0; color: #0F4EC2; box-shadow: inset 0 0 0 1.5px #b9cff3; }
+  .pdd-btn.is-secondary:hover:not(:disabled) { background: #ffd43b; color: #1c1600; box-shadow: none; transform: translateY(-2px); }
+  .pdd-btn svg { transition: transform .3s cubic-bezier(.3, 1.8, .5, 1); }
+  .pdd-btn:hover:not(:disabled) svg { transform: rotate(-8deg) scale(1.12); }
+  .pdd-trust { gap: 8px; }
+  .pdd-trust li { padding: .3rem .75rem; border-radius: 999px; background: #f3f7fe; color: #0b1736; font-weight: 700; }
+  .pdd-trust li svg { color: #0b6b44; }
+  .pdd-seller { border: 0; border-radius: 18px; background: #f3f7fe; transition: transform .25s var(--suave), box-shadow .25s; }
+  .pdd-seller:hover { box-shadow: inset 0 0 0 2px #0F4EC2; transform: translateY(-2px); }
+  .pdd-repuestin .hc-sello { box-shadow: 0 0 0 3px #ffd43b, 0 8px 16px rgba(2, 14, 46, .25); }
+}
+
+@keyframes vm-sube { from { opacity: 0; transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce) { .pdd-card { animation: none; } .pdd-btn:hover, .pdd-seller:hover { transform: none; } }

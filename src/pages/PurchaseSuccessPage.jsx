@@ -1,5 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, Check, FileText, MapPin, Package, ReceiptText, ShoppingBag, Sparkles, Truck, XCircle } from 'lucide-react';
+import { AlertTriangle, Check, FileText, MapPin, Package, ReceiptText, ShieldCheck, ShoppingBag, Sparkles, Truck, XCircle } from 'lucide-react';
+import { Confeti } from '../components/vista/Vivo';
+import { RepuestinDice } from '../components/vivo/PortadaVista';
+import '../styles/vivo.css';
+import '../styles/compra-vivo.css';
 import deliveryTruck from '../assets/delivery-truck.webp';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { confirmOrderPaymentApi, getBuyerOrderByIdApi, getBuyerOrderByRefApi, resolveMediaUrl } from '../services/api';
@@ -248,8 +252,22 @@ export default function PurchaseSuccessPage() {
       : date.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
   })();
 
+  const pagado = !isPendingPayment && !isCancelled;
   return (
-    <main className="purchase-success-page">
+    <main className="purchase-success-page es-vivo">
+      {pagado && <Confeti clave={`compra-${orderNumber}`} />}
+      {pagado && (
+        <section className="ps-fiesta" aria-label="Compra lista">
+          <span className="ps-fiesta-check" aria-hidden="true"><Check size={30} strokeWidth={3} /></span>
+          <div className="ps-fiesta-copy">
+            <span className="vm-etiqueta"><ShieldCheck size={15} aria-hidden="true" /> Compra protegida</span>
+            <h2>¡Listo! <em>Tu compra quedó pagada</em></h2>
+          </div>
+          <RepuestinDice tamano={64} texto={isPickup
+            ? 'La tienda ya recibió tu pedido. Cuando esté listo para retirar lo verás en el detalle del pedido.'
+            : 'La tienda ya recibió tu pedido y lo prepara para despacharlo. Sigue cada paso en el detalle del pedido.'} />
+        </section>
+      )}
       <section className="purchase-success-card" aria-labelledby="purchase-success-title">
         <header className="purchase-receipt-head">
           <div>

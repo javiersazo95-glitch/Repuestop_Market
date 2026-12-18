@@ -1,6 +1,11 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, Car, Loader2, Lock, ShoppingBag, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Car, Loader2, Lock, ShieldCheck, ShoppingBag, X } from 'lucide-react';
+import { useIsMobile } from '../hooks/useIsMobile';
+import PortadaVista, { RepuestinTip } from '../components/vivo/PortadaVista';
+import { RepuestinAvatar } from '../components/assistant/AssistantBits';
+import { dichoCarrito } from '../data/repuestinMarket';
+import '../styles/compra-vivo.css';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
 import { useBuyerBlocked } from '../hooks/useBuyerBlocked';
@@ -16,6 +21,7 @@ import { cartCompatSummary, compatVehicleLabel, toCompatVehicle } from '../utils
 export default function CartPage() {
   const navigate = useNavigate();
   const nav = useAppNavigation();
+  const esCelular = useIsMobile();
   const { isBlocked: isSellerBlockedAccount } = useSellerBlocked();
   const { isBlocked: isBuyerBlockedAccount } = useBuyerBlocked();
   const isBlockedAccount = isSellerBlockedAccount || isBuyerBlockedAccount;
@@ -105,7 +111,7 @@ export default function CartPage() {
 
   if (cartItems.length === 0) {
     return (
-      <main className="cart-page">
+      <main className={`cart-page${esCelular ? '' : ' es-vivo'}`}>
         <div className="cart-page-shell">
           {/* El aviso también va con el carrito vacío: al iniciar sesión se puede haber quitado el
               único producto (por ejemplo, uno de la propia tienda). */}
@@ -117,9 +123,9 @@ export default function CartPage() {
             </div>
           )}
           <div className="cart-empty">
-            <ShoppingBag size={40} strokeWidth={1.4} />
+            {esCelular ? <ShoppingBag size={40} strokeWidth={1.4} /> : <span className="hc-sello cart-empty-sello"><RepuestinAvatar size={96} /></span>}
             <h1>Tu carrito está vacío</h1>
-            <p>Busca tu repuesto por patente o código OEM, o entra al catálogo por categoría.</p>
+            <p>{esCelular ? 'Busca tu repuesto por patente o código OEM, o entra al catálogo por categoría.' : dichoCarrito({ vacio: true })}</p>
             <div className="cart-empty-actions">
               <button type="button" className="cart-empty-primary" onClick={() => nav.goCatalog()}>
                 Ver el catálogo
@@ -135,15 +141,32 @@ export default function CartPage() {
   }
 
   return (
-    <main className="cart-page apc-page">
+    <main className={`cart-page apc-page${esCelular ? '' : ' es-vivo'}`}>
       <div className="cart-page-shell">
-        <header className="cart-page-head">
-          <button type="button" className="apc-back" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }} onClick={() => nav.goCatalog()}>
-            <ArrowLeft size={15} /> Seguir comprando
-          </button>
-          <h1 className="apc-title">Mi carrito</h1>
-          <p className="apc-sub">{cartCount} {cartCount === 1 ? 'producto' : 'productos'} de {groups.length} {groups.length === 1 ? 'tienda' : 'tiendas'}</p>
-        </header>
+        {esCelular ? (
+          <header className="cart-page-head">
+            <button type="button" className="apc-back" style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer' }} onClick={() => nav.goCatalog()}>
+              <ArrowLeft size={15} /> Seguir comprando
+            </button>
+            <h1 className="apc-title">Mi carrito</h1>
+            <p className="apc-sub">{cartCount} {cartCount === 1 ? 'producto' : 'productos'} de {groups.length} {groups.length === 1 ? 'tienda' : 'tiendas'}</p>
+            <RepuestinTip texto={dichoCarrito({ tiendas: groups.length, sinVehiculo: !compatEnabled })} />
+          </header>
+        ) : (
+          <PortadaVista
+            tono="carrito"
+            id="carrito-titulo"
+            etiqueta="Compra protegida"
+            icono={ShieldCheck}
+            compacta
+            titulo="Mi carrito"
+            fuerte={`${cartCount} ${cartCount === 1 ? 'producto' : 'productos'} de ${groups.length} ${groups.length === 1 ? 'tienda' : 'tiendas'}`}
+            repuestin={dichoCarrito({ tiendas: groups.length, sinVehiculo: !compatEnabled })}
+            acciones={(
+              <button type="button" className="hb-btn is-vidrio" onClick={() => nav.goCatalog()}><ArrowLeft size={18} aria-hidden="true" /> Seguir comprando</button>
+            )}
+          />
+        )}
 
         {cartError && (
           <div className="cart-page-alert" role="alert">

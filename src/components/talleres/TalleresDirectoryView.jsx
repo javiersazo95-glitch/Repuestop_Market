@@ -38,6 +38,11 @@ import './taller-card.css';
 // Va DESPUES del rediseño: solo distribucion para <=768px; el escritorio no cambia.
 import '../../styles/talleres-mobile.css';
 import { canBookTaller } from '../../utils/tallerBooking';
+import { useIsMobile } from '../../hooks/useIsMobile';
+import PortadaVista, { RepuestinTip } from '../vivo/PortadaVista';
+import '../../styles/vivo-market.css';
+import { dichoTalleres } from '../../data/repuestinMarket';
+import '../../styles/talleres-vivo.css';
 
 const PAGE_SIZE = 12;
 // Filtros y "cargar mas" del buscador, recuperados al volver de un perfil.
@@ -80,6 +85,7 @@ export default function TalleresDirectoryView() {
   // El buscador vive en el backend; localStorage solo guarda la ultima copia para
   // que la grilla no parpadee en vacio mientras responde la red.
   const [talleres, setTalleres] = useState(() => getCachedTalleres());
+  const esCelular = useIsMobile();
   // Categorias de servicio con sus subcategorias: completan el filtro aunque ningun taller las ofrezca aun.
   const [serviceCatalog, setServiceCatalog] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -589,8 +595,55 @@ export default function TalleresDirectoryView() {
     onlyBooking && { key: 'booking', label: 'Agenda en línea', onRemove: () => setOnlyBooking(false) },
   ].filter(Boolean);
 
+  // Escritorio: solo la barra de busqueda (lupa + patente), dentro de la portada. Los filtros viven en la columna izquierda.
+  const barraTalleres = (
+        <div className="ads-filterbar">
+          <TalleresSearchBar
+            mode={searchMode}
+            onModeChange={handleSearchModeChange}
+            searchInput={searchInput}
+            onSearchInputChange={setSearchInput}
+            onSubmitSearch={handleSubmitSearch}
+            onClearSearch={handleClearSearch}
+            suggestions={searchSuggestions}
+            onSelectSuggestion={handleSelectSuggestion}
+            plateQuery={plateQuery}
+            onPlateQueryChange={(value) => { setPlateQuery(value); setPlateError(''); }}
+            onSubmitPlate={() => searchByPlate({ asChip: true })}
+            isPlateSearching={isPlateSearching}
+            plateVehicle={plateVehicle}
+            onRemoveVehicle={handleRemoveVehicle}
+            recentPlates={recentPlates}
+            onPickRecentPlate={(plate) => searchByPlate({ plate, asChip: true })}
+            isNearbyActive={isNearbyActive}
+            isLocating={isLocating}
+            onToggleNearby={toggleNearby}
+          />
+          {searchMode === 'service' && serviceTerms.length > 0 && (
+            <div className="ads-sb-terms" aria-label="Servicios buscados">
+              <div className="ads-sb-terms-head">
+                <span>{serviceTerms.length === 1 ? 'SERVICIO BUSCADO' : 'SERVICIOS BUSCADOS'}</span>
+                {serviceTerms.length > 1 && <button type="button" onClick={() => setServiceTerms([])} aria-label="Quitar todos los servicios buscados">Quitar todos</button>}
+              </div>
+              <div className="ads-sb-terms-row">
+                {serviceTerms.map((term) => (
+                  <button key={term} type="button" className="ads-sb-term" onClick={() => removeServiceTerm(term)} aria-label={`Quitar ${term} de la búsqueda`}>
+                    <Wrench size={13} /> <span>{term}</span> <X size={14} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {searchMode === 'plate' && (
+            <p className={`ads-sb-hint ${plateError ? 'is-error' : ''}`} role={plateError ? 'alert' : undefined}>
+              {plateError || 'Identificamos la marca de tu vehículo y te mostramos sus talleres especialistas. Después puedes buscar el servicio que necesitas.'}
+            </p>
+          )}
+        </div>
+  );
+
   return (
-    <main className="ads-wall-page talleres-page">
+    <main className={`ads-wall-page talleres-page${esCelular ? '' : ' es-vivo'}`}>
       <div className="container ads-wall-shell">
         {/* Celular (rediseño del 4-oct): como en repuestos, tabs de busqueda y una sola
             fila con el campo (pin de "cerca de mi" adentro), el filtro avanzado (panel
@@ -612,6 +665,7 @@ export default function TalleresDirectoryView() {
             {role === 'WORKSHOP' ? <Store size={22} /> : <CalendarDays size={22} />}
           </button>
         </section>
+        {esCelular && <RepuestinTip texto={dichoTalleres({ total: filteredTalleres.length, filtrando: activeFiltersCount > 0 || Boolean(searchQuery.trim()) || Boolean(plateVehicle) })} />}
 
         <div className="ads-mobile-search">
           <div className="ads-mobile-tabs" role="tablist" aria-label="Tipo de búsqueda">
@@ -761,51 +815,26 @@ export default function TalleresDirectoryView() {
           )}
         </div>
 
-        {/* 1. Escritorio: solo la barra de busqueda (lupa + patente). Los filtros viven
-            en la sidebar izquierda, como en el catalogo de repuestos. */}
-        <div className="ads-filterbar">
-          <TalleresSearchBar
-            mode={searchMode}
-            onModeChange={handleSearchModeChange}
-            searchInput={searchInput}
-            onSearchInputChange={setSearchInput}
-            onSubmitSearch={handleSubmitSearch}
-            onClearSearch={handleClearSearch}
-            suggestions={searchSuggestions}
-            onSelectSuggestion={handleSelectSuggestion}
-            plateQuery={plateQuery}
-            onPlateQueryChange={(value) => { setPlateQuery(value); setPlateError(''); }}
-            onSubmitPlate={() => searchByPlate({ asChip: true })}
-            isPlateSearching={isPlateSearching}
-            plateVehicle={plateVehicle}
-            onRemoveVehicle={handleRemoveVehicle}
-            recentPlates={recentPlates}
-            onPickRecentPlate={(plate) => searchByPlate({ plate, asChip: true })}
-            isNearbyActive={isNearbyActive}
-            isLocating={isLocating}
-            onToggleNearby={toggleNearby}
-          />
-          {searchMode === 'service' && serviceTerms.length > 0 && (
-            <div className="ads-sb-terms" aria-label="Servicios buscados">
-              <div className="ads-sb-terms-head">
-                <span>{serviceTerms.length === 1 ? 'SERVICIO BUSCADO' : 'SERVICIOS BUSCADOS'}</span>
-                {serviceTerms.length > 1 && <button type="button" onClick={() => setServiceTerms([])} aria-label="Quitar todos los servicios buscados">Quitar todos</button>}
-              </div>
-              <div className="ads-sb-terms-row">
-                {serviceTerms.map((term) => (
-                  <button key={term} type="button" className="ads-sb-term" onClick={() => removeServiceTerm(term)} aria-label={`Quitar ${term} de la búsqueda`}>
-                    <Wrench size={13} /> <span>{term}</span> <X size={14} />
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {searchMode === 'plate' && (
-            <p className={`ads-sb-hint ${plateError ? 'is-error' : ''}`} role={plateError ? 'alert' : undefined}>
-              {plateError || 'Identificamos la marca de tu vehículo y te mostramos sus talleres especialistas. Después puedes buscar el servicio que necesitas.'}
-            </p>
-          )}
-        </div>
+        {esCelular ? barraTalleres : (
+          <PortadaVista
+            tono="talleres"
+            id="talleres-portada-titulo"
+            etiqueta="Talleres y servicios automotrices"
+            icono={Wrench}
+            compacta={activeFiltersCount > 0 || Boolean(searchQuery.trim()) || Boolean(plateVehicle)}
+            titulo="Talleres"
+            fuerte="que cuidan tu auto"
+            bajada="Compara servicios, precios desde y horarios. Pide hora en línea con talleres de documentos revisados."
+            puntos={['Documentos revisados', 'Precio desde a la vista', 'Agenda en línea']}
+            repuestin={dichoTalleres({ total: filteredTalleres.length, filtrando: activeFiltersCount > 0 || Boolean(searchQuery.trim()) || Boolean(plateVehicle) })}
+            cifras={[
+              talleres.length > 0 && { icono: Wrench, valor: talleres.length, etiqueta: 'talleres' },
+              talleres.some((t) => canBookTaller(t)) && { icono: CalendarDays, valor: talleres.filter((t) => canBookTaller(t)).length, etiqueta: 'agendan en línea' },
+            ]}
+          >
+            <div className="vm-buscador vm-buscador-talleres">{barraTalleres}</div>
+          </PortadaVista>
+        )}
         {locationNotice && (
           <p className={`ads-location-notice ${isNearbySortActive ? 'is-active' : ''}`} role="status">
             <MapPin size={14} /> {locationNotice}
@@ -869,9 +898,9 @@ export default function TalleresDirectoryView() {
         </TalleresFiltersSidebar>
 
         <section className="ads-main-col">
-          <div className="workshop-directory-banner" aria-label="Encuentra el taller ideal para tu vehículo">
+          {esCelular && <div className="workshop-directory-banner" aria-label="Encuentra el taller ideal para tu vehículo">
             <img src="/workshop-directory-banner.webp" alt="Encuentra el taller ideal para tu vehículo: talleres verificados, variedad de servicios y atención en tu zona" />
-          </div>
+          </div>}
           <div className="ads-main-head" id="talleres-results-top">
             <div className="ads-main-head-text">
               <h2>Talleres y servicios automotrices</h2>

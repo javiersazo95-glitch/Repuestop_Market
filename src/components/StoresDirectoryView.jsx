@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import {
   Building2, Search, Filter, SlidersHorizontal, MapPin, ShieldCheck,
   Star, ArrowLeft, X, CheckCircle2, RotateCcw,
-  Tag, Truck, Bike, ChevronRight, ChevronDown, Car, CarFront, RefreshCw, ArrowUpDown
+  Tag, Truck, Bike, ChevronRight, ChevronDown, Car, CarFront, RefreshCw, ArrowUpDown, Store
 } from 'lucide-react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { qk } from '../services/queryKeys';
@@ -23,6 +23,11 @@ import { useUserLocation } from '../hooks/useUserLocation';
 import { distanceKmTo, sortByDistance } from '../utils/geoDistance';
 import { useEffectAfterMount, useRestoredState } from '../routes/useRestoredState';
 import { useScrollMemory } from '../routes/useScrollMemory';
+import { useIsMobile } from '../hooks/useIsMobile';
+import PortadaVista, { RepuestinTip } from './vivo/PortadaVista';
+import { dichoTiendas } from '../data/repuestinMarket';
+import '../styles/catalogo-vivo.css';
+import '../styles/tiendas-vivo.css';
 
 // Filtros, orden y pagina del directorio (texto y comuna van en la URL), recuperados al volver
 // de una tienda.
@@ -62,6 +67,7 @@ export default function StoresDirectoryView({ onBackToStore, onSelectStore }) {
   const { openAuthModal, activeVehicle, setActiveVehicle } = useMarketplace();
   const { isStoreSaved, toggleStore } = useSavedMarketplaceItems(user?.userId ?? user?.id);
   const [searchParams, setSearchParams] = useSearchParams();
+  const esCelular = useIsMobile();
 
   const [searchQuery, setSearchQuery] = useState(() => searchParams.get('texto') || '');
   const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
@@ -368,111 +374,212 @@ export default function StoresDirectoryView({ onBackToStore, onSelectStore }) {
     });
   };
 
+  const barraBusqueda = (
+      <div className="directory-control-bar">
+        <div className="search-bar-directory-box">
+          <Search size={18} className="search-box-icon" />
+          <input
+            type="text"
+            placeholder="Buscar por nombre de tienda, RUT, ciudad o especialidad..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="search-directory-input"
+          />
+          {searchQuery && (
+            <button className="btn-clear-search-dir" onClick={() => setSearchQuery('')}>
+              <X size={14} />
+            </button>
+          )}
+        </div>
+
+        <div className="directory-vehicle-filters catalog-vehicle-location-filters">
+          <div className="catalog-showcase-patente-control">
+            {activeVehicle ? (
+              <div className="catalog-showcase-vehicle-filter directory-active-vehicle">
+                <Car size={18} />
+                <span><strong>{activeVehicle.marca} {activeVehicle.modelo}</strong>{activeVehicle.patente && activeVehicle.patente !== 'MANUAL' ? ` · ${activeVehicle.patente}` : ''}</span>
+                <button type="button" onClick={() => { setActiveVehicle(null); setSelectedBrand('TODAS'); setPatentInput(''); }} title="Quitar filtro de vehículo">
+                  <X size={15} /> Quitar filtro
+                </button>
+              </div>
+            ) : (
+              <div className="catalog-quick-patente-bar directory-patente-search">
+                <CarFront size={18} className="patente-icon" />
+                <input
+                  type="text"
+                  placeholder="Patente (ABCD-12)"
+                  aria-label="Ingresa tu patente"
+                  value={patentInput}
+                  onChange={(e) => { setPatentInput(sanitizePlateInput(e.target.value)); setPatentError(''); }}
+                  onKeyDown={(e) => e.key === 'Enter' && handlePatentSearch()}
+                  className="patente-quick-input"
+                  maxLength={8}
+                />
+                <button type="button" className="btn-quick-patente-submit" onClick={handlePatentSearch} disabled={patentSearching}>
+                  {patentSearching ? <RefreshCw size={15} className="spin-icon" /> : 'Buscar'}
+                </button>
+                {patentError && <span className="quick-patente-error">{patentError}</span>}
+              </div>
+            )}
+          </div>
+
+          <div className="catalog-showcase-comuna-control directory-my-comuna-wrap">
+            <button
+              type="button"
+              className={`btn-comuna-toggle-pill directory-my-comuna ${isNearbySortActive || selectedComuna !== 'TODAS' ? 'active' : ''}`}
+              onClick={handleNearby}
+              disabled={myComunaLoading || isLocating}
+              aria-pressed={isNearbySortActive || selectedComuna !== 'TODAS'}
+              title={isNearbySortActive
+                ? 'Quitar el orden por cercanía'
+                : selectedComuna !== 'TODAS' ? 'Quitar filtro de comuna' : 'Ver las casas de repuestos más cercanas a mi ubicación'}
+            >
+              {isLocating ? <RefreshCw size={16} className="spin-icon" /> : <MapPin size={17} />}
+              <span>
+                {isLocating ? 'Buscando tu ubicación…'
+                  : myComunaLoading ? 'Buscando comuna…'
+                    : isNearbySortActive ? 'Más cercanas'
+                      : selectedComuna !== 'TODAS' ? `En ${selectedComuna}` : 'Cerca de mí'}
+              </span>
+            </button>
+            {comunaNotice && <span className="quick-patente-error">{comunaNotice}</span>}
+          </div>
+        </div>
+      </div>
+  );
+
   return (
-    <div className="stores-directory-view-wrapper">
+    <div className={`stores-directory-view-wrapper${esCelular ? '' : ' es-vivo'}`}>
       {/* 1. Banner del directorio. Escritorio: pieza gráfica completa (texto incluido en la
           imagen). Celular: el mismo banner de la app (DirectoryHero de mobile/app/store-directory):
           tarjeta azul marino con el título como texto real y la ilustración de las casas a la
           derecha, porque la pieza de escritorio queda ilegible a 360px. */}
-      <section className="stores-directory-banner" aria-labelledby="stores-directory-title">
-        <h1 id="stores-directory-title" className="sr-only">Casas de repuestos verificadas en Chile</h1>
-        <div className="stores-directory-banner-desktop">
-          <img className="stores-directory-banner-desktop-fill" src={storesBannerDesktop} alt="" aria-hidden="true" />
-          <img
-            className="stores-directory-banner-desktop-img"
-            src={storesBannerDesktop}
-            alt="Casas de repuestos - Encuentra casas de repuestos adheridas a Repuestop en todo Chile"
-            width="2000"
-            height="750"
-            fetchPriority="high"
-          />
-          <button className="stores-directory-banner-back" onClick={onBackToStore}>
-            <ArrowLeft size={16} />
-            <span>Volver al Inicio</span>
-          </button>
-        </div>
-        <div className="stores-directory-banner-mobile" aria-hidden="true">
-          <img src={storesBannerMobileArt} alt="" className="stores-directory-banner-mobile-art" />
-          <div className="stores-directory-banner-mobile-copy">
-            <strong>Casas de repuestos</strong>
-            <span><ShieldCheck size={18} /> Casas verificadas cerca de ti</span>
-          </div>
-        </div>
-      </section>
-
-      <div className={`container directory-main-container ${mobileFiltersOpen ? 'mobile-filters-active' : ''}`}>
-        {/* 2. Top Control Bar (Search & Sort) */}
-        <div className="directory-control-bar">
-          <div className="search-bar-directory-box">
-            <Search size={18} className="search-box-icon" />
-            <input
-              type="text"
-              placeholder="Buscar por nombre de tienda, RUT, ciudad o especialidad..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-directory-input"
+      {esCelular ? (
+        <section className="stores-directory-banner" aria-labelledby="stores-directory-title">
+          <h1 id="stores-directory-title" className="sr-only">Casas de repuestos verificadas en Chile</h1>
+          <div className="stores-directory-banner-desktop">
+            <img className="stores-directory-banner-desktop-fill" src={storesBannerDesktop} alt="" aria-hidden="true" />
+            <img
+              className="stores-directory-banner-desktop-img"
+              src={storesBannerDesktop}
+              alt="Casas de repuestos - Encuentra casas de repuestos adheridas a Repuestop en todo Chile"
+              width="2000"
+              height="750"
+              fetchPriority="high"
             />
-            {searchQuery && (
-              <button className="btn-clear-search-dir" onClick={() => setSearchQuery('')}>
-                <X size={14} />
-              </button>
-            )}
+            <button className="stores-directory-banner-back" onClick={onBackToStore}>
+              <ArrowLeft size={16} />
+              <span>Volver al Inicio</span>
+            </button>
           </div>
-
-          <div className="directory-vehicle-filters catalog-vehicle-location-filters">
-            <div className="catalog-showcase-patente-control">
-              {activeVehicle ? (
-                <div className="catalog-showcase-vehicle-filter directory-active-vehicle">
-                  <Car size={18} />
-                  <span><strong>{activeVehicle.marca} {activeVehicle.modelo}</strong>{activeVehicle.patente && activeVehicle.patente !== 'MANUAL' ? ` · ${activeVehicle.patente}` : ''}</span>
-                  <button type="button" onClick={() => { setActiveVehicle(null); setSelectedBrand('TODAS'); setPatentInput(''); }} title="Quitar filtro de vehículo">
-                    <X size={15} /> Quitar filtro
-                  </button>
-                </div>
-              ) : (
-                <div className="catalog-quick-patente-bar directory-patente-search">
-                  <CarFront size={18} className="patente-icon" />
-                  <input
-                    type="text"
-                    placeholder="Patente (ABCD-12)"
-                    aria-label="Ingresa tu patente"
-                    value={patentInput}
-                    onChange={(e) => { setPatentInput(sanitizePlateInput(e.target.value)); setPatentError(''); }}
-                    onKeyDown={(e) => e.key === 'Enter' && handlePatentSearch()}
-                    className="patente-quick-input"
-                    maxLength={8}
-                  />
-                  <button type="button" className="btn-quick-patente-submit" onClick={handlePatentSearch} disabled={patentSearching}>
-                    {patentSearching ? <RefreshCw size={15} className="spin-icon" /> : 'Buscar'}
-                  </button>
-                  {patentError && <span className="quick-patente-error">{patentError}</span>}
-                </div>
+          <div className="stores-directory-banner-mobile" aria-hidden="true">
+            <img src={storesBannerMobileArt} alt="" className="stores-directory-banner-mobile-art" />
+            <div className="stores-directory-banner-mobile-copy">
+              <strong>Casas de repuestos</strong>
+              <span><ShieldCheck size={18} /> Casas verificadas cerca de ti</span>
+            </div>
+          </div>
+          <RepuestinTip texto={dichoTiendas({ total: totalElements, filtrando: hasActiveStoreContext && !isLoading })} />
+        </section>
+      ) : (
+        <PortadaVista
+          tono="tiendas"
+          id="stores-directory-title"
+          etiqueta="Casas de repuestos verificadas"
+          icono={Store}
+          compacta={hasActiveStoreContext}
+          titulo="Casas de repuestos"
+          fuerte="en las que puedes confiar"
+          bajada="Tiendas de todo Chile con documentos revisados antes de publicar. Mira su catálogo, sus marcas y cómo despachan."
+          puntos={['Documentos revisados', 'Pagas protegido hasta recibir', 'Despacho a todo Chile']}
+          repuestin={dichoTiendas({ total: totalElements, filtrando: hasActiveStoreContext && !isLoading })}
+          cifras={[
+            !hasActiveStoreContext && totalElements > 0 && { icono: Store, valor: totalElements, etiqueta: 'casas de repuestos' },
+            comunaOptions.length > 0 && { icono: MapPin, valor: comunaOptions.length, etiqueta: 'comunas' },
+            brandOptions.length > 0 && { icono: CarFront, valor: brandOptions.length, etiqueta: 'marcas de autos' },
+          ]}
+          acciones={onBackToStore && (
+            <button type="button" className="hb-btn is-vidrio" onClick={onBackToStore}><ArrowLeft size={18} aria-hidden="true" /> Volver al inicio</button>
+          )}
+        >
+          <div className="vm-buscador vm-buscador-catalogo vm-buscador-tiendas">
+          <div className="directory-control-bar">
+            <div className="search-bar-directory-box">
+              <Search size={18} className="search-box-icon" />
+              <input
+                type="text"
+                placeholder="Buscar por nombre de tienda, RUT, ciudad o especialidad..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="search-directory-input"
+              />
+              {searchQuery && (
+                <button className="btn-clear-search-dir" onClick={() => setSearchQuery('')}>
+                  <X size={14} />
+                </button>
               )}
             </div>
-
-            <div className="catalog-showcase-comuna-control directory-my-comuna-wrap">
-              <button
-                type="button"
-                className={`btn-comuna-toggle-pill directory-my-comuna ${isNearbySortActive || selectedComuna !== 'TODAS' ? 'active' : ''}`}
-                onClick={handleNearby}
-                disabled={myComunaLoading || isLocating}
-                aria-pressed={isNearbySortActive || selectedComuna !== 'TODAS'}
-                title={isNearbySortActive
-                  ? 'Quitar el orden por cercanía'
-                  : selectedComuna !== 'TODAS' ? 'Quitar filtro de comuna' : 'Ver las casas de repuestos más cercanas a mi ubicación'}
-              >
-                {isLocating ? <RefreshCw size={16} className="spin-icon" /> : <MapPin size={17} />}
-                <span>
-                  {isLocating ? 'Buscando tu ubicación…'
-                    : myComunaLoading ? 'Buscando comuna…'
-                      : isNearbySortActive ? 'Más cercanas'
-                        : selectedComuna !== 'TODAS' ? `En ${selectedComuna}` : 'Cerca de mí'}
-                </span>
-              </button>
-              {comunaNotice && <span className="quick-patente-error">{comunaNotice}</span>}
+    
+            <div className="directory-vehicle-filters catalog-vehicle-location-filters">
+              <div className="catalog-showcase-patente-control">
+                {activeVehicle ? (
+                  <div className="catalog-showcase-vehicle-filter directory-active-vehicle">
+                    <Car size={18} />
+                    <span><strong>{activeVehicle.marca} {activeVehicle.modelo}</strong>{activeVehicle.patente && activeVehicle.patente !== 'MANUAL' ? ` · ${activeVehicle.patente}` : ''}</span>
+                    <button type="button" onClick={() => { setActiveVehicle(null); setSelectedBrand('TODAS'); setPatentInput(''); }} title="Quitar filtro de vehículo">
+                      <X size={15} /> Quitar filtro
+                    </button>
+                  </div>
+                ) : (
+                  <div className="catalog-quick-patente-bar directory-patente-search">
+                    <CarFront size={18} className="patente-icon" />
+                    <input
+                      type="text"
+                      placeholder="Patente (ABCD-12)"
+                      aria-label="Ingresa tu patente"
+                      value={patentInput}
+                      onChange={(e) => { setPatentInput(sanitizePlateInput(e.target.value)); setPatentError(''); }}
+                      onKeyDown={(e) => e.key === 'Enter' && handlePatentSearch()}
+                      className="patente-quick-input"
+                      maxLength={8}
+                    />
+                    <button type="button" className="btn-quick-patente-submit" onClick={handlePatentSearch} disabled={patentSearching}>
+                      {patentSearching ? <RefreshCw size={15} className="spin-icon" /> : 'Buscar'}
+                    </button>
+                    {patentError && <span className="quick-patente-error">{patentError}</span>}
+                  </div>
+                )}
+              </div>
+    
+              <div className="catalog-showcase-comuna-control directory-my-comuna-wrap">
+                <button
+                  type="button"
+                  className={`btn-comuna-toggle-pill directory-my-comuna ${isNearbySortActive || selectedComuna !== 'TODAS' ? 'active' : ''}`}
+                  onClick={handleNearby}
+                  disabled={myComunaLoading || isLocating}
+                  aria-pressed={isNearbySortActive || selectedComuna !== 'TODAS'}
+                  title={isNearbySortActive
+                    ? 'Quitar el orden por cercanía'
+                    : selectedComuna !== 'TODAS' ? 'Quitar filtro de comuna' : 'Ver las casas de repuestos más cercanas a mi ubicación'}
+                >
+                  {isLocating ? <RefreshCw size={16} className="spin-icon" /> : <MapPin size={17} />}
+                  <span>
+                    {isLocating ? 'Buscando tu ubicación…'
+                      : myComunaLoading ? 'Buscando comuna…'
+                        : isNearbySortActive ? 'Más cercanas'
+                          : selectedComuna !== 'TODAS' ? `En ${selectedComuna}` : 'Cerca de mí'}
+                  </span>
+                </button>
+                {comunaNotice && <span className="quick-patente-error">{comunaNotice}</span>}
+              </div>
             </div>
           </div>
-        </div>
+          </div>
+        </PortadaVista>
+      )}
+
+      <div className={`container directory-main-container ${mobileFiltersOpen ? 'mobile-filters-active' : ''}`}>
+        {esCelular && barraBusqueda}
 
         {mobileFiltersOpen && <button type="button" className="catalog-mobile-filter-backdrop" onClick={() => setMobileFiltersOpen(false)} aria-label="Cerrar filtros" />}
         <div className="directory-content-grid directory-advanced-content-grid">

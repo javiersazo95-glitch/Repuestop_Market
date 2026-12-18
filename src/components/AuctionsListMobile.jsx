@@ -4,6 +4,9 @@ import {
   SlidersHorizontal, Store, Tag, Telescope, Wallet, X,
 } from 'lucide-react';
 import SectionHero, { HeroChip } from './ui/SectionHero';
+import { RepuestinTip } from './vivo/PortadaVista';
+import { dichoEncargos } from '../data/repuestinMarket';
+import '../styles/vivo-market.css';
 import { resolveMediaUrl } from '../services/api';
 import { pendingSummary } from '../utils/auctionPending';
 import { paymentDeadlineInfo } from '../utils/paymentDeadline';
@@ -174,6 +177,7 @@ export default function AuctionsListMobile({
           </>
         )}
       />
+      <RepuestinTip texto={mineTab ? 'Aquí ves las ofertas que te llegan. Compáralas por precio, plazo y la nota de la tienda.' : dichoEncargos({ esTienda: forStores })} />
 
       {tabs && (
         <div className="am-tabs" role="tablist" aria-label="Encargos de repuestos">

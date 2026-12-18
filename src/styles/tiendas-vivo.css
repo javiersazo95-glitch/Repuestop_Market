@@ -1,0 +1,43 @@
+/* Casas de repuestos con el estilo del inicio: la portada naranja de su vitrina y tarjetas de tienda que se levantan. */
+.stores-directory-view-wrapper.es-vivo { --sol: #ffd43b; --suave: cubic-bezier(.2, .8, .3, 1); padding-top: 1px; background: linear-gradient(180deg, #eaf1fc 0, #f6f9fe 900px); font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif); }
+
+@media (min-width: 768px) {
+  .es-vivo .vm-portada.is-tiendas { width: min(calc(100% - 40px), 1520px); }
+  .es-vivo .directory-main-container { max-width: 1520px; margin-top: 26px; padding-inline: 20px; }
+  .vm-buscador-tiendas .directory-control-bar { display: flex; flex: 1; flex-wrap: wrap; align-items: stretch; gap: .6rem; width: 100%; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+  .vm-buscador-tiendas .search-bar-directory-box { display: flex; flex: 1 1 320px; align-items: center; gap: .55rem; height: 56px; min-width: 0; padding: 0 1rem; border: 0; border-radius: 16px; background: #f2f6fc; box-shadow: none; }
+  .vm-buscador-tiendas .search-bar-directory-box:focus-within { background: #fff; box-shadow: inset 0 0 0 2px #0F4EC2; }
+  .vm-buscador-tiendas .directory-control-bar .search-box-icon { position: static; width: 20px; height: 20px; padding: 0; flex: none; border-radius: 0; background: none; color: #0F4EC2; transform: none; }
+  .vm-buscador-tiendas .directory-control-bar .search-bar-directory-box { min-width: 0; }
+  .vm-buscador-tiendas .search-directory-input { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--l-texto); outline: none; box-shadow: none; }
+  .vm-buscador-tiendas .directory-vehicle-filters { flex: 1 1 520px; }
+
+  .es-vivo .directory-content-grid { grid-template-columns: 300px minmax(0, 1fr); gap: 22px; }
+  .es-vivo .directory-stores-section-header { align-items: flex-end; margin-bottom: 18px; padding: 0; border: 0; background: none; box-shadow: none; }
+  .es-vivo .directory-stores-section-header h2 { color: #0b1736; font-size: clamp(1.35rem, 1rem + 1vw, 1.85rem); font-weight: 800; letter-spacing: -.025em; }
+  .es-vivo .directory-stores-section-header p { color: #475569; font-size: var(--l-apoyo); }
+  .es-vivo .directory-stores-section-header p strong { color: #a84a00; }
+  .es-vivo .stores-cards-grid-directory { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+
+  /* Tarjeta de tienda: la del inicio, con portada alta, logo que la monta y botón en pastilla */
+  .es-vivo .market-seller-card { height: auto; min-height: 330px; padding: 0 1.1rem 1.1rem; border: 0; border-radius: 22px; box-shadow: 0 10px 26px -12px rgba(10, 42, 99, .3); transition: transform .28s var(--suave), box-shadow .28s; animation: vm-sube .45s var(--suave) both; }
+  .es-vivo .market-seller-card:nth-child(3n + 2) { animation-delay: .05s; } .es-vivo .market-seller-card:nth-child(3n) { animation-delay: .1s; }
+  .es-vivo .market-seller-card:is(:hover, :focus-within) { box-shadow: 0 0 0 3px #ff9a24, 0 24px 36px -18px rgba(120, 60, 0, .5); transform: translateY(-6px); }
+  .es-vivo .market-seller-card::before { content: ''; display: block; height: 96px; margin: 0 -1.1rem; border-radius: 22px 22px 0 0; background: linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, .16) 58% 72%, rgba(255, 255, 255, .07) 72%), linear-gradient(115deg, #ff8a1f, #ffb02e 60%, #ffd06b); }
+  .es-vivo .market-seller-cover { height: 96px; border-radius: 22px 22px 0 0; overflow: hidden; transition: transform .7s var(--suave); }
+  .es-vivo .market-seller-card:hover .market-seller-cover { background-size: 112%; }
+  .es-vivo .market-seller-identity, .es-vivo .market-seller-identity.has-cover { position: relative; z-index: 1; min-height: 0; margin-top: -40px; padding-top: 0; grid-template-columns: minmax(0, 1fr); align-items: start; gap: .55rem; }
+  .es-vivo .market-seller-identity.has-cover .market-seller-avatar { margin-top: 0; }
+  .es-vivo .market-seller-avatar { width: 70px; height: 70px; margin: 0; border: 4px solid #fff; border-radius: 20px; box-shadow: 0 8px 16px rgba(10, 30, 70, .2); font-size: var(--l-seccion); }
+  .es-vivo .market-seller-heading { padding-bottom: 2px; }
+  .es-vivo .market-seller-heading h3 { color: #0b1736; font-size: var(--l-ficha); font-weight: 800; }
+  .es-vivo .market-seller-heading p { font-size: 13px; }
+  .es-vivo .market-seller-rating { margin-top: .6rem; }
+  .es-vivo .market-seller-divider { margin: .6rem 0; background: #eef2f7; }
+  .es-vivo .market-seller-metrics > div { border-radius: 12px; }
+  .es-vivo .market-seller-favorite { top: .7rem; right: .7rem; z-index: 3; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #475569; box-shadow: 0 3px 10px rgba(8, 20, 45, .16); }
+  .es-vivo .market-seller-distance { z-index: 3; top: .9rem; left: .9rem; border-radius: 99px; background: #ffd43b; color: #1c1600; }
+  .es-vivo .market-seller-profile { min-height: 46px; margin-top: .8rem; border: 0; border-radius: 999px; background: #a84a00; color: #fff; font-size: var(--l-apoyo); font-weight: 800; transition: background .2s; }
+  .es-vivo .market-seller-card:hover .market-seller-profile { background: #06307A; }
+}
+@media (prefers-reduced-motion: reduce) { .es-vivo .market-seller-card { animation: none; } .es-vivo .market-seller-card:hover { transform: none; } }

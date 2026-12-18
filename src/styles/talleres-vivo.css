@@ -1,0 +1,51 @@
+/* Talleres y servicios con el estilo del inicio: la portada verde de su vitrina y tarjetas de taller que se levantan. */
+.ads-wall-page.es-vivo { --sol: #ffd43b; --suave: cubic-bezier(.2, .8, .3, 1); background: linear-gradient(180deg, #eaf1fc 0, #f6f9fe 900px); font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif); }
+
+@media (min-width: 768px) {
+  .es-vivo .ads-wall-shell.container { max-width: 1520px; margin: 0 auto; padding: 22px 20px 0; }
+  .es-vivo .ads-wall-shell .vm-portada { width: 100%; margin-top: 0; }
+  .es-vivo .ads-layout.container { max-width: 1520px; margin: 26px auto 0; padding-inline: 20px; }
+  .vm-buscador-talleres .ads-filterbar { flex: 1 1 100%; padding: 0; border: 0; background: none; box-shadow: none; }
+  .vm-buscador-talleres .ads-sb { gap: .6rem; }
+  .vm-buscador-talleres .ads-sb-field { min-height: 56px; padding: 0 .6rem 0 1.1rem; border: 0; border-radius: 16px; background: #f2f6fc; }
+  .vm-buscador-talleres .ads-sb-field:focus-within { background: #fff; box-shadow: inset 0 0 0 2px #0b6b44; }
+  .vm-buscador-talleres .ads-sb-lead-icon { color: #0b6b44; }
+  .vm-buscador-talleres .ads-sb-input { height: 56px; font-size: var(--l-texto); }
+  .vm-buscador-talleres .ads-sb-action { min-width: 56px; min-height: 56px; border: 0; border-radius: 16px; transition: transform .2s var(--suave), background .2s; }
+  .vm-buscador-talleres .ads-sb-action--primary { min-width: 120px; border-radius: 999px; background: #0b6b44; color: #fff; }
+  .vm-buscador-talleres .ads-sb-action--primary::after { content: 'Buscar'; margin-left: .45rem; font-weight: 800; }
+  .vm-buscador-talleres .ads-sb-action--plate { background: #fff7d6; color: #06307A; box-shadow: inset 0 0 0 2px #ffd43b; }
+  .vm-buscador-talleres .ads-sb-action--plate.active { background: #0b6b44; color: #fff; box-shadow: none; }
+  .vm-buscador-talleres .ads-sb-action:hover:not(:disabled) { transform: translateY(-2px); }
+  .vm-buscador-talleres .ads-sb-hint { color: #475569; font-size: var(--l-mini); }
+
+  .es-vivo .ads-main-head h2 { color: #0b1736; font-size: clamp(1.35rem, 1rem + 1vw, 1.85rem); font-weight: 800; letter-spacing: -.025em; }
+  .es-vivo .ads-main-head p { color: #475569; font-size: var(--l-apoyo); }
+  .es-vivo .ads-sort-field { min-height: 44px; border: 0; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px #d6e3f8; }
+  .es-vivo .ads-results-bar { border: 0; background: none; }
+  .es-vivo .ads-active-pill { min-height: 38px; border-radius: 999px; }
+
+  /* Columna de filtros e invitación a talleres */
+  .es-vivo .ads-sidebar, .es-vivo .ads-filters-sidebar { border: 0; border-radius: 24px; background: #fff; box-shadow: 0 14px 32px -20px rgba(10, 42, 99, .5); }
+  .es-vivo .ads-provider-card { border-radius: 24px; background: linear-gradient(120deg, #043022, #0b6b44 60%, #17915e); }
+  .es-vivo .ads-provider-cta { border-radius: 999px; background: #ffd43b; color: #1c1600; font-weight: 800; }
+
+  /* Tarjeta de taller: la verde del inicio */
+  .es-vivo .taller-grid { gap: 18px; }
+  .es-vivo .taller-card { border: 0; border-radius: 22px; box-shadow: 0 10px 26px -12px rgba(10, 42, 99, .3); transition: transform .28s var(--suave), box-shadow .28s; animation: vm-sube .45s var(--suave) both; }
+  .es-vivo .taller-card:nth-child(3n + 2) { animation-delay: .05s; } .es-vivo .taller-card:nth-child(3n) { animation-delay: .1s; }
+  .es-vivo .taller-card:is(:hover, :focus-within) { border: 0; box-shadow: 0 0 0 3px #0b6b44, 0 24px 36px -18px rgba(4, 48, 34, .55); transform: translateY(-6px); }
+  .es-vivo .taller-card__media { height: 150px; border-radius: 22px 22px 0 0; }
+  .es-vivo .taller-card__media.is-empty { background: linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, .16) 58% 72%, rgba(255, 255, 255, .07) 72%), linear-gradient(120deg, #043022, #0b6b44 60%, #17915e); }
+  .es-vivo .taller-card__media.is-empty svg { color: #ffd43b; transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); }
+  .es-vivo .taller-card:hover .taller-card__media.is-empty svg { transform: rotate(-12deg) scale(1.12); }
+  .es-vivo .taller-card__cover { transition: transform .7s var(--suave); }
+  .es-vivo .taller-card:hover .taller-card__cover { transform: scale(1.07); }
+  .es-vivo .taller-card__title { color: #0b1736; font-size: var(--l-ficha); font-weight: 800; }
+  .es-vivo .taller-card__profile-btn { min-height: 46px; border: 0; border-radius: 999px; background: #0b6b44; font-size: var(--l-apoyo); font-weight: 800; }
+  .es-vivo .taller-card__profile-btn:hover { background: #06307A; }
+  .es-vivo .taller-card__pill { border-radius: 999px; }
+  .es-vivo .ads-load-more { min-height: 48px; border: 0; border-radius: 999px; background: #0b6b44; color: #fff; font-weight: 800; }
+  .es-vivo .ads-empty-panel { border: 0; border-radius: 28px; background: linear-gradient(160deg, #f3f7fe, #fff); box-shadow: inset 0 0 0 1.5px #dbe6f7; }
+}
+@media (prefers-reduced-motion: reduce) { .es-vivo .taller-card { animation: none; } .es-vivo .taller-card:hover { transform: none; } }

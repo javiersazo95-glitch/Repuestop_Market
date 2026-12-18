@@ -1,15 +1,30 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle, ArrowRight, ArrowUpDown, CalendarDays, CalendarPlus, ChevronDown, ChevronLeft, ChevronRight, Clock, CreditCard,
   FileText, Gavel, LayoutGrid, List, Lock, MapPin, MessageCircle, Package, Plus, RotateCcw, Search,
-  SlidersHorizontal, X,
+  SlidersHorizontal, X, Tag, BadgeCheck,
 } from 'lucide-react';
+import PortadaVista from '../components/vivo/PortadaVista';
+import { dichoEncargos } from '../data/repuestinMarket';
+import '../styles/encargos-vivo.css';
+
+// Los mismos pasos del inicio («¿No encuentras tu repuesto?»).
+const PASOS_ENCARGO = [
+  { icono: Search, titulo: 'Cuenta qué buscas', texto: 'El repuesto y tu auto. Toma un minuto.' },
+  { icono: Tag, titulo: 'Las tiendas te ofrecen', texto: 'Recibes precios de casas verificadas.' },
+  { icono: BadgeCheck, titulo: 'Eliges la mejor', texto: 'Pagas protegido y te llega a casa.' },
+];
+const PASOS_TIENDA_ENCARGO = [
+  { icono: Search, titulo: 'Mira qué buscan', texto: 'Compradores con su auto y su repuesto.' },
+  { icono: Tag, titulo: 'Envía tu oferta', texto: 'Pon tu precio y tu plazo de entrega.' },
+  { icono: BadgeCheck, titulo: 'Cierra la venta', texto: 'Si te eligen, despachas y cobras.' },
+];
 import { getAuctionMetrics, getAuctions, getMyAuctionOffers, getMyAuctionRequests, getPendingQuestionCounts } from '../services/auctionApi';
 import ProfileAuctionManagementPanel from '../components/ProfileAuctionManagementPanel';
 import { resolveMediaUrl } from '../services/api';
 import { paymentDeadlineInfo } from '../utils/paymentDeadline';
-import { auctionDetailPath, ROUTES } from '../routes/paths';
+import { auctionDetailPath } from '../routes/paths';
 import CreateAuctionModal from '../components/CreateAuctionModal';
 import { pendingSummary } from '../utils/auctionPending';
 import MobileStickyBar from '../components/MobileStickyBar';
@@ -562,40 +577,34 @@ export default function AuctionsPage() {
   }
 
   return (
-    <main className="aw-page">
+    <main className="aw-page es-vivo">
       <div className="container aw-shell">
-        <nav className="aw-breadcrumb" aria-label="Ruta de navegación">
-          <Link to={ROUTES.home}>Inicio</Link>
-          <span>/</span>
-          <span aria-current="page">Encargos de repuestos</span>
-        </nav>
-
-        <header className="aw-head">
-          <div className="aw-head-text">
-            <h1>Encargos de repuestos</h1>
-            <p>Encuentra solicitudes de compra y ofrece el repuesto que alguien necesita.</p>
-          </div>
-          {canCreate && (
-            <button type="button" className="aw-btn-publish" onClick={handleOpenCreateModal}>
-              <Plus size={18} /> Publicar encargo
-            </button>
+        <PortadaVista
+          tono="encargar"
+          id="encargos-titulo"
+          etiqueta="Encargar repuestos"
+          icono={Gavel}
+          titulo={isSellerViewer ? 'Atiende encargos' : '¿No encuentras tu repuesto?'}
+          fuerte={isSellerViewer ? 'y vende más' : 'Nosotros lo conseguimos'}
+          bajada={isSellerViewer
+            ? 'Compradores de todo Chile publican el repuesto que buscan. Envía tu oferta con precio y plazo.'
+            : 'Publica lo que buscas con tu patente y las casas de repuestos verificadas te envían sus ofertas.'}
+          repuestin={dichoEncargos({ esTienda: isSellerViewer, total: rows.length, filtrando: activeFiltersCount > 0 })}
+          cifras={[
+            { icono: FileText, valor: activeCount, etiqueta: 'solicitudes activas' },
+            { icono: CalendarPlus, valor: newTodayCount, etiqueta: 'registradas hoy' },
+            { icono: Gavel, valor: offersTodayCount, etiqueta: 'ofertas hoy' },
+          ]}
+          acciones={canCreate && (
+            <button type="button" className="hb-btn is-sol" onClick={handleOpenCreateModal}><Plus size={19} aria-hidden="true" /> Publicar encargo</button>
           )}
-        </header>
-
-        <section className="aw-stats" aria-label="Resumen de encargos de repuestos">
-          <div className="aw-stat">
-            <span className="aw-stat-icon is-solid"><FileText size={17} /></span>
-            <span><strong>{nf.format(activeCount)}</strong><small>solicitudes activas</small></span>
-          </div>
-          <div className="aw-stat">
-            <span className="aw-stat-icon is-solid"><CalendarPlus size={17} /></span>
-            <span><strong>{nf.format(newTodayCount)}</strong><small>registradas hoy</small></span>
-          </div>
-          <div className="aw-stat">
-            <span className="aw-stat-icon is-solid"><Gavel size={17} /></span>
-            <span><strong>{nf.format(offersTodayCount)}</strong><small>ofertas registradas hoy</small></span>
-          </div>
-        </section>
+        >
+          <ol className="vm-pasos">
+            {(isSellerViewer ? PASOS_TIENDA_ENCARGO : PASOS_ENCARGO).map(({ icono: Icono, titulo, texto }, i) => (
+              <li key={titulo} style={{ '--i': i }}><i><Icono size={21} aria-hidden="true" /></i><span><strong>{titulo}</strong><small>{texto}</small></span></li>
+            ))}
+          </ol>
+        </PortadaVista>
 
         <div className="aw-layout">
           {filtersPanel}

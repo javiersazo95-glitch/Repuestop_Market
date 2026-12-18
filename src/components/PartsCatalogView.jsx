@@ -6,7 +6,7 @@ import {
   Search, Filter, SlidersHorizontal, ShieldCheck, MapPin,
   X, CheckCircle2, RotateCcw,
   ChevronDown, ChevronLeft, ChevronRight, ShoppingCart, Car, Wrench, Layers, AlertCircle, Info, Tag, Globe,
-  CarFront, RefreshCw, ArrowUpDown, LayoutGrid, Store
+  CarFront, RefreshCw, ArrowUpDown, LayoutGrid, Store, Package
 } from 'lucide-react';
 import CategoryIconTile from './CategoryIconTile';
 import MarketplaceProductCard from './MarketplaceProductCard';
@@ -39,6 +39,9 @@ import { usePartAssistant } from '../context/PartAssistantContext';
 import { RepuestinAvatar } from './assistant/AssistantBits';
 import { orderPrefill, toAssistantContext } from '../utils/partAssistant';
 import '../styles/catalog-app-mobile.css';
+import '../styles/catalogo-vivo.css';
+import PortadaVista from './vivo/PortadaVista';
+import { dichoCatalogo } from '../data/repuestinMarket';
 
 const CreateAuctionModal = lazy(() => import('./CreateAuctionModal'));
 
@@ -572,6 +575,8 @@ export default function PartsCatalogView({
   // Cuántos repuestos publicados tiene cada categoría y subcategoría, para el navegador del celular (como la app).
   // Con patente salen del universo compatible con el vehículo (`filterSource`): los contadores bajan.
   const countsSource = filterSource || publishedFilters;
+  // Lo publicado en todo el catálogo (o lo compatible con el vehículo), para la cifra de la portada.
+  const catalogPublishedTotal = useMemo(() => (countsSource?.categorias || []).reduce((sum, c) => sum + (Number(c.productos) || 0), 0), [countsSource]);
   const browserCounts = useMemo(() => Object.fromEntries(HEADER_CATEGORIES.map((cat) => {
     const published = findPublishedCategory(countsSource, cat);
     const subs = (countsSource?.subcategorias || []).filter((sub) => published && String(sub.categoriaId) === String(published.id));
@@ -1295,7 +1300,7 @@ export default function PartsCatalogView({
   );
 
   return (
-    <div className={`parts-catalog-view-wrapper${embedded ? ' is-store-embedded' : ''}`}>
+    <div className={`parts-catalog-view-wrapper${embedded ? ' is-store-embedded' : ' es-vivo'}`}>
       <div className="container catalog-main-container">
         {embedded ? (
           <section className="catalog-showcase-carousel-wrapper store-catalog-toolbar-wrapper" aria-label={`Buscar en ${storeName || 'esta tienda'}`}>
@@ -1304,6 +1309,31 @@ export default function PartsCatalogView({
               {renderCatalogTextSearch(activeVehicle ? `¿Qué repuesto buscas para tu ${activeVehicle.marca} ${activeVehicle.modelo}?` : '¿Qué repuesto buscas en esta tienda?')}
             </div>
           </section>
+        ) : !isMobileLayout ? (
+          <PortadaVista
+            tono="catalogo"
+            id="catalogo-titulo"
+            etiqueta="Catálogo de repuestos"
+            icono={Package}
+            compacta={hasActiveContext}
+            titulo={activeVehicle && onlyCompatible ? 'Repuestos para tu' : 'Encuentra el repuesto'}
+            fuerte={activeVehicle && onlyCompatible ? [activeVehicle.marca, activeVehicle.modelo, activeVehicle.anio].filter(Boolean).join(' ') : 'que le sirve a tu auto'}
+            bajada="Busca por nombre o código OEM, o pon tu patente para ver solo lo compatible. Compras a casas de repuestos verificadas."
+            puntos={['Originales y alternativos', 'Envío a todo Chile', 'Pago protegido hasta recibir']}
+            repuestin={dichoCatalogo({
+              vehiculo: activeVehicle && onlyCompatible ? activeVehicle : null,
+              total: hasActiveContext ? totalProducts : undefined,
+              cargando: productsLoading,
+              buscando: Boolean(deferredSearchQuery?.trim()),
+              categoria: selectedCategory !== 'TODAS',
+            })}
+            cifras={hasActiveContext ? null : [
+              catalogPublishedTotal > 0 && { icono: Package, valor: catalogPublishedTotal, etiqueta: 'repuestos publicados' },
+              { icono: LayoutGrid, valor: HEADER_CATEGORIES.length, etiqueta: 'categorías' },
+            ]}
+          >
+            <div className="vm-buscador vm-buscador-catalogo">{renderCatalogSearchControls()}</div>
+          </PortadaVista>
         ) : (
         <section className={`catalog-showcase-carousel-wrapper ${appliedFilterLabel ? 'has-category' : ''} ${isPickingCategory ? 'is-picking' : ''}`} aria-label="Explora por categorías">
             <div className="catalog-showcase-carousel-header">
@@ -1910,7 +1940,7 @@ export default function PartsCatalogView({
             ) : (
               /* Empty Filter State */
               <div className="directory-empty-state">
-                <Wrench size={56} className="empty-icon-gray" />
+                {embedded ? <Wrench size={56} className="empty-icon-gray" /> : <span className="hc-sello vm-vacio-sello"><RepuestinAvatar size={84} /></span>}
                 <h3>{partAssistant.canAsk ? 'No encontramos piezas' : 'No se encontraron repuestos con los filtros seleccionados'}</h3>
                 <p>{partAssistant.canAsk ? (lockedStoreId
                   ? `Puede que ${storeName || 'la tienda'} lo tenga y aún no lo haya publicado. Cuéntale a Repuestín qué necesitas y se lo pide directo.`

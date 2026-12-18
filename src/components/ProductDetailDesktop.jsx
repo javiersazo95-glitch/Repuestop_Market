@@ -19,6 +19,9 @@ import { formatRating, reviewCountLabel } from '../services/reviews';
 import '../styles/reviews.css';
 import { NO_RETURN_DETAIL, NO_RETURN_TITLE, isNoReturnProduct } from '../utils/noReturnProducts';
 import '../styles/no-return.css';
+import '../styles/repuesto-vivo.css';
+import { RepuestinDice } from './vivo/PortadaVista';
+import { dichoRepuesto } from '../data/repuestinMarket';
 import { ConditionBadge, PreOwnedNotice } from './ProductCondition';
 
 const formatCLP = (value) => `$${Number(value || 0).toLocaleString('es-CL')}`;
@@ -388,6 +391,10 @@ export default function ProductDetailDesktop({
                 : 'Despacho a coordinar con la tienda'}
             </span>
           </p>
+        )}
+
+        {!isOwnProduct && (
+          <RepuestinDice claro={false} tamano={56} className="pdd-repuestin" texto={dichoRepuesto({ compatible, activeVehicle, isUniversalPart, quoteOnly, consultarStock })} />
         )}
 
         {!isOwnProduct && (
