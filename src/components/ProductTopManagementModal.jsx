@@ -115,7 +115,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
           <h4>{loading ? 'Cómo funciona' : `Llevas ${summary.activos} de ${summary.maximo} destacados`}</h4>
           <ul className="vr-reglas">
             {Number(summary.incluidosMes) > 0 && <li>Tu plan trae {summary.incluidosMes} al mes y te quedan {summary.incluidosDisponibles}. No se acumulan.</li>}
-            <li>Los primeros {summary.cuposGratuitos} repuestos que destacas son gratis la primera vez.</li>
+            {Number(summary.cuposGratuitos) > 0 && <li>Los primeros {summary.cuposGratuitos} repuestos que destacas son gratis la primera vez.</li>}
             <li>Después, y cada vez que renuevas, cuesta {summary.costoMonedas} monedas ({coinsToPesos(summary.costoMonedas)} CLP).</li>
             <li>Dura {summary.duracionDias} días y termina solo. Si renuevas antes, los días se suman.</li>
           </ul>

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { fetchApi } from '../services/api';
 import { ROUTES } from '../routes/paths';
 
-/** Aviso corto cuando la tienda llega al 90 % de los productos de su plan. */
+/** Aviso corto cuando la tienda llega al 80 % de los productos de su plan. */
 export default function AvisoCupoProductos() {
   const [cupo, setCupo] = useState(null);
   useEffect(() => {
