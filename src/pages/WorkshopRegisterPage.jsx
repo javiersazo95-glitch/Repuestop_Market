@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 import '../styles/registro-beneficios.css';
 import AddressAutocompleteInput from '../components/AddressAutocompleteInput';
 import { checkEmailAvailabilityApi, getComunasApi, getPaisesApi, getRegionesApi } from '../services/api';
+import { resolverUbicacionPorNombre } from '../services/geoLookup';
 import { tomarGoogleParaTaller } from '../utils/googleIdToken';
 import { formatRut, isValidRut } from '../services/adapters';
 import { ROUTES } from '../routes/paths';
@@ -95,6 +96,14 @@ export default function WorkshopRegisterPage() {
   const [comunas, setComunas] = useState([]);
   const [regionId, setRegionId] = useState('');
   const [comunaId, setComunaId] = useState('');
+  // La calle se escribe primero (20-dic): al elegir una sugerencia se completan la región y la comuna.
+  const completarUbicacion = async ({ comuna, region }) => {
+    const r = await resolverUbicacionPorNombre({ comuna, region });
+    if (r.regiones?.length) setRegiones(r.regiones);
+    if (r.comunas?.length) setComunas(r.comunas);
+    if (r.regionId) setRegionId(String(r.regionId));
+    if (r.comunaId) setComunaId(String(r.comunaId));
+  };
   const [accepts, setAccepts] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   // Validacion reactiva, como el comprador: un campo vacio solo marca error despues de tocarlo.
@@ -534,6 +543,7 @@ export default function WorkshopRegisterPage() {
             region={regiones.find((item) => String(item.id) === String(regionId))?.nombre || ''}
             placeholder="Calle y número"
             maxLength={160}
+            onSelectLocation={completarUbicacion}
           />
         </div>
         <FieldHint error={errors.address} success={valid.address && comunaId && `${comunas.find((item) => String(item.id) === String(comunaId))?.nombre || ''}, ${regiones.find((item) => String(item.id) === String(regionId))?.nombre || ''}`} />

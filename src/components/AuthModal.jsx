@@ -7,6 +7,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AddressAutocompleteInput from './AddressAutocompleteInput';
+import { resolverUbicacionPorNombre } from '../services/geoLookup';
 import CaptadorCodeField, { useCaptadorCode } from './CaptadorCodeField';
 import { clearStoredCaptadorReferral, getStoredCaptadorReferral } from '../utils/captadorReferral';
 import { decodeGoogleIdToken, guardarCorreoParaTienda, guardarGoogleParaTaller, guardarGoogleParaTienda } from '../utils/googleIdToken';
@@ -121,6 +122,14 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
   const [buyerComunaId, setBuyerComunaId] = useState('');
   const [buyerRegiones, setBuyerRegiones] = useState([]);
   const [buyerComunas, setBuyerComunas] = useState([]);
+  // La calle se escribe primero (20-dic): al elegir una sugerencia se completan la región y la comuna.
+  const completarUbicacionComprador = async ({ comuna, region }) => {
+    const r = await resolverUbicacionPorNombre({ comuna, region });
+    if (r.regiones?.length) setBuyerRegiones(r.regiones);
+    if (r.comunas?.length) setBuyerComunas(r.comunas);
+    if (r.regionId) setBuyerRegionId(String(r.regionId));
+    if (r.comunaId) setBuyerComunaId(String(r.comunaId));
+  };
   const [buyerGeoError, setBuyerGeoError] = useState('');
   const [acceptsTerms, setAcceptsTerms] = useState(false);
   // Codigo de captador opcional (registro manual y con Google). Parte con el `?ref=` del
@@ -2031,6 +2040,7 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
                 region={buyerRegionNombre}
                 placeholder="Escribe tu calle y número"
                 maxLength={160}
+                onSelectLocation={completarUbicacionComprador}
                 required
               />
               {buyerGeoError ? (
