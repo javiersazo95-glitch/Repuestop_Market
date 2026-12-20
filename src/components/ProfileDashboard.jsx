@@ -83,6 +83,7 @@ import ProfileNotificationsBell from './ProfileNotificationsBell';
 import ProfileAppointmentsButton from './ProfileAppointmentsButton';
 import TienditaBoton, { abrirTiendita } from './tiendita/Tiendita';
 import CompraLista from './tiendita/CompraLista';
+import AvisoRecarga from './wallet/AvisoRecarga';
 import AccesoAsistidoPanel from './acceso-asistido/AccesoAsistidoPanel';
 import AccesoAsistidoResumen from './acceso-asistido/AccesoAsistidoResumen';
 import NewCatalogProductModal from './NewCatalogProductModal';
@@ -99,7 +100,8 @@ import AutomotiveServiceAccreditation from './AutomotiveServiceAccreditation';
 import ProfileServicioTallerPanel from './workshop/ProfileServicioTallerPanel';
 import WorkshopBookingStatus from './workshop/WorkshopBookingStatus';
 import PlanTallerAviso from './workshop/PlanTallerAviso';
-import WorkshopActiveAppointments from './workshop/WorkshopActiveAppointments';
+import AccesoEspacioTrabajo from './taller/AccesoEspacioTrabajo';
+import EspacioTrabajo from './taller/EspacioTrabajo';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES, storePath } from '../routes/paths';
@@ -305,12 +307,13 @@ const WORKSHOP_SIDEBAR_GROUPS = [
     title: 'MI TALLER',
     flag: 'market.perfil.taller.mi-taller',
     items: [
+      // El taller trabaja aquí: cada auto que tiene entre manos y el registro de lo que se le hizo.
+      { id: 'espacio_trabajo', label: nombreVista('workshop', 'espacio_trabajo'), icon: Wrench },
       { id: 'mural_fallas', label: nombreVista('workshop', 'mural_fallas'), icon: EngineIcon, href: ROUTES.faults },
       { id: 'fallas_taller', label: nombreVista('workshop', 'fallas_taller'), icon: MessageSquare },
       { id: 'mi_taller', label: nombreVista('workshop', 'mi_taller'), icon: Wrench },
-      // Como en la app: solo con el plan de talleres encendido.
-      { id: 'diagnostico', label: nombreVista('workshop', 'diagnostico'), icon: CreditCard, soloPlanTaller: true },
-      { id: 'planes', label: 'Planes y precios', icon: Crown },
+      // «Planes y precios» no se repite: sin plan activo, «Mi plan» lleva directo ahí.
+      { id: 'diagnostico', label: nombreVista('workshop', 'diagnostico'), icon: CreditCard },
       { id: 'reels_publicidad', label: 'Reels de publicidad', icon: PlayCircle, action: 'reels' },
       { id: 'citas_taller', label: nombreVista('workshop', 'citas_taller'), icon: CalendarClock },
       { id: 'clientes_taller', label: nombreVista('workshop', 'clientes_taller'), icon: Users },
@@ -759,7 +762,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // Grupos que el dueno oculto desde el Mantenedor comun. Se leen los flags del bootstrap (no un
   // `useFlag` por grupo) porque la lista de grupos depende del rol.
   const remoteConfigData = useRemoteData();
-  // Con el plan de talleres encendido, la visibilidad y las citas van en el plan y ya no se pagan con Monedas.
+  // Con los planes de taller a la venta, se avisa al que aún no activa el suyo.
   const planTallerActivo = useParametro('taller.plan.activo', false);
   const accesoAsistidoHabilitado = readFlag(remoteConfigData, 'global.acceso-asistido', false);
   const sidebarGroups = useMemo(() => {
@@ -768,8 +771,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       // Items con su propio flag (p. ej. "Ayuda con la carga"): fuera si el mantenedor lo apaga.
       .map((group) => ({
         ...group,
-        items: group.items.filter((item) => (!item.soloPlanTaller || planTallerActivo)
-          && (!item.flag || readFlag(remoteConfigData, item.flag, item.flagFallback ?? true))),
+        items: group.items.filter((item) => !item.flag || readFlag(remoteConfigData, item.flag, item.flagFallback ?? true)),
       }))
       .filter((group) => group.items.length > 0);
     const hiddenTabs = isSellerBlocked
@@ -784,7 +786,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         items: group.items.filter((item) => !hiddenTabs.includes(item.id)),
       }))
       .filter((group) => group.items.length > 0);
-  }, [baseSidebarGroups, remoteConfigData, planTallerActivo, isSellerBlocked, isBuyerBlocked]);
+  }, [baseSidebarGroups, remoteConfigData, isSellerBlocked, isBuyerBlocked]);
 
   // Version movil: items de la barra inferior y titulo de la app bar. Solo derivan de
   // `sidebarGroups` y `activeTab`; no hay estado nuevo.
@@ -825,7 +827,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // Publicar avisos, acreditar el taller y su agenda son del perfil Taller: un enlace guardado a
   // `/perfil/fallas_taller` (o a las pestañas del taller) de otra cuenta vuelve al resumen.
   useEffect(() => {
-    const soloTaller = ['fallas_taller', 'diagnostico', 'invitar_compradores', 'clientes_taller'].includes(activeTab);
+    const soloTaller = ['fallas_taller', 'diagnostico', 'invitar_compradores', 'clientes_taller', 'espacio_trabajo'].includes(activeTab);
     const soloComprador = activeTab === 'mis_fallas';
     // «Citas del taller» es de la cuenta Taller (y de una tienda con taller): el comprador solo tiene «Mis citas».
     const citasDeTaller = activeTab === 'citas_taller' && !isWorkshop;
@@ -1419,7 +1421,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             <span className="profile-mobile-title" aria-live="polite">{/* «Mi taller: datos y diseño» no cabe: basta lo primero. */ mobileSectionTitle.split(':')[0]}</span>
             <span className={`profile-mobile-role ${isSeller ? 'is-seller' : 'is-buyer'}`}>
               {isSeller ? <Store size={11} /> : isWorkshop ? <Wrench size={11} /> : <ShoppingBag size={11} />}
-              <span>{isSeller ? 'Cuenta vendedor' : isWorkshop ? 'Cuenta taller' : 'Cuenta comprador'}</span>
+              <span><i>Cuenta </i>{isSeller ? 'vendedor' : isWorkshop ? 'taller' : 'comprador'}</span>
             </span>
           </span>
           {/* El comprador vuelve al inicio con la pestaña «Vehículo» de abajo. */}
@@ -1448,7 +1450,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       </div>
 
       {/* Facebook Style Cover & Hero Header */}
-      <div className={`facebook-cover-hero-container ${invitacion && !isMobileView ? 'con-invitacion' : ''}`}>
+      <div className="facebook-cover-hero-container">
         {/* Cover Photo Banner */}
         {/* El taller lleva una imagen generica de taller: sus portadas oficiales (5:2, con texto) se cortaban en esta
             franja tan ancha. Su portada la cambia en "Mi taller". */}
@@ -1566,7 +1568,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         <ProfileSidebar
           perfil={perfil}
           grupos={sidebarGroups}
-          activa={lugar}
+          activa={isWorkshop && lugar === 'planes' ? 'diagnostico' : lugar}
           pendientes={{ configuracion: faltanConfiguracion }}
           conteos={menuCounts}
           porCompletar={personalizacion ? { tienda_datos: avanceTienda.faltan.length } : undefined}
@@ -1613,7 +1615,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                 />
               )}
               {activeTab === 'mi_taller' && isWorkshop && !isBuyerBlocked && planTallerActivo && (
-                <PlanTallerAviso onOpenPlan={() => setActiveTab('diagnostico')} />
+                <PlanTallerAviso />
               )}
               {activeTab === 'resumen' && !isSellerBlocked && !isBuyerBlocked && (
                 <ResumenCuenta
@@ -1639,7 +1641,6 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   vehiculo={hasActiveVehicle ? activeVehicle : null}
                   pasos={onboardingSteps}
                   captador={isSeller ? user?.captadorCasaRepuestos : null}
-                  planTaller={planTallerActivo}
                   cargando={ordersQuery.isLoading}
                   error={ordersQuery.error}
                   onReintentar={() => ordersQuery.refetch()}
@@ -1653,8 +1654,9 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   onVerTienda={() => (user?.sellerId ? navigate(storePath({ id: user.sellerId, nombre: storeInfo?.storeName || user?.storeName })) : setActiveTab('tienda_datos'))}
                   antes={(
                     <>
-                      {isWorkshop && planTallerActivo && <PlanTallerAviso onOpenPlan={() => setActiveTab('diagnostico')} />}
-                      {isWorkshop && <WorkshopActiveAppointments onOpenAppointments={() => setActiveTab('citas_taller')} />}
+                      {isSeller && <AvisoRecarga boton="Ir a mis repuestos" onSeguir={() => setActiveTab('productos')} />}
+                      {isWorkshop && planTallerActivo && <PlanTallerAviso />}
+                      {isWorkshop && <AccesoEspacioTrabajo />}
                       {isWorkshop && <WorkshopBookingStatus onOpenWorkshop={() => setActiveTab('mi_taller')} onOpenService={() => setActiveTab('diagnostico')} />}
                       {/* Modelo con suscripción: sin activar, la tienda no se ve. Va antes que todo lo demás. */}
                       {isSeller && <ActivacionTiendaAviso sellerId={effectiveSellerId} />}
@@ -1827,6 +1829,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                 />
               )}
               {activeTab === 'mi_taller' && <MiTallerSection onIr={setActiveTab} onCambiarLogo={() => handleOpenMediaModal('avatar')} />}
+              {activeTab === 'espacio_trabajo' && isWorkshop && <EspacioTrabajo />}
               {activeTab === 'clientes_taller' && isWorkshop && <WorkshopClientsSection />}
               {activeTab === 'citas_taller' && (isWorkshop || isSeller) && <WorkshopAppointmentsSection />}
               {activeTab === 'invitar_compradores' && isWorkshop && <WorkshopReferralsPanel />}

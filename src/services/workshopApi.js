@@ -142,10 +142,6 @@ export async function bajaPlanTallerApi(motivo) {
   return fetchApi('/taller/suscripcion/baja', { method: 'POST', body: JSON.stringify({ motivo }) });
 }
 
-export async function activateDiagnostic() {
-  return fetchApi('/taller/diagnostico/activar', { method: 'POST', body: '{}' });
-}
-
 // --- Referidos del taller (`/taller/referidos`): código, enlace del QR y avance hacia los días gratis ---
 
 export async function getReferralsSummary() {

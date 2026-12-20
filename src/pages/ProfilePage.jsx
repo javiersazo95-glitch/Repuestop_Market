@@ -1,6 +1,6 @@
 import React, { useCallback, lazy, Suspense } from 'react';
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { PROFILE_TABS, profilePath, ROUTES } from '../routes/paths';
+import { PROFILE_TABS, profileOrderPath, profilePath, ROUTES } from '../routes/paths';
 import { useAppNavigation } from '../routes/useAppNavigation';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
 import { useSellerApproval } from '../hooks/useSellerApproval';
@@ -32,7 +32,7 @@ export default function ProfilePage() {
   // muestra el DETALLE de ese pedido en lugar del listado -- misma pestaña, con su propio
   // "atras" del navegador -- en vez de abrirlo como popup.
   const { tab, orderId } = useParams();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   // `/perfil/compras/:orderId` y `/perfil/pedidos/:orderId` nombran el param igual; se
   // distinguen por el path para saber si el detalle se ve como comprador o como vendedor.
   const isPurchaseDetail = Boolean(orderId) && pathname.startsWith('/perfil/compras/');
@@ -100,6 +100,13 @@ export default function ProfilePage() {
   // Los datos y la personalización de la tienda son una sola vista.
   if (tab === 'tienda_personalizar') {
     return <Navigate to={profilePath('tienda_datos')} replace />;
+  }
+
+  // «Compras» y «Mis cotizaciones» son de la tienda que compra: para un comprador o un taller la misma
+  // lista está en «Pedidos» y «Cotizaciones», y estas direcciones abrían la vista en blanco.
+  const equivalente = !isSeller && { compras: 'pedidos', mis_cotizaciones: 'cotizaciones' }[isPurchaseDetail ? 'compras' : tab];
+  if (equivalente) {
+    return <Navigate to={`${isPurchaseDetail ? profileOrderPath(orderId) : profilePath(equivalente)}${search}`} replace />;
   }
 
   // El taller reúne sus datos y su perfil en una sola vista: los enlaces de antes abren su sección.

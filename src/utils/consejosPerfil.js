@@ -215,6 +215,15 @@ export function consejoCitas({ porConfirmar = 0, hoy = 0, proximas = 0, sinResul
   return { texto: `${total ? 'No tienes citas por delante' : 'Aún no tienes citas'}. Comparte tu enlace con tus clientes para que te pidan hora en línea.`, boton: 'Invitar clientes', destino: 'invitar_compradores' };
 }
 
+/** Espacio de trabajo: `cuantos` por estado (`utils/espacioTrabajo`) y `solicitudes`, las horas por responder. */
+export function consejoEspacioTrabajo({ revisar = 0, registrar = 0, llegar = 0, registrado = 0 }, solicitudes = 0) {
+  if (registrar) return { texto: `${plural(registrar, 'auto espera', 'autos esperan')} que registres lo que le hiciste. Anótalo: tu cliente lo ve en su Garage y puede calificarte.`, boton: 'Ver cuáles', filtro: 'registrar' };
+  if (revisar) return { texto: `Tienes ${plural(revisar, 'auto', 'autos')} en tu taller. Ábrelo y marca las piezas a medida que avanzas: se guarda solo.`, boton: revisar === 1 ? 'Ver el auto' : 'Ver los autos', filtro: 'revisar' };
+  if (solicitudes) return { texto: `${plural(solicitudes, 'persona te pide', 'personas te piden')} hora. Cuando la confirmes, su auto aparecerá aquí.`, boton: 'Responder', destino: 'citas_taller' };
+  if (llegar) return { texto: `Vienen ${plural(llegar, 'auto', 'autos')}. Revisa qué traen y busca los repuestos antes de que lleguen.`, filtro: 'llegar', boton: 'Ver cuáles' };
+  return { texto: registrado ? 'No tienes autos pendientes. Aquí siguen los trabajos que ya registraste.' : 'Aquí trabajarás cada auto que te traigan. Comparte tu enlace para que te pidan hora.', boton: 'Invitar clientes', destino: 'invitar_compradores' };
+}
+
 export const consejoClientes = (total) => (total
   ? { texto: `Tienes ${plural(total, 'cliente', 'clientes')}. Si hace meses que uno no viene, escríbele para la próxima mantención.` }
   : { texto: 'Aquí quedará cada persona que te pida hora, con sus autos y sus visitas.', boton: 'Invitar clientes', destino: 'invitar_compradores' });
@@ -235,14 +244,6 @@ export function consejoPlanTaller({ estadoSuscripcion, aprobado }, sinServicios)
   return aprobado
     ? { texto: 'Revisa cuánto pagas hoy y cuánto después. Cuando actives tu plan, tu taller aparece en el buscador.' }
     : { texto: 'Primero revisamos los documentos de tu taller. Cuando esté acreditado podrás activar tu plan.' };
-}
-
-/** El servicio que se paga con Monedas. `estado`: `GET /taller/diagnostico`. */
-export function consejoServicioTaller(estado, dias) {
-  if (!estado.agendaConfigurada) return { texto: 'Antes de activarlo, dinos en qué horario atiendes: de ahí salen las horas que puede pedir un cliente.', boton: 'Registrar horario', accion: 'horario' };
-  if (estado.activo) return { texto: dias <= 5 ? 'Se te acaban los días para recibir citas en línea. Agrega más para no cortar el servicio.' : 'Estás recibiendo citas en línea. Los días que agregues se suman a los que te quedan.' };
-  if (estado.saldoMonedas < estado.costoMonedas) return { texto: `Te ${estado.costoMonedas - estado.saldoMonedas === 1 ? 'falta 1 moneda' : `faltan ${estado.costoMonedas - estado.saldoMonedas} monedas`} para activarlo. También puedes conseguirlo gratis: mira cómo más abajo.` };
-  return { texto: 'Ya puedes activarlo: tienes tu horario y las monedas necesarias.' };
 }
 
 export const consejoFavoritos = (total) => (total

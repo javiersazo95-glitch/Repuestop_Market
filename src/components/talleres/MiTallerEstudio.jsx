@@ -340,7 +340,7 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
         <strong>¿Buscas otra cosa?</strong>
         <button type="button" onClick={() => onIr('citas_taller')}><CalendarClock size={16} aria-hidden="true" /> Citas del taller</button>
         <button type="button" onClick={() => onIr('clientes_taller')}><Users size={16} aria-hidden="true" /> Mis clientes</button>
-        <button type="button" onClick={() => onIr('diagnostico')}><CreditCard size={16} aria-hidden="true" /> {conPlan ? 'Mi plan' : 'Servicio de agendamiento'}</button>
+        <button type="button" onClick={() => onIr('diagnostico')}><CreditCard size={16} aria-hidden="true" /> Mi plan</button>
       </nav>
 
       <div className={`te-barra ${pendientes > 0 || error ? 'is-visible' : ''}`}>

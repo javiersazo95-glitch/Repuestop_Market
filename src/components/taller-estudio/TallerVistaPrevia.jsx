@@ -64,7 +64,7 @@ export default function TallerVistaPrevia({ taller, vitrina, valores, activo, co
           <Zona {...zona} id="contacto" nombre="contacto" className={`tv-tarjeta tv-datos tt-contacto ${activo === false ? 'is-oculto' : ''}`}>
             <p><Phone size={13} aria-hidden="true" /> <span>{telefonoLegible(valores.telefono) || 'Tu teléfono'}</span></p>
             <p><MessageCircle size={13} aria-hidden="true" /> <span>{valores.whatsapp ? `WhatsApp ${telefonoLegible(valores.whatsapp)}` : 'Tu WhatsApp'}</span></p>
-            {activo === false && <p><Lock size={13} aria-hidden="true" /> <span>Se verá al activar {conPlan ? 'tu plan' : 'el agendamiento'}</span></p>}
+            {activo === false && <p><Lock size={13} aria-hidden="true" /> <span>Se verá {conPlan ? 'al activar tu plan' : 'cuando salgas en el buscador'}</span></p>}
           </Zona>
           <Zona {...zona} id="horario" nombre="horario" className="tv-tarjeta tv-datos">
             <p><Clock size={13} aria-hidden="true" /> <span>{horario || 'Tu horario'}</span></p>

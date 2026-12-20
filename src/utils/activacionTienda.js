@@ -88,3 +88,16 @@ export function historialCobros(cobros = []) {
       estado: ESTADOS_COBRO[c.estado] || c.estado,
     }));
 }
+
+/** El taller tiene un plan contratado, aunque deba una mensualidad o esté en pausa. `datos`: `GET /taller/suscripcion`. */
+export const conPlanActivo = (datos) => ['PRUEBA', 'ACTIVA', 'IMPAGA', 'PAUSADA'].includes(datos?.estadoSuscripcion);
+
+/** Próximo cobro del plan del taller, como lo calcula el backend: fin del periodo sin mensualidad o del último mes pagado. */
+export function proximoCobroTaller(datos) {
+  if (datos?.estadoSuscripcion === 'PRUEBA') return datos.primerCobro || null;
+  const hasta = (datos?.cobros || []).filter((c) => c.estado === 'PAGADO' && c.periodoHasta).map((c) => c.periodoHasta).sort().pop();
+  if (!hasta) return null;
+  const dia = new Date(`${hasta}T12:00:00`);
+  dia.setDate(dia.getDate() + 1);
+  return dia.toISOString().slice(0, 10);
+}

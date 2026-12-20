@@ -1,7 +1,7 @@
 /* Tiendita RepuesTop: el botón de la cabecera, la tienda en popup, las vistas previas y la invitación en «Planes y precios».
    Mismo lenguaje del popup de planes y las vitrinas del inicio: azul RepuesTop, amarillo sol, Repuestín al frente. */
 
-.tt-boton, .tt, .tt *, .tt-extra, .tt-extra *, .tt-extra-franja, .tt-extra-franja * { box-sizing: border-box; }
+.tt-boton, .tt-local, .tt-local *, .tt-extra, .tt-extra *, .tt-extra-franja, .tt-extra-franja * { box-sizing: border-box; }
 
 /* ---------- Botón de la cabecera ---------- */
 .tt-boton { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: .35rem .95rem .35rem .8rem; overflow: hidden; border: 0; border-radius: 999px; background: linear-gradient(115deg, #06307A, #0F4EC2 70%, #2f74ee); color: #fff; font: inherit; font-size: .86rem; font-weight: 800; white-space: nowrap; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(6, 48, 122, .7); transition: transform .2s, box-shadow .2s; }
@@ -11,13 +11,15 @@
 .tt-boton-toldo { position: absolute; inset: 0 0 auto; height: 5px; background: repeating-linear-gradient(90deg, #ffd43b 0 8px, #fff 8px 16px); }
 .tt-boton-chispa { color: #ffd43b; animation: tt-titilar 1.8s ease-in-out infinite; }
 @media (max-width: 640px) { .tt-boton--topbar .tt-boton-texto { display: none; } .tt-boton--topbar { padding-inline: .7rem; } }
+@media (max-width: 480px) { .tt-boton--topbar .tt-boton-chispa { display: none; } }
 
 /* ---------- La tienda ---------- */
 .tt-fondo { position: fixed; inset: 0; z-index: 10080; display: grid; place-items: center; padding: 18px; background: rgba(4, 16, 45, .7); backdrop-filter: blur(3px); font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif); animation: tt-aparecer .25s ease; }
-.tt { position: relative; display: flex; flex-direction: column; width: min(1440px, 100%); height: min(900px, calc(100vh - 36px)); overflow: hidden; border-radius: 30px; background: #f4f7fc; color: #0b1736; box-shadow: 0 30px 80px rgba(2, 12, 40, .55); outline: none; animation: tt-entrar .5s cubic-bezier(.2, 1.2, .35, 1); }
-.tt button { font: inherit; cursor: pointer; }
-.tt button:focus-visible { outline: 3px solid #ff922b; outline-offset: 2px; }
-.tt :is(h2, h3, p, ul) { margin: 0; padding: 0; list-style: none; }
+/* `tt-local` y no `tt`: ese nombre es del editor «Mi taller» (taller-estudio.css) y heredaba la sombra y el recorte de esta ventana. */
+.tt-local { position: relative; display: flex; flex-direction: column; width: min(1440px, 100%); height: min(900px, calc(100vh - 36px)); overflow: hidden; border-radius: 30px; background: #f4f7fc; color: #0b1736; box-shadow: 0 30px 80px rgba(2, 12, 40, .55); outline: none; animation: tt-entrar .5s cubic-bezier(.2, 1.2, .35, 1); }
+.tt-local button { font: inherit; cursor: pointer; }
+.tt-local button:focus-visible { outline: 3px solid #ff922b; outline-offset: 2px; }
+.tt-local :is(h2, h3, p, ul) { margin: 0; padding: 0; list-style: none; }
 
 /* Cabeza: toldo a rayas con bordes ondulados, letrero y Repuestín asomado. */
 .tt-cabeza { position: relative; flex: none; padding: 34px 24px 16px; color: #fff; background: linear-gradient(115deg, rgba(42, 163, 255, 0) 62%, rgba(42, 163, 255, .3) 62% 69%, rgba(255, 255, 255, .07) 69%), linear-gradient(115deg, #06307A 0%, #0F4EC2 58%, #2f74ee 100%); }
@@ -354,7 +356,7 @@
 /* ---------- Pantallas más chicas ---------- */
 @media (max-width: 1240px) { .tt-cuerpo { grid-template-columns: 200px minmax(0, 1fr) 380px; } .tt-productos { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } }
 @media (max-width: 980px) {
-  .tt { height: calc(100vh - 24px); }
+  .tt-local { height: calc(100vh - 24px); }
   .tt-fondo { padding: 12px; }
   .tt-cuerpo { display: block; overflow-y: auto; }
   .tt-menu { position: sticky; z-index: 3; top: 0; flex-direction: row; gap: .4rem; padding: 10px 12px; overflow-x: auto; border-right: 0; border-bottom: 1px solid #dbe5f5; scrollbar-width: none; }
@@ -368,7 +370,7 @@
 }
 @media (max-width: 640px) {
   .tt-fondo { padding: 0; place-items: end center; }
-  .tt { height: 96vh; border-radius: 26px 26px 0 0; }
+  .tt-local { height: 96vh; border-radius: 26px 26px 0 0; }
   .tt-cabeza { padding: 30px 14px 12px; }
   .tt-cabeza-repuestin { width: 64px; }
   .tt-letrero p, .tt-bolsa span { display: none; }
@@ -419,7 +421,7 @@
 .tt-choque-dejar { min-height: 36px; padding: 0 1rem; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; color: #334155; font-size: .82rem; font-weight: 700; }
 
 /* ---------- La caja: boleta o factura y a Flow ---------- */
-.tt .tt-pagar { display: inline-flex; align-items: center; gap: .45rem; }
+.tt-local .tt-pagar { display: inline-flex; align-items: center; gap: .45rem; }
 .tt-pago { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; padding: 18px; background: rgba(4, 16, 45, .55); animation: tt-aparecer .2s ease; }
 .tt-pago-caja { display: grid; gap: 14px; width: min(560px, 100%); max-height: 100%; overflow-y: auto; padding: 20px 22px; border-radius: 24px; background: #fff; box-shadow: 0 30px 60px -20px rgba(2, 12, 40, .6); }
 .tt-pago-caja header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }

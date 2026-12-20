@@ -17,6 +17,8 @@ import Gestiones, { useGestiones } from './Gestiones';
 import { HojaCambie, HojaEditar, HojaKm } from './Hojas';
 import { iconoPieza } from './iconos';
 import { FilaPieza } from './Pieza';
+import AutoEnTaller, { consejoEnTaller, useAutosEnTaller } from './AutoEnTaller';
+import TrabajoNuevo, { consejoDelTrabajo, useTrabajosNuevos } from './TrabajoNuevo';
 import { useAccesos } from './useAccesos';
 import { useAcciones, usePermisos } from './useAcciones';
 
@@ -59,6 +61,8 @@ export default function FichaAuto({ id }) {
   const tasacion = useQuery({ queryKey: K.de(id, 'tasacion'), queryFn: () => obtenerTasacion(id), enabled: Boolean(vehiculo) });
   const contado = useQuery({ queryKey: K.de(id, 'contado'), queryFn: () => historialCompleto(id) });
   const gestiones = useGestiones(vehiculo?.patente, Boolean(vehiculo) && permisos.comprador);
+  const { trabajos, ver: verTrabajo } = useTrabajosNuevos(vehiculo ? [vehiculo] : null, permisos.comprador);
+  const enTaller = useAutosEnTaller(vehiculo ? [vehiculo] : null, permisos.comprador && !esAutomotora);
   const lista = profilePath(esAutomotora ? 'flota' : 'garage');
 
   const sinDato = mantenciones.length > 0 && mantenciones.every((m) => m.estado === 'SIN_DATO');
@@ -68,11 +72,13 @@ export default function FichaAuto({ id }) {
 
   return (
     <VistaPerfil vista="garage_ficha" perfil="buyer" icono={Car} titulo={vehiculo ? vehiculoTitulo(vehiculo) : 'Mi auto'} bajada={vehiculo ? (esAutomotora ? 'Todo lo de este auto de tu flota.' : 'Todo lo de tu auto en un solo lugar.') : 'Abriendo tu auto…'} className="ga"
-      consejo={vehiculo && (esAutomotora ? { texto: 'Deja sus papeles y su historial al día antes de publicarlo: es lo que más pregunta quien compra.' } : { texto: saludoRepuestin(vehiculo, mantenciones), ...(tareas[0] ? { boton: 'Mostrarme', alTocar: () => ejecutar({ tipo: 'inspeccionar', codigo: tareas[0].codigo }) } : {}) })}>
+      consejo={vehiculo && (esAutomotora ? { texto: 'Deja sus papeles y su historial al día antes de publicarlo: es lo que más pregunta quien compra.' } : enTaller.length ? consejoEnTaller(enTaller[0]) : trabajos.length ? consejoDelTrabajo(trabajos[0]) : { texto: saludoRepuestin(vehiculo, mantenciones), ...(tareas[0] ? { boton: 'Mostrarme', alTocar: () => ejecutar({ tipo: 'inspeccionar', codigo: tareas[0].codigo }) } : {}) })}>
       <Volver a={lista}>{esAutomotora ? 'Mi flota' : 'Mi Garage'}</Volver>
       {isPending ? <Cargando /> : !vehiculo ? <AutoNoEsta error={error} onReintentar={refetch} /> : (
         <>
           <Portada vehiculo={vehiculo} mantenciones={mantenciones} onZona={(zona) => ejecutar({ tipo: 'inspeccionar', zona })} salud={salud} tasacion={tasacion.data} onKm={() => setHoja('km')} onEditar={() => setHoja('editar')} />
+          <AutoEnTaller items={enTaller} />
+          <TrabajoNuevo trabajos={trabajos} onVer={verTrabajo} />
           {sinDato && !contado.data && !esAutomotora && <Aviso tono="azul" icono={Sparkles} titulo="Aún no conocemos tu auto" accion={<Link className="vp-boton" to={garagePath(id, 'bienvenida')}>Contarle a Repuestín <ArrowRight size={18} aria-hidden="true" /></Link>}>Cuatro pasos cortos y empezamos a avisarte qué le toca.</Aviso>}
           {gestiones.length > 0 && <section className="ga-grupo"><h3>Lo que está andando</h3><Gestiones items={gestiones} /></section>}
           {tareas.length > 0 && (

@@ -50,6 +50,7 @@ const ActivarTiendaPage = lazy(() => import('../pages/ActivarTiendaPage'));
 const BajaProgramadaPage = lazy(() => import('../pages/BajaProgramadaPage'));
 const ComunidadPage = lazy(() => import('../pages/ComunidadPage'));
 const GaragePage = lazy(() => import('../pages/GaragePage'));
+const MesaTrabajoPage = lazy(() => import('../pages/MesaTrabajoPage'));
 
 export default function AppRoutes() {
   return (
@@ -107,6 +108,7 @@ export default function AppRoutes() {
                 path={ROUTES.purchaseSuccess}
                 element={<RequireAuth><PurchaseSuccessPage /></RequireAuth>}
               />
+              <Route path={ROUTES.workshopJob} element={<RequireAuth><MesaTrabajoPage /></RequireAuth>} />
               {/* Comunidad y Garage: con el interruptor apagado no existen (caen en el 404). */}
               {COMUNIDAD_ACTIVA && [ROUTES.community, ROUTES.communityPost, ROUTES.contests, ROUTES.contest, ROUTES.vehicles, ROUTES.vehicleSale, ROUTES.vehicleGarage, ROUTES.offerGarage, ROUTES.people, ROUTES.person].map((path) => (
                 <Route key={path} path={path} element={<ComunidadPage />} />

@@ -66,8 +66,8 @@ export default function FichaCita({ cita, recibida, ahora, ocupada, nota, marcad
               <button type="button" className="vp-boton is-peligro" disabled={ocupada} onClick={() => al.rechazar(cita)}><X size={17} aria-hidden="true" /> Rechazar</button>
             </>
           )}
-          {terminar && <button type="button" className="vp-boton" onClick={() => al.ver(cita)}><Flag size={17} aria-hidden="true" /> Finalizar cita</button>}
-          {anotar && <button type="button" className="vp-boton" onClick={() => al.ver(cita)}><ClipboardList size={17} aria-hidden="true" /> Registrar resultado</button>}
+          {terminar && <button type="button" className="vp-boton" onClick={() => al.ver(cita)}><Flag size={17} aria-hidden="true" /> Trabajar en el auto</button>}
+          {anotar && <button type="button" className="vp-boton" onClick={() => al.ver(cita)}><ClipboardList size={17} aria-hidden="true" /> Registrar el trabajo</button>}
           {calificar && (nota
             ? <Estado tono="ambar" icono={Star}>Le pusiste {nota} de 5</Estado>
             : <button type="button" className="vp-boton" onClick={() => al.calificar(cita)}><Star size={17} aria-hidden="true" /> {cita.resultAvailable && !cita.result ? 'Calificar y ver resultado' : 'Calificar taller'}</button>)}

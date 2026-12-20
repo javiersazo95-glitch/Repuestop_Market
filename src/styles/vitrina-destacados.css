@@ -58,9 +58,9 @@
 .vd-cuerpo h3 { display: flex; align-items: center; gap: .35rem; margin: 0; color: #0b1736; font-size: 1.12rem; font-weight: 800; letter-spacing: -.01em; }
 .vd-cuerpo h3 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vd-cuerpo h3 svg { flex: none; color: #0F4EC2; }
-.vd-nota { display: flex; align-items: center; gap: .3rem; margin: 0; color: #b37400; font-size: .92rem; }
-.vd-nota b { color: #0b1736; }
-.vd-nota em { color: #64748b; font-style: normal; }
+.vd-tarjeta .vd-nota { display: flex; align-items: center; gap: .3rem; margin: 0; color: #b37400; font-size: .92rem; }
+.vd-tarjeta .vd-nota b { color: #0b1736; }
+.vd-tarjeta .vd-nota em { color: #64748b; font-style: normal; }
 .vd-datos { display: grid; gap: .25rem; margin: .15rem 0 0; padding: 0; list-style: none; }
 .vd-datos li { display: flex; align-items: center; gap: .4rem; overflow: hidden; color: #43536b; font-size: .88rem; white-space: nowrap; text-overflow: ellipsis; }
 .vd-datos svg { flex: none; color: #0F4EC2; }

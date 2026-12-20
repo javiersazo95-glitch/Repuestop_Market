@@ -787,6 +787,18 @@ export function toTallerProfilePayload(profile) {
  *   vista muestre "Horario reservado" en vez de una ficha vacia.
  * - `id` y `workshopId` ya vienen como String desde el backend.
  */
+/** `progress` de una cita (`GET /agendamientos/...` o `PUT /agendamientos/{id}/avance`), con los nombres de la web. */
+export function adaptAppointmentProgress(dto) {
+  if (!dto || !Array.isArray(dto.phases)) return null;
+  return {
+    actualizadoEn: dto.updatedAt || null,
+    fases: dto.phases.map((f) => ({
+      id: String(f.id), nombre: f.name || '', omitida: f.skipped === true, completada: f.completed === true, completadaEn: f.completedAt || null, nota: f.note || '',
+      pasos: (f.steps || []).map((p) => ({ texto: p.text || '', hecho: p.done === true, hechoEn: p.doneAt || null, propio: p.custom === true })),
+    })),
+  };
+}
+
 export function adaptAppointment(dto) {
   if (!dto) return null;
   const services = Array.isArray(dto.services) ? dto.services.filter(Boolean) : [];
@@ -816,6 +828,19 @@ export function adaptAppointment(dto) {
     rescheduledToId: dto.rescheduledToId ? String(dto.rescheduledToId) : null,
     vehiclePatent: dto.vehiclePatent || '',
     vehicleModel: dto.vehicleModel || '',
+    // La ficha del auto (sin patente), con los nombres del Garage para `FotoAuto` y `Auto3D`; null si no lo conocemos.
+    vehicle: dto.vehicle ? {
+      marca: dto.vehicle.brand || null, modelo: dto.vehicle.model || null, anio: dto.vehicle.year ?? null, version: dto.vehicle.version || null,
+      combustible: dto.vehicle.fuel || null, carroceria: dto.vehicle.bodyType || null, color: dto.vehicle.color || null,
+      kmActual: dto.vehicle.km ?? null, imagenUrl: dto.vehicle.imageUrl || null
+    } : null,
+    // 'DIAGNOSTICO' (puede terminar en repuestos por comprar) o 'ARREGLO' (trae los de un diagnóstico anterior, en `diagnosis`).
+    stage: dto.stage || null,
+    // Avance del trabajo por fases (la checklist del taller); null mientras el taller no anota nada.
+    progress: adaptAppointmentProgress(dto.progress),
+    diagnosisId: dto.diagnosisId ? String(dto.diagnosisId) : null,
+    diagnosis: dto.diagnosis || null,
+    canRate: dto.canRate !== false,
     notes: dto.notes || '',
     // Repuestos que el cliente compró y lleva a la cita, con la mantención del Garage que cubre cada uno.
     parts: Array.isArray(dto.parts) ? dto.parts : [],

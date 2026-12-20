@@ -148,12 +148,12 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
     setIncludeText('');
   };
 
-  // Al registrar un servicio se recuerda que el servicio de agendamiento habilita las citas.
+  // Al registrar un servicio se recuerda que las citas en línea dependen de su plan.
   const announceDiagnostic = async () => {
     const status = await getDiagnosticStatus().catch(() => null);
     setNotice(status?.activo
-      ? 'Servicio registrado. Tu servicio de agendamiento está activo: puedes recibir citas y ofrecerlas en tus comentarios de fallas.'
-      : 'Servicio registrado. Activa el servicio de agendamiento para recibir citas y ofrecerlas en tus comentarios de fallas.');
+      ? 'Servicio registrado. Ya recibes citas en línea: también puedes ofrecerlas en tus comentarios de fallas.'
+      : 'Servicio registrado. Mira en «Mi plan» cómo recibir citas en línea y ofrecerlas en tus comentarios de fallas.');
   };
 
   const save = async () => {

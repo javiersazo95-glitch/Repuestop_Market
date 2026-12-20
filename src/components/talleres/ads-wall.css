@@ -4796,3 +4796,20 @@
 /* Aviso legal pasivo sobre el botón: los términos se aceptan al registrarse; aquí solo se enlazan. */
 .bk-legal-line { margin: 4px 0 0; text-align: center; font-size: 12px; color: #5a6b7a; }
 .bk-legal-line a, .bk-legal-line .bk-inline-link { font: inherit; font-size: 12px; font-weight: 700; color: #0066ff; text-decoration: underline; background: transparent; border: 0; padding: 0; cursor: pointer; }
+
+/* El paso que sigue a las opciones de documento o a sus campos no va pegado. */
+.recharge-doc-choice + .recharge-section-heading, .recharge-doc-fields + .recharge-section-heading { margin-top: 14px; }
+
+/* Reserva: el vehículo de la cita. Del Garage o ya consultado va como tarjeta; si no, tus autos y la patente. */
+.bk-auto-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #bfd6f7; border-radius: 14px; background: #f3f8ff; }
+.bk-auto-card > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bk-auto-card strong { overflow-wrap: anywhere; color: #10243d; font-size: 15px; }
+.bk-auto-card small { color: #5a6b7a; font-size: 12px; }
+.bk-auto-foto { flex: 0 0 auto; width: 88px; height: 56px; overflow: hidden; border-radius: 10px; background: #fff; }
+.bk-auto-foto img, .bk-auto-foto svg { width: 100%; height: 100%; object-fit: contain; }
+.bk-autos { display: grid; gap: 6px; }
+.bk-autos > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.bk-auto-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; border: 1px solid #d9e0e7; border-radius: 999px; background: #fff; color: #243442; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.bk-auto-chip small { color: #5a6b7a; font-weight: 500; }
+.bk-auto-chip.is-active { border: 2px solid #0066ff; padding: 5px 11px; background: #eaf2ff; color: #0066ff; }
+.bk-auto-chip:focus-visible { outline: 2px solid #0866ed; outline-offset: 2px; }

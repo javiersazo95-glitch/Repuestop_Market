@@ -1,67 +1,68 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, ClipboardList } from 'lucide-react';
+import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { APPOINTMENTS_UPDATED_EVENT, fetchMyAppointments } from '../../services/talleresStorage';
-import { HojaVista } from '../vista';
-import { AppointmentResultForm } from './AppointmentResult';
+import { profilePath } from '../../routes/paths';
+import { momentoDeCita } from '../../utils/trabajoTaller';
+import TarjetaTrabajo from '../taller/TarjetaTrabajo';
+import { useCitasTaller, useResponderCita } from '../taller/useCitasTaller';
+import { Aviso, HojaVista } from '../vista';
+import { RepuestinAvatar } from '../assistant/AssistantBits';
+import AppointmentReasonDialog from './AppointmentReasonDialog';
 
-const when = (appointment) => {
-  const date = new Date(`${appointment.date}T12:00:00`);
-  const day = Number.isNaN(date.getTime()) ? appointment.date : new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'short' }).format(date);
-  return `${day} · ${appointment.time}`;
+const VISTOS = 'rt-autos-avisados';
+const leerVistos = () => { try { return JSON.parse(sessionStorage.getItem(VISTOS)) || []; } catch { return []; } };
+const TEXTOS = {
+  responder: ['Llegó un auto para tu taller', 'Mira qué necesita y dile a su dueño si puedes recibirlo.'],
+  cerrar: ['Falta registrar el trabajo de este auto', 'Anota qué le hiciste: queda en el historial del auto y su dueño podrá calificarte.'],
 };
 
 /**
- * Aviso al centro de la pantalla cuando el taller entra y tiene citas terminadas sin resultado. Resume cada una y deja
- * registrar el resultado ahí mismo (se despliega); lo mismo se puede hacer desde la cita en "Citas del taller".
+ * Aviso al centro de la pantalla cuando el taller tiene una solicitud nueva o un trabajo sin registrar: muestra el auto y abre
+ * su mesa. Cada auto avisa una vez por visita; en las citas del taller y en la mesa no hace falta.
  */
 export default function PendingResultsPrompt() {
-  const { user, role, isLoggedIn } = useAuth();
-  const enabled = isLoggedIn && role === 'WORKSHOP';
-  const myId = String(user?.userId ?? user?.id ?? '');
-  const [appointments, setAppointments] = useState([]);
-  const [dismissed, setDismissed] = useState(null);
-  const [openId, setOpenId] = useState(null);
+  const { role, isLoggedIn } = useAuth();
+  const { pathname } = useLocation();
+  const activo = isLoggedIn && role === 'WORKSHOP';
+  const { citas, ahora } = useCitasTaller(activo);
+  const { ocupada, error, motivo, setMotivo, confirmar, cerrarCon } = useResponderCita();
+  const [vistos, setVistos] = useState(leerVistos);
+  const [indice, setIndice] = useState(0);
 
-  const load = useCallback(async () => {
-    try { setAppointments(await fetchMyAppointments()); } catch { /* sin red no se avisa: se reintenta en el próximo ciclo */ }
-  }, []);
+  if (!activo || pathname.startsWith('/taller/') || pathname.startsWith(profilePath('citas_taller'))) return null;
+  const autos = citas.map((cita) => ({ cita, momento: momentoDeCita(cita, ahora) }))
+    .filter(({ cita, momento }) => momento in TEXTOS && !vistos.includes(`${cita.id}-${momento}`))
+    .sort((a, b) => Number(b.momento === 'responder') - Number(a.momento === 'responder'));
+  if (!autos.length) return null;
 
-  useEffect(() => {
-    if (!enabled) { setAppointments([]); return undefined; }
-    load();
-    window.addEventListener(APPOINTMENTS_UPDATED_EVENT, load);
-    const timer = window.setInterval(() => { if (!document.hidden) load(); }, 60000);
-    return () => { window.removeEventListener(APPOINTMENTS_UPDATED_EVENT, load); window.clearInterval(timer); };
-  }, [enabled, load]);
-
-  const pending = useMemo(() => appointments.filter((item) => item.resultPending && String(item.ownerUserId || '') === myId), [appointments, myId]);
-  const signature = pending.map((item) => item.id).sort().join(',');
-  if (!enabled || pending.length === 0 || dismissed === signature) return null;
-
+  const lugar = Math.min(indice, autos.length - 1);
+  const { cita, momento } = autos[lugar];
+  const cerrar = () => {
+    const todos = [...new Set([...vistos, ...autos.map((a) => `${a.cita.id}-${a.momento}`)])];
+    setVistos(todos);
+    try { sessionStorage.setItem(VISTOS, JSON.stringify(todos)); } catch { /* navegación privada: vuelve a avisar al recargar */ }
+  };
+  const [titulo, bajada] = TEXTOS[momento];
   return (
-    <HojaVista
-      titulo={pending.length === 1 ? 'Tienes una cita por cerrar' : `Tienes ${pending.length} citas por cerrar`}
-      bajada="Registra el resultado: queda en el historial y el cliente podrá evaluar tu atención."
-      icono={<span className="vg-hoja-icono"><ClipboardList size={24} aria-hidden="true" /></span>}
-      onCerrar={() => setDismissed(signature)}
-      pie={<button type="button" className="vp-boton is-suave" onClick={() => setDismissed(signature)}>Más tarde</button>}
-    >
-      {pending.map((item) => {
-        const open = openId === item.id;
-        return (
-          <section key={item.id} className="vg-por-cerrar">
-            <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : item.id)}>
-              <span>
-                <strong>{item.customerName || 'Cliente'}</strong>
-                <small>{`${when(item)} · ${item.services?.length ? item.services.join(', ') : item.service}`}</small>
+    <>
+      <HojaVista titulo={titulo} bajada={bajada} icono={<RepuestinAvatar size={52} />} onCerrar={cerrar} className="mt-aviso"
+        pie={(
+          <>
+            {autos.length > 1 && (
+              <span className="mt-paginas">
+                <button type="button" aria-label="Auto anterior" disabled={lugar === 0} onClick={() => setIndice(lugar - 1)}><ArrowLeft size={18} aria-hidden="true" /></button>
+                <b aria-live="polite">{lugar + 1} de {autos.length}</b>
+                <button type="button" aria-label="Auto siguiente" disabled={lugar === autos.length - 1} onClick={() => setIndice(lugar + 1)}><ArrowRight size={18} aria-hidden="true" /></button>
               </span>
-              <b>{open ? 'Cerrar' : 'Registrar'} {open ? <ChevronUp size={17} aria-hidden="true" /> : <ChevronDown size={17} aria-hidden="true" />}</b>
-            </button>
-            {open && <AppointmentResultForm appointment={item} onDone={() => { setOpenId(null); load(); }} />}
-          </section>
-        );
-      })}
-    </HojaVista>
+            )}
+            <button type="button" className="vp-boton is-suave" onClick={cerrar}>Más tarde</button>
+          </>
+        )}>
+        {error && <Aviso tono="rojo">{error}</Aviso>}
+        <TarjetaTrabajo key={cita.id} cita={cita} ahora={ahora} ocupada={ocupada === cita.id} alAbrir={cerrar} al={{ confirmar, rechazar: (c) => setMotivo({ kind: 'reject', cita: c }) }} />
+      </HojaVista>
+      {motivo && <AppointmentReasonDialog kind={motivo.kind} message={`Le avisaremos a ${motivo.cita.customerName || 'tu cliente'} que no podrás atender su auto a esa hora.`} onConfirm={cerrarCon} onClose={() => setMotivo(null)} />}
+    </>
   );
 }

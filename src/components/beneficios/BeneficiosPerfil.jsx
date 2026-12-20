@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { CIERRES, REPUESTIN_SALUDA } from '../../data/repuestinPlanes';
 import { PLANES_PERFIL } from '../../data/planes';
 import { useCuentaConPlan } from '../../hooks/useCuentaConPlan';
+import { pagarPlanTallerPath } from '../../routes/paths';
 import CatalogoPlanes from '../planes/CatalogoPlanes';
 import PlanesCalculadora from '../planes/PlanesCalculadora';
 import PlanesPortada from '../planes/PlanesPortada';
@@ -21,12 +22,13 @@ export default function BeneficiosPerfil({ perfil, onCta, onElegir }) {
   const cuenta = cuentaConPlan?.clave === perfil.clave ? cuentaConPlan : null;
   const vista = PLANES_PERFIL[perfil.clave];
   const esTienda = perfil.clave === 'tiendas';
-  const cta = cuenta ? 'Ver mi plan' : perfil.cta;
+  const cta = cuenta ? (cuenta.sinPlan ? 'Elegir mi plan' : 'Ver mi plan') : perfil.cta;
   const alCta = cuenta ? () => navigate(cuenta.ruta) : onCta;
 
   const accionDe = (plan, servidor, fallo) => {
     if (cuenta && !cuenta.puedeCambiar) return false;
     if (!cuenta && fallo) return { texto: perfil.cta, alTocar: onCta };
+    if (cuenta?.sinPlan) return servidor?.disponible ? { texto: `Elegir ${plan.nombre}`, alTocar: () => navigate(pagarPlanTallerPath(plan.codigo)) } : null;
     if (cuenta) return ((plan.codigo === cuenta.plan || servidor?.disponible)) ? { texto: plan.codigo === cuenta.plan ? 'Ver mi plan' : 'Cambiar en Mi plan', alTocar: alCta } : null;
     return servidor?.disponible ? { texto: `Elegir ${plan.nombre}`, alTocar: () => onElegir(plan.codigo) } : null;
   };

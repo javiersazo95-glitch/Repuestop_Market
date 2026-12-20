@@ -1,6 +1,6 @@
 import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import {
-  ROUTES, auctionDetailPath, buyerCaseChatPath, contestPath, diagnosisPath, faultDetailPath, garagePath, postPath, productPath, profilePurchasePath, sellerCaseChatPath, vehicleSalePath,
+  ROUTES, auctionDetailPath, buyerCaseChatPath, contestPath, diagnosisPath, faultDetailPath, garagePath, postPath, productPath, profilePurchasePath, sellerCaseChatPath, vehicleSalePath, workshopJobPath,
 } from '../routes/paths';
 
 /**
@@ -109,8 +109,11 @@ const TARGETS = {
   // Sin aprobar, el perfil del taller muestra solo su acreditación.
   '/automotive-service-accreditation': () => `${PROFILE('mi_taller')}?seccion=acreditacion`,
   // Notificaciones de cita (las crea el backend): abren la página de citas del perfil (`Mis citas` del comprador,
-  // `Citas del taller`) en la bandeja que corresponde, con la cita resaltada. Al taller lo lleva `destinoTaller`.
+  // `Citas del taller`) en la bandeja que corresponde, con la cita resaltada. Al taller le abren el auto de esa cita en su mesa de trabajo.
   '/appointments-history': (params) => {
+    if (params?.segmento === 'received' && /^\d+$/.test(String(params.id ?? ''))) return workshopJobPath(params.id);
+    // El avance del trabajo por fases se sigue en el Garage del dueño.
+    if (params?.avance === '1') return PROFILE('garage');
     const query = new URLSearchParams({ citas: params?.segmento === 'received' ? 'recibidas' : 'pedidas' });
     if (params?.id) query.set('cita', params.id);
     // Con la pestaña explícita: `/perfil` a secas redirige a `/perfil/resumen` y pierde la consulta.
@@ -126,8 +129,8 @@ const TARGETS = {
   '/(seller)/ayuda-carga': () => PROFILE('ayuda_carga'),
   '/seller/retiros': () => PROFILE('retiros'),
 
-  // El monedero de Monedas. En la app es una pantalla propia (`app/wallet.tsx`); en la web es el
-  // indicador de la cabecera, asi que el aviso aterriza en el resumen del perfil.
+  // El monedero de Monedas. En la app es una pantalla propia (`app/wallet.tsx`); en la web se
+  // cargan donde se usan (destacar un repuesto, servicio del taller), asi que el aviso aterriza en el resumen del perfil.
   '/wallet': () => PROFILE('resumen'),
 
   // Avisos de una oferta a la tienda (rechazada, revisada, superada): abren el encargo, como la app. Sin id, "Mis ofertas".

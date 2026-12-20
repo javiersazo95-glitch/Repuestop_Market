@@ -232,7 +232,13 @@ export const GUIAS = {
       nombre: 'Citas del taller', corto: 'Citas',
       bajada: 'Quién viene, cuándo y por qué.',
       para: 'Para llevar la agenda de tu taller: aceptar, rechazar o cancelar horas y conversar con cada cliente.',
-      pasos: ['Un cliente te pide hora.', 'La aceptas. Si no puedes, la rechazas y le dices por qué.', 'Al terminar, registras qué se hizo y cuánto costó.'],
+      pasos: ['Un cliente te pide hora.', 'La aceptas. Si no puedes, la rechazas y le dices por qué.', 'Cuando llega, el auto pasa a tu Espacio de trabajo y ahí registras lo que le hiciste.'],
+    },
+    espacio_trabajo: {
+      nombre: 'Espacio de trabajo', corto: 'Trabajo',
+      bajada: 'Los autos que tienes entre manos y lo que falta hacer con cada uno.',
+      para: 'Para revisar cada auto que llega, anotar lo que le hiciste y buscarle repuestos sin salir de aquí.',
+      pasos: ['El auto aparece cuando confirmas su hora.', 'Cuando llega, marca sus fases: tu cliente ve en qué va desde su Garage.', 'Termina el trabajo: queda registrado en su historial.'],
     },
     clientes_taller: {
       nombre: 'Mis clientes', corto: 'Clientes',
@@ -249,8 +255,7 @@ export const GUIAS = {
     diagnostico: {
       nombre: 'Mi plan', bajada: 'Tu plan, hasta cuándo dura y tus pagos.',
       para: 'Para aparecer en el buscador de talleres y recibir citas en línea.',
-      pasos: ['Elige el plan que te sirve.', 'Actívalo con tu tarjeta o con Monedas.', 'Puedes cambiarlo o cancelarlo aquí.'],
-      palabras: ['monedas'],
+      pasos: ['Elige el plan que te sirve.', 'Actívalo con tu tarjeta.', 'Puedes cambiarlo o cancelarlo aquí.'],
     },
   },
 

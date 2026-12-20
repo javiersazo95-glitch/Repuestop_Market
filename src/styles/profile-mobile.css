@@ -135,6 +135,11 @@
     line-height: 1;
     white-space: nowrap;
   }
+  /* En un celular angosto no cabe «Cuenta vendedor»: basta «Vendedor», sin meterse bajo el botón de al lado. */
+  @media (max-width: 480px) { .profile-dashboard .profile-mobile-role i { display: none; } }
+  .profile-dashboard .profile-mobile-role span::first-letter { text-transform: uppercase; }
+  .profile-dashboard .profile-mobile-role > span { display: inline-block; white-space: pre; }
+  .profile-dashboard .profile-mobile-role i { font-style: normal; }
   .profile-dashboard .profile-mobile-role.is-seller { color: #1e293b; background: #e2e8f0; }
   .profile-dashboard .profile-mobile-role.is-buyer { color: #0369a1; background: #e0f2fe; }
   /* Acceso directo al inicio. */

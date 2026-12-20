@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Store } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { pagarPlanTallerPath, profilePath } from '../../routes/paths';
 import { getPlanTallerApi } from '../../services/workshopApi';
 import { Aviso } from '../vista';
 
 /** Aviso del taller mientras no se ve: plan elegido en revisión, aprobado sin activar o mensualidad impaga. */
-export default function PlanTallerAviso({ onOpenPlan }) {
+export default function PlanTallerAviso() {
   const [datos, setDatos] = useState(null);
 
   useEffect(() => {
@@ -25,11 +27,14 @@ export default function PlanTallerAviso({ onOpenPlan }) {
     : datos.aprobado ? `Ya aprobamos tus documentos. Activa tu plan${plan ? ` ${plan.nombre}` : ''} para recibir citas.`
       : 'Lo activas cuando aprobemos tus documentos. Hoy no pagas nada.';
 
+  // Con el plan ya elegido va directo a pagarlo; sin elegir, «Mi plan» lleva a los planes.
+  const destino = plan && datos.aprobado && !impaga ? pagarPlanTallerPath(plan.codigo) : profilePath('diagnostico');
+
   // Va también sobre «Mi taller», que no es un `.vp`: aquí se trae el suyo.
   return (
     <div className="vp" role="status">
       <Aviso tono={impaga ? 'ambar' : 'azul'} icono={Store} titulo={titulo}
-        accion={<button type="button" className="vp-boton" onClick={onOpenPlan}>{impaga ? 'Ponerme al día' : datos.aprobado ? 'Activar mi plan' : 'Ver mi plan'}</button>}>
+        accion={<Link className="vp-boton" to={destino}>{impaga ? 'Ponerme al día' : datos.aprobado ? 'Activar mi plan' : 'Ver los planes'}</Link>}>
         {texto}
       </Aviso>
     </div>

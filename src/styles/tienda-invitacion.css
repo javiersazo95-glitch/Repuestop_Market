@@ -9,7 +9,7 @@
 .it-texto p { min-height: 40px; margin: 4px 0 0; color: #dbe8ff; font-size: 14px; line-height: 1.42; animation: it-decir .28s ease; }
 
 .it-secciones { display: flex; }
-.it-secciones button { display: grid; justify-items: center; align-content: start; gap: 5px; width: 76px; padding: 4px 0; border: 0; border-radius: 12px; background: none; color: #fff; animation: it-brotar .4s cubic-bezier(.2, 1.4, .4, 1) calc(.55s + var(--i) * 60ms) backwards; }
+.it-secciones button { display: grid; justify-items: center; align-content: start; gap: 5px; width: 92px; padding: 4px 0; border: 0; border-radius: 12px; background: none; color: #fff; animation: it-brotar .4s cubic-bezier(.2, 1.4, .4, 1) calc(.55s + var(--i) * 60ms) backwards; }
 .it-secciones i { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #fff; color: var(--tono); transition: transform .2s cubic-bezier(.2, 1.4, .4, 1); }
 .it-secciones button:hover i, .it-secciones button:focus-visible i { transform: translateY(-5px) rotate(-6deg) scale(1.1); }
 .it-secciones small { font-size: 12px; font-weight: 650; line-height: 1.15; text-align: center; }
@@ -28,15 +28,15 @@
 .it-cerrar { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .18); color: #fff; transition: background .18s, transform .18s; }
 .it-cerrar:hover { background: rgba(255, 255, 255, .34); transform: rotate(90deg); }
 
-/* Sobre la portada del panel: la portada crece y la invitación va bajo los datos de la tienda. */
-.profile-dashboard .facebook-cover-hero-container.con-invitacion { height: auto; padding-bottom: 20px; }
+/* Sobre la portada del panel: si Repuestín trae algo (la invitación `it` o lo comprado en la Tiendita `cl`), la portada crece y lo
+   lleva bajo los datos de la cuenta. Depende de lo que hay dentro, no de una clase: nada puede quedar montado sobre el perfil. */
+.profile-dashboard .facebook-cover-hero-container:has(> :is(.it, .cl)) { height: auto; padding-bottom: 20px; overflow: hidden; }
 /* La foto sobresale arriba y abajo: las portadas de plantilla traen márgenes blancos que se verían al crecer. */
-.profile-dashboard .facebook-cover-hero-container.con-invitacion { overflow: hidden; }
-.profile-dashboard .con-invitacion .facebook-cover-banner { position: absolute; inset: -21% 0; height: auto; }
-.profile-dashboard .con-invitacion .btn-change-cover-photo { top: calc(14.8% + 16px); }
-.profile-dashboard .con-invitacion .facebook-hero-bar { bottom: auto; height: 190px; }
-.con-invitacion > .it { z-index: 3; width: calc(100% - 56px); max-width: 1356px; margin: 0 auto; }
-.con-invitacion::before { content: ''; display: block; height: 206px; }
+.profile-dashboard .facebook-cover-hero-container:has(> :is(.it, .cl)) > .facebook-cover-banner { position: absolute; inset: -21% 0; height: auto; }
+.profile-dashboard .facebook-cover-hero-container:has(> :is(.it, .cl)) .btn-change-cover-photo { top: calc(14.8% + 16px); }
+.profile-dashboard .facebook-cover-hero-container:has(> :is(.it, .cl)) > .facebook-hero-bar { bottom: auto; height: 190px; }
+.facebook-cover-hero-container > :is(.it, .cl) { z-index: 3; width: calc(100% - 56px); max-width: 1356px; margin: 0 auto; }
+.facebook-cover-hero-container:has(> :is(.it, .cl))::before { content: ''; display: block; height: 206px; }
 
 /* El acceso a «Personalizar mi tienda», encendido. `is-quieto`: pidió no ver más la invitación. */
 .profile-dashboard .btn-change-cover-photo.falta-algo { border-color: #ffd43b; background: #ffd43b; color: #1c1600; animation: it-encender 2.2s ease-out infinite; }

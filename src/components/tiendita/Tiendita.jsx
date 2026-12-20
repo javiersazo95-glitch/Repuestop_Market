@@ -294,7 +294,7 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
 
   return createPortal(
     <div className="tt-fondo" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <section className="tt" role="dialog" aria-modal="true" aria-labelledby="tt-titulo" tabIndex={-1} ref={caja}>
+      <section className="tt-local" role="dialog" aria-modal="true" aria-labelledby="tt-titulo" tabIndex={-1} ref={caja}>
         <header className="tt-cabeza">
           <div className="tt-toldo" aria-hidden="true" />
           <div className="tt-cabeza-fila">

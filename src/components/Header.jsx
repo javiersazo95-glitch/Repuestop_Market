@@ -83,6 +83,9 @@ export default function Header({
   const irAComunidad = () => { setShowMobileNav(false); if (enComunidad && menuGeneral) setMenuGeneral(false); else navigate(ROUTES.community); };
   const navCurrent = (prefix) => (pathname === prefix || pathname.startsWith(`${prefix}/`) ? 'page' : undefined);
   const { user, isLoggedIn, role, logout } = useAuth();
+  // Si el archivo de la foto ya no está, va el ícono y no una imagen rota.
+  const [fotoRota, setFotoRota] = useState(null);
+  const conFoto = isLoggedIn && Boolean(user?.userProfileUrl) && fotoRota !== user.userProfileUrl;
   const { isBlocked: isSellerBlockedAccount } = useSellerBlocked();
   const { isBlocked: isBuyerBlockedAccount } = useBuyerBlocked();
   const isBlockedAccount = isSellerBlockedAccount || isBuyerBlockedAccount;
@@ -466,8 +469,8 @@ export default function Header({
         <div className="header-user-group">
           <div ref={userMenuRef} className={`user-login-box ${isLoggedIn ? 'logged-in' : ''}`} onClick={handleUserBoxClick}>
             <div className="avatar-wrap">
-              {isLoggedIn && user?.userProfileUrl ? (
-                <img src={user.userProfileUrl} alt="" className="user-avatar-photo" referrerPolicy="no-referrer" />
+              {conFoto ? (
+                <img src={user.userProfileUrl} alt="" className="user-avatar-photo" referrerPolicy="no-referrer" onError={() => setFotoRota(user.userProfileUrl)} />
               ) : isLoggedIn && isSellerAccount ? <Store size={22} /> : <User size={23} />}
             </div>
             <div className="user-meta">
@@ -561,12 +564,13 @@ export default function Header({
               aria-label={isLoggedIn ? 'Abrir mi perfil' : 'Iniciar sesión'}
             >
               <div className="mobile-drawer-avatar">
-                {isLoggedIn && user?.userProfileUrl ? (
+                {conFoto ? (
                   <img
                     src={user.userProfileUrl}
                     alt={user?.userName || 'Foto de perfil'}
                     className="mobile-drawer-avatar-img"
                     referrerPolicy="no-referrer"
+                    onError={() => setFotoRota(user.userProfileUrl)}
                   />
                 ) : isLoggedIn && isSellerAccount ? (
                   <Store size={26} />

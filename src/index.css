@@ -2870,6 +2870,9 @@ button.role-option-card {
   margin: 16px 28px 0;
 }
 
+/* Dentro del perfil se alinea con el contenido, no con la ventana de ingreso. */
+.profile-main > .auth-alert { margin: 0; }
+
 .alert-error {
   background: #fef2f2;
   color: #991b1b;

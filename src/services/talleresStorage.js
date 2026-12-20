@@ -11,11 +11,11 @@ import {
   getTallerCoverTemplatesApi, selectTallerCoverTemplateApi,
   getTallerAppointmentsApi, getMyAppointmentsApi, createTallerAppointmentApi,
   updateAppointmentStatusApi, sendAppointmentSummaryEmailsApi, rescheduleAppointmentApi, rateAppointmentWorkshopApi, registerAppointmentResultApi,
-  getAppointmentMessagesApi, sendAppointmentMessageApi,
+  getAppointmentMessagesApi, sendAppointmentMessageApi, saveAppointmentProgressApi,
 } from './api';
 import {
   adaptTaller, adaptTalleres, toTallerProfilePayload,
-  adaptAppointment, adaptAppointments, toAppointmentRequestPayload
+  adaptAppointment, adaptAppointments, toAppointmentRequestPayload, adaptAppointmentProgress
 } from './adapters';
 
 const TALLERES_CACHE_KEY = 'repuestop_talleres_cache';
@@ -172,6 +172,11 @@ export async function updateAppointmentStatus(appointmentId, status, reason) {
 export async function registerAppointmentResult(appointmentId, data) {
   await registerAppointmentResultApi(appointmentId, data);
   notifyAppointmentsChanged();
+}
+
+/** Guarda la checklist de fases de una cita. No avisa el cambio a toda la app: la mesa de trabajo ya tiene el avance al día. */
+export async function saveAppointmentProgress(appointmentId, avance) {
+  return adaptAppointmentProgress(await saveAppointmentProgressApi(appointmentId, avance));
 }
 
 export async function rateAppointmentWorkshop(appointmentId, stars, comment) {

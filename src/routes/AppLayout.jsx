@@ -133,7 +133,8 @@ export default function AppLayout() {
           const enFlujoDeCompra = location.pathname.startsWith(ROUTES.cart)
             || location.pathname.startsWith(ROUTES.checkout);
           if (!enFlujoDeCompra) {
-            const defaultTarget = profilePath('resumen');
+            // El taller entra directo a su Espacio de trabajo; el resto, a su resumen.
+            const defaultTarget = profilePath(localStorage.getItem('repuestop_role') === 'WORKSHOP' ? 'espacio_trabajo' : 'resumen');
             navigate(redirectedFrom || authModalOptions?.redirectTo || defaultTarget, { replace: true });
           }
         }}

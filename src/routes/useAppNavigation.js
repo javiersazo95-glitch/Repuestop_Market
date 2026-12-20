@@ -42,10 +42,10 @@ export function useAppNavigation() {
     navigate(storePath(store), { state: { store } });
   }, [navigate]);
 
-  const goTaller = useCallback((taller) => {
+  const goTaller = useCallback((taller, extra = '') => {
     // El taller viaja en el state para pintar el perfil al instante; por URL
-    // directa la página lo recupera del backend por id.
-    navigate(tallerPath(taller), { state: { taller } });
+    // directa la página lo recupera del backend por id. `extra`: p. ej. el auto para la cita (`?vehiculo=`).
+    navigate(tallerPath(taller) + extra, { state: { taller } });
   }, [navigate]);
 
   return useMemo(() => ({

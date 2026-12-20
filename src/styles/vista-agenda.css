@@ -170,6 +170,44 @@
 .vg-pagar p { flex: 1 1 260px; }
 .vg-pagar strong { display: block; font-size: var(--l-titulo); font-weight: 800; line-height: 1.2; }
 .vg-pagar small { color: var(--gris); font-size: var(--l-apoyo); }
+/* «Mi plan» con el plan contratado: el plan y cómo está el taller, luego los pagos como una línea de tiempo. */
+.vg-mp { gap: 1.1rem; border-top: 5px solid var(--azul); }
+.vg-mp-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 1.5rem; }
+.vg-mp-chapa { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; color: var(--gris); font-size: var(--l-apoyo); font-weight: 700; }
+.vp .vg-mp-cabeza h3 { margin-top: .2rem; color: #0b1736; font-size: var(--l-titulo); font-weight: 800; line-height: 1.15; }
+.vg-mp-precio { color: var(--gris); }
+.vg-mp-precio strong { color: #0b1736; font-size: var(--l-cifra); font-weight: 800; font-variant-numeric: tabular-nums; }
+.vg-mp-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; }
+.vg-mp-acciones:empty { display: none; }
+.vg-mp-frase { padding: .95rem 1.15rem; border-left: 4px solid var(--azul); border-radius: 12px; background: #f3f7fd; color: #0b1736; font-size: var(--l-ficha); font-weight: 600; line-height: 1.45; }
+.vp .vg-mp-titulo { margin-bottom: -.3rem; color: var(--gris); font-size: var(--l-apoyo); font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.vg-mp-estado { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: .8rem; }
+.vg-mp-estado li { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem .9rem; padding: .85rem 1rem; border: 1.5px solid #bfe6cf; border-radius: 16px; background: #f3fbf6; }
+.vg-mp-estado li.is-falta { border-color: #f1d38c; background: #fffaf0; }
+.vg-mp-estado li > i { display: grid; flex: 0 0 auto; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #0d7a4d; color: #fff; }
+.vg-mp-estado li.is-falta > i { background: #fde9b8; color: #7a4d00; }
+.vg-mp-estado li > div { display: grid; flex: 1 1 200px; min-width: 0; }
+.vg-mp-estado strong { color: #0b1736; line-height: 1.3; }
+.vg-mp-estado small { color: var(--gris); font-size: var(--l-apoyo); line-height: 1.4; }
+.vg-mp-pagos { gap: 1.1rem; }
+.vg-mp-linea { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: .8rem; counter-reset: paso; }
+.vg-mp-linea li { position: relative; display: grid; align-content: start; gap: .15rem; padding: 1rem 1.1rem; border: 1.5px solid var(--borde); border-radius: 16px; background: #fff; }
+.vg-mp-linea li[aria-current] { border-color: var(--azul); background: #f3f8ff; box-shadow: inset 0 0 0 1px var(--azul); }
+.vg-mp-linea small { color: var(--gris); font-size: var(--l-mini); font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.vg-mp-linea li[aria-current] small { color: var(--azul); }
+.vg-mp-linea b { color: #0b1736; font-size: var(--l-ficha); font-weight: 750; }
+.vg-mp-linea strong { color: #0b1736; font-size: var(--l-cifra); font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.vg-mp-linea p { color: var(--gris); font-size: var(--l-apoyo); line-height: 1.4; }
+.vg-mp-tarjeta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding: .7rem .9rem .7rem 1rem; border-radius: 14px; background: #f6f8fc; }
+.vg-mp-tarjeta p { display: flex; align-items: center; gap: .6rem; }
+.vg-mp-tarjeta svg { flex: 0 0 auto; color: var(--azul); }
+.vp .vg-mp-historial h4 { display: flex; align-items: center; gap: .45rem; margin-bottom: .2rem; font-weight: 750; }
+.vg-mp-historial h4 svg { color: var(--azul); }
+.vg-mp-pie { display: flex; justify-content: flex-end; margin-top: -.4rem; padding-top: .4rem; border-top: 1px solid var(--borde); }
+@media (max-width: 640px) {
+  .vg-mp-acciones, .vg-mp-acciones .vp-boton, .vg-mp-estado li .vp-boton, .vg-mp-tarjeta .vp-boton { width: 100%; }
+  .vg-mp-pie { justify-content: center; }
+}
 .vg-premios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem 2rem; align-items: start; }
 .vg-efectos { display: grid; gap: .6rem; }
 .vg-efectos li { display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem; border-radius: 14px; background: #f3f7fd; font-weight: 600; }

@@ -4,11 +4,12 @@ import { useParametro } from '../remoteConfig/hooks';
 import { ROUTES, profilePath } from '../routes/paths';
 import { getActivacionTiendaApi } from '../services/api';
 import { getPlanTallerApi } from '../services/workshopApi';
-import { tieneMiPlan } from '../utils/activacionTienda';
+import { conPlanActivo, tieneMiPlan } from '../utils/activacionTienda';
 
 /**
  * La cuenta que ya es tienda o taller, para no mandarla a registrarse de nuevo. `null` para visitantes y compradores.
  * `clave`: su pestaña de planes · `ruta`: su «Mi plan» · `plan`: el código del que tiene · `puedeCambiar`: si ahí puede elegir otro.
+ * Del taller además: `sinPlan` (todavía no activa ninguno), `cargando` y `mesGratis` (al activar hoy no paga nada).
  */
 export function useCuentaConPlan() {
   const { user, role, isLoggedIn } = useAuth();
@@ -40,10 +41,16 @@ export function useCuentaConPlan() {
     };
   }
   if (esTaller) {
+    // Antes de activar, `planCodigo` es solo el que dejó elegido: todavía no es «Tu plan».
+    const activo = conPlanActivo(taller.data);
+    const opciones = taller.data?.planes || [];
     return {
       clave: 'talleres',
-      ruta: profilePath(planTallerActivo ? 'diagnostico' : 'resumen'),
-      plan: taller.data?.planCodigo || null,
+      ruta: profilePath(activo ? 'diagnostico' : 'planes'),
+      plan: activo ? taller.data.planCodigo : null,
+      sinPlan: !activo,
+      cargando: Boolean(planTallerActivo && taller.isPending),
+      mesGratis: !activo && opciones.length > 0 && opciones.every((p) => Number(p.cobroHoy) === 0),
       puedeCambiar: Boolean(planTallerActivo && taller.data),
     };
   }

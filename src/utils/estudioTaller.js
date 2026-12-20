@@ -155,7 +155,9 @@ export function consejoTaller({ estados, valores, activo, conPlan, pendientes })
   const antes = falta(ANTES_DEL_PLAN);
   if (antes) return consejo(ANTES_DEL_PLAN[antes], antes);
   if (activo === false) {
-    return consejo([`Tu taller está listo para publicarse: activa ${conPlan ? 'tu plan' : 'el agendamiento'} y te muestro en el buscador.`, 'Activarlo'], 'plan');
+    return consejo(conPlan
+      ? ['Tu taller está listo para publicarse: activa tu plan y te muestro en el buscador.', 'Activarlo']
+      : ['Tu taller está listo, pero todavía no sale en el buscador. Mira cómo conseguirlo.', 'Ver mi plan'], 'plan');
   }
   if (!valores.whatsapp) return consejo(['Falta tu WhatsApp: es por donde más te van a escribir.', 'Agregarlo'], 'contacto');
   const despues = falta(DESPUES_DEL_PLAN);

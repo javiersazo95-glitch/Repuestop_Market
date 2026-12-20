@@ -8,6 +8,7 @@ import { useAutomotora } from '../../hooks/useAutomotora';
 import { auctionDetailPath, catalogPath, faultDetailPath, garagePath, ROUTES } from '../../routes/paths';
 import { fetchTaller } from '../../services/talleresStorage';
 import { autoParaCita, borradorFalla, contextoRepuesto, vehiculoActivo } from '../../utils/garage/acciones';
+import { queryAutoCita } from '../../utils/autoCita';
 import { orderPrefill, toAssistantContext } from '../../utils/partAssistant';
 import { HojaVista, Cargando, ErrorVista } from '../vista';
 import { HojaKm } from './Hojas';
@@ -53,7 +54,8 @@ export function useAcciones(vehiculo, { onKm } = {}) {
     else if (tipo === 'encargar') setCapa({ tipo, prefill: orderPrefill(toAssistantContext(contextoRepuesto(vehiculo, accion.repuesto, accion))) });
     else if (tipo === 'falla') setCapa({ tipo, borrador: borradorFalla(vehiculo, accion.titulo, user || {}) });
     else if (tipo === 'kilometraje') setCapa({ tipo });
-    else if (tipo === 'talleres') ir(ROUTES.talleres);
+    // Los talleres se buscan para este auto, y la hora que se pida parte con sus datos.
+    else if (tipo === 'talleres') ir(ROUTES.talleres + queryAutoCita({ garageVehicleId: id }));
     else if (tipo === 'agendar') {
       const cita = autoParaCita(vehiculo, accion.notas);
       setCapa({ tipo, cita });
@@ -67,7 +69,7 @@ export function useAcciones(vehiculo, { onKm } = {}) {
       {capa.tipo === 'falla' && <CrearFalla isOpen fault={capa.borrador} onClose={cerrar} onCreated={(falla) => { cerrar(); ir(faultDetailPath(falla)); }} />}
       {capa.tipo === 'encargar' && <CrearEncargo isOpen prefill={capa.prefill} initialPatente={vehiculo.patente} onClose={cerrar} onSuccess={(encargo) => { cerrar(); if (encargo?.id) ir(auctionDetailPath(encargo.id)); }} />}
       {capa.tipo === 'agendar' && (capa.taller
-        ? <Reservar taller={capa.taller} fromAppointment={capa.cita} diagnosisId={capa.diagnosisId} onBooked={() => cache.invalidateQueries({ queryKey: ['garage'] })} onClose={cerrar} />
+        ? <Reservar taller={capa.taller} autoGarage={vehiculo} fromAppointment={capa.cita} diagnosisId={capa.diagnosisId} onBooked={() => cache.invalidateQueries({ queryKey: ['garage'] })} onClose={cerrar} />
         : <HojaVista titulo="Reservar una hora" onCerrar={cerrar}>{capa.error ? <ErrorVista titulo="No pudimos abrir la agenda" onReintentar={() => ejecutar(capa.accion)} /> : <Cargando filas={1} />}</HojaVista>)}
     </Suspense>
   );

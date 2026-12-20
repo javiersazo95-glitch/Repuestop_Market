@@ -8,7 +8,7 @@ export default function Contadores({ items, activo, onElegir, etiqueta = 'Filtra
         const tocar = alTocar || (onElegir && (() => onElegir(id)));
         const Caja = tocar ? 'button' : 'div';
         return (
-          <Caja key={id} {...(tocar ? { type: 'button', onClick: tocar } : {})} {...(onElegir && !alTocar ? { 'aria-pressed': activo === id } : {})} className={`vp-contador is-${tono} ${activo === id ? 'is-activo' : ''}`}>
+          <Caja key={id} {...(tocar ? { type: 'button', onClick: tocar } : {})} {...(onElegir && !alTocar ? { 'aria-pressed': activo === id } : {})} className={`vp-contador is-${tono} ${activo === id ? 'is-activo' : ''} ${typeof valor === 'string' && valor.length > 9 ? 'is-largo' : ''}`}>
             {Icono && <i><Icono size={19} aria-hidden="true" /></i>}
             <strong>{valor}</strong>
             <span>{texto}</span>

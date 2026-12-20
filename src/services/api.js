@@ -2325,6 +2325,11 @@ export async function getMyAppointmentsApi({ signal } = {}) {
   return fetchApi('/agendamientos/mias', { method: 'GET', signal });
 }
 
+/** El taller anota el avance del trabajo por fases (la checklist completa). Devuelve el avance con las horas del servidor. */
+export async function saveAppointmentProgressApi(appointmentId, avance) {
+  return fetchApi(`/agendamientos/${appointmentId}/avance`, { method: 'PUT', body: JSON.stringify(avance) });
+}
+
 /** Mensajes privados de una cita vigente, visibles solo para cliente y taller. */
 export async function getAppointmentMessagesApi(appointmentId, { signal } = {}) {
   return fetchApi(`/agendamientos/${appointmentId}/mensajes`, { method: 'GET', signal });
@@ -2369,11 +2374,15 @@ export async function rateAppointmentWorkshopApi(appointmentId, stars, comment) 
   });
 }
 
-/** El taller registra lo que pasó con una cita ya terminada (una vez): resultado, detalle, kilometraje y mantenciones al día. */
-export async function registerAppointmentResultApi(appointmentId, { outcome, detail, km, maintenanceItems, customerRating }) {
+/**
+ * El taller registra lo que pasó con una cita ya empezada (una vez). `mode` 'DIAGNOSTICO' deja `partsToBuy` para que el
+ * cliente las compre; 'RESUELTO' anota el trabajo en el historial de su auto y pone al día `maintenanceItems`.
+ */
+export async function registerAppointmentResultApi(appointmentId, { outcome, detail, km, maintenanceItems, customerRating, diagnosis, notes, mode, partsToBuy }) {
   return fetchApi(`/agendamientos/${appointmentId}/resultado`, {
     method: 'POST',
-    body: JSON.stringify({ resultado: outcome, detalle: detail?.trim(), kmIngreso: km ?? null, itemsMantencion: maintenanceItems ?? null, calificacionCliente: customerRating })
+    body: JSON.stringify({ resultado: outcome, detalle: detail?.trim(), kmIngreso: km ?? null, itemsMantencion: maintenanceItems ?? null, calificacionCliente: customerRating ?? null,
+      diagnostico: diagnosis || null, observaciones: notes || null, modo: mode || null, repuestosAComprar: partsToBuy || null })
   });
 }
 

@@ -74,7 +74,7 @@ export function EditorContacto({ valores, activo, conPlan, onCampos }) {
         <p className={`tt-visible ${activo ? 'is-visible' : ''}`}>
           {activo ? <Eye size={18} aria-hidden="true" /> : <EyeOff size={18} aria-hidden="true" />}
           {activo ? <span>Se muestran en tu perfil.</span>
-            : <span>Se mostrarán al activar {conPlan ? 'tu plan' : 'el agendamiento'}. <Link to={profilePath('diagnostico')}>Activarlo</Link></span>}
+            : <span>Se mostrarán {conPlan ? 'al activar tu plan' : 'cuando tu taller salga en el buscador'}. <Link to={profilePath('diagnostico')}>Ver mi plan</Link></span>}
         </p>
       )}
       <div className="td-fila">

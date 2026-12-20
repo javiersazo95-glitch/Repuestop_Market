@@ -115,8 +115,9 @@ function EnTodos({ perfil, servidor }) {
  * y «Planes y precios» de la cuenta. `accionDe(plan, servidor, fallo)`: { texto, alTocar } del botón, nada si todavía no se vende
  * (se lee «Disponible pronto») o `false` para no mostrar botón. `fallo`: el servidor no respondió.
  * `actual`: el código del plan que tiene. `esCuenta`: ya está en RepuesTop, así que no se le ofrece la rebaja de las nuevas.
+ * `tarjetasPrimero`: las tarjetas van arriba de todo y la ayuda para decidir, debajo.
  */
-export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = false }) {
+export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = false, tarjetasPrimero = false }) {
   const { planes: servidor, fallo } = usePlanesPublicos(perfil.perfilServidor, { activa: Boolean(perfil.perfilServidor) });
   const [paso, setPaso] = useState(perfil.medida.inicial);
   const [anual, setAnual] = useState(false);
@@ -129,12 +130,16 @@ export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = fa
   const ofrecido = esCuenta ? null : lanzamiento;
   const alDia = planesAlDia(planes, servidor, medida.clave);
 
+  const ayuda = (
+    <Calcular perfil={perfil} cantidad={cantidad} paso={paso} conveniente={conveniente} onPaso={setPaso}>
+      {ofrecido && <p className="pl-cupon"><small>Lanzamiento</small><strong>{ofrecido.titulo}</strong><b>{ofrecido.texto}</b><span>{ofrecido.quienes}</span></p>}
+    </Calcular>
+  );
+
   return (
-    <div className={`pl-catalogo is-${perfil.clave}`}>
+    <div className={`pl-catalogo is-${perfil.clave} ${tarjetasPrimero ? 'tarjetas-primero' : ''}`}>
       {perfil.primeroLoGratis && <EnTodos perfil={perfil} servidor={servidor} />}
-      <Calcular perfil={perfil} cantidad={cantidad} paso={paso} conveniente={conveniente} onPaso={setPaso}>
-        {ofrecido && <p className="pl-cupon"><small>Lanzamiento</small><strong>{ofrecido.titulo}</strong><b>{ofrecido.texto}</b><span>{ofrecido.quienes}</span></p>}
-      </Calcular>
+      {!tarjetasPrimero && ayuda}
       {!alDia && (
         <p className="pl-aviso-nuevos"><Clock3 size={20} aria-hidden="true" /><span><b>Estos son los planes nuevos y se activan por partes.</b> Lo que dice «Pronto» todavía no está disponible. Antes de pagar siempre verás el precio y las condiciones vigentes.</span></p>
       )}
@@ -150,6 +155,7 @@ export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = fa
             anual={anual} lanzamiento={p.precio ? ofrecido : null} accion={p.pronto ? null : accionDe(p, delServidor(p), fallo)} />
         ))}
       </div>
+      {tarjetasPrimero && ayuda}
       <Comparar perfil={{ ...perfil, planes }} delServidor={delServidor} />
       {!perfil.primeroLoGratis && <EnTodos perfil={perfil} servidor={servidor} />}
       <div className="pl-detalles">

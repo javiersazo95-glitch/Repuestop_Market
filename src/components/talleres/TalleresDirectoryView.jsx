@@ -1,6 +1,6 @@
 import { registrarBusquedaTaller } from '../../services/visitasTaller';
 import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../routes/paths';
 import {
   Wrench, Plus, Search, RotateCcw, Loader2, WifiOff, AlertTriangle,
@@ -33,6 +33,8 @@ import TalleresSearchBar from './TalleresSearchBar';
 import TalleresFiltersSidebar, { ALL_BRANDS, ALL_COMMUNES, ALL_TAGS } from './TalleresFiltersSidebar';
 import TalleresFilterModal from './TalleresFilterModal';
 import BookingModal from './BookingModal';
+import { useAutosDelComprador } from '../../hooks/useAutosDelComprador';
+import { queryAutoCita } from '../../utils/autoCita';
 import './ads-wall.css';
 import './ads-wall-redesign.css';
 import './taller-card.css';
@@ -162,6 +164,22 @@ export default function TalleresDirectoryView() {
   const [plateVehicle, setPlateVehicle] = useRestoredState(VIEW_ID, 'plateVehicle', null);
   const [plateError, setPlateError] = useState('');
   const [isPlateSearching, setIsPlateSearching] = useState(false);
+  // Desde el Garage llega el auto en `?vehiculo=`: queda puesto con sus datos, sin consultar la patente.
+  const [params, setParams] = useSearchParams();
+  const { autos: misAutos } = useAutosDelComprador();
+  const autoDeLaRuta = Number(params.get('vehiculo')) || null;
+  useEffect(() => {
+    const auto = autoDeLaRuta && misAutos.find((a) => a.id === autoDeLaRuta);
+    if (!auto) return;
+    setPlateVehicle({ patente: auto.patente, marca: auto.marca || '', modelo: auto.modelo || '', anio: auto.anio || 0, version: auto.version || '' });
+    setPlateQuery(auto.patente);
+    setPlateError('');
+    setParams((actual) => { const siguiente = new URLSearchParams(actual); siguiente.delete('vehiculo'); return siguiente; }, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoDeLaRuta, misAutos]);
+  // El auto puesto, si es uno de los suyos: la reserva toma sus datos del Garage. Si no, va su patente y se consulta.
+  const autoGarage = plateVehicle ? misAutos.find((a) => normalizePlate(a.patente) === normalizePlate(plateVehicle.patente)) || null : null;
+  const autoCita = plateVehicle ? { garageVehicleId: autoGarage?.id, patente: plateVehicle.patente } : null;
   // Con patente: por defecto tambien entran los talleres sin marca declarada (multimarca).
   const [includeMultibrand, setIncludeMultibrand] = useRestoredState(VIEW_ID, 'includeMultibrand', true);
   const [recentPlates, setRecentPlates] = useState(() => getRecentPlates());
@@ -1011,7 +1029,7 @@ export default function TalleresDirectoryView() {
                     key={taller.id}
                     taller={taller}
                     destacado={destacados.es(taller.id)}
-                    onOpenProfile={(data) => nav.goTaller(data)}
+                    onOpenProfile={(data) => nav.goTaller(data, queryAutoCita(autoCita))}
                     onOpenBooking={(data) => setSelectedTallerForBooking(data)}
                     onSelectCategory={selectCategory}
                     filterMatch={filterMatch}
@@ -1058,6 +1076,9 @@ export default function TalleresDirectoryView() {
       {selectedTallerForBooking && (
         <BookingModal
           taller={selectedTallerForBooking}
+          autoGarage={autoGarage}
+          patenteInicial={plateVehicle?.patente || ''}
+          vehiculoInicial={plateVehicle && !autoGarage ? formatVehicleLabel(plateVehicle) : ''}
           onClose={() => setSelectedTallerForBooking(null)}
         />
       )}

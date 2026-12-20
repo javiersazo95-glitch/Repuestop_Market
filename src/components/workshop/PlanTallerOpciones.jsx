@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CalendarClock, Check, Loader2, X } from 'lucide-react';
 import { cambiarPlanTallerApi } from '../../services/workshopApi';
-import { diasHasta, fechaLarga, montoCLP } from '../../utils/activacionTienda';
+import { diasHasta, fechaLarga, montoCLP, proximoCobroTaller } from '../../utils/activacionTienda';
 import { beneficiosDelPlanTaller } from '../../utils/planBeneficios';
 import { Aviso, HojaVista } from '../vista';
 import { usePlanesTaller } from './planesRegistro';
@@ -136,28 +136,11 @@ function Tarjetas({ planes, actual, marca, programado, descuento, onElegir }) {
   );
 }
 
-/** Antes de activar: elegir otro plan aquí solo cambia el que se va a contratar. */
-export function PlanTallerElegir({ planes, elegido, onElegir, deshabilitado }) {
-  const [abierto, setAbierto] = useState(false);
-  if (planes.length < 2) return null;
-  return (
-    <div className="vp-ficha-acciones">
-      <button type="button" className="vp-boton is-suave" disabled={deshabilitado} onClick={() => setAbierto(true)}>Elegir otro plan</button>
-      {abierto && (
-        <HojaVista titulo="Elige tu plan" ancha onCerrar={() => setAbierto(false)}>
-          <Tarjetas planes={planes} actual={elegido} marca="Plan elegido"
-            descuento={(p) => descuentoPrimerMes(p, Number(p.cobroHoy))}
-            onElegir={(p) => { onElegir(p.codigo); setAbierto(false); }} />
-        </HojaVista>
-      )}
-    </div>
-  );
-}
-
-/** Subir o bajar de plan con el plan ya activo. */
-export function PlanTallerCambio({ datos, onCambiado }) {
-  const [abierto, setAbierto] = useState(false);
-  const [elegido, setElegido] = useState(null);
+/** Subir o bajar de plan con el plan ya activo. `pedido`: el que tocó en «Planes y precios»; se abre ya elegido. */
+export function PlanTallerCambio({ datos, pedido, onCambiado }) {
+  const inicial = (datos.planes || []).find((p) => p.codigo === pedido && p.codigo !== datos.planCodigo) || null;
+  const [abierto, setAbierto] = useState(Boolean(inicial));
+  const [elegido, setElegido] = useState(inicial);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
   const planes = datos.planes || [];
@@ -187,14 +170,7 @@ export function PlanTallerCambio({ datos, onCambiado }) {
   };
 
   // El mismo cálculo del backend: fin del periodo sin mensualidad o del último mes pagado.
-  const proximoCobro = () => {
-    if (datos.estadoSuscripcion === 'PRUEBA') return datos.primerCobro;
-    const hasta = (datos.cobros || []).filter((c) => c.estado === 'PAGADO' && c.periodoHasta).map((c) => c.periodoHasta).sort().pop();
-    if (!hasta) return null;
-    const dia = new Date(`${hasta}T12:00:00`);
-    dia.setDate(dia.getDate() + 1);
-    return dia.toISOString().slice(0, 10);
-  };
+  const proximoCobro = () => proximoCobroTaller(datos);
   const alerta = error && <Aviso tono="rojo">{error}</Aviso>;
 
   return (

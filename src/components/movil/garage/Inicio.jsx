@@ -14,6 +14,9 @@ import { fotoConsejo } from '../../garage/Consejos';
 import FotoAuto from '../../garage/FotoAuto';
 import { HojaAgregar, HojaKm } from '../../garage/Hojas';
 import { useSolicitudes } from '../../garage/Solicitudes';
+import AutoEnTaller, { useAutosEnTaller } from '../../garage/AutoEnTaller';
+import TrabajoNuevo, { useTrabajosNuevos } from '../../garage/TrabajoNuevo';
+import { usePermisos } from '../../garage/useAcciones';
 import BannerConcurso from '../comunidad/BannerConcurso';
 import { Cargando, Fallo, Ico, MenuPuntos, PantallaApp, Titulo, Tocable, Txt } from '../ui';
 import { Patente } from './comunes';
@@ -117,6 +120,9 @@ export default function Inicio() {
   const garage = useGarage();
   const principal = useQuery({ queryKey: K.principal, queryFn: obtenerPrincipal });
   const { pendientes } = useSolicitudes();
+  const { comprador } = usePermisos();
+  const { trabajos, ver: verTrabajo } = useTrabajosNuevos(garage.data, comprador);
+  const enTaller = useAutosEnTaller(garage.data, comprador && !esAutomotora);
   const marcar = useAccion();
   const solicitudes = `${profilePath('garage')}?ver=solicitudes`;
 
@@ -139,6 +145,8 @@ export default function Inicio() {
       {marcar.error && <Txt v="caption" c="error" as="p" role="alert">{marcar.error}</Txt>}
       {garage.isPending ? <Cargando /> : garage.isError ? <Fallo titulo="No pudimos cargar tu Garage" onReintentar={garage.refetch}>{mensajeDe(garage.error)}</Fallo> : (
         <>
+          <AutoEnTaller items={enTaller} />
+          <TrabajoNuevo trabajos={trabajos} onVer={verTrabajo} />
           <section className="ap-seccion">
             <header className="ap-titulo"><Ico n="m:garage-variant" s={24} /><Txt v="h2" as="h2">Mi Garage</Txt><Txt v="label" c="primary" className="ag-cuenta">{plural(autos.length, 'vehículo', 'vehículos')}</Txt>{autos.length > 1 && <div><button type="button" className="ap-enlace" aria-expanded={todos} onClick={() => setTodos((v) => !v)}>{todos ? 'Ver menos' : 'Ver todo'} <Ico n={todos ? 'arrow-up' : 'arrow-forward'} s={16} /></button></div>}</header>
             {autos.length === 0 ? (

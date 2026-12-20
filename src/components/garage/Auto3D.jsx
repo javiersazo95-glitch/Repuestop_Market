@@ -23,9 +23,9 @@ function piso(r) {
 
 /**
  * El auto en alambre, girable con el mouse, el dedo o las flechas del teclado. Cada zona es un botón con el color de su
- * estado. Cerca del ángulo 3/4 se trasluce la foto del auto.
+ * estado (`rotulos` cambia cómo se leen esos estados). Cerca del ángulo 3/4 se trasluce la foto del auto.
  */
-export default function Auto3D({ auto, zonas, zona, onZona }) {
+export default function Auto3D({ auto, zonas, zona, onZona, rotulos }) {
   const caja = useRef(null);
   const [tamano, setTamano] = useState(null);
   const [camara, setCamaraEstado] = useState(() => (sinMovimiento() ? VISTAS.tresCuartos : { yaw: -0.5, pitch: 0.18 }));
@@ -132,7 +132,7 @@ export default function Auto3D({ auto, zonas, zona, onZona }) {
               const Icono = ICONO_ZONA[z.zona.id];
               const elegida = zona === z.zona.id;
               return (
-                <button key={z.zona.id} type="button" className={`ga-3d-zona es-${TONO[estadoTone(z.estado)]} ${elegida ? 'is-elegida' : ''}`} aria-pressed={elegida} aria-label={`${z.zona.nombre}: ${estadoLabel(z.estado)}`}
+                <button key={z.zona.id} type="button" className={`ga-3d-zona es-${TONO[estadoTone(z.estado)]} ${elegida ? 'is-elegida' : ''}`} aria-pressed={elegida} aria-label={`${z.zona.nombre}: ${rotulos?.[z.estado] || estadoLabel(z.estado)}`}
                   style={{ transform: `translate(${q.x - 24}px, ${q.y - 24}px)`, zIndex: elegida ? 9 : q.z < 0 ? 2 : 4, opacity: q.z < 0 && !elegida ? 0.62 : 1 }} onClick={() => onZona(z.zona.id)}>
                   <i><Icono size={17} aria-hidden="true" /></i><span>{z.zona.nombre}</span>
                 </button>

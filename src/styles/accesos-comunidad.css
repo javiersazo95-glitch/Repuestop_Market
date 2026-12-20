@@ -1,20 +1,43 @@
-/* Botones de Comunidad y Garage en la portada de cada perfil. */
-.ac { display: flex; flex: 0 0 auto; align-items: center; gap: .6rem; margin-left: auto; }
-.ac a { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .3rem 1.1rem; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 999px; background: rgba(5, 21, 42, .55); color: #fff; font-size: var(--l-apoyo); font-weight: 750; text-decoration: none; white-space: nowrap; backdrop-filter: blur(6px); transition: transform .2s cubic-bezier(.2, .8, .3, 1), background .2s, box-shadow .2s; }
-.ac a:hover { background: #fff; color: #06307A; transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(2, 12, 40, .6); }
-.ac a:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
-.ac .is-garage { border-color: #ffd43b; background: #ffd43b; color: #1c1600; } .ac .is-garage:hover { border-color: #ffe07a; background: #ffe07a; color: #1c1600; }
-.ac .is-planes { border-color: #fff; background: #fff; color: #06307A; } .ac .is-planes svg { color: #b26b00; } .ac .is-planes:hover { background: #fff6d6; }
-.ac svg { transition: transform .3s cubic-bezier(.3, 1.8, .5, 1); } .ac a:hover svg { transform: rotate(-8deg) scale(1.15); }
-.ac + :is(.btn-hero-cta, .btn-withdraw-money-hero) { margin-left: 0 !important; }
-.ac.is-fila { display: none; }
-@media (max-width: 980px) { .ac:not(.is-fila) a { padding-inline: .8rem; } }
+/* Botones de Comunidad y Garage en la portada de cada perfil. No usar `ac`: es de las pantallas de Comunidad en celular (movil-comunidad.css). */
+.accesos-portada { display: flex; flex: 0 0 auto; align-items: center; gap: .6rem; margin-left: auto; }
+.accesos-portada a { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .3rem 1.1rem; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 999px; background: rgba(5, 21, 42, .55); color: #fff; font-size: var(--l-apoyo); font-weight: 750; text-decoration: none; white-space: nowrap; backdrop-filter: blur(6px); transition: transform .2s cubic-bezier(.2, .8, .3, 1), background .2s, box-shadow .2s; }
+.accesos-portada a:hover { background: #fff; color: #06307A; transform: translateY(-2px); box-shadow: 0 10px 22px -8px rgba(2, 12, 40, .6); }
+.accesos-portada a:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+.accesos-portada .is-garage { border-color: #ffd43b; background: #ffd43b; color: #1c1600; } .accesos-portada .is-garage:hover { border-color: #ffe07a; background: #ffe07a; color: #1c1600; }
+.accesos-portada .is-planes { border-color: #fff; background: #fff; color: #06307A; } .accesos-portada .is-planes svg { color: #b26b00; } .accesos-portada .is-planes:hover { background: #fff6d6; }
+.accesos-portada svg { flex: 0 0 auto; transition: transform .3s cubic-bezier(.3, 1.8, .5, 1); } .accesos-portada a:hover svg { transform: rotate(-8deg) scale(1.15); }
+.accesos-portada + :is(.btn-hero-cta, .btn-withdraw-money-hero) { margin-left: 0 !important; }
+.accesos-portada.is-fila { display: none; }
+@media (max-width: 980px) { .accesos-portada:not(.is-fila) a { padding-inline: .8rem; } }
 @media (max-width: 768px) {
-  .ac.is-fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
-  .ac.is-fila .is-planes { grid-column: 1 / -1; order: 3; border-color: #cbd8ea !important; background: #fff !important; }
-  .ac.is-fila a { min-height: 50px; padding-inline: .5rem; backdrop-filter: none; } .ac.is-fila a:not(.is-garage) { border-color: #06307A; background: #06307A; }
+  .accesos-portada.is-fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+  .accesos-portada.is-fila .is-planes { grid-column: 1 / -1; order: 3; border-color: #cbd8ea !important; background: #fff !important; }
+  .accesos-portada.is-fila a { min-height: 50px; padding-inline: .5rem; backdrop-filter: none; } .accesos-portada.is-fila a:not(.is-garage) { border-color: #06307A; background: #06307A; }
 }
-@media (prefers-reduced-motion: reduce) { .ac * { transition: none !important; } }
-/* En el resumen hay además un botón propio de la cuenta: en pantallas medianas estos dos van apilados. */
-@media (min-width: 769px) and (max-width: 980px) { .profile-dashboard[data-active-tab='resumen'] .ac { flex-direction: column; align-items: stretch; } }
-.ac [aria-current] { box-shadow: 0 0 0 4px rgba(255, 255, 255, .85); }
+@media (max-width: 370px) { .accesos-portada.is-fila a { gap: .35rem; padding-inline: .3rem; font-size: .92rem; } }
+@media (prefers-reduced-motion: reduce) { .accesos-portada * { transition: none !important; } }
+/* En pantallas medianas los botones no caben en una fila junto al nombre: van de a dos, ordenados a la derecha. En el resumen pasa
+   antes, porque ahí la cuenta tiene además su botón propio. */
+@media (min-width: 769px) and (max-width: 1280px) {
+  .profile-dashboard[data-active-tab='resumen'] .facebook-hero-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-rows: auto auto; align-content: center; align-items: center; gap: 8px 10px; }
+  .profile-dashboard[data-active-tab='resumen'] .facebook-hero-bar > :is(.facebook-avatar-wrapper, .facebook-hero-info) { grid-row: span 2; margin-right: 10px; }
+  .profile-dashboard[data-active-tab='resumen'] .facebook-hero-bar .accesos-portada { display: contents; }
+  .profile-dashboard[data-active-tab='resumen'] .facebook-hero-bar :is(.accesos-portada a, .btn-hero-cta, .btn-withdraw-money-hero) { min-height: 42px; margin: 0; padding: .3rem .95rem; border-radius: 999px; font-size: .94rem; justify-content: center; align-self: end; }
+  .profile-dashboard[data-active-tab='resumen'] .facebook-hero-bar :is(.is-garage, .btn-hero-cta, .btn-withdraw-money-hero) { align-self: start; }
+  /* Arriba a la derecha va «Personalizar mi tienda»: los botones bajan para no tocarlo. */
+  .seller-profile-dashboard[data-active-tab='resumen'] .facebook-hero-bar { padding-top: 34px; }
+}
+@media (min-width: 769px) and (max-width: 1040px) {
+  .profile-dashboard .facebook-hero-bar { padding-inline: 28px; }
+  .profile-dashboard[data-active-tab='resumen'] .facebook-avatar-circle { width: 92px; height: 92px; }
+  .seller-profile-dashboard[data-active-tab='resumen'] .facebook-hero-bar { padding-top: 46px; }
+  .seller-profile-dashboard[data-active-tab='resumen'] :is(.member-tag-contrast, .facebook-hero-email) { display: none; }
+  .profile-dashboard:not([data-active-tab='resumen']) .accesos-portada { display: grid; grid-template-columns: auto auto; gap: 8px; }
+  .profile-dashboard:not([data-active-tab='resumen']) .accesos-portada a { min-height: 42px; }
+  .profile-dashboard:not([data-active-tab='resumen']) .accesos-portada .is-garage { grid-column: 1 / -1; }
+  /* La barra de arriba: los dos botones de navegar quedan con su ícono (el texto sigue para el lector de pantalla). */
+  .profile-dashboard .profile-topbar-inner :is(.btn-back-to-store, .btn-visit-my-store) { flex: none; width: 44px; min-height: 44px; justify-content: center; padding: 0; }
+  .profile-dashboard .profile-topbar-inner :is(.btn-back-to-store, .btn-visit-my-store) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .profile-dashboard .profile-topbar-inner .btn-visit-my-store svg + span + svg { display: none; }
+}
+.accesos-portada [aria-current] { box-shadow: 0 0 0 4px rgba(255, 255, 255, .85); }

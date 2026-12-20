@@ -16,6 +16,7 @@ import { useCompartir } from '../../hooks/useCompartir';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { useSavedMarketplaceItems } from '../../hooks/useSavedMarketplaceItems';
 import { useTallerOwnership } from './useTallerOwnership';
+import { leerAutoCita } from '../../utils/autoCita';
 import BookingModal from './BookingModal';
 import ContextualReportButton from '../ContextualReportButton';
 import MobileStickyBar from '../MobileStickyBar';
@@ -65,6 +66,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
 
   // La sección vive en la dirección, para volver y compartir. Sin una conocida (o con el «resumen» de antes), Inicio.
   const vista = params.get('vista');
+  const autoCita = leerAutoCita(params);
   const seccion = SECCIONES.includes(vista) ? vista : 'inicio';
   const abrir = (clave, filtros = {}) => {
     setParams((actual) => {
@@ -337,7 +339,8 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
       )}
 
       <PerfilAviso texto={compartir.aviso} />
-      {agendando && <BookingModal taller={taller} onClose={() => setAgendando(false)} />}
+      {/* El auto con que se llegó (del Garage o consultado por patente en el directorio) viene puesto en la reserva. */}
+      {agendando && <BookingModal taller={taller} garageVehicleId={autoCita.garageVehicleId} patenteInicial={autoCita.patente} onClose={() => setAgendando(false)} />}
     </div>
   );
 }

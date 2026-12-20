@@ -17,6 +17,8 @@ import FotoAuto from './FotoAuto';
 import Gestiones, { useGestiones } from './Gestiones';
 import { HojaAgregar } from './Hojas';
 import Solicitudes, { useSolicitudes } from './Solicitudes';
+import AutoEnTaller, { consejoEnTaller, useAutosEnTaller } from './AutoEnTaller';
+import TrabajoNuevo, { consejoDelTrabajo, useTrabajosNuevos } from './TrabajoNuevo';
 import { usePermisos } from './useAcciones';
 
 const ATAJOS = [['repuestin', 'Repuestín', 'repuestin'], ['documentos', 'Papeles', 'documentos'], ['historial', 'Historial', 'historial'], ['llave', 'Llave', 'llave']];
@@ -62,6 +64,8 @@ export default function MiGarage() {
   const principal = useQuery({ queryKey: K.principal, queryFn: obtenerPrincipal });
   const { pendientes } = useSolicitudes();
   const gestiones = useGestiones(null, permisos.comprador);
+  const { trabajos, ver: verTrabajo } = useTrabajosNuevos(autos, permisos.comprador && ver === 'autos');
+  const enTaller = useAutosEnTaller(autos, permisos.comprador && ver === 'autos');
   const [agregando, setAgregando] = useState(false);
   const marcar = useAccion();
   const elegido = principal.data?.vehiculoId;
@@ -69,7 +73,7 @@ export default function MiGarage() {
   const urgente = ordenados.find((a) => ['TOCA', 'VENCIDO'].includes(a.proxima?.estado));
   const recomendados = recomendacionesDelGarage(soloProxima(autos || []));
   const consejos = recomendados.length ? recomendados.map((r) => ({ ...r.consejo, clave: r.clave, arriba: r.vehiculoId ? r.texto : null })) : CONSEJOS.slice(0, 3).map((c) => ({ ...c, clave: c.id }));
-  const consejo = !autos ? undefined : pendientes && ver !== 'autos' ? { texto: 'Abre la solicitud, mira quién es y decide. Puedes quitarle el permiso cuando quieras.' } : pendientes && ver === 'autos' ? { texto: `Tienes ${plural(pendientes, 'solicitud', 'solicitudes')} por responder.`, boton: 'Ver quién es', alTocar: () => setParametros({ ver: 'solicitudes' }) }
+  const consejo = !autos ? undefined : enTaller.length ? consejoEnTaller(enTaller[0]) : trabajos.length ? consejoDelTrabajo(trabajos[0]) : pendientes && ver !== 'autos' ? { texto: 'Abre la solicitud, mira quién es y decide. Puedes quitarle el permiso cuando quieras.' } : pendientes && ver === 'autos' ? { texto: `Tienes ${plural(pendientes, 'solicitud', 'solicitudes')} por responder.`, boton: 'Ver quién es', alTocar: () => setParametros({ ver: 'solicitudes' }) }
     : urgente ? { texto: saludoPortada(ordenados).replace('su box', 'su ficha'), boton: 'Mostrarme dónde', alTocar: () => ir(`${garagePath(urgente.id, 'inspeccion')}?pieza=${urgente.proxima.codigo}`) }
       : autos.length === 0 ? { texto: '¡Hola! Soy Repuestín, tu mecánico. Agrega tu primer auto con la patente y yo me acuerdo de cada mantención.' } : { texto: saludoPortada(ordenados) };
   return (
@@ -78,6 +82,8 @@ export default function MiGarage() {
       <Pestanas etiqueta="Ver de mi Garage" activa={ver} onElegir={(v) => setParametros(v === 'solicitudes' ? { ver: v } : {}, { replace: true })} items={[{ id: 'autos', texto: 'Mis autos' }, { id: 'solicitudes', texto: 'Solicitudes', cuantos: pendientes }]} />
       {ver === 'solicitudes' ? <Solicitudes /> : isPending ? <Cargando /> : !autos ? <ErrorVista titulo="No pudimos abrir tu Garage" onReintentar={refetch}>{mensajeDe(error)}</ErrorVista> : (
         <>
+          <AutoEnTaller items={enTaller} />
+          <TrabajoNuevo trabajos={trabajos} onVer={verTrabajo} />
           {autos.length === 0 ? <Primero onAgregar={() => setAgregando(true)} /> : (
             <div className={`ga-autos ${autos.length === 1 ? 'es-uno' : ''}`}>
               {ordenados.map((a) => <TarjetaAuto key={a.id} auto={a} unico={autos.length === 1} principal={a.id === elegido} ocupado={marcar.ocupado} onPrincipal={(id) => marcar.correr(async () => { cache.setQueryData(K.principal, await marcarPrincipal(id)); })} />)}

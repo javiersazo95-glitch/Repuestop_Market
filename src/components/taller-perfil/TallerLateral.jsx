@@ -46,7 +46,7 @@ export default function TallerLateral({ taller, contactos, agenda, propio, bloqu
           ))}
           {bloqueo && <p className="tf-bloqueo" role="status">{bloqueo}</p>}
           {contactos.length === 0 && (propio
-            ? <Link to={profilePath('diagnostico')}>Activa tu servicio para recibir citas <ChevronRight size={18} aria-hidden="true" /></Link>
+            ? <Link to={profilePath('diagnostico')}>Ver cómo recibir citas en línea <ChevronRight size={18} aria-hidden="true" /></Link>
             : <Link to={ROUTES.talleres}>Ver otros talleres <ChevronRight size={18} aria-hidden="true" /></Link>)}
         </section>
 

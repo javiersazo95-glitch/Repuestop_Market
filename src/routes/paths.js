@@ -47,6 +47,8 @@ export const ROUTES = {
   faultDetail: '/fallas/:id',
   // Registro del taller como cuenta propia y su perfil publico.
   workshopRegister: '/taller/registro',
+  // La mesa de trabajo del taller sobre el auto de una cita.
+  workshopJob: '/taller/citas/:id',
   dealerRegister: '/automotora/registro',
   workshop: '/talleres/:workshopId',
   sellerRegister: '/vender',
@@ -172,6 +174,8 @@ export const PROFILE_TABS = [
   'mis_fallas', 'fallas_taller', 'servicios_taller', 'diagnostico',
   // «Citas del taller» (las vigentes y su historial) y «Mis clientes» (quienes le agendaron).
   'citas_taller', 'clientes_taller',
+  // «Espacio de trabajo» del taller: los autos que tiene entre manos y el registro de lo que se les hizo.
+  'espacio_trabajo',
   // «Invitar compradores»: QR y código del taller; cada 25 compradores registrados gana agendamiento gratis.
   'invitar_compradores',
   // Antes tenía su propia vista: `ProfilePage` lleva a «Mi taller: datos y diseño» (`mi_taller`).
@@ -193,6 +197,9 @@ export function faultDetailPath(fault) {
 export function workshopPath(workshopId) {
   return `/talleres/${encodeURIComponent(String(workshopId ?? ''))}`;
 }
+
+/** `/taller/citas/12`: la mesa de trabajo del taller sobre el auto de esa cita. */
+export const workshopJobPath = (id) => `/taller/citas/${encodeURIComponent(String(id ?? ''))}`;
 
 /** Slug legible para URLs de producto/tienda: "Pastillas de freno" -> "pastillas-de-freno" */
 export function slugify(value) {
@@ -406,3 +413,5 @@ export function auctionCheckoutPath(id) {
   return `/subastas/${encodeURIComponent(String(id))}/pago`;
 }
 
+/** El pago del plan del taller con ese plan ya elegido; con un plan activo, abre el cambio a ese. */
+export const pagarPlanTallerPath = (codigo) => `${profilePath('diagnostico')}?plan=${encodeURIComponent(codigo)}`;

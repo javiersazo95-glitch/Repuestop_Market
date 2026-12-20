@@ -143,8 +143,8 @@ const MENUS = {
       t('Casas de repuestos', Store, COLORS.stores, { to: ROUTES.stores }),
     ]],
     ['Gestión del taller', [
+      t(nombreVista('workshop', 'espacio_trabajo'), Wrench, COLORS.stores, { tab: 'espacio_trabajo' }),
       REELS,
-      PLANES,
       t(nombreVista('workshop', 'cotizaciones'), Tags, COLORS.quotes, { tab: 'cotizaciones' }),
       t(nombreVista('workshop', 'pedidos'), PackageCheck, COLORS.orders, { tab: 'pedidos' }),
       t(nombreVista('workshop', 'mis_preguntas'), MessageSquare, COLORS.questions, { tab: 'mis_preguntas' }),

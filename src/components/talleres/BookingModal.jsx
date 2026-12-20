@@ -17,6 +17,9 @@ import { blocksAppointmentSlot } from '../../data/talleresData';
 import { getAppointmentChangeDeadline } from '../../utils/appointmentHistory';
 import { getAddressesApi, searchVehicleByPatenteApi } from '../../services/api';
 import { isValidPlate, normalizePlate } from '../../utils/quoteFlow';
+import { errorVehiculoCita, etiquetaAuto } from '../../utils/autoCita';
+import { useAutosDelComprador } from '../../hooks/useAutosDelComprador';
+import VehiculoCita from './VehiculoCita';
 
 const WIZARD_STEPS = ['Fecha', 'Hora', 'Datos'];
 
@@ -59,12 +62,17 @@ import AppointmentChatDialog from './AppointmentChatDialog';
  * `fromAppointment`: la cita de la que se parte al reagendar o reservar otra hora. Precarga el
  * servicio, el teléfono, el vehículo y la descripción: "Cambia la hora de tu cita" pedía todo
  * de nuevo y, si no se reescribía, la cita nueva perdía la descripción (pruebas E2E, 5-oct).
+ *
+ * El vehículo, como en la app: `autoGarage` (el auto del Garage desde donde se pide la hora) o `garageVehicleId` (su id,
+ * llegado en la dirección) lo dejan puesto sin preguntar nada. `patenteInicial` y `vehiculoInicial` traen uno consultado
+ * por patente fuera del Garage. Sin ninguno viene puesto el auto de la estrella del comprador; si no tiene autos, la
+ * patente es obligatoria y se consulta.
  */
 const HOME_SERVICE_PREFIX = 'Servicio a domicilio. Dirección del servicio: ';
 /** Largo del comentario "¿Qué necesitas?" (el backend acepta más, pero un motivo corto se lee de un vistazo). */
 const MAX_REASON_LENGTH = 300;
 
-export default function BookingModal({ taller, onClose, onBooked, isRescheduling = false, rescheduleFromId = null, fromAppointment: fromAppointmentProp = null, fallaContext = null, diagnosisId = null, initialService: _initialService = null }) {
+export default function BookingModal({ taller, onClose, onBooked, isRescheduling = false, rescheduleFromId = null, fromAppointment: fromAppointmentProp = null, fallaContext = null, diagnosisId = null, initialService: _initialService = null, autoGarage = null, garageVehicleId = null, patenteInicial = '', vehiculoInicial = '' }) {
   const { user, role } = useAuth();
   const navigate = useNavigate();
   // «Escribir al taller» abre el chat de la cita sin salir de la agenda.
@@ -102,8 +110,10 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
   const [userName, setUserName] = useState(fromAppointment?.customerName || user?.userName || user?.nombre || '');
   const [userPhone, setUserPhone] = useState(fromAppointment?.customerPhone || user?.phone || user?.telefono || '');
-  const [vehiclePatent, setVehiclePatent] = useState(fromAppointment?.vehiclePatent || '');
-  const [vehicleModel, setVehicleModel] = useState(fromAppointment?.vehicleModel || '');
+  const inicioPatente = fromAppointment?.vehiclePatent || autoGarage?.patente || patenteInicial || '';
+  const inicioModelo = fromAppointment?.vehicleModel || (autoGarage ? etiquetaAuto(autoGarage) || autoGarage.alias || '' : '') || vehiculoInicial || '';
+  const [vehiclePatent, setVehiclePatent] = useState(inicioPatente);
+  const [vehicleModel, setVehicleModel] = useState(inicioModelo);
   // Comentario libre opcional: "Cuéntale al taller qué necesitas". Sin él la cita llega al taller como "Cita general".
   const [reason, setReason] = useState(() => previousNoteLines
     .filter((line) => line.trim() && !line.startsWith(HOME_SERVICE_PREFIX) && !line.startsWith('Falla: '))
@@ -111,11 +121,57 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
   // Detección por patente, igual que en la app: 'idle' | 'searching' | 'found' | 'not-found'.
   const [plateLookup, setPlateLookup] = useState('idle');
   // Con patente y vehículo precargados no se vuelve a consultar la patente (cada consulta nueva cuesta).
-  const [detectedPlate, setDetectedPlate] = useState(() => (
-    fromAppointment?.vehiclePatent && fromAppointment?.vehicleModel ? normalizePlate(fromAppointment.vehiclePatent) : ''));
+  const [detectedPlate, setDetectedPlate] = useState(() => (inicioPatente && inicioModelo ? normalizePlate(inicioPatente) : ''));
   // Último texto que puso la detección: se reemplaza si cambia la patente, pero no lo que
   // haya escrito el usuario.
   const autoFilledVehicle = useRef('');
+  // El auto de una falla o de un diagnóstico ya está decidido (el taller lo vio así); en las demás citas se puede cambiar.
+  const autoFijo = Boolean(fallaContext || diagnosisId);
+  const { autos: misAutos, enUso, listo: autosListos } = useAutosDelComprador(Boolean(user) && role !== 'WORKSHOP' && !autoFijo);
+  const [autoId, setAutoId] = useState(autoGarage?.id ?? garageVehicleId ?? null);
+  const autoElegido = (autoGarage && autoGarage.id === autoId ? autoGarage : null) || misAutos.find((a) => a.id === autoId) || null;
+  const [cambiandoAuto, setCambiandoAuto] = useState(false);
+  const autoPuesto = Boolean(inicioModelo && (inicioPatente || autoFijo));
+  const modoAuto = autoId ? 'garage' : autoPuesto && !cambiandoAuto ? 'puesto' : 'patente';
+  const origenAuto = autoId ? 'De tu Garage' : fallaContext ? 'El de tu falla' : diagnosisId ? 'El del diagnóstico'
+    : fromAppointmentProp ? 'El de tu cita anterior' : 'Consultado por patente';
+  // Del Garage sus datos se toman tal cual: no se vuelve a consultar la patente.
+  useEffect(() => {
+    if (!autoElegido) return;
+    setVehiclePatent(autoElegido.patente);
+    setVehicleModel(etiquetaAuto(autoElegido) || autoElegido.alias || '');
+    setDetectedPlate(normalizePlate(autoElegido.patente));
+    autoFilledVehicle.current = '';
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoElegido?.id]);
+  // Un id que no es de sus autos (llegó en la dirección) no vale: se pide la patente.
+  useEffect(() => {
+    if (autoId && !autoElegido && autosListos && autoGarage?.id !== autoId) setAutoId(null);
+  }, [autoId, autoElegido, autosListos, autoGarage]);
+  // Sin un auto puesto viene el de la estrella, una sola vez: lo que elija o escriba después manda.
+  const enUsoPuesto = useRef(false);
+  useEffect(() => {
+    if (enUsoPuesto.current || !enUso || autoFijo || autoPuesto || autoId || vehiclePatent.trim()) return;
+    enUsoPuesto.current = true;
+    setAutoId(enUso.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enUso]);
+  const elegirAuto = (auto) => { enUsoPuesto.current = true; setCambiandoAuto(false); setAutoId(auto.id); };
+  const cambiarAuto = () => {
+    enUsoPuesto.current = true;
+    setAutoId(null);
+    setCambiandoAuto(true);
+    setVehiclePatent('');
+    setVehicleModel('');
+    setDetectedPlate('');
+    autoFilledVehicle.current = '';
+  };
+  // Escribir la patente de uno de sus autos lo pone con los datos del Garage.
+  const escribirPatente = (valor) => {
+    const mio = misAutos.find((a) => normalizePlate(a.patente) === normalizePlate(valor));
+    if (mio && isValidPlate(normalizePlate(valor))) { elegirAuto(mio); return; }
+    setVehiclePatent(valor);
+  };
   // Solo hace falta si el taller va donde está el vehículo (igual que en la app).
   const [serviceAddress, setServiceAddress] = useState(previousHomeAddress || (fallaContext?.direccion || '').trim());
   // La dirección ya cargada (la de la falla o la principal de la libreta) se muestra como tarjeta; solo se abre el campo al cambiarla.
@@ -172,6 +228,8 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
 
     let active = true;
     setPlateLookup('searching');
+    // Lo que puso la consulta anterior era de otra patente.
+    setVehicleModel((current) => (current && current === autoFilledVehicle.current ? '' : current));
     const timer = window.setTimeout(() => {
       searchVehicleByPatenteApi(plate)
         .then((vehicle) => {
@@ -331,7 +389,7 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
     name: userName.trim().length < 3 ? 'Escribe tu nombre completo.' : '',
     phone: !userPhone.trim() ? 'Ingresa un teléfono de contacto.'
       : (phoneDigits.length < 8 || phoneDigits.length > 15 ? 'Ingresa un teléfono válido, por ejemplo +56 9 1234 5678.' : ''),
-    vehicle: vehicleModel.trim().length < 3 ? 'Indica la marca y el modelo de tu vehículo.' : '',
+    vehicle: errorVehiculoCita({ consultar: modoAuto === 'patente', patente: vehiclePatent, modelo: vehicleModel, consulta: plateLookup }),
     address: atHome && serviceAddress.trim().length < 5 ? 'Indica la dirección donde está el vehículo.' : ''
   };
 
@@ -344,7 +402,10 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
     if (!appointmentTime) missing.push('el bloque horario');
     if (fieldErrors.name) missing.push('tu nombre completo');
     if (fieldErrors.phone) missing.push('un teléfono de contacto válido');
-    if (fieldErrors.vehicle) missing.push('la marca y el modelo de tu vehículo');
+    if (fieldErrors.vehicle) {
+      missing.push(modoAuto === 'patente' && !isValidPlate(normalizePlate(vehiclePatent)) ? 'la patente de tu vehículo'
+        : plateLookup === 'searching' ? 'la consulta de tu vehículo' : 'la marca y el modelo de tu vehículo');
+    }
     if (fieldErrors.address) missing.push('la dirección del servicio a domicilio');
     return missing;
   };
@@ -393,7 +454,7 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
         customerName: userName.trim(),
         customerPhone: userPhone.trim(),
         customerEmail: accountEmail,
-        vehiclePatent: vehiclePatent.trim(),
+        vehiclePatent: normalizePlate(vehiclePatent) || vehiclePatent.trim(),
         vehicleModel: vehicleModel.trim(),
         notes: reason.trim(),
         // Campos propios (igual que la app): el backend valida que el taller ofrezca
@@ -588,6 +649,27 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
                     </section>
                   )}
 
+                  {/* El vehículo primero: del Garage o ya consultado viene puesto; si no, se consulta por patente. */}
+                  <section className="bk-card">
+                    <h5 className="bk-section-title"><Car size={17} /> Tu vehículo</h5>
+                    <VehiculoCita
+                      modo={modoAuto}
+                      auto={autoElegido}
+                      origen={origenAuto}
+                      fijo={autoFijo}
+                      autos={misAutos}
+                      patente={vehiclePatent}
+                      modelo={vehicleModel}
+                      consulta={plateLookup}
+                      error={touched.vehicle ? fieldErrors.vehicle : ''}
+                      onElegir={elegirAuto}
+                      onCambiar={cambiarAuto}
+                      onPatente={escribirPatente}
+                      onModelo={setVehicleModel}
+                      onTocar={() => touch('vehicle')}
+                    />
+                  </section>
+
                   {/* 1. Fecha y 2. hora */}
                   <section className="bk-card">
                     <h5 className="bk-section-title"><Calendar size={17} /> Primero elige la fecha</h5>
@@ -689,28 +771,6 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
                         <Lock size={15} />
                       </label>
                       <small className="bk-helper">Es el correo de tu cuenta. Ahí llega el resumen de la cita.</small>
-                    </div>
-                    <div className="bk-group">
-                    <span className="bk-label">Patente del vehículo <small>Opcional</small></span>
-                    <label className="bk-field">
-                      <Tag size={18} />
-                      <input type="text" maxLength={20} placeholder="Ej: ABCD12" value={vehiclePatent} onChange={(e) => setVehiclePatent(e.target.value.toUpperCase())} />
-                      {plateLookup === 'searching' && <Loader2 size={17} className="spin-icon" />}
-                      {plateLookup === 'found' && <CheckCircle2 size={17} className="bk-ok" />}
-                    </label>
-                    </div>
-                    {plateLookup === 'searching' && <small className="bk-muted">Buscando el vehículo de esa patente…</small>}
-                    {plateLookup === 'found' && vehicleModel.trim() && <div className="bk-plate-found"><Car size={16} /> Vehículo detectado: {vehicleModel}</div>}
-                    {plateLookup === 'not-found' && <small className="bk-muted">No pudimos detectar el vehículo de esa patente. Escribe la marca y el modelo.</small>}
-                    <div className="bk-group">
-                      <span className="bk-label">Marca y modelo del vehículo <em aria-hidden="true">*</em></span>
-                      <label className={`bk-field ${touched.vehicle && fieldErrors.vehicle ? 'is-invalid' : ''}`}>
-                        <Car size={18} />
-                        <input type="text" maxLength={160} placeholder="Ej: Toyota Yaris 2018" aria-required="true" aria-invalid={Boolean(touched.vehicle && fieldErrors.vehicle)} value={vehicleModel} onChange={(e) => setVehicleModel(e.target.value)} onBlur={() => touch('vehicle')} />
-                        {!fieldErrors.vehicle && <CheckCircle2 size={17} className="bk-ok" />}
-                      </label>
-                      {touched.vehicle && fieldErrors.vehicle && <small className="bk-error" role="alert">{fieldErrors.vehicle}</small>}
-                      <small className="bk-helper">El taller lo usa para confirmar si trabaja con la marca de tu vehículo.</small>
                     </div>
                     <div className="bk-group">
                       <span className="bk-label">Cuéntale al taller qué necesitas <small>Opcional</small></span>

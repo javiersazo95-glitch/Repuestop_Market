@@ -302,3 +302,14 @@
 .pl-tope b { flex-basis: 100%; }
 .pl-tabla table { table-layout: fixed; } .pl-comparar .pl-tabla :is(th, td) { width: auto; } .pl-comparar .pl-tabla :is(thead th:first-child, th[scope='row']) { width: 30%; }
 .pl-catalogo.is-talleres .pl-plan.is-super { --tono: #0b1736; --claro: #e9edf5; } .son-4 .pl-plan > header { min-height: 108px; }
+/* Dentro del perfil las tarjetas son más angostas que en la página pública: nombre, chapa y cinta en una línea cada una. */
+.pl-cinta span { white-space: nowrap; }
+@media (min-width: 901px) and (max-width: 1280px) {
+  .es-cuenta .pl-cinta img { width: 52px; height: 52px; } .es-cuenta .pl-cinta span { padding: .35rem .9rem .35rem 1.4rem; font-size: var(--l-apoyo); }
+  .es-cuenta .pl-plan > header { gap: .65rem; padding-inline: .8rem; padding-top: 2.5rem; } .es-cuenta .pl-plan > header i { width: 42px; height: 42px; }
+  .es-cuenta .pl-plan h3 { font-size: var(--l-seccion); }
+}
+/* «Mi plan» del taller sin plan: se viene a elegir, así que el botón va junto al precio y se ve sin bajar. */
+.tarjetas-primero .pl-plan > :is(header, .pl-cinta, .pl-precio) { order: -2; } .tarjetas-primero .pl-plan > .pl-boton { order: -1; }
+.pl-catalogo.tarjetas-primero .pl-tarjetas { margin-top: 2.6rem; }
+.pl-detalles > section:only-child { grid-column: 1 / -1; }

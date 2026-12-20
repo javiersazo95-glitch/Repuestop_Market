@@ -18,6 +18,7 @@
 .cl-ir { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 14px; border: 0; border-radius: 999px; background: #ffd43b; color: #1c1600; font-size: 13.5px !important; font-weight: 800 !important; white-space: nowrap; transition: transform .18s, background .18s; }
 .cl-ir:hover:not(:disabled) { background: #ffe07a; transform: translateY(-2px); }
 .cl-ir:disabled { cursor: not-allowed; opacity: .6; }
+.cl-lista .cl-hasta { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .cl-paso { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0 0; color: #fff; font-size: 13px; }
 .cl-elegir label { display: grid; flex: 1 1 240px; gap: 4px; }
 .cl-elegir em { color: #ffe07a; font-style: normal; font-weight: 750; }
@@ -34,12 +35,22 @@
 .cl-cerrar:hover { background: rgba(255, 255, 255, .3); }
 .cl-gira { animation: cl-girar 1s linear infinite; }
 @keyframes cl-girar { to { transform: rotate(360deg); } }
+/* El título y el cierre comparten la primera fila; la lista usa todo el ancho de la tarjeta. */
+@media (min-width: 761px) {
+  .cl-cuerpo { display: contents; }
+  .cl-cara { grid-row: span 2; }
+  .cl-lista, .cl-acciones { grid-column: 2 / -1; }
+  .cl-cierre { grid-area: 1 / 3; padding-right: 34px; }
+  .cl-visto { margin-top: 0; }
+  .cl-texto strong { display: block; padding-right: 34px; }
+}
 @media (max-width: 760px) {
   .cl { grid-template-columns: 1fr; padding: 16px; }
-  .cl-cara { display: none; }
+  .cl-cara, .cl-lista .cl-paso > svg:first-child:not(.cl-gira) { display: none; }
   .cl-lista li { grid-template-columns: auto minmax(0, 1fr); }
   .cl-lista li > .cl-ir { grid-column: 1 / -1; }
   .cl-cierre { flex-direction: row; justify-content: flex-start; }
   .cl-visto { margin-top: 0; }
+  .cl-texto strong { display: block; padding-right: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .cl, .cl-cara, .cl-lista li, .cl-gira { animation: none; } }

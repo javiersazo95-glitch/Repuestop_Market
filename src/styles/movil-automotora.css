@@ -69,3 +69,5 @@
 
 /* ---------------------------------------------------------------- Bandeja: el chat va a pantalla completa, sin la barra de abajo, que taparía el campo para escribir */
 body.av-chat-abierto .profile-dashboard[data-role='dealer'] .mobile-app-tabbar { display: none; }
+/* En un celular angosto el nombre no se parte a mitad de palabra: cede el tamaño y la flecha del botón. */
+@media (max-width: 430px) { .am-portada > div > span:first-child > .ap-t { font-size: 18px; line-height: 1.2; overflow-wrap: break-word; } .ap .am-portada .am-perfil { padding: 0 10px; } .am-portada .am-perfil > :last-child { display: none; } }

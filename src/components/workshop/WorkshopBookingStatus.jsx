@@ -26,21 +26,21 @@ export default function WorkshopBookingStatus({ onOpenWorkshop, onOpenService })
   const { enabled, days, activo } = state;
   // Sin plan activo lo dice PlanTallerAviso, con su boton.
   if (plan && !activo) return null;
-  // Con plan, el servicio vigente lo dice el backend (el plan no tiene días que contar); sin plan, los días de Monedas.
+  // Con plan, el servicio vigente lo dice el backend (el plan no tiene días que contar); sin plan, los días que ganó.
   const vigente = plan ? activo : days > 0;
   const daysText = days === 1 ? '1 día' : `${days} días`;
   const idleWithDays = !enabled && vigente;
 
   let Icon = CalendarClock;
   let title = 'No estás recibiendo citas en línea';
-  let detail = plan ? 'Activa tu plan para recibir citas en línea.' : 'Actívalo para recibir citas en línea.';
+  let detail = plan ? 'Activa tu plan para recibir citas en línea.' : 'Mira en «Mi plan» cómo recibirlas.';
   let action = onOpenService;
   if (enabled) {
     Icon = CalendarCheck;
-    title = 'Recibes citas en línea';
+    title = vigente ? 'Recibes citas en línea' : 'No estás recibiendo citas en línea';
     detail = plan
       ? (vigente ? 'Citas en línea activas con tu plan.' : 'Sin plan activo: actívalo para recibir citas.')
-      : (days > 0 ? `${days === 1 ? 'Te queda' : 'Te quedan'} ${daysText} de citas activas.` : 'Sin días activos: renueva el servicio.');
+      : (days > 0 ? `${days === 1 ? 'Te queda' : 'Te quedan'} ${daysText} de citas activas.` : 'Se te acabaron los días. Mira en «Mi plan» cómo conseguir más.');
     action = vigente ? onOpenWorkshop : onOpenService;
   } else if (idleWithDays) {
     Icon = AlertTriangle;
@@ -53,7 +53,7 @@ export default function WorkshopBookingStatus({ onOpenWorkshop, onOpenService })
 
   return (
     <Aviso tono={idleWithDays ? 'ambar' : enabled && vigente ? 'verde' : 'azul'} icono={Icon} titulo={title}
-      accion={<button type="button" className="vp-boton is-suave" onClick={action}>{action === onOpenWorkshop ? 'Abrir mi taller' : plan ? 'Ver mi plan' : 'Activar'}</button>}>
+      accion={<button type="button" className="vp-boton is-suave" onClick={action}>{action === onOpenWorkshop ? 'Abrir mi taller' : 'Ver mi plan'}</button>}>
       {detail}
     </Aviso>
   );

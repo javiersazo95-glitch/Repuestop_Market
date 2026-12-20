@@ -57,7 +57,7 @@ export default function MiTiendaConfiguracion({ abierta, visibles, estados, guia
 
   return (
     <div className={`te-estudio tc ${actual ? 'is-abierta' : ''}`} ref={raizRef}>
-      {guiar && !propia && (
+      {guiar && abierta !== 'tienda_asistente' && (
         <EstudioRepuestin avance={avanceConfiguracion(estados)} consejo={aqui ? { texto: consejo.texto } : consejo} fiesta={fiesta} onAccion={({ ir }) => onAbrir(ir)}
           medida="Configuración" textos={['de lo importante listo', '¡Todo listo!']} />
       )}

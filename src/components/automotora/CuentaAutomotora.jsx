@@ -106,7 +106,7 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
           <button type="button" className="profile-mobile-back" onClick={() => (activa === 'resumen' ? onBackToStore() : navigate(-1))} aria-label="Volver"><ArrowLeft size={22} /></button>
           <span className="profile-mobile-heading">
             <span className="profile-mobile-title" aria-live="polite">{nombreVista('dealer', activa) || 'Mi cuenta'}</span>
-            <span className="profile-mobile-role is-buyer"><CarFront size={11} /><span>Cuenta automotora</span></span>
+            <span className="profile-mobile-role is-buyer"><CarFront size={11} /><span><i>Cuenta </i>automotora</span></span>
           </span>
           <button type="button" className="profile-mobile-home" onClick={onBackToStore} aria-label="Ir al inicio"><Home size={20} /></button>
           <div className="profile-topbar-user">

@@ -17,9 +17,9 @@ export default function AccesosComunidad({ enFila = false, esAutomotora = false,
   const { role } = useAuth();
   const planes = <Link to={profilePath('planes')} className="is-planes" aria-current={activa === 'planes' ? 'page' : undefined}><Crown size={19} aria-hidden="true" /> Planes y precios</Link>;
   // Sin la Comunidad encendida no hay Garage ni automotoras: solo la tienda y el taller tienen planes.
-  if (!COMUNIDAD_ACTIVA) return role === 'SELLER' || role === 'WORKSHOP' ? <nav className={`ac ${enFila ? 'is-fila' : ''}`} aria-label="Planes">{planes}</nav> : null;
+  if (!COMUNIDAD_ACTIVA) return role === 'SELLER' || role === 'WORKSHOP' ? <nav className={`accesos-portada ${enFila ? 'is-fila' : ''}`} aria-label="Planes">{planes}</nav> : null;
   return (
-    <nav className={`ac ${enFila ? 'is-fila' : ''}`} aria-label="Comunidad, Garage y planes">
+    <nav className={`accesos-portada ${enFila ? 'is-fila' : ''}`} aria-label="Comunidad, Garage y planes">
       {planes}
       <Link to={ROUTES.community}><MessagesSquare size={19} aria-hidden="true" /> Comunidad</Link>
       <Link to={consulta ? ROUTES.garageConsult : profilePath('garage')} className="is-garage" aria-current={activa === 'garage' ? 'page' : undefined}><CarFront size={19} aria-hidden="true" /> {consulta ? 'Consultar Garage' : 'Mi Garage'}</Link>

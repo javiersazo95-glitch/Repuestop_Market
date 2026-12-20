@@ -103,7 +103,7 @@ export default function EstudioMarco({
       <div className={`te-barra ${pendientes > 0 || error ? 'is-visible' : ''}`}>
         {error ? <p className="pt-mensaje error" role="alert">{error}</p>
           : pendientes > 0 && <p><b key={pendientes}>{pendientes}</b> <span>{pendientes === 1 ? 'cambio' : 'cambios'} <em>sin guardar</em></span></p>}
-        <button type="button" className="pt-boton te-ver" onClick={() => setViendoHoja(true)}><Eye size={18} aria-hidden="true" /> Ver <span>cómo queda</span></button>
+        <button type="button" className="pt-boton te-ver" onClick={() => setViendoHoja(true)}><Eye size={18} aria-hidden="true" /> <b>Ver<span> cómo queda</span></b></button>
         {pendientes > 0 && (
           <>
             <button type="button" className="pt-boton te-descartar" onClick={() => setDescartando(true)} disabled={ocupado} aria-label="Descartar los cambios"><Undo2 size={17} aria-hidden="true" /> <span>Descartar</span></button>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Banknote, Box, CalendarClock, Car, CheckCircle2, ChevronRight, Circle, CreditCard, Headphones, Heart, KeyRound, MessageCircleQuestion, MessageSquare,
@@ -41,13 +41,19 @@ function actividad({ pedidos, conversaciones, perfil }) {
   ].filter((item) => item.fecha).sort((a, b) => new Date(b.fecha) - new Date(a.fecha)).slice(0, 5);
 }
 
+/** La foto de la cuenta; si el archivo ya no está, sus iniciales. */
+function Foto({ src, iniciales }) {
+  const [rota, setRota] = useState(null);
+  return src && rota !== src ? <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setRota(src)} /> : iniciales;
+}
+
 /**
  * Resumen de la cuenta, para los tres perfiles y en todos los tamaños: lo que pide algo de la persona va primero, después sus
  * cifras, los accesos y lo último que pasó. `onIr(tab, filtro)` cambia de vista; `antes` son los avisos de la cuenta.
  */
 export default function ResumenCuenta({
   perfil, nombre, foto, iniciales, etiquetas, userId, sellerId, pedidos, cotizaciones, conversaciones, favoritos, ventasMes, calificacion, vehiculo, pasos, captador,
-  planTaller, cargando, error, onReintentar, onIr, onPublicar, onVideo, onVerTienda, antes, children,
+  cargando, error, onReintentar, onIr, onPublicar, onVideo, onVerTienda, antes, children,
 }) {
   const navigate = useNavigate();
   const tienda = perfil === 'seller';
@@ -61,6 +67,9 @@ export default function ResumenCuenta({
     : taller
       ? pendientesTaller({ pedidos, cotizaciones: cotizaciones.unread, encargos: datos.encargos, citasPorConfirmar: agenda?.porResponder, citasHoy: agenda?.hoy, respuestas: datos.respuestas })
       : pendientesComprador({ pedidos, cotizaciones: cotizaciones.unread, encargos: datos.encargos, citas: datos.citas });
+
+  // Las citas del taller ya están arriba, cada una con su auto: en la lista no se repiten.
+  const enLista = taller ? pendientes.filter((p) => !['citas', 'hoy'].includes(p.id)) : pendientes;
 
   const ir = (destino) => {
     if (destino.encargo) navigate(auctionDetailPath(destino.encargo));
@@ -102,7 +111,7 @@ export default function ResumenCuenta({
     [Headphones, 'Centro de ayuda', 'Dudas frecuentes', () => navigate(ROUTES.support)],
   ] : taller ? [
     [EngineIcon, 'Diagnosticar fallas', 'Consigue clientes', () => navigate(ROUTES.faults)],
-    [CalendarClock, planTaller ? 'Mi plan' : 'Recibir citas en línea', planTaller ? 'Buscador y citas' : 'Actívalo aquí', () => onIr('diagnostico')],
+    [CalendarClock, 'Mi plan', 'Buscador y citas', () => onIr('diagnostico')],
     [Wrench, 'Mi taller', 'Datos y diseño', () => onIr('mi_taller')],
     [PackageSearch, 'Encargar repuesto', 'Recibe ofertas', () => onIr('subastas')],
     [ReceiptText, 'Mis cotizaciones', 'Lo que te respondieron', () => onIr('cotizaciones')],
@@ -131,20 +140,20 @@ export default function ResumenCuenta({
     <VistaPerfil vista="resumen" className="rc" titulo={`Hola, ${primerNombre}`} consejo={consejo && { ...consejo, alTocar: () => (consejo.paso ? consejo.paso.action() : ir(consejo.destino)) }}>
       {/* En el celular no hay portada: aquí va quién eres. */}
       <div className="rc-quien">
-        <span className="rc-foto">{foto ? <img src={foto} alt="" referrerPolicy="no-referrer" /> : iniciales}</span>
+        <span className="rc-foto"><Foto src={foto} iniciales={iniciales} /></span>
         <div><strong>{nombre}</strong>{etiquetas}</div>
       </div>
       <AccesosComunidad enFila />
 
       {antes}
 
-      <section className="rc-hoy" aria-label="Lo que tienes para hoy">
-        <div className="vp-subtitulo"><h3>Lo que tienes para hoy</h3>{pendientes.length > 0 && <small>Lo más urgente va primero</small>}</div>
-        {cargando ? <Cargando filas={2} texto="Viendo qué tienes pendiente…" /> : error ? <ErrorVista onReintentar={onReintentar} /> : pendientes.length === 0 ? (
+      {(enLista.length > 0 || !pendientes.length) && <section className="rc-hoy" aria-label="Lo que tienes para hoy">
+        <div className="vp-subtitulo"><h3>Lo que tienes para hoy</h3>{enLista.length > 0 && <small>Lo más urgente va primero</small>}</div>
+        {cargando ? <Cargando filas={2} texto="Viendo qué tienes pendiente…" /> : error ? <ErrorVista onReintentar={onReintentar} /> : enLista.length === 0 ? (
           <div className="rc-al-dia"><CheckCircle2 size={26} aria-hidden="true" /><p><strong>Estás al día.</strong> No hay nada esperando por ti.</p></div>
         ) : (
           <ul className="rc-pendientes">
-            {pendientes.slice(0, 7).map(({ id, tono, titulo, detalle, boton, destino }) => {
+            {enLista.slice(0, 7).map(({ id, tono, titulo, detalle, boton, destino }) => {
               const Icono = id === 'retirar' && !tienda ? KeyRound : ICONOS[id] || Circle;
               return (
                 <li key={id}>
@@ -158,7 +167,7 @@ export default function ResumenCuenta({
             })}
           </ul>
         )}
-      </section>
+      </section>}
 
       <Contadores items={cifras} etiqueta="Tus cifras" />
 

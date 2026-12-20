@@ -10,8 +10,8 @@
 /* Repuestín */
 .te-hero { position: relative; display: flex; align-items: center; gap: 1.1rem; padding: 1.1rem 1.4rem; overflow: hidden; border-radius: 22px; background: radial-gradient(circle at 88% -20%, rgba(255, 255, 255, .22), transparent 45%), linear-gradient(120deg, #06307A 0%, #0F4EC2 60%, #2f74ee 100%); color: #fff; }
 .te-hero-cara { flex: 0 0 auto; border-radius: 50%; background: #fff; box-shadow: 0 8px 22px rgba(3, 20, 60, .35); line-height: 0; animation: te-saludo .9s var(--suave), te-flotar 4.5s ease-in-out .9s infinite; }
-.te-globo { position: relative; flex: 1 1 auto; min-width: 0; max-width: 620px; padding: .85rem 1.1rem 1rem; border-radius: 18px; background: #fff; color: #0f172a; animation: te-aparecer .45s var(--suave) both; }
-.te-globo::before { content: ''; position: absolute; top: 50%; left: -9px; width: 20px; height: 20px; margin-top: -10px; border-radius: 4px; background: #fff; transform: rotate(45deg); }
+.te-globo { position: relative; isolation: isolate; flex: 1 1 auto; min-width: 0; max-width: 620px; padding: .85rem 1.1rem 1rem; border-radius: 18px; background: #fff; color: #0f172a; animation: te-aparecer .45s var(--suave) both; }
+.te-globo::before { content: ''; position: absolute; z-index: -1; top: 50%; left: -9px; width: 20px; height: 20px; margin-top: -10px; border-radius: 4px; background: #fff; transform: rotate(45deg); }
 .te-globo small { color: var(--azul); font-weight: 800; }
 .te-globo p { margin: .1rem 0 0; font-size: var(--l-ficha); font-weight: 700; line-height: 1.4; }
 .te-globo button { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; margin-top: .65rem; padding: .4rem 1.1rem; border: 0; border-radius: 999px; background: #ffd43b; color: #1c1600; font: inherit; font-weight: 800; cursor: pointer; transition: transform .18s var(--suave), background .18s; }

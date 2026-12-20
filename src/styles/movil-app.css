@@ -63,7 +63,7 @@
 .ap-barra-boton.es-relleno > span { width: 32px; height: 32px; border-radius: 8px; background: var(--segundo); color: #fff; }
 .ap-barra .profile-bell-wrap { display: grid; place-items: center; }
 .ap .ap-barra .profile-bell-button { display: grid; width: 44px; height: 44px; padding: 0; place-items: center; border: 0; border-radius: 12px; background: none; box-shadow: none; color: var(--tinta); }
-.ap .ap-barra .profile-bell-button svg { width: 24px; height: 24px; }
+.ap .ap-barra .profile-bell-button svg { width: 24px; height: 24px; } .ap .ap-barra .profile-bell-count { top: 1px; right: 0; box-sizing: content-box; }
 .ap-cuerpo { display: flex; flex: 1; flex-direction: column; gap: 16px; width: 100%; max-width: 720px; margin: 0 auto; padding: 16px var(--x) 24px; }
 
 /* ---------------------------------------------------------------- Botones, chips y pestañas */

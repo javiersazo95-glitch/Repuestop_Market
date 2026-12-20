@@ -41,7 +41,7 @@
 @media (max-width: 1000px) {
   /* La fila ya no cabe entera: se desliza. */
   .tc.is-abierta .te-mosaicos { display: flex; grid-auto-flow: column; padding: 4px 0 8px; overflow-x: auto; scrollbar-width: none; }
-  .tc.is-abierta .te-mosaicos button { flex: 0 0 98px; }
+  .tc.is-abierta .te-mosaicos button { flex: 0 0 108px; }
 }
 @media (max-width: 767px) {
   .tc .te-mosaicos { display: grid; margin: 0; padding: 0; gap: .6rem; }

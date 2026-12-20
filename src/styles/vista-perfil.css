@@ -76,6 +76,20 @@ button.vp-contador:hover { border-color: var(--t); transform: translateY(-2px); 
 .vp-contador span { grid-column: 2; font-size: var(--l-apoyo); font-weight: 600; line-height: 1.25; }
 .vp-contador small { grid-column: 1 / -1; margin-top: .3rem; color: var(--gris); font-size: var(--l-mini); line-height: 1.35; }
 
+/* Un monto largo no se parte en dos líneas. */
+.vp-contador.is-largo { column-gap: .5rem; padding-inline: .8rem; }
+.vp-contador.is-largo i { width: 34px; height: 34px; }
+.vp-contador.is-largo strong { font-size: min(var(--l-cifra), 1.2rem); letter-spacing: -.03em; white-space: nowrap; }
+/* Cinco o seis cifras: filas parejas, sin una sola tarjeta suelta abajo. */
+@media (min-width: 769px) and (max-width: 1270px) {
+  .vp-contadores:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 769px) and (max-width: 1120px) {
+  .vp-contadores:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .vp-contadores:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+  .vp-contadores:has(> :nth-child(5):last-child) > :nth-child(n + 4) { grid-column: span 3; }
+}
+
 /* Pestañas y opciones */
 .vp-pestanas { display: flex; gap: .4rem; overflow-x: auto; padding: 4px; border-radius: 15px; background: #e8eef7; scrollbar-width: none; }
 .vp-pestanas button { flex: 1 0 auto; min-height: 44px; padding: .4rem 1rem; border: 0; border-radius: 11px; background: none; color: #334155; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }

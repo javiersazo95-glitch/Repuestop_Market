@@ -482,7 +482,7 @@ export default function BuyerAddressBook({ usuarioId, onChange }) {
                             type="button"
                             onClick={() => handleToggleType(address)}
                             title="Haz clic para cambiar a Casa / Particular"
-                            style={{ background: '#dbeafe', color: '#0052cc', border: '1px solid #bfdbfe', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px', cursor: 'pointer' }}
+                            style={{ background: '#dbeafe', color: '#0052cc', border: '1px solid #bfdbfe', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px', whiteSpace: 'nowrap', cursor: 'pointer' }}
                           >
                             <Building2 size={10} /> Trabajo / Taller
                           </button>
@@ -491,7 +491,7 @@ export default function BuyerAddressBook({ usuarioId, onChange }) {
                             type="button"
                             onClick={() => handleToggleType(address)}
                             title="Haz clic para cambiar a Trabajo / Taller"
-                            style={{ background: '#d1fae5', color: '#065f46', border: '1px solid #a7f3d0', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px', cursor: 'pointer' }}
+                            style={{ background: '#d1fae5', color: '#065f46', border: '1px solid #a7f3d0', padding: '2px 8px', borderRadius: '12px', fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px', whiteSpace: 'nowrap', cursor: 'pointer' }}
                           >
                             <Home size={10} /> Casa / Particular
                           </button>

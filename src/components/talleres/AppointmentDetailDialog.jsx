@@ -5,8 +5,10 @@ import { describeAppointment, isAppointmentChangeLocked } from '../../utils/appo
 import { confirmWhatsappContact } from '../../utils/whatsappContact';
 import AuctionAvatar from '../AuctionAvatar';
 import { Aviso, Estado, Etapas, HojaVista } from '../vista';
-import { AppointmentResultDetail, AppointmentResultForm } from './AppointmentResult';
+import { AppointmentResultDetail } from './AppointmentResult';
 import { mapaDe, notaDeCita, plazoDeCita, servicioDeCita, TONO_CITA, vehiculoDeCita } from '../../utils/textosCita';
+import { Link } from 'react-router-dom';
+import { workshopJobPath } from '../../routes/paths';
 import RecordatorioCita from './RecordatorioCita';
 
 const capitalize = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
@@ -18,9 +20,9 @@ function Dato({ nombre, children }) {
 
 /**
  * Todo sobre una cita, para el taller (`viewer` 'provider') o el cliente ('customer'): en qué va, quién y cuándo, vehículo y
- * falla, cómo se cerró y el resultado. Aquí el taller registra el resultado.
+ * falla, cómo se cerró y el resultado. El taller lo registra en su mesa de trabajo (`MesaTrabajo`).
  */
-export default function AppointmentDetailDialog({ appointment, viewer, ahora, onClose, onEvaluate, onRegistered, onOpenClient }) {
+export default function AppointmentDetailDialog({ appointment, viewer, ahora, onClose, onEvaluate, onOpenClient }) {
   if (!appointment) return null;
   const asProvider = viewer === 'provider';
   const meta = describeAppointment(appointment, viewer, ahora);
@@ -50,12 +52,7 @@ export default function AppointmentDetailDialog({ appointment, viewer, ahora, on
       <div className="vg-linea"><Estado tono={TONO_CITA[meta.tone]}>{meta.label}</Estado> {meta.longLabel}.</div>
       {closed && appointment.cancelReason && !appointment.rescheduledToId && <Aviso tono="rojo" titulo="Motivo">{appointment.cancelReason}</Aviso>}
 
-      {canRegister && (
-        <section className="vg-seccion">
-          <h4>{appointment.canFinish ? 'La cita está en curso: finalízala y registra el resultado.' : 'Falta registrar el resultado de esta cita.'}</h4>
-          <AppointmentResultForm appointment={appointment} onDone={() => { onRegistered?.(); onClose(); }} />
-        </section>
-      )}
+      {canRegister && <Aviso tono="ambar" titulo="Falta registrar el trabajo" accion={<Link className="vp-boton" to={workshopJobPath(appointment.id)} onClick={onClose}>Abrir el auto</Link>}>Anota qué le hiciste en su mesa de trabajo.</Aviso>}
       {result && <section className="vg-seccion"><h4>Resultado de la cita</h4><AppointmentResultDetail result={result} /></section>}
       {locked && (
         <Aviso tono="ambar" icono={Lock} titulo="El resultado ya está listo"

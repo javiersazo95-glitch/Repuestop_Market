@@ -13,6 +13,8 @@ import { K, mensajeDe, plural, useAccion, useAuto, useRefrescar } from '../../ga
 import FotoAuto from '../../garage/FotoAuto';
 import { useGestiones } from '../../garage/Gestiones';
 import { HojaCambie, HojaEditar, HojaKm } from '../../garage/Hojas';
+import AutoEnTaller, { useAutosEnTaller } from '../../garage/AutoEnTaller';
+import TrabajoNuevo, { useTrabajosNuevos } from '../../garage/TrabajoNuevo';
 import { useAcciones, usePermisos } from '../../garage/useAcciones';
 import { Cargando, Confirmar, Estado, Fallo, Hoja, Ico, PantallaApp, Pestanas, Titulo, Txt } from '../ui';
 import { Anillo, ATENCION, Ayuda, faltaDe, Opcion, Patente } from './comunes';
@@ -139,6 +141,8 @@ export default function Ficha({ id }) {
   const contado = useQuery({ queryKey: K.de(id, 'contado'), queryFn: () => historialCompleto(id) });
   const diagnosticos = useQuery({ queryKey: K.de(id, 'diagnosticos'), queryFn: () => listarDiagnosticos(auto.patente), enabled: Boolean(auto) && permisos.comprador });
   const gestiones = useGestiones(auto?.patente, Boolean(auto) && permisos.comprador);
+  const { trabajos, ver: verTrabajo } = useTrabajosNuevos(auto ? [auto] : null, permisos.comprador);
+  const enTaller = useAutosEnTaller(auto ? [auto] : null, permisos.comprador && !esAutomotora);
   const [hoja, setHoja] = useState(null);
   const quitar = useAccion();
   const volver = profilePath(esAutomotora ? 'flota' : 'garage');
@@ -181,6 +185,8 @@ export default function Ficha({ id }) {
   return (
     <PantallaApp titulo={vehiculoTitulo(auto)} volver={volver}>
       <div className="ag-cabecera-caja"><Cabecera auto={auto} tasacion={tasacion.data} onEditar={() => setHoja('editar')} onKm={() => setHoja('km')} /><SelectorAuto id={auto.id} /></div>
+      <AutoEnTaller items={enTaller} />
+      <TrabajoNuevo trabajos={trabajos} onVer={verTrabajo} />
       {!esAutomotora && <div className="ag-viaje-fila"><Link to={garagePath(id, 'viaje')}><Ico n="navigate-outline" s={20} c="var(--p)" /><Txt c="muted" l={1}>¿A dónde vas?</Txt></Link><Link to={garagePath(id, 'viaje')}><Ico n="time-outline" s={16} c="var(--p)" /><Txt v="caption" c="primary">Mis viajes</Txt></Link></div>}
       <Titulo chico icono="apps" color="var(--p)" derecha={<Ayuda seccion="funciones" titulo="Funciones del Garage" parrafos={AYUDA_FUNCIONES} />}>Funciones del Garage</Titulo>
       <Funciones grupos={grupos} />
