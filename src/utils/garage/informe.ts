@@ -1,10 +1,9 @@
-import type { FichaGarage, GarageMantencion, GarageRegistro } from '../../services/garageApi';
+import type { FichaGarage, GarageMantencion, GarageRegistro, LecturaKm } from '../../services/garageApi';
 import { faltanteLabel, formatKm, nombreVehiculo } from './garage';
 import { formatCLP } from './base';
 import {
   antesDeComprar,
   juzgarPrecio,
-  kilometrajeBajo,
   kmPorAnio,
   KM_ANUAL_REFERENCIA,
   rangoDePrecio,
@@ -20,6 +19,7 @@ import {
 } from './compra';
 import { estadoGeneral, proximaRecomendacion, vidaUtil } from './invitado';
 import { arreglosDelDueno, filasDeclaracion, type Tono } from './declaracion';
+import { bajadasKm, correccionesKm, fuenteKm, graficoKm, LEYENDA_KM, MARGEN, puntosUnicos, textoBajada, X_KM } from './km-grafico';
 
 /**
  * Informe de Estado del Vehículo (PDF). Sirve para examinar un auto antes de comprarlo, así que lleva todo lo que el
@@ -245,6 +245,31 @@ const semaforo = (e: Semaforo) => `<span class="sem" style="background:${COLOR_S
 
 const ESTADO_DOC: Record<string, Semaforo> = { AL_DIA: 'bien', PRONTO: 'ojo', VENCIDO: 'riesgo', SIN_DATO: 'sinInfo' };
 
+const AZUL_KM = '#0f4aa8';
+
+/** La línea del kilometraje con sus lecturas: lleno = verificado; una bajada va en rojo. El mismo dibujo que el informe de la app. */
+function graficoKmHtml(lecturas: LecturaKm[]): string {
+  const ancho = 360;
+  const alto = 170;
+  const { puntos, lineas, anios } = graficoKm(lecturas, ancho, alto);
+  const ultimo = puntos[puntos.length - 1];
+  const texto = (x: number, y: number, t: string, ancla: string, fuerte = false) =>
+    `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${ancla}" font-size="10" fill="${fuerte ? '#0b2a5b' : '#5b6784'}"${fuerte ? ' font-weight="700"' : ''}>${esc(t)}</text>`;
+  const svg = [
+    ...lineas.map((l) => `<line x1="${MARGEN.izq}" x2="${ancho - MARGEN.der}" y1="${l.y.toFixed(1)}" y2="${l.y.toFixed(1)}" stroke="#e4e9f2"/>${texto(X_KM, l.y + 4, l.texto, 'end')}`),
+    ...anios.map((a) => `${a.corte != null ? `<line x1="${a.corte.toFixed(1)}" x2="${a.corte.toFixed(1)}" y1="${MARGEN.arriba}" y2="${alto - MARGEN.abajo}" stroke="#e4e9f2" stroke-dasharray="3 3"/>` : ''}${a.texto ? texto(a.x, alto - 6, a.texto, 'middle') : ''}`),
+    ...puntos.slice(1).map((p, i) => `<line x1="${puntos[i].x.toFixed(1)}" y1="${puntos[i].y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.bajo ? ROJO : AZUL_KM}" stroke-width="2" stroke-linecap="round"/>`),
+    ...puntos.map((p) => {
+      const color = p.bajo ? ROJO : AZUL_KM;
+      return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${p.verificado ? color : '#ffffff'}" stroke="${p.verificado ? '#ffffff' : color}" stroke-width="2"/>`;
+    }),
+    texto(ultimo.x, ultimo.y - 10, formatKm(ultimo.lectura.km), puntos.length > 1 && ultimo.x > ancho / 2 + 40 ? 'end' : 'middle', true),
+  ].join('');
+  const leyenda = (lleno: boolean, t: string) =>
+    `<div class="km-leyenda"><svg width="11" height="11"><circle cx="5.5" cy="5.5" r="4.2" fill="${lleno ? AZUL_KM : '#ffffff'}" stroke="${AZUL_KM}" stroke-width="2"/></svg> ${esc(t)}</div>`;
+  return `<div class="km-grafico" data-lecturas="${puntos.length}"><svg viewBox="0 0 ${ancho} ${alto}" width="100%" role="img" aria-label="Gráfico del kilometraje">${svg}</svg>${leyenda(true, LEYENDA_KM.verificado)}${leyenda(false, LEYENDA_KM.propio)}</div>`;
+}
+
 /**
  * La segunda hoja: el veredicto con su semáforo por área, lo legal (documentos y lo que aún no se puede consultar), el
  * valor de mercado, el kilometraje y lo que conviene revisar antes de pagar. Solo datos reales: lo que no se sabe se dice.
@@ -302,10 +327,13 @@ function evaluacionCompra(ficha: FichaGarage, pedido: number | null, hoy: Date, 
       <tr><td><b>Parecidos en la comunidad</b></td><td class="c">${c && c.cantidad > 0 && c.promedio ? `${esc(c.cantidad)} · promedio ${esc(formatCLP(c.promedio))}` : 'Sin datos aún'}</td></tr>
     </table>`;
 
-  const km = lecturas.length
+  // Con una sola lectura no hay línea que dibujar: queda la tabla.
+  const km = puntosUnicos(lecturas).length > 1
+    ? graficoKmHtml(lecturas)
+    : lecturas.length
     ? `<table class="tabla"><thead><tr><th>Fecha</th><th>Kilometraje</th><th>Fuente</th></tr></thead><tbody>${lecturas
         .slice(-8)
-        .map((l) => `<tr><td class="fecha">${esc(fechaCorta(l.fecha))}</td><td>${esc(formatKm(l.km))}</td><td class="sub">${esc(l.fuente === 'TALLER' ? 'Taller' : l.fuente === 'DUENIO' || l.fuente === 'USUARIO' ? 'Dueño' : l.fuente ?? '—')}</td></tr>`)
+        .map((l) => `<tr><td class="fecha">${esc(fechaCorta(l.fecha))}</td><td>${esc(formatKm(l.km))}</td><td class="sub">${esc(fuenteKm(l.fuente))}</td></tr>`)
         .join('')}</tbody></table>`
     : '<p class="vacio">Aún no hay lecturas del odómetro registradas.</p>';
 
@@ -343,7 +371,8 @@ function evaluacionCompra(ficha: FichaGarage, pedido: number | null, hoy: Date, 
         <div class="seccion-cab">${ic(I.velocimetro, 22, '#ffffff')} Historial de kilometraje</div>
         ${km}
         ${anual != null ? `<p class="vacio" style="padding-top:6px">Recorre unos <b>${esc(formatKm(anual))}</b> al año (un auto promedio, ${esc(formatKm(KM_ANUAL_REFERENCIA))}).</p>` : ''}
-        ${kilometrajeBajo(lecturas) ? '<div class="km-alerta">El kilometraje bajó entre dos lecturas: pide una explicación, podría estar adulterado.</div>' : ''}
+        ${correccionesKm(ficha.registros).map((c) => `<p class="vacio km-nota">${esc(c)}</p>`).join('')}
+        ${bajadasKm(lecturas).map((b) => `<div class="km-alerta"><b>${esc(textoBajada(b))}:</b> posible error o adulteración. Pide una explicación.</div>`).join('')}
       </div>
       <div class="seccion">
         <div class="seccion-cab">${ic(I.checkCaja, 22, '#ffffff')} Antes de comprar, revisa</div>
@@ -725,6 +754,9 @@ export function construirInformeHtml(ficha: FichaGarage, opciones: Opciones | Da
   .anotar i, .notas i { display: block; border-bottom: 1px solid #9aa4b2; height: 20px; }
   .notas { margin-top: 10px; font-size: 11px; color: #5b6784; }
   @media (max-width: 640px) { .dec-cab { flex-direction: column; } .dec-puntaje { border-right: 0; padding-right: 0; } .colilla-grupos { columns: 1; } .anotar { flex-direction: column; } }
+  .km-grafico { padding: 8px 10px 4px; }
+  .km-leyenda { display: flex; align-items: center; gap: 6px; padding: 1px 4px; font-size: 10.5px; color: #5b6784; }
+  .km-nota { padding: 6px 14px 4px; font-size: 11px; }
   .km-alerta { margin: 0 14px 10px; padding: 8px 10px; border-radius: 8px; background: #fde8e8; color: ${ROJO}; font-weight: 700; font-size: 11.5px; }
   .informe tr { page-break-inside: avoid; break-inside: avoid; }
 </style></head>
