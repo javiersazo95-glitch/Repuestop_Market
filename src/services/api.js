@@ -978,11 +978,28 @@ export async function setDefaultAddressApi(usuarioId, direccionId, options = {})
  * `numeroVerificado === false` significa que la calle existe pero ese numero no esta
  * en el catastro: se conserva lo escrito y conviene avisarlo.
  */
-export async function getDireccionSugerenciasApi(texto, { comuna, region, signal } = {}) {
+export async function getDireccionSugerenciasApi(texto, { comuna, region, sesion, signal } = {}) {
   const params = new URLSearchParams({ texto });
   if (comuna) params.set('comuna', comuna);
   if (region) params.set('region', region);
+  // Con sesion (20-dic) responde como el viaje: primero Google, con su `placeId`, y debajo el catastro.
+  if (sesion) params.set('sesion', sesion);
   return fetchApi(`/ubicaciones/direcciones?${params.toString()}`, { method: 'GET', signal });
+}
+
+/**
+ * Comuna, region y coordenadas de una sugerencia de Google al elegirla (cierra la sesion de la busqueda).
+ * Null si no se pudo: la direccion queda escrita y la persona elige la comuna a mano.
+ */
+export async function getDireccionLugarApi(placeId, sesion) {
+  const params = new URLSearchParams({ placeId });
+  if (sesion) params.set('sesion', sesion);
+  try {
+    const data = await fetchApi(`/ubicaciones/direcciones/lugar?${params.toString()}`, { method: 'GET' });
+    return data && typeof data === 'object' ? data : null;
+  } catch {
+    return null;
+  }
 }
 
 /**

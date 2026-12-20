@@ -14401,6 +14401,11 @@ button.role-option-card {
 .address-autocomplete-list small { display: block; margin-top: 2px; font-size: 11px; color: var(--text-muted); }
 .address-autocomplete-list small.address-unverified { display: flex; align-items: center; gap: 4px; }
 .address-autocomplete-list small.address-unverified svg { margin: 0; color: var(--text-muted); }
+/* Google arriba y el catastro debajo (20-dic) */
+.address-autocomplete-list li.address-autocomplete-grupo { padding: 7px 10px 3px; font-size: 10.5px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--text-muted); background: #f6f8fb; }
+.address-autocomplete-list button.is-catastro svg { color: var(--color-emerald-green); }
+.address-autocomplete-list small.address-verified { display: flex; align-items: center; gap: 4px; font-weight: 700; color: var(--color-emerald-green); }
+.address-autocomplete-list small.address-verified svg { margin: 0; color: var(--color-emerald-green); }
 
 /* --- Registro de comprador: direccion detectada y aceptacion de terminos --- */
 .auth-address-hint { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 11px; color: var(--text-muted); }

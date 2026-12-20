@@ -1,16 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, Loader2, LocateFixed, MapPin } from 'lucide-react';
-import { getDireccionInversaApi, getDireccionSugerenciasApi } from '../services/api';
+import { AlertCircle, CheckCircle2, Home, Loader2, LocateFixed, MapPin, Store } from 'lucide-react';
+import { getDireccionInversaApi, getDireccionLugarApi, getDireccionSugerenciasApi } from '../services/api';
 
 // Mismos valores que usa la app (`AddressAutocompleteField`): el backend además
 // descarta por su cuenta las consultas de menos de 2 caracteres.
 const MIN_CARACTERES = 2;
 const DEBOUNCE_MS = 300;
 
+/** Una busqueda de Google: las letras no se cobran si termina en una eleccion (como en el viaje de la app). */
+const nuevaSesion = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+const esGoogle = (s) => s?.fuente === 'google' && Boolean(s.placeId);
+
 /**
- * Campo de calle con sugerencias reales (catastro de direcciones del INE en el
- * backend, con TomTom y OpenStreetMap de respaldo). Al elegir una, avisa la comuna
- * y la región detectadas para que el formulario deje de pedirlas a mano.
+ * Campo de calle con sugerencias reales (aprobado el 20-dic, como en la app): primero Google y debajo el
+ * catastro de direcciones del INE con su número verificado (TomTom y OpenStreetMap de respaldo). Se escribe
+ * directo, sin elegir antes la comuna; al elegir una sugerencia avisa la comuna y la región detectadas para que el
+ * formulario las complete.
  *
  * Si la calle existe pero el número escrito no está en el catastro, el backend
  * igual lo conserva y lo marca `numeroVerificado: false`: se muestra con una
@@ -27,11 +32,11 @@ const DEBOUNCE_MS = 300;
 export default function AddressAutocompleteInput({
   value, onChange, onSelectLocation, comuna, region, placeholder, required, id, maxLength, onBlur,
   locatable = false,
-  // Exige comuna antes de escribir (por defecto sí): con la comuna la búsqueda se acota a
-  // esa zona; sin ella compite contra las calles homónimas de todo Chile ("Los Huertos 670"
-  // sale en Curicó y no en Chillán). Solo se apaga donde la zona ya viene dada.
-  requireComuna = true,
+  // Exige comuna antes de escribir. Desde el 20-dic no, por defecto: Google encuentra la calle en todo Chile
+  // (prefiriendo la comuna si ya se eligió) y al elegirla se completan la región y la comuna.
+  requireComuna = false,
 }) {
+  const sesionRef = useRef(nuevaSesion());
   const esperandoComuna = requireComuna && !comuna;
   const [suggestions, setSuggestions] = useState([]);
   const [searching, setSearching] = useState(false);
@@ -55,7 +60,7 @@ export default function AddressAutocompleteInput({
     setSearching(true);
 
     const timer = setTimeout(() => {
-      getDireccionSugerenciasApi(term, { comuna, region, signal: controller.signal })
+      getDireccionSugerenciasApi(term, { comuna, region, sesion: sesionRef.current, signal: controller.signal })
         .then((data) => {
           if (!active) return;
           setSuggestions(Array.isArray(data) ? data : []);
@@ -77,6 +82,18 @@ export default function AddressAutocompleteInput({
     onChange(suggestion.direccion);
     setSuggestions([]);
     setOpen(false);
+    if (esGoogle(suggestion)) {
+      // De Google: la comuna y las coordenadas llegan al pedir su detalle, que cierra la sesión de la búsqueda.
+      const usada = sesionRef.current;
+      sesionRef.current = nuevaSesion();
+      getDireccionLugarApi(suggestion.placeId, usada).then((lugar) => {
+        if (!lugar) return;
+        onSelectLocation?.({
+          comuna: lugar.comuna, region: lugar.region, latitud: lugar.latitud ?? null, longitud: lugar.longitud ?? null,
+        });
+      });
+      return;
+    }
     if (suggestion.comuna || suggestion.region || suggestion.latitud != null) {
       onSelectLocation?.({
         comuna: suggestion.comuna, region: suggestion.region,
@@ -163,14 +180,29 @@ export default function AddressAutocompleteInput({
 
       {open && suggestions.length > 0 && (
         <ul className="address-autocomplete-list" role="listbox">
-          {suggestions.map((suggestion, index) => (
-            <li key={`${suggestion.direccion}-${index}`}>
-              <button type="button" onMouseDown={() => pick(suggestion)}>
-                <MapPin size={14} />
+          {suggestions.map((suggestion, index) => {
+            const conGrupos = suggestions.some(esGoogle);
+            const grupo = esGoogle(suggestion) ? 'google' : 'catastro';
+            const grupoAnterior = index > 0 ? (esGoogle(suggestions[index - 1]) ? 'google' : 'catastro') : null;
+            const Icono = esGoogle(suggestion) ? (suggestion.lugar ? Store : MapPin) : conGrupos ? Home : MapPin;
+            const segunda = esGoogle(suggestion)
+              ? (suggestion.lugar ? [suggestion.direccion, suggestion.detalle] : [suggestion.detalle]).filter(Boolean).join(', ')
+              : [suggestion.comuna, suggestion.region].filter(Boolean).join(', ');
+            return (
+            <React.Fragment key={`${suggestion.placeId || suggestion.direccion}-${index}`}>
+            {conGrupos && grupo !== grupoAnterior && (
+              <li className="address-autocomplete-grupo" aria-hidden="true">
+                {grupo === 'google' ? 'Sugerencias de Google' : 'Del catastro'}
+              </li>
+            )}
+            <li>
+              <button type="button" onMouseDown={() => pick(suggestion)} className={conGrupos && grupo === 'catastro' ? 'is-catastro' : undefined}>
+                <Icono size={14} />
                 <span>
-                  <strong>{suggestion.direccion}</strong>
-                  {(suggestion.comuna || suggestion.region) && (
-                    <small>{[suggestion.comuna, suggestion.region].filter(Boolean).join(', ')}</small>
+                  <strong>{suggestion.lugar || suggestion.direccion}</strong>
+                  {segunda && <small>{segunda}</small>}
+                  {conGrupos && suggestion.numeroVerificado === true && (
+                    <small className="address-verified"><CheckCircle2 size={11} /> Número verificado</small>
                   )}
                   {suggestion.numeroVerificado === false && (
                     <small className="address-unverified">
@@ -180,7 +212,9 @@ export default function AddressAutocompleteInput({
                 </span>
               </button>
             </li>
-          ))}
+            </React.Fragment>
+            );
+          })}
         </ul>
       )}
     </div>

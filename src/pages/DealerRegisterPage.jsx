@@ -9,6 +9,7 @@ import '../styles/registro-beneficios.css';
 import '../styles/registro-automotora.css';
 import AddressAutocompleteInput from '../components/AddressAutocompleteInput';
 import { checkEmailAvailabilityApi, getComunasApi, getPaisesApi, getRegionesApi } from '../services/api';
+import { resolverUbicacionPorNombre } from '../services/geoLookup';
 import { formatRut, isValidRut } from '../services/adapters';
 import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
@@ -75,6 +76,14 @@ export default function DealerRegisterPage() {
   const [comunas, setComunas] = useState([]);
   const [regionId, setRegionId] = useState('');
   const [comunaId, setComunaId] = useState('');
+  // La calle se escribe primero (20-dic): al elegir una sugerencia se completan la región y la comuna.
+  const completarUbicacion = async ({ comuna, region }) => {
+    const r = await resolverUbicacionPorNombre({ comuna, region });
+    if (r.regiones?.length) setRegiones(r.regiones);
+    if (r.comunas?.length) setComunas(r.comunas);
+    if (r.regionId) setRegionId(String(r.regionId));
+    if (r.comunaId) setComunaId(String(r.comunaId));
+  };
   const [accepts, setAccepts] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [touched, setTouched] = useState({});
@@ -497,6 +506,7 @@ export default function DealerRegisterPage() {
               region={regionNombre}
               placeholder="Calle y número"
               maxLength={160}
+              onSelectLocation={completarUbicacion}
             />
           </div>
           <FieldHint error={errors.address} success={valid.address && comunaId && `${comunaNombre}, ${regionNombre}`} />
