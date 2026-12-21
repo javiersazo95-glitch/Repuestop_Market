@@ -2,7 +2,7 @@ import React from 'react';
 import {
   CalendarPlus, Check, ClipboardList, Flag, Home, Loader2, Lock, MapPin, MessageCircle, RotateCcw, Star, X,
 } from 'lucide-react';
-import { formatAgendaDateLong, getTimeUntilLabel, parseIsoDate, WEEKDAYS, weekdayIndexFromDate } from '../../data/agendaConfig';
+import { etiquetaCitaVigente, formatAgendaDateLong, parseIsoDate, weekdayIndexFromDate, WEEKDAYS } from '../../data/agendaConfig';
 import { describeAppointment, isAppointmentChangeLocked } from '../../utils/appointmentHistory';
 import { mapaDe, plazoDeCita, servicioDeCita, TONO_CITA, vehiculoDeCita } from '../../utils/textosCita';
 import AuctionAvatar from '../AuctionAvatar';
@@ -28,7 +28,7 @@ export default function FichaCita({ cita, recibida, ahora, ocupada, nota, marcad
   const vigente = meta.state === 'pending' || meta.state === 'accepted';
   // Dentro de las 24 horas previas una cita queda fija para ambos.
   const fija = isAppointmentChangeLocked(cita, ahora);
-  const falta = getTimeUntilLabel(cita.date, cita.time);
+  const falta = etiquetaCitaVigente(cita.date, cita.time);
   const responder = recibida && meta.state === 'pending';
   // Cita en curso: el taller puede terminarla antes de la hora y anotar el resultado de una vez.
   const terminar = recibida && Boolean(cita.canFinish);
@@ -36,8 +36,8 @@ export default function FichaCita({ cita, recibida, ahora, ocupada, nota, marcad
   // El taller también puede cancelar una cita que ya confirmó: libera el bloque y se le avisa al cliente.
   const cancelar = vigente && (!recibida || meta.state === 'accepted');
   const otraHora = !recibida && !vigente && !cita.rescheduledToId && Boolean(al.cambiarHora);
-  // Una cita confirmada que ya pasó se califica una sola vez; después se ve la nota dada.
-  const calificar = !recibida && cita.status === 'accepted' && meta.state === 'past';
+  // Se califica una sola vez y solo cuando hubo trabajo: una cita de solo diagnóstico todavía no (`canRate`). La nota ya dada se sigue viendo.
+  const calificar = !recibida && cita.status === 'accepted' && meta.state === 'past' && (Boolean(nota) || cita.canRate !== false);
   const conMensajes = vigente && cita.chatAvailable !== false;
   const vehiculo = vehiculoDeCita(cita, recibida, vigente);
   const comoLlegar = !recibida && cita.workshopAddress;

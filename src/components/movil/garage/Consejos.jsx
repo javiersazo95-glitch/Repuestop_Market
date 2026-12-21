@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
-import { useQueries } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useAutomotora } from '../../../hooks/useAutomotora';
 import { profilePath } from '../../../routes/paths';
-import { obtenerGarageVehiculo } from '../../../services/garageApi';
-import { consejoPorId, listarConsejos, soloProxima } from '../../../utils/garage/consejos';
+import { consejoPorId, listarConsejos } from '../../../utils/garage/consejos';
 import { RepuestinAvatar } from '../../assistant/AssistantBits';
 import { MAX_VEHICULOS_GARAGE } from '../../../utils/garage/limites';
-import { K, useCopiar, useGarage } from '../../garage/comun';
+import { useCopiar, useGarage } from '../../garage/comun';
 import { fotoConsejo, useGuardados } from '../../garage/Consejos';
+import { useEntradas } from '../../garage/useEntradas';
 import { HojaAgregar } from '../../garage/Hojas';
 import RepuesTopLogo from '../../RepuesTopLogo';
 import { Boton, Buscador, Hoja, Ico, Txt } from '../ui';
@@ -22,14 +21,6 @@ const FILTROS = [['paraTi', 'Para ti'], ['recientes', 'Más recientes'], ['popul
 const Foto = ({ foto }) => <img src={fotoConsejo(foto)} alt="" loading="lazy" style={foto === 'recalentamiento' ? { objectPosition: '30% 50%' } : undefined} />;
 const Guardar = ({ c, guardado, onClick }) => <button type="button" className="al-icono" aria-pressed={guardado} aria-label={`Guardar: ${c.titulo}`} onClick={onClick}><Ico n={guardado ? 'bookmark' : 'bookmark-outline'} s={20} c={guardado ? 'var(--p)' : 'var(--negro)'} /></button>;
 const Compartir = ({ c, onClick }) => <button type="button" className="al-icono" aria-label={`Compartir: ${c.titulo}`} onClick={onClick}><Ico n="arrow-redo-outline" s={20} c="var(--negro)" /></button>;
-
-/** Cómo están los autos del Garage: ordena los consejos. Mientras llega el detalle basta la próxima mantención de cada uno. */
-function useEntradas(activo) {
-  const { data: autos = [] } = useGarage();
-  const propios = activo ? autos : [];
-  const detalles = useQueries({ queries: propios.map((v) => ({ queryKey: K.auto(v.id), queryFn: () => obtenerGarageVehiculo(v.id) })) });
-  return propios.map((v, i) => (detalles[i]?.data ? { vehiculo: v, mantenciones: detalles[i].data.mantenciones } : soloProxima([v])[0]));
-}
 
 const Portada = () => (
   <section className="al-portada">

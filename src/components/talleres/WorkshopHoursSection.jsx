@@ -1,7 +1,7 @@
 import React from 'react';
-import { AlarmClock, Clock, Zap } from 'lucide-react';
-import { createDefaultAgendaConfig } from '../../data/agendaConfig';
-import { URGENCY_SERVICE_OPTIONS, needsRegularHours } from '../../data/workshopHours';
+import { AlarmClock, AlertCircle, Clock, Zap } from 'lucide-react';
+import { MAX_HORAS_CITAS_24_7, createDefaultAgendaConfig } from '../../data/agendaConfig';
+import { URGENCY_SERVICE_OPTIONS, horarioDeCitasExcedido, needsRegularHours } from '../../data/workshopHours';
 import AgendaScheduleEditor from './AgendaScheduleEditor';
 
 /**
@@ -106,6 +106,9 @@ export default function WorkshopHoursSection({ value, onChange, disabled = false
           <strong><Clock size={15} /> Horario de atención</strong>
           <small>Días y horas en que atiendes. Se muestra en tu perfil y es la base de tu agenda de citas.</small>
           <AgendaScheduleEditor config={value.horario} onChange={(horario) => patch({ horario })} disabled={disabled} />
+          {horarioDeCitasExcedido(value) && (
+            <small className="auth-field-error" role="alert"><AlertCircle size={13} /> Indica tu horario real para citas, de hasta {MAX_HORAS_CITAS_24_7} horas al día. Las urgencias te llegan por teléfono o WhatsApp, a toda hora.</small>
+          )}
         </div>
       )}
 

@@ -21,6 +21,7 @@ import BannerConcurso from '../comunidad/BannerConcurso';
 import { Cargando, Fallo, Ico, MenuPuntos, PantallaApp, Titulo, Tocable, Txt } from '../ui';
 import { Patente } from './comunes';
 import Solicitudes from './Solicitudes';
+import { useEntradaDirecta } from '../../../hooks/useEntradaDirecta';
 
 const COLOR = { red: 'var(--mal-t)', amber: 'var(--ojo-t)', green: 'var(--p)', neutral: 'var(--segundo)', blue: 'var(--p-osc)', purple: 'var(--morado)' };
 
@@ -119,6 +120,7 @@ export default function Inicio() {
   const [todos, setTodos] = useState(false);
   const garage = useGarage();
   const principal = useQuery({ queryKey: K.principal, queryFn: obtenerPrincipal });
+  useEntradaDirecta(garage.data, principal.data?.vehiculoId, principal.isFetched || principal.isError);
   const { pendientes } = useSolicitudes();
   const { comprador } = usePermisos();
   const { trabajos, ver: verTrabajo } = useTrabajosNuevos(garage.data, comprador);

@@ -322,6 +322,8 @@ export const opcionesVentas = (p: { tipo: TipoListado; regionId?: string; marca?
 export const obtenerVenta = (id: number) => pedir<DetalleVenta>(`${BASE}/${id}`, undefined, 'No pudimos abrir el aviso.');
 
 export const misVentas = () => pedir<ResumenVenta[]>(`${BASE}/mias`, undefined, 'No pudimos cargar tus avisos.');
+/** Los autos que guardé (avisos activos), en una sola llamada. */
+export const autosGuardados = () => pedir<ResumenVenta[]>(`${BASE}/favoritas`, undefined, 'No pudimos cargar tus autos guardados.');
 
 /** Estado de un vehículo de la flota de una automotora, como lo ve cualquiera en su perfil. */
 export type EstadoFlotaPublica = 'PUBLICADO' | 'VENDIDO' | 'SIN_PUBLICAR';

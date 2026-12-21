@@ -17,6 +17,7 @@ import CharCount from './CharCount';
 import { PlateBenefitHint, RecommendedBadge } from '../PlateRecommended';
 import { maskPlate } from '../../utils/usePlateLookup';
 import { Aviso, HojaVista } from '../vista';
+import { useAutosDelComprador } from '../../hooks/useAutosDelComprador';
 import '../../styles/faults.css';
 import '../../styles/vista-repuestos.css';
 
@@ -209,6 +210,23 @@ export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 60 * 1000 },
     );
   };
+
+  // Una falla nueva parte con el auto en uso del Garage; se puede cambiar (como en la app).
+  const { enUso } = useAutosDelComprador(isOpen && !fault);
+  useEffect(() => {
+    if (!isOpen || fault || !enUso || resolved || plate) return;
+    const patente = normalizePlate(enUso.patente || '');
+    lastPlate.current = patente;
+    setPlate(patente);
+    setMode('plate');
+    setResolved({
+      patente, marca: enUso.marca || '', modelo: enUso.modelo || '', anio: enUso.anio ? String(enUso.anio) : '',
+      version: enUso.version || '', motor: enUso.motor || '', combustible: enUso.combustible || '', chasis: '',
+    });
+    if (enUso.kmActual != null) setMileage((actual) => actual || String(enUso.kmActual));
+    // Solo al conocer el auto: lo que la persona cambie después manda.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, fault, enUso?.id]);
 
   useEffect(() => {
     if (!isOpen || !fault) return;

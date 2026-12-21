@@ -5,21 +5,21 @@ import { ArrowRight, Car, KeyRound, Lightbulb, Plus, ScanSearch, Search, Star, T
 import { garagePath, profilePath, ROUTES } from '../../routes/paths';
 import { marcarPrincipal, obtenerPrincipal } from '../../services/garageApi';
 import { TONO } from '../../utils/garage/base';
-import { CONSEJOS, recomendacionesDelGarage, soloProxima } from '../../utils/garage/consejos';
 import { estadoVehiculo, formatKm, proximaCorta, vehiculoTitulo } from '../../utils/garage/garage';
 import { MAX_VEHICULOS_GARAGE } from '../../utils/garage/limites';
 import { colorPorVida } from '../../utils/garage/piezas';
 import { saludoPortada } from '../../utils/garage/repuestin';
 import { Anillo, Aviso, Cargando, ErrorVista, Estado, useInclinar, VistaPerfil } from '../vista';
 import { K, mensajeDe, Pestanas, Placa, plural, useAccion, useGarage } from './comun';
-import { fotoConsejo } from './Consejos';
 import FotoAuto from './FotoAuto';
+import Novedades from './Novedades';
 import Gestiones, { useGestiones } from './Gestiones';
 import { HojaAgregar } from './Hojas';
 import Solicitudes, { useSolicitudes } from './Solicitudes';
 import AutoEnTaller, { consejoEnTaller, useAutosEnTaller } from './AutoEnTaller';
 import TrabajoNuevo, { consejoDelTrabajo, useTrabajosNuevos } from './TrabajoNuevo';
 import { usePermisos } from './useAcciones';
+import { useEntradaDirecta } from '../../hooks/useEntradaDirecta';
 
 const ATAJOS = [['repuestin', 'Repuestín', 'repuestin'], ['documentos', 'Papeles', 'documentos'], ['historial', 'Historial', 'historial'], ['llave', 'Llave', 'llave']];
 
@@ -62,6 +62,7 @@ export default function MiGarage() {
   const permisos = usePermisos();
   const { data: autos, error, isPending, refetch } = useGarage();
   const principal = useQuery({ queryKey: K.principal, queryFn: obtenerPrincipal });
+  useEntradaDirecta(autos, principal.data?.vehiculoId, principal.isFetched || principal.isError);
   const { pendientes } = useSolicitudes();
   const gestiones = useGestiones(null, permisos.comprador);
   const { trabajos, ver: verTrabajo } = useTrabajosNuevos(autos, permisos.comprador && ver === 'autos');
@@ -71,8 +72,6 @@ export default function MiGarage() {
   const elegido = principal.data?.vehiculoId;
   const ordenados = [...(autos || [])].sort((a, b) => (b.id === elegido) - (a.id === elegido));
   const urgente = ordenados.find((a) => ['TOCA', 'VENCIDO'].includes(a.proxima?.estado));
-  const recomendados = recomendacionesDelGarage(soloProxima(autos || []));
-  const consejos = recomendados.length ? recomendados.map((r) => ({ ...r.consejo, clave: r.clave, arriba: r.vehiculoId ? r.texto : null })) : CONSEJOS.slice(0, 3).map((c) => ({ ...c, clave: c.id }));
   const consejo = !autos ? undefined : enTaller.length ? consejoEnTaller(enTaller[0]) : trabajos.length ? consejoDelTrabajo(trabajos[0]) : pendientes && ver !== 'autos' ? { texto: 'Abre la solicitud, mira quién es y decide. Puedes quitarle el permiso cuando quieras.' } : pendientes && ver === 'autos' ? { texto: `Tienes ${plural(pendientes, 'solicitud', 'solicitudes')} por responder.`, boton: 'Ver quién es', alTocar: () => setParametros({ ver: 'solicitudes' }) }
     : urgente ? { texto: saludoPortada(ordenados).replace('su box', 'su ficha'), boton: 'Mostrarme dónde', alTocar: () => ir(`${garagePath(urgente.id, 'inspeccion')}?pieza=${urgente.proxima.codigo}`) }
       : autos.length === 0 ? { texto: '¡Hola! Soy Repuestín, tu mecánico. Agrega tu primer auto con la patente y yo me acuerdo de cada mantención.' } : { texto: saludoPortada(ordenados) };
@@ -101,10 +100,7 @@ export default function MiGarage() {
               <Link to={ROUTES.garageTips}><Lightbulb size={26} aria-hidden="true" /><strong>Consejos del mecánico</strong><span>Cuida tu auto y gasta menos.</span></Link>
             </div>
           </section>
-          <section className="ga-grupo">
-            <header><h3>Consejos para ti</h3><Link className="vp-enlace" to={ROUTES.garageTips}>Ver todos</Link></header>
-            <div className="ga-consejos">{consejos.map((c) => <article key={c.clave} className="ga-consejo"><Link className="ga-consejo-abrir" to={`${ROUTES.garageTips}?consejo=${c.id}`}><img src={fotoConsejo(c.foto)} alt="" loading="lazy" /><span>{c.arriba && <em>{c.arriba}</em>}<strong>{c.titulo}</strong><p>{c.resumen}</p></span></Link></article>)}</div>
-          </section>
+          <Novedades autos={autos} />
         </>
       )}
       {agregando && <HojaAgregar cuantos={autos?.length || 0} onCerrar={() => setAgregando(false)} />}

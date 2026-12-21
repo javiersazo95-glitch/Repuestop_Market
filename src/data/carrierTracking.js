@@ -52,6 +52,15 @@ function toCarriers(opciones) {
     });
 }
 
+/**
+ * Quién puede llevar un pedido, según el envío: dentro de la comuna (`local`) o por una empresa de transporte. Sale de la
+ * lista `COURIER` del mantenedor (`metadata.local` separa los dos grupos) y, si no trae ninguna, de `respaldo`.
+ */
+export function empresasDeEnvio(local, respaldo) {
+  const opciones = (remoteConfig.lista('COURIER', null) || []).filter((opcion) => Boolean(opcion?.metadata?.local) === local);
+  return opciones.length ? opciones.map((opcion) => ({ valor: opcion.valor, nombre: opcion.etiqueta || opcion.valor })) : respaldo.map((nombre) => ({ valor: nombre, nombre }));
+}
+
 let lastRemote = null;
 let lastCarriers = CARRIERS_FALLBACK;
 

@@ -5,6 +5,8 @@ import { addCartItemApi, getCartApi, removeCartItemApi, resolveMediaUrl, updateC
 import { useAuth } from './AuthContext';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
 import { isOwnStoreProduct } from '../utils/purchaseProfile';
+import { leerPedido, nuevosEnCarro, terminarPedido } from '../utils/pedidoTaller';
+import { actualizarPieza } from '../services/garageApi';
 
 const MarketplaceContext = createContext(null);
 
@@ -185,11 +187,13 @@ export function MarketplaceProvider({ children }) {
   // Carrito real de un usuario logueado: vive en la caché de TanStack Query,
   // no en un useState propio, así que las mutaciones de abajo pueden escribir
   // directamente en esa caché (optimista) y no hay dos fuentes de verdad.
-  const { data: serverCartItems = [] } = useQuery({
+  const { data: serverCartItems = [], isFetched: carroServidorListo } = useQuery({
     queryKey: qk.cart(userId),
     queryFn: () => getCartApi(userId).then(mapServerCart),
     enabled: Boolean(isLoggedIn && userId),
   });
+  // El carro ya llegó del servidor: antes de eso `serverCartItems` es [] y lo que ya estaba parecería «nuevo».
+  const cartLoaded = !(isLoggedIn && userId) || carroServidorListo;
 
   // `ownStore`: el producto es de la tienda de quien compra. Un vendedor no puede comprarse a sí
   // mismo (el backend lo rechaza); el carrito lo marca para que lo quite antes de pagar.
@@ -499,10 +503,30 @@ export function MarketplaceProvider({ children }) {
 
   const cartTotals = useMemo(() => calcularTotalesCarrito(cartItems), [cartItems]);
 
+  // Pedido del taller (como en la app): lo que llega al carro mientras se busca una pieza de un diagnóstico queda unido a
+  // ella. Se hace aquí porque se agrega desde el catálogo, la ficha o la vista rápida.
+  const vinculando = useRef(false);
+  useEffect(() => {
+    if (!isLoggedIn || !userId || !cartLoaded || vinculando.current) return;
+    const pedido = leerPedido();
+    const nuevos = nuevosEnCarro(pedido, cartItems.map((item) => item.id));
+    if (!nuevos.length) return;
+    vinculando.current = true;
+    actualizarPieza(pedido.diagnosticoId, pedido.itemId, 'VINCULAR', Number(nuevos[nuevos.length - 1]))
+      .then((diagnostico) => {
+        terminarPedido();
+        queryClient.setQueryData(['garage', 'diagnostico', pedido.diagnosticoId], diagnostico);
+        queryClient.invalidateQueries({ queryKey: ['garage', 'diagnosticos'] });
+      })
+      .catch(() => terminarPedido())
+      .finally(() => { vinculando.current = false; });
+  }, [cartItems, cartLoaded, isLoggedIn, userId, queryClient]);
+
   const value = useMemo(() => ({
     activeVehicle,
     setActiveVehicle,
     cartItems,
+    cartLoaded,
     cartCount,
     cartTotals,
     cartError,
@@ -524,7 +548,7 @@ export function MarketplaceProvider({ children }) {
     searchQuery,
     setSearchQuery,
   }), [
-    activeVehicle, cartItems, cartCount, cartTotals, cartError, addToCart, updateCartQuantity, updateCartShipping, removeFromCart, clearCart,
+    activeVehicle, cartItems, cartLoaded, cartCount, cartTotals, cartError, addToCart, updateCartQuantity, updateCartShipping, removeFromCart, clearCart,
     isAuthModalOpen, authModalOptions, openAuthModal, closeAuthModal, quoteProduct, searchQuery, lastAddedItem, dismissLastAdded,
   ]);
 

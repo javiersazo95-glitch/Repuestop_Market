@@ -35,6 +35,7 @@ import { carrierTracking } from '../data/carrierTracking';
 import { fundsReleaseNotice, orderDeadlineParams, storeAutoCloseNotice } from '../data/orderDeadlines';
 import { buildOrderPackages } from '../utils/orderPackages';
 import { encargoFecha } from '../utils/inquiry';
+import TalleresSugeridos from './talleres/TalleresSugeridos';
 import '../styles/vista-perfil.css';
 import '../styles/vista-pedidos.css';
 
@@ -1268,6 +1269,10 @@ export default function OrderDetailView({
         </div>
 
         <div className="vped-lado">
+          {/* Dónde instalar lo comprado: solo la compra pagada y vigente, vista por quien compró (como en la app). */}
+          {!isSeller && !ratingDisabled && !['PENDIENTE', 'CANCELADO'].includes(normStatus) && (
+            <TalleresSugeridos key={order.id} pedido={order} codigo={orderIdShort} usuarioId={userId} />
+          )}
           <section className="vp-caja">
             <h3>Pago</h3>
             <dl className="vp-cuentas">

@@ -1,6 +1,6 @@
 import {
   toAgendaConfigPayload, validateAgendaConfig, getAgendaWorkingDays, getAgendaDayHours,
-  PRINCIPAL_AGENDA_NAME,
+  PRINCIPAL_AGENDA_NAME, MAX_HORAS_CITAS_24_7, superaHorasDeCitas,
 } from './agendaConfig';
 import { SCHEDULE_DAYS, WEEKEND_DAYS } from './openingHours';
 
@@ -42,6 +42,11 @@ export function needsRegularHours(value) {
   return value.atiende24Horas === true && value.tieneHorarioNormal === true;
 }
 
+/** Taller 24/7 que puso el día completo como horario normal: ofrecería citas de madrugada. */
+export function horarioDeCitasExcedido(value) {
+  return value.atiende24Horas === true && value.tieneHorarioNormal !== false && superaHorasDeCitas(value.horario);
+}
+
 /** Qué falta para poder enviar; vacío = completo. */
 export function workshopHoursMissing(value) {
   if (value.atiende24Horas === null) return ['si atiendes 24/7 o urgencias'];
@@ -49,6 +54,7 @@ export function workshopHoursMissing(value) {
   if (needsRegularHours(value)) {
     if (!value.horario) return ['horario de atención'];
     if (validateAgendaConfig(value.horario).length > 0) return ['un horario de atención válido'];
+    if (horarioDeCitasExcedido(value)) return [`tu horario real para citas, de hasta ${MAX_HORAS_CITAS_24_7} horas al día`];
   }
   return [];
 }

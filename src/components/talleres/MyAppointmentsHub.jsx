@@ -86,6 +86,7 @@ export default function MyAppointmentsHub({ initialSegment, focusAppointmentId =
           isRescheduling={Boolean(rebookState.appointmentId)}
           rescheduleFromId={rebookState.appointmentId}
           fromAppointment={rebookState.appointment}
+          previousDiagnosisId={rebookState.appointmentId ? null : rebookState.appointment?.diagnosisId ?? null}
         />
       )}
     </>

@@ -4,10 +4,16 @@ import { getAppointmentChangeDeadline, isAppointmentChangeLocked } from './appoi
 export const TONO_CITA = { warning: 'ambar', success: 'verde', danger: 'rojo', muted: 'gris' };
 const SIN_SERVICIO = ['Perfil del taller', 'Anuncio de falla automotriz', 'Diagnóstico en fallas automotrices'];
 
-/** Lo que se hará en la cita; las que no eligieron servicio son «Cita general». */
+/**
+ * Lo que se hará en la cita. Sin servicio elegido manda el motivo de la reserva («Diagnóstico», «Instalar mis repuestos»,
+ * «Trabajo del diagnóstico»); las antiguas, sin motivo, son «Cita general».
+ */
 export function servicioDeCita(cita) {
   if (cita.services?.length) return cita.services.join(', ');
-  return SIN_SERVICIO.includes(cita.service) ? 'Cita general' : cita.service || 'Servicio no informado';
+  if (cita.service && !SIN_SERVICIO.includes(cita.service)) return cita.service;
+  if (cita.stage === 'DIAGNOSTICO') return 'Diagnóstico';
+  if (cita.stage === 'ARREGLO') return cita.diagnosisId ? 'Trabajo del diagnóstico' : 'Instalar mis repuestos';
+  return cita.service ? 'Cita general' : 'Servicio no informado';
 }
 
 /** Al taller le sirve la patente mientras atiende la cita; en su historial es un dato privado del cliente. */

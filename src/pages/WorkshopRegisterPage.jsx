@@ -1,13 +1,17 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { CreditCard,
-  AlertCircle, ArrowLeft, BadgeCheck, Bike, CalendarCheck, Car, Check, CheckCircle2, CircleDot, Disc3, Eye, EyeOff, FileCheck2,
+  AlertCircle, ArrowLeft, BadgeCheck, CalendarClock, Bike, CalendarCheck, Car, Check, CheckCircle2, CircleDot, Disc3, Eye, EyeOff, FileCheck2,
   Gauge, Lock, Mail, MapPin, Megaphone, PackageSearch, PaintBucket, PenLine, Search, ShieldCheck, Truck, UserPlus, UserRound,
   Warehouse, Wrench, Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import '../styles/registro-beneficios.css';
 import AddressAutocompleteInput from '../components/AddressAutocompleteInput';
+import CaptadorCodeField, { useCaptadorCode } from '../components/CaptadorCodeField';
+import WorkshopHoursSection from '../components/talleres/WorkshopHoursSection';
+import { EMPTY_WORKSHOP_HOURS, workshopHoursMissing } from '../data/workshopHours';
+import { clearStoredCaptadorReferral, getStoredCaptadorReferral } from '../utils/captadorReferral';
 import { checkEmailAvailabilityApi, getComunasApi, getPaisesApi, getRegionesApi } from '../services/api';
 import { resolverUbicacionPorNombre } from '../services/geoLookup';
 import { tomarGoogleParaTaller } from '../utils/googleIdToken';
@@ -105,6 +109,9 @@ export default function WorkshopRegisterPage() {
     if (r.comunaId) setComunaId(String(r.comunaId));
   };
   const [accepts, setAccepts] = useState(false);
+  // Horario de atención, obligatorio como en la app: con él la agenda queda lista al aprobarse el taller.
+  const [hours, setHours] = useState(EMPTY_WORKSHOP_HOURS);
+  const referral = useCaptadorCode(getStoredCaptadorReferral());
   const [showPassword, setShowPassword] = useState(false);
   // Validacion reactiva, como el comprador: un campo vacio solo marca error despues de tocarlo.
   const [touched, setTouched] = useState({});
@@ -196,8 +203,12 @@ export default function WorkshopRegisterPage() {
     if (!google && form.password.length < 8) return setError('La contraseña debe tener al menos 8 caracteres.');
     if (!regionId || !comunaId) return setError('Elige la región y la comuna del taller.');
     if (!form.address.trim() || !/\d/.test(form.address)) return setError('Escribe la dirección del taller con calle y número.');
+    const faltaHorario = workshopHoursMissing(hours);
+    if (faltaHorario.length) return setError(`Horario de atención: indica ${faltaHorario.join(' y ')}.`);
     if (!accepts) return setError('Debes aceptar los Términos y Condiciones para crear tu cuenta.');
     setBusy(true);
+    const captador = await referral.codeForSubmit();
+    if (!captador.ok) { setBusy(false); return setError('El código de captador no es válido. Corrígelo o déjalo vacío para continuar.'); }
     const { giroOtro: _giroOtro, ...fields } = form;
     const result = await registerWorkshop({
       ...fields,
@@ -208,10 +219,13 @@ export default function WorkshopRegisterPage() {
       giro,
       phone: form.phone.replace(/\D/g, ''),
       acceptsTerms: true,
+      hours,
+      referral: captador.code,
       direccion: { comunaId: Number(comunaId), calleYNumero: form.address.trim() },
     });
     setBusy(false);
     if (!result.success) return setError(result.error || 'No pudimos crear la cuenta del taller.');
+    clearStoredCaptadorReferral();
     if (result.data?.pendingEmailVerification) setPendingEmail(result.data.email || form.email.trim().toLowerCase());
     else setDone(true);
   };
@@ -344,6 +358,8 @@ export default function WorkshopRegisterPage() {
     comuna: Boolean(comunaId),
     address: Boolean(form.address.trim()) && /\d/.test(form.address),
   };
+  const faltaHorario = workshopHoursMissing(hours);
+  valid.hours = faltaHorario.length === 0;
   const missing = !valid.responsibleName ? 'Falta el nombre y apellido del responsable'
     : !valid.email ? (emailStatus.checking ? 'Comprobando el correo…' : emailStatus.available === false ? 'El correo ya está registrado en RepuesTop' : 'Falta un correo electrónico válido')
       : !valid.phone ? 'Falta un celular válido'
@@ -353,12 +369,14 @@ export default function WorkshopRegisterPage() {
               : !valid.giro ? 'Falta el giro comercial'
                 : !valid.region || !valid.comuna ? 'Falta la región o la comuna'
                   : !valid.address ? 'Falta la dirección con calle y número'
+                    : !valid.hours ? `Falta indicar ${faltaHorario.join(' y ')}`
                     : !accepts ? 'Debes aceptar los Términos y Condiciones' : null;
   // Avance por sección (como una orden de trabajo): cada sección se marca lista cuando sus datos son válidos.
   const sections = [
     { key: 'owner', label: 'Responsable', done: valid.responsibleName && valid.email && valid.phone && valid.password },
     { key: 'shop', label: 'Taller', done: valid.workshopName && valid.taxId && valid.giro },
     { key: 'place', label: 'Ubicación', done: valid.region && valid.comuna && valid.address },
+    { key: 'hours', label: 'Horario', done: valid.hours },
   ];
   const doneSections = sections.filter((section) => section.done).length;
   const stateClass = (key) => (errors[key] ? 'has-error' : valid[key] ? 'has-success' : '');
@@ -371,7 +389,7 @@ export default function WorkshopRegisterPage() {
     </div>
   );
 
-  return shell('Crea la cuenta de tu taller', 'Completa tres secciones. Los documentos de acreditación se suben después, desde tu perfil.', (
+  return shell('Crea la cuenta de tu taller', 'Completa cuatro secciones. Los documentos de acreditación se suben después, desde tu perfil.', (
     <form className="auth-modal-body taller-reg-form" onSubmit={submit}>
       <div className="taller-reg-progress" aria-label={`${doneSections} de ${sections.length} secciones completas`}>
         {sections.map((section) => (
@@ -549,6 +567,13 @@ export default function WorkshopRegisterPage() {
         <FieldHint error={errors.address} success={valid.address && comunaId && `${comunas.find((item) => String(item.id) === String(comunaId))?.nombre || ''}, ${regiones.find((item) => String(item.id) === String(regionId))?.nombre || ''}`} />
       </div>
       </fieldset>
+
+      <fieldset className="taller-reg-section">
+      {sectionHead(4, CalendarClock, 'Horario de atención', 'Con esto tu agenda queda lista para recibir citas.', sections[3].done)}
+      <WorkshopHoursSection value={hours} onChange={setHours} disabled={busy} idPrefix="workshop-reg-hours" />
+      </fieldset>
+
+      <CaptadorCodeField referral={referral} disabled={busy} />
 
       <label className="auth-terms">
         <input type="checkbox" checked={accepts} onChange={(e) => setAccepts(e.target.checked)} />

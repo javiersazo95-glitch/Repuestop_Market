@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from 'react';
+import React, { lazy, Suspense, useEffect } from 'react';
 import { matchPath, Navigate, useLocation, useParams } from 'react-router-dom';
 import { FUNCIONES } from '../components/garage/funciones';
 import { profilePath, ROUTES } from '../routes/paths';
@@ -7,6 +7,8 @@ import PanelAuto from '../components/garage/PanelAuto';
 import { Cargando } from '../components/vista';
 import '../styles/zona-comunidad.css';
 import useTieneGarage from '../hooks/useTieneGarage';
+import { recordarAutoEnUso } from '../hooks/useAutosDelComprador';
+import { useAuth } from '../context/AuthContext';
 import { useAnchoMinimo } from '../hooks/useAnchoMinimo';
 import { VISTAS_GARAGE } from '../components/movil/garage/vistas';
 
@@ -28,6 +30,12 @@ export default function GaragePage() {
   const aparte = APARTE.find(([ruta]) => matchPath({ path: ruta, end: true }, pathname));
   const Funcion = funcion ? FUNCIONES[funcion] : null;
   useDocumentTitle(aparte?.[1] || Funcion?.titulo || 'Mi auto');
+  const { user } = useAuth();
+  const usuarioId = user?.userId ?? user?.id;
+  // El auto que abre queda «en uso»: viene puesto en el catálogo, las citas y las fallas (como en la app).
+  useEffect(() => {
+    if (!aparte && tieneGarage && /^\d+$/.test(String(id || ''))) recordarAutoEnUso(usuarioId, Number(id));
+  }, [aparte, tieneGarage, id, usuarioId]);
   useNoIndex();
 
   // La tienda y el taller no tienen Garage propio: solo miran el de otro.

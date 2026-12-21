@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, CalendarClock, MapPin } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { getTimeUntilLabel } from '../../data/agendaConfig';
+import { etiquetaCitaVigente } from '../../data/agendaConfig';
 import { profilePath } from '../../routes/paths';
 import { fetchMyAppointments } from '../../services/talleresStorage';
 import { autosEnElTaller, estadoDelAvance, textoCliente } from '../../utils/avanceTrabajo';
@@ -54,7 +54,7 @@ export default function AutoEnTaller({ items }) {
                 <small>{cita.tallerName || 'Tu taller'}</small>
                 <h3>{listo ? `¡Tu ${vehiculoTitulo(auto)} está listo!` : empezado ? textoCliente(actual, true) : llego ? `Tu ${vehiculoTitulo(auto)} está en el taller` : `Tu hora con tu ${vehiculoTitulo(auto)}`}</h3>
                 <p>
-                  {empezado ? `${hechas} de ${total} fases listas` : <><CalendarClock size={15} aria-hidden="true" /> {cuandoEs(cita, ahora)} · {getTimeUntilLabel(cita.date, cita.time)}</>}
+                  {empezado ? `${hechas} de ${total} fases listas` : <><CalendarClock size={15} aria-hidden="true" /> {cuandoEs(cita, ahora)} · {etiquetaCitaVigente(cita.date, cita.time)}</>}
                   {cita.workshopAddress && <span><MapPin size={15} aria-hidden="true" /> {cita.workshopAddress}</span>}
                 </p>
               </header>

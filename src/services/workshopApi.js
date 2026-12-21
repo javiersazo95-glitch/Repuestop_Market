@@ -1,6 +1,7 @@
 import { fetchApi } from './api';
 import { compressImageFile } from '../utils/imageCompression';
 import { LEGAL_VERSION_CODE } from '../data/legalTexts';
+import { toWorkshopHoursPayload } from '../data/workshopHours';
 import { origenParaRegistro } from '../utils/origenVisita';
 
 /**
@@ -27,6 +28,7 @@ export async function registerWorkshopApi(data) {
       authProvider: data.idToken ? 'GOOGLE' : 'EMAIL_PASSWORD',
       idToken: data.idToken || undefined,
       userProfileUrl: data.userProfileUrl || undefined,
+      ...(data.hours ? toWorkshopHoursPayload(data.hours) : {}),
       acceptsTerms: data.acceptsTerms === true,
       termsVersion: LEGAL_VERSION_CODE,
       referral: data.referral?.trim().toUpperCase() || null,

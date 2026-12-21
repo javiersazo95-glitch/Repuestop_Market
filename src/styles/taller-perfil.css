@@ -89,3 +89,11 @@
   .tf-filtros { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .tf-filtros button { flex: 0 0 auto; }
 }
+
+/* Llegó desde los talleres sugeridos de una compra (como en la app). */
+.tp-compra { display: grid; gap: .3rem; padding: 1rem 1.1rem; border: 1.5px solid #cfe0ff; border-radius: 16px; background: #f2f7ff; color: #243442; }
+.tp-compra > strong { color: #0066ff; font-size: 1rem; }
+.tp-compra > small { color: #5a6b7a; }
+.tp-compra > span { font-weight: 700; }
+.tp-compra__agendar { justify-self: start; min-height: 44px; margin-top: .3rem; padding: 0 1.1rem; border: 0; border-radius: 999px; background: #0066ff; color: #fff; font-weight: 800; cursor: pointer; }
+.tp-compra__agendar:focus-visible { outline: 2px solid #0066ff; outline-offset: 2px; }

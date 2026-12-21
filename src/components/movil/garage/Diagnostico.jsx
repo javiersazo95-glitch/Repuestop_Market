@@ -3,14 +3,13 @@ import { useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../../context/AuthContext';
 import { garagePath, profilePath, ROUTES } from '../../../routes/paths';
-import { adaptCompatibleOffersPage, adaptProduct } from '../../../services/adapters';
-import { getPublicProductsApi, getVehicleCatalogPartsApi } from '../../../services/api';
 import { actualizarPieza, listarRegistros, obtenerDiagnostico } from '../../../services/garageApi';
 import { formatCLP } from '../../../utils/garage/base';
 import { fechaLarga } from '../../../utils/garage/fechas';
 import { fetchMyAppointments } from '../../../services/talleresStorage';
 import { K, useAccion, useAuto, useGarage } from '../../garage/comun';
 import { useAcciones } from '../../garage/useAcciones';
+import { usePreciosDiagnostico } from '../../garage/usePreciosDiagnostico';
 import { Boton, Cargando, Estado, Fallo, Ico, PantallaApp, Tocable, Txt } from '../ui';
 import { CategoriasTaller, nombreCategoria } from './DetalleServicio';
 import { ESTADO_DIAGNOSTICO } from './diagnosticos';
@@ -22,27 +21,6 @@ const ESTADO = { PENDIENTE: ['Por buscar', 'amber', 'ellipse-outline'], EN_CARRO
 const falta = (p) => p.estado === 'PENDIENTE' || p.estado === 'NO_ENCONTRADO';
 const puntos = (texto) => (texto || '').split(/\n+|(?<=[.;!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/).map((t) => t.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
 const clave = (p) => `${p.categoriaNombre ?? '￿'}|${p.subcategoriaNombre ?? '￿'}|${p.nombre}`;
-
-/** El valor promedio en RepuesTop de una pieza para el auto: null si nada tiene precio publicado. */
-async function precioDe(p, d) {
-  const buscar = async (filtro) => {
-    if (d.vehiculoCatalogoId) return adaptCompatibleOffersPage(await getVehicleCatalogPartsApi(d.vehiculoCatalogoId, { ...filtro, anio: d.anio, size: 50 })).items;
-    const r = await getPublicProductsApi({ ...filtro, compatibilidadMarca: d.marca, compatibilidadModelo: d.modelo, compatibilidadAnio: d.anio, size: 50 });
-    return (r?.content || []).map(adaptProduct);
-  };
-  const ids = (p.subcategoriaIds || []).slice(0, 3);
-  const listas = await Promise.all(ids.length ? ids.map((subcategoriaId) => buscar({ subcategoriaId })) : [buscar({ texto: p.nombre })]);
-  const precios = [...new Map(listas.flat().map((x) => [x.id, x])).values()].filter((x) => !x.soloCotizacion && x.precio > 0).map((x) => x.precio);
-  return precios.length ? { promedio: Math.round(precios.reduce((s, n) => s + n, 0) / precios.length), avisos: precios.length } : null;
-}
-
-/** El promedio de cada pieza por su id; `undefined` mientras se calcula. */
-function usePrecios(d) {
-  return useQuery({
-    queryKey: ['garage', 'diagnostico', d.id, 'precios', d.items.map((p) => p.id).join()], staleTime: 300000,
-    queryFn: async () => Object.fromEntries(await Promise.all(d.items.map(async (p) => [p.id, await precioDe(p, d).catch(() => null)]))),
-  }).data || {};
-}
 
 /** Con el trabajo hecho: las categorías que el taller dejó al día, según el historial del auto. */
 function Categorias({ id, citaId }) {
@@ -101,7 +79,7 @@ function Contenido({ d, llave }) {
   const { ejecutar, capas } = useAcciones({ ...d, id: mio?.id, kmActual: mio?.kmActual ?? null });
   const { data: citas = [] } = useQuery({ queryKey: ['garage', 'citas'], queryFn: () => fetchMyAppointments(), enabled: Boolean(d.citaId || d.citaArregloId) });
   const cambio = useAccion();
-  const precios = usePrecios(d);
+  const precios = usePreciosDiagnostico(d);
   const [elegidas, setElegidas] = useState([]);
 
   const items = [...d.items].sort((a, b) => clave(a).localeCompare(clave(b), 'es'));
@@ -119,8 +97,9 @@ function Contenido({ d, llave }) {
   const grupos = [...new Set(items.map((p) => p.categoriaNombre || 'Otros repuestos'))];
   const estado = ESTADO_DIAGNOSTICO[d.estado] || ESTADO_DIAGNOSTICO.ABIERTO;
   const visitas = [['Cita de diagnóstico', d.citaId], ['Cita del trabajo', d.citaArregloId]].map(([titulo, id]) => [titulo, id && citas.find((c) => String(c.id) === String(id))]).filter(([, c]) => c);
-  const datos = (p) => ({ repuesto: p.nombre, subcategoriaId: p.subcategoriaId, categoriaId: p.categoriaId });
-  const buscar = (lista) => ejecutar({ tipo: 'buscar', ...(lista.length === 1 ? datos(lista[0]) : {}) });
+  const datos = (p) => ({ repuesto: p.nombre, subcategoriaId: p.subcategoriaId, categoriaId: p.categoriaId, piezaId: p.id });
+  // Varias piezas: se parte por la primera y el catálogo deja cambiar a las demás.
+  const buscar = (lista) => ejecutar({ tipo: 'buscar', diagnosticoId: d.id, piezas: lista.map((p) => p.id), ...datos(lista[0]) });
   const cambiar = (p, accion) => cambio.correr(async () => {
     cache.setQueryData(llave, await actualizarPieza(d.id, p.id, accion));
     cache.invalidateQueries({ queryKey: ['garage', 'diagnosticos'] });

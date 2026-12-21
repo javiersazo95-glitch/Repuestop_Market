@@ -19,11 +19,13 @@ import {
 import { compressImageFile } from '../utils/imageCompression';
 import { PRODUCT_WARRANTY_MAX, PRODUCT_WARRANTY_OTHER, resolveWarranty, useWarrantyOptions, warrantyToForm } from '../utils/productWarranty';
 import { isPreOwned, SELLER_PRE_OWNED_NOTICE, toProductCondition, usePartConditions } from '../data/productConditions';
+import { useParametro } from '../remoteConfig/hooks';
 import { Aviso, HojaVista, Palabra } from './vista';
 import '../styles/product-condition.css';
 import '../styles/vista-repuestos.css';
 
-const MAX_PHOTOS = 4;
+// Tope de la pantalla, igual que en la app; el del mantenedor (`inventario.fotos.maximo`) manda si es menor.
+const FOTOS_EN_PANTALLA = 8;
 const CURRENT_YEAR = new Date().getFullYear() + 2;
 const YEARS = Array.from({ length: CURRENT_YEAR - 1990 + 1 }, (_, index) => CURRENT_YEAR - index);
 
@@ -469,11 +471,12 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
     });
   }, [form.compatibilities]);
 
+  const maximoFotos = Math.min(FOTOS_EN_PANTALLA, Number(useParametro('inventario.fotos.maximo', FOTOS_EN_PANTALLA)) || FOTOS_EN_PANTALLA);
   const totalPhotosCount = existingPhotos.length + files.length;
 
   const handleFiles = (event) => {
     const incoming = Array.from(event.target.files || []).filter((file) => file.type.startsWith('image/'));
-    const allowed = incoming.slice(0, MAX_PHOTOS - totalPhotosCount).map((file) => ({ file, preview: URL.createObjectURL(file) }));
+    const allowed = incoming.slice(0, maximoFotos - totalPhotosCount).map((file) => ({ file, preview: URL.createObjectURL(file) }));
     setFiles((previous) => [...previous, ...allowed]);
     event.target.value = '';
   };
@@ -792,7 +795,7 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
           </section>
 
           <section hidden={PASOS[paso].id !== 'fotos'}>
-            <p className="vr-nota">Hasta {MAX_PHOTOS} fotos. {totalPhotosCount === 0 && 'Si no agregas ninguna, se muestra la imagen genérica de RepuesTop.'}</p>
+            <p className="vr-nota">Hasta {maximoFotos} fotos. {totalPhotosCount === 0 && 'Si no agregas ninguna, se muestra la imagen genérica de RepuesTop.'}</p>
             <div className="vr-fotos">
               {existingPhotos.map((photoUrl, index) => (
                 <div key={`existing-${photoUrl}-${index}`}>
@@ -806,11 +809,11 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
                   <button type="button" onClick={() => removeFile(index)} aria-label={`Quitar la foto nueva ${index + 1}`}><X size={16} /></button>
                 </div>
               ))}
-              {totalPhotosCount < MAX_PHOTOS && (
+              {totalPhotosCount < maximoFotos && (
                 <label>
                   <ImagePlus size={26} aria-hidden="true" />
                   <span>Agregar fotos</span>
-                  <small>{totalPhotosCount} de {MAX_PHOTOS}</small>
+                  <small>{totalPhotosCount} de {maximoFotos}</small>
                   <input type="file" accept="image/*" multiple onChange={handleFiles} />
                 </label>
               )}

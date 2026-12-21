@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, FileText, MapPin, Package, ReceiptText, ShieldCheck, ShoppingBag, Sparkles, Truck, XCircle } from 'lucide-react';
 import { Confeti } from '../components/vista/Vivo';
 import { RepuestinDice } from '../components/vivo/PortadaVista';
+import TalleresSugeridos from '../components/talleres/TalleresSugeridos';
 import '../styles/vivo.css';
 import '../styles/compra-vivo.css';
 import deliveryTruck from '../assets/delivery-truck.webp';
@@ -418,6 +419,10 @@ export default function PurchaseSuccessPage() {
         )}
 
       </section>
+      {/* Dónde instalar lo comprado, como en el detalle de la compra y en la app. */}
+      {!isPendingPayment && orderStatus !== 'CANCELADO' && !isSellerAccount && order?.id && (
+        <TalleresSugeridos pedido={order} codigo={orderNumber} usuarioId={effectiveUserId} />
+      )}
     </main>
   );
 }

@@ -8,7 +8,8 @@ import { colorPorVida, piezaDe, zonasDelVehiculo } from '../../utils/garage/piez
 import { saludoRepuestin } from '../../utils/garage/repuestin';
 import { Anillo, Aviso, Confeti } from '../vista';
 import Auto3D from './Auto3D';
-import { K, MarcoAuto, useAccion, useRefrescar } from './comun';
+import { AYUDA_INSPECCION_ESCRITORIO } from '../../utils/garage/ayudas';
+import { Ayuda, K, MarcoAuto, useAccion, useRefrescar } from './comun';
 import { fechaHaceMeses, HojaCambie } from './Hojas';
 import { FilaPieza, PanelPieza } from './Pieza';
 import { useAcciones, usePermisos } from './useAcciones';
@@ -74,6 +75,7 @@ function Escena({ id, detalle }) {
 export default function Inspeccion({ id }) {
   return (
     <MarcoAuto id={id} vista="inspeccion" icono={ScanSearch} titulo="Inspecciona tu auto" bajada={({ vehiculo }) => `Gira tu ${vehiculoTitulo(vehiculo)} y toca una zona para ver cómo está.`}
+      accion={<Ayuda seccion="inspeccion_completa" titulo="Inspección del auto" parrafos={AYUDA_INSPECCION_ESCRITORIO} />}
       consejo={({ vehiculo, mantenciones }) => ({ texto: saludoRepuestin(vehiculo, mantenciones) })}>
       {(detalle) => <Escena id={id} detalle={detalle} />}
     </MarcoAuto>

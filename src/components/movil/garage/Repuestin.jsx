@@ -5,7 +5,8 @@ import { garagePath, workshopPath } from '../../../routes/paths';
 import { listarConversaciones, borrarConversacion, reabrirConversacion } from '../../../services/repuestinGarageApi';
 import { obtenerRecomendaciones } from '../../../services/garageApi';
 import { formatCLP } from '../../../utils/garage/base';
-import { faltanteLabel, fechaHoraLabel, ordenarPorUrgencia, vehiculoTitulo } from '../../../utils/garage/garage';
+import { fechaHoraLabel, ordenarPorUrgencia } from '../../../utils/garage/garage';
+import { lineasRepuestin, saludoCorto } from '../../../utils/garage/texto-repuestin';
 import { FUNCIONES_REPUESTIN, PREGUNTAS_EJEMPLO } from '../../../utils/garage/intenciones';
 import { consejoPieza, saludoRepuestin } from '../../../utils/garage/repuestin';
 import { RepuestinAvatar } from '../../assistant/AssistantBits';
@@ -15,36 +16,18 @@ import { useAcciones } from '../../garage/useAcciones';
 import { Confirmar, Ico, Tocable, Txt } from '../ui';
 import { Ayuda } from './comunes';
 import { Banner, PantallaAuto } from './piezasLlave';
+import { AYUDA_REPUESTIN } from '../../../utils/garage/ayudas';
 
 /* Iconos que llegan desde las utilidades, para el generador de `iconosApp.js`: 'm:oil' 'm:car-brake-alert' 'm:car-battery' 'm:coolant-temperature' */
-
-const AYUDA = [
-  'Repuestín es tu mecánico dentro del Garage. Conoce el estado de cada pieza de tu auto y te lo explica en simple.',
-  'Escríbele lo que notas ("ruido al frenar", "se calienta") o toca una de sus funciones: te dice qué revisar, dónde llevarlo, qué repuesto comprar y te deja todo listo para registrar una falla o encargar un repuesto.',
-  'Fuera del Garage, Repuestín sigue siendo tu asistente de compras.',
-];
 
 /** Las preguntas de ejemplo, con el texto corto de la app. */
 const CORTA = { aceite: '¿Cuándo cambio el aceite?', frenos: '¿Cómo sé si fallan los frenos?', recalienta: '¿Qué hago si se recalienta?' };
 
-/** El saludo de la app: la pieza en negrita y sin mandar a tocar el auto, que aquí no se ve. */
-function saludoCorto(vehiculo, ordenadas, texto) {
-  const urgentes = ordenadas.filter((m) => m.estado === 'TOCA' || m.estado === 'VENCIDO');
-  const nombre = vehiculoTitulo(vehiculo);
-  if (urgentes.length) return `Le eché un ojo a tu ${nombre}: **${urgentes[0].nombre.toLowerCase()}** necesita atención (${faltanteLabel(urgentes[0]).toLowerCase()})${urgentes.length > 1 ? ` y ${plural(urgentes.length - 1, 'cosa', 'cosas')} más` : ''}.`;
-  const pronto = ordenadas.find((m) => m.estado === 'PRONTO');
-  return pronto ? `Tu ${nombre} anda bien. Lo próximo es **${pronto.nombre.toLowerCase()}**: ${faltanteLabel(pronto).toLowerCase()}. Te aviso cuando toque.` : texto;
-}
-
-const negritas = (linea) => linea.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((t, i) => (/^\*\*.+\*\*$/.test(t) ? <b key={i}>{t.slice(2, -2)}</b> : t.replace(/\*\*/g, '')));
-
 /** La respuesta con su título («## »), viñetas («- ») y negritas; cualquier otra marca se limpia (`TextoRepuestin`). */
 function Respuesta({ texto }) {
-  return texto.replace(/\r/g, '').split('\n').map((l) => l.trim()).filter(Boolean).map((linea, i) => {
-    const titulo = linea.match(/^#{1,6}\s+(.+)$/);
-    if (titulo) return <Txt key={i} v="strong" c="primary" as="p">{titulo[1].replace(/\*\*/g, '')}</Txt>;
-    const vineta = linea.match(/^(?:[-*•]|\d+[.)])\s+(.+)$/);
-    return <Txt key={i} as="p" className={vineta ? 'al-vineta' : ''}>{negritas(vineta ? vineta[1] : linea)}</Txt>;
+  return lineasRepuestin(texto).map((linea, i) => {
+    if (linea.tipo === 'titulo') return <Txt key={i} v="strong" c="primary" as="p">{linea.trozos[0].texto}</Txt>;
+    return <Txt key={i} as="p" className={linea.tipo === 'vineta' ? 'al-vineta' : ''}>{linea.trozos.map((t, j) => (t.negrita ? <b key={j}>{t.texto}</b> : t.texto))}</Txt>;
   });
 }
 
@@ -131,7 +114,7 @@ function Chat({ id, detalle }) {
       {!conversando && (
         <>
           {chat}
-          <section className="al-ejemplos"><header><Txt v="caption" w={700} c="muted" as="h2">También puedes preguntarme</Txt><Ayuda seccion="repuestin_asistente" titulo="Repuestín en tu Garage" parrafos={AYUDA} /></header><div>{PREGUNTAS_EJEMPLO.map((p) => <button key={p.id} type="button" onClick={() => preguntar(p.pregunta)}><Ico n={`m:${p.icono}`} s={20} c="var(--p)" /><Txt v="caption" w={600}>{CORTA[p.id] || p.pregunta}</Txt></button>)}</div></section>
+          <section className="al-ejemplos"><header><Txt v="caption" w={700} c="muted" as="h2">También puedes preguntarme</Txt><Ayuda seccion="repuestin_asistente" titulo="Repuestín en tu Garage" parrafos={AYUDA_REPUESTIN} /></header><div>{PREGUNTAS_EJEMPLO.map((p) => <button key={p.id} type="button" onClick={() => preguntar(p.pregunta)}><Ico n={`m:${p.icono}`} s={20} c="var(--p)" /><Txt v="caption" w={600}>{CORTA[p.id] || p.pregunta}</Txt></button>)}</div></section>
         </>
       )}
       <div className="al-historial">

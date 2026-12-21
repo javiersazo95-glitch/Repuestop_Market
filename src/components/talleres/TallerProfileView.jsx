@@ -18,6 +18,7 @@ import { useSavedMarketplaceItems } from '../../hooks/useSavedMarketplaceItems';
 import { useTallerOwnership } from './useTallerOwnership';
 import { leerAutoCita, leerFechaCita } from '../../utils/autoCita';
 import BookingModal from './BookingModal';
+import { leerContextoCompra } from '../../utils/talleresSugeridos';
 import ContextualReportButton from '../ContextualReportButton';
 import MobileStickyBar from '../MobileStickyBar';
 import { HojaOpciones, MenuCompartir, PerfilAviso, PerfilCifras, PerfilPestanas } from '../PerfilPublico';
@@ -67,6 +68,8 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
   // La sección vive en la dirección, para volver y compartir. Sin una conocida (o con el «resumen» de antes), Inicio.
   const vista = params.get('vista');
   const autoCita = leerAutoCita(params);
+  // Desde los talleres sugeridos de una compra: qué destacar y con qué se arma la cita (como en la app).
+  const compra = leerContextoCompra(taller.id, params.get('compra'));
   const seccion = SECCIONES.includes(vista) ? vista : 'inicio';
   const abrir = (clave, filtros = {}) => {
     setParams((actual) => {
@@ -240,6 +243,15 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
             <>
               <TiendaSobre key={taller.id} nombre={taller.name} descripcion={taller.description} foto={taller.photos[0] || '/workshop-hero-mechanic.webp'}
                 presentacion={`${taller.name} es un servicio automotriz${taller.commune ? ` de ${taller.commune}` : ''}, verificado por RepuesTop.`} />
+              {compra && (
+                <section className="tp-compra" data-testid="taller-para-tu-compra" aria-label="Te sirve para tu compra">
+                  <strong>Te sirve para tu compra</strong>
+                  <small>{compra.repuestos.join(', ')}</small>
+                  {compra.marca && <span>Especialista en {compra.marca}</span>}
+                  {compra.servicio && <span>Hace: {compra.servicio}</span>}
+                  {agenda && !propio && <button type="button" className="tp-compra__agendar" onClick={contactos[0].elegir}>Agendar la instalación</button>}
+                </section>
+              )}
               <TallerServiciosInicio servicios={taller.services} onElegir={(s) => abrir('servicios', { servicio: s.id })} onVerTodos={() => abrir('servicios')} />
               {taller.banner && <img className="tp-banner" src={taller.banner} alt={`Promociones de ${taller.name}`} loading="lazy" />}
               <TallerCategorias categorias={taller.categories} servicios={taller.services} onElegir={(area) => abrir('servicios', { area })} onVerTodos={() => abrir('servicios')} />
@@ -340,7 +352,12 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
 
       <PerfilAviso texto={compartir.aviso} />
       {/* El auto con que se llegó (del Garage o consultado por patente en el directorio) viene puesto en la reserva. */}
-      {agendando && <BookingModal taller={taller} garageVehicleId={autoCita.garageVehicleId} patenteInicial={autoCita.patente} fechaInicial={leerFechaCita(params)} onClose={() => setAgendando(false)} />}
+      {agendando && (
+        <BookingModal taller={taller} garageVehicleId={autoCita.garageVehicleId} patenteInicial={autoCita.patente || compra?.cita.patente || ''}
+          vehiculoInicial={compra?.cita.vehiculo || ''} comentarioInicial={compra?.cita.comentario || ''}
+          purchaseContext={compra ? { motivo: compra.cita.motivo, parts: compra.cita.parts } : null}
+          fechaInicial={leerFechaCita(params)} onClose={() => setAgendando(false)} />
+      )}
     </div>
   );
 }

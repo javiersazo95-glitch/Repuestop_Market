@@ -8,6 +8,8 @@ import { useAuth } from '../context/AuthContext';
 import '../styles/registro-beneficios.css';
 import '../styles/registro-automotora.css';
 import AddressAutocompleteInput from '../components/AddressAutocompleteInput';
+import CaptadorCodeField, { useCaptadorCode } from '../components/CaptadorCodeField';
+import { clearStoredCaptadorReferral, getStoredCaptadorReferral } from '../utils/captadorReferral';
 import { checkEmailAvailabilityApi, getComunasApi, getPaisesApi, getRegionesApi } from '../services/api';
 import { resolverUbicacionPorNombre } from '../services/geoLookup';
 import { formatRut, isValidRut } from '../services/adapters';
@@ -85,6 +87,7 @@ export default function DealerRegisterPage() {
     if (r.comunaId) setComunaId(String(r.comunaId));
   };
   const [accepts, setAccepts] = useState(false);
+  const referral = useCaptadorCode(getStoredCaptadorReferral());
   const [showPassword, setShowPassword] = useState(false);
   const [touched, setTouched] = useState({});
   const [emailStatus, setEmailStatus] = useState({ checking: false, available: null });
@@ -171,6 +174,8 @@ export default function DealerRegisterPage() {
     if (!form.address.trim() || !/\d/.test(form.address)) return setError('Escribe la dirección con calle y número.');
     if (!accepts) return setError('Debes aceptar los Términos y Condiciones para crear tu cuenta.');
     setBusy(true);
+    const captador = await referral.codeForSubmit();
+    if (!captador.ok) { setBusy(false); return setError('El código de captador no es válido. Corrígelo o déjalo vacío para continuar.'); }
     const phone = form.phone.replace(/\D/g, '');
     const result = await registerBuyer({
       dealerName: form.dealerName.trim(),
@@ -179,9 +184,11 @@ export default function DealerRegisterPage() {
       password: form.password,
       phone,
       acceptsTerms: true,
+      referral: captador.code,
     });
     setBusy(false);
     if (!result.success) return setError(result.error || 'No pudimos crear la cuenta de la automotora.');
+    clearStoredCaptadorReferral();
     // Los datos de la empresa esperan aquí: llenan la solicitud de acreditación en «Mi automotora».
     guardarBorradorAutomotora(result.data?.email || correo, {
       nombreFantasia: form.dealerName.trim(), razonSocial: form.razonSocial.trim(), rutEmpresa: form.taxId, giro: giroValue,
@@ -512,6 +519,8 @@ export default function DealerRegisterPage() {
           <FieldHint error={errors.address} success={valid.address && comunaId && `${comunaNombre}, ${regionNombre}`} />
         </div>
       </fieldset>
+
+      <CaptadorCodeField referral={referral} disabled={busy} />
 
       <label className="auth-terms">
         <input type="checkbox" checked={accepts} onChange={(e) => setAccepts(e.target.checked)} />

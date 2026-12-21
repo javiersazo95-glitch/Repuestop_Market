@@ -2,12 +2,17 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Star, UserRound, Loader2, ShieldCheck, Store, Car, BadgeCheck,
   ChevronLeft, ChevronRight, MessageSquareQuote,
-  CalendarDays, ThumbsUp,
+  CalendarDays, ThumbsUp, Wrench,
 } from 'lucide-react';
 import { getPublicSystemFeedbackApi, resolveMediaUrl } from '../services/api';
 
-const SELLER_ROLES = ['SELLER', 'VENDEDOR'];
-const isSellerReview = (rev) => SELLER_ROLES.includes(rev?.usuarioRol);
+// El servidor manda el rol de la cuenta (`PROVEEDOR`, `TALLER`, `CLIENTE`…): antes una tienda o un taller salía como «Conductor».
+const ROLES = [
+  { roles: ['PROVEEDOR', 'SELLER', 'VENDEDOR'], etiqueta: 'Casa de repuestos', Icono: Store },
+  { roles: ['TALLER', 'WORKSHOP'], etiqueta: 'Taller', Icono: Wrench },
+  { roles: ['AUTOMOTORA', 'DEALER'], etiqueta: 'Automotora', Icono: Car },
+];
+const rolDe = (rev) => ROLES.find((r) => r.roles.includes(String(rev?.usuarioRol || '').toUpperCase())) || { etiqueta: 'Conductor', Icono: Car };
 
 // El backend todavia no expone un contador de "util", asi que el voto se guarda
 // por navegador. Al existir el endpoint, reemplazar por la llamada real.
@@ -183,8 +188,7 @@ export default function SocialProofTestimonials() {
               aria-label="Carrusel de opiniones de la comunidad"
             >
               {reviews.map((rev, index) => {
-                const seller = isSellerReview(rev);
-                const RoleIcon = seller ? Store : Car;
+                const { etiqueta: rolTexto, Icono: RoleIcon } = rolDe(rev);
                 const date = rev.fechaCreacion
                   ? new Date(rev.fechaCreacion).toLocaleDateString('es-CL', { day: '2-digit', month: 'short', year: 'numeric' })
                   : '';
@@ -206,7 +210,7 @@ export default function SocialProofTestimonials() {
                         </span>
                         <span className="tst-role">
                           <RoleIcon size={13} />
-                          {seller ? 'Casa de repuestos' : 'Conductor'}
+                          {rolTexto}
                         </span>
                       </span>
 

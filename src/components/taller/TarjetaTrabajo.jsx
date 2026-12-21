@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarClock, Check, Home, Loader2, MessageCircle, PackageCheck, Star, TriangleAlert, Wrench, X } from 'lucide-react';
-import { formatAgendaDateLong, getTimeUntilLabel, toIsoDate } from '../../data/agendaConfig';
+import { etiquetaCitaVigente, formatAgendaDateLong, toIsoDate } from '../../data/agendaConfig';
 import { workshopJobPath } from '../../routes/paths';
 import { formatKm } from '../../utils/garage/garage';
 import { notaDeCita, servicioDeCita } from '../../utils/textosCita';
@@ -68,7 +68,7 @@ export default function TarjetaTrabajo({ cita, ahora = new Date(), ocupada, al =
         </header>
         <Dueno cita={cita} />
         <ul className="mt-motivo">
-          <li><CalendarClock size={18} aria-hidden="true" /><span><strong>{cuandoEs(cita, ahora)}</strong>{vigente && ` · ${getTimeUntilLabel(cita.date, cita.time)}`}</span></li>
+          <li><CalendarClock size={18} aria-hidden="true" /><span><strong>{cuandoEs(cita, ahora)}</strong>{vigente && ` · ${etiquetaCitaVigente(cita.date, cita.time)}`}</span></li>
           <li>{cita.fallaTitle ? <TriangleAlert size={18} aria-hidden="true" /> : <Wrench size={18} aria-hidden="true" />}<span>{cita.fallaTitle ? <><strong>Falla:</strong> {cita.fallaTitle}</> : cita.stage === 'ARREGLO' ? 'Vuelve con los repuestos que le pediste' : servicioDeCita(cita)}</span></li>
           {cita.parts?.length > 0 && <li><PackageCheck size={18} aria-hidden="true" /><span>Trae {cita.parts.length === 1 ? cita.parts[0].name : `${cita.parts.length} repuestos`}</span></li>}
           {cita.homeService && <li><Home size={18} aria-hidden="true" /><span>A domicilio{cita.homeAddress ? `: ${cita.homeAddress}` : ''}</span></li>}

@@ -79,7 +79,7 @@ export function recomendaciones(mantenciones: GarageMantencion[]): Recomendacion
 function recomendacionesTexto(ficha: FichaGarage): string[] {
   const salida: string[] = [];
   for (const r of recomendaciones(ficha.mantenciones)) {
-    salida.push(r.urgente ? `Realizar ${r.nombre.toLowerCase()} (${r.detalle.toLowerCase()}).` : `Programar ${r.nombre.toLowerCase()}: ${r.detalle.toLowerCase()}.`);
+    salida.push(r.urgente ? `Cambiar ${r.nombre.toLowerCase()} (${r.detalle.toLowerCase()}).` : `Programar el cambio de ${r.nombre.toLowerCase()}: ${r.detalle.toLowerCase()}.`);
   }
   const sinDato = ficha.mantenciones.filter((m) => m.estado === 'SIN_DATO').map((m) => m.nombre.toLowerCase());
   if (sinDato.length) salida.push(`Pedir respaldo del último cambio de: ${sinDato.join(', ')}.`);
@@ -103,11 +103,11 @@ function conclusion(ficha: FichaGarage, pedido: number | null, sinLegal = false)
       : e.label === 'Regular'
         ? 'El vehículo presenta un estado general regular: tiene mantenciones por poner al día.'
         : 'El vehículo requiere atención: tiene mantenciones vencidas que conviene resolver antes de usarlo con normalidad.',
-    `${alDia} de ${m.length} piezas registradas al día${vencidas ? ` y ${vencidas} vencida(s) o por vencer` : ''}.`,
+    `${alDia} de ${m.length} piezas registradas al día${vencidas ? ` y ${vencidas} por cambiar` : ''}.`,
   ];
   // La mecánica es solo una parte: la conclusión cierra con el veredicto de compra (documentos y precio incluidos).
   partes.push(`Evaluación para la compra: ${veredicto(ficha, pedido, sinLegal).titulo.toLowerCase()}.`);
-  if (verificados) partes.push(`${verificados} trabajo(s) verificado(s) por talleres.`);
+  if (verificados) partes.push(verificados === 1 ? '1 trabajo verificado por un taller.' : `${verificados} trabajos verificados por talleres.`);
   return partes.join(' ');
 }
 
@@ -187,9 +187,11 @@ function filaHistorial(r: GarageRegistro, nombres: Map<string, string>): string 
   // Sin nombre en el catálogo, el código se muestra legible ("DISCOS" → "Discos").
   const repuestos = (r.itemsMantencion ?? []).map((c) => nombres.get(c) ?? c.charAt(0) + c.slice(1).toLowerCase().replace(/_/g, ' '));
   const lugar = r.tallerNombre ?? (r.origen === 'SISTEMA' ? 'RepuesTop' : 'Registrado por el dueño');
+  // Las citas sin servicio elegido quedaban con el nombre de su origen: no dicen qué se hizo.
+  const titulo = ['perfil del taller', 'cita general'].includes(r.titulo.trim().toLowerCase()) ? 'Servicio en taller' : r.titulo;
   return `<tr>
     <td class="fecha">${esc(fechaCorta(r.fecha))}</td>
-    <td>${esc(TIPO_TRABAJO[r.tipo] ?? '')}${esc(r.titulo)}${r.km != null ? `<div class="sub">${esc(formatKm(r.km))}</div>` : ''}</td>
+    <td>${esc(TIPO_TRABAJO[r.tipo] ?? '')}${esc(titulo)}${r.km != null ? `<div class="sub">${esc(formatKm(r.km))}</div>` : ''}</td>
     <td>${repuestos.length ? `<ul>${repuestos.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<span class="sub">—</span>'}</td>
     <td>${esc(lugar)}${r.verificado ? `<div class="verificado">${ic(I.check, 12, VERDE)} Verificado por taller</div>` : ''}</td>
     <td><div class="informe-txt">${ic(I.documento, 18, '#1b2f57')}<span>${esc(r.detalle || 'Sin observaciones.')}${piezasInforme(r)}</span></div></td>
@@ -311,12 +313,12 @@ function evaluacionCompra(ficha: FichaGarage, pedido: number | null, hoy: Date, 
     ? `<div class="celda">
         <div class="sub">${rango.fuente === 'mercado' ? 'Precio promedio de venta entre particulares' : 'Promedio de vehículos parecidos en la comunidad'}</div>
         <div class="monto">${esc(formatCLP(rango.referencia))}</div>
-        ${(() => {
+        ${rango.minimo === rango.maximo ? '' : (() => {
           const a = rango.minimo * 0.85;
           const b = rango.maximo * 1.15;
           return `<div class="rango"><div class="r" style="left:${pos(rango.minimo, a, b)}%;width:${pos(rango.maximo, a, b) - pos(rango.minimo, a, b)}%"></div>${pedido != null ? `<div class="m" style="left:${pos(pedido, a, b)}%"></div>` : ''}</div>`;
         })()}
-        <div class="sub">Rango: ${esc(formatCLP(rango.minimo))} – ${esc(formatCLP(rango.maximo))}</div>
+        <div class="sub">${rango.minimo === rango.maximo ? 'Es un solo vehículo parecido: tómalo como referencia.' : `Rango: ${esc(formatCLP(rango.minimo))} – ${esc(formatCLP(rango.maximo))}`}</div>
         ${juicio ? `<div style="margin-top:6px">${semaforo(juicio.estado)} <b>${esc(juicio.titulo)}</b> · Precio pedido ${esc(formatCLP(pedido ?? 0))}. ${esc(juicio.texto)}</div>` : ''}
       </div>`
     : '<p class="vacio">Aún no hay precio de mercado para este vehículo.</p>';
@@ -453,7 +455,7 @@ function decisionCompra(ficha: FichaGarage, pedido: number | null, hoy: Date, si
     precio = '<p class="vacio" style="padding:0">Aún no hay precio de mercado para comparar. Pide referencias de avisos parecidos antes de ofertar.</p>';
   } else if (pedido == null) {
     precio = `<div class="dec-fila"><span>Precio de referencia</span><b>${esc(formatCLP(rango.referencia))}</b></div>
-      <div class="dec-fila"><span>Rango de mercado</span><b>${esc(formatCLP(rango.minimo))} – ${esc(formatCLP(rango.maximo))}</b></div>
+      ${rango.minimo === rango.maximo ? '' : `<div class="dec-fila"><span>Rango de mercado</span><b>${esc(formatCLP(rango.minimo))} – ${esc(formatCLP(rango.maximo))}</b></div>`}
       <p class="sub" style="margin:6px 0 0">Para comparar, ingresa cuánto te piden en "Valor y compra" y vuelve a generar el informe.</p>`;
   } else {
     const diferencia = pedido - rango.referencia;

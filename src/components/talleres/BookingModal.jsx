@@ -20,6 +20,9 @@ import { isValidPlate, normalizePlate } from '../../utils/quoteFlow';
 import { errorVehiculoCita, etiquetaAuto } from '../../utils/autoCita';
 import { useAutosDelComprador } from '../../hooks/useAutosDelComprador';
 import VehiculoCita from './VehiculoCita';
+import MotivoCita, { RepuestosDeLaCita } from './MotivoCita';
+import { datosDelMotivo, diagnosticosAbiertos, etiquetaMotivo, MOTIVO_REPUESTOS, motivoListo } from '../../utils/motivoCita';
+import { listarDiagnosticos } from '../../services/garageApi';
 
 const WIZARD_STEPS = ['Fecha', 'Hora', 'Datos'];
 
@@ -75,7 +78,7 @@ const HOME_SERVICE_PREFIX = 'Servicio a domicilio. Dirección del servicio: ';
 /** Largo del comentario "¿Qué necesitas?" (el backend acepta más, pero un motivo corto se lee de un vistazo). */
 const MAX_REASON_LENGTH = 300;
 
-export default function BookingModal({ taller, onClose, onBooked, isRescheduling = false, rescheduleFromId = null, fromAppointment: fromAppointmentProp = null, fallaContext = null, diagnosisId = null, initialService: _initialService = null, autoGarage = null, garageVehicleId = null, patenteInicial = '', vehiculoInicial = '', fechaInicial = '', onVerCita = null }) {
+export default function BookingModal({ taller, onClose, onBooked, isRescheduling = false, rescheduleFromId = null, fromAppointment: fromAppointmentProp = null, fallaContext = null, diagnosisId = null, initialService = null, autoGarage = null, garageVehicleId = null, patenteInicial = '', vehiculoInicial = '', fechaInicial = '', onVerCita = null, previousDiagnosisId = null, purchaseContext = null, comentarioInicial = '' }) {
   const { user, role } = useAuth();
   const navigate = useNavigate();
   // «Escribir al taller» abre el chat de la cita sin salir de la agenda.
@@ -120,7 +123,7 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
   // Comentario libre opcional: "Cuéntale al taller qué necesitas". Sin él la cita llega al taller como "Cita general".
   const [reason, setReason] = useState(() => previousNoteLines
     .filter((line) => line.trim() && !line.startsWith(HOME_SERVICE_PREFIX) && !line.startsWith('Falla: '))
-    .join('\n').slice(0, MAX_REASON_LENGTH));
+    .join('\n').slice(0, MAX_REASON_LENGTH) || String(comentarioInicial || '').slice(0, MAX_REASON_LENGTH));
   // Detección por patente, igual que en la app: 'idle' | 'searching' | 'found' | 'not-found'.
   const [plateLookup, setPlateLookup] = useState('idle');
   // Con patente y vehículo precargados no se vuelve a consultar la patente (cada consulta nueva cuesta).
@@ -210,6 +213,34 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
   const [submitError, setSubmitError] = useState('');
   // Validación reactiva: un campo muestra su error al salir de él (o al intentar avanzar), no antes.
   const [touched, setTouched] = useState({});
+  // Para qué es la cita (igual que en la app). No viene marcada, para que no se pase de largo; desde una compra parte en
+  // «ya tengo los repuestos». Con un diagnóstico, una falla o al cambiar la hora ya se sabe.
+  // El servicio que buscó, con el nombre del catálogo del taller (como en la app; el backend valida que exista).
+  const [servicio, setServicio] = useState(() => (fallaContext || diagnosisId || rescheduleFromId
+    ? null
+    : (taller?.services || []).find((s) => s.name === initialService) ?? null));
+  const precioServicio = !servicio ? '' : servicio.priceFrom != null ? `Desde $${Number(servicio.priceFrom).toLocaleString('es-CL')}` : (servicio.priceText || '');
+  const [motivo, setMotivo] = useState(() => (purchaseContext ? (purchaseContext.motivo === undefined ? MOTIVO_REPUESTOS : purchaseContext.motivo) : null));
+  const preguntarMotivo = !diagnosisId && !rescheduleFromId && !fallaContext;
+  // Lo que este taller diagnosticó y sigue sin hacerse (p. ej. porque no respondió la cita anterior).
+  const [misDiagnosticos, setMisDiagnosticos] = useState([]);
+  const buscaDiagnosticos = preguntarMotivo && Boolean(user) && role !== 'WORKSHOP' && Boolean(taller?.id);
+  useEffect(() => {
+    if (!buscaDiagnosticos) return undefined;
+    let vigente = true;
+    listarDiagnosticos()
+      .then((lista) => {
+        if (!vigente) return;
+        setMisDiagnosticos(Array.isArray(lista) ? lista : []);
+        // «Reservar otra hora» de una cita de arreglo vuelve con ese mismo trabajo elegido.
+        if (previousDiagnosisId && diagnosticosAbiertos(lista, taller.id).some((d) => String(d.id) === String(previousDiagnosisId))) {
+          setMotivo(`d:${Number(previousDiagnosisId)}`);
+        }
+      })
+      .catch(() => undefined);
+    return () => { vigente = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [buscaDiagnosticos, taller?.id, previousDiagnosisId]);
   const touch = (field) => setTouched((current) => (current[field] ? current : { ...current, [field]: true }));
   const [confirmedAppointment, setConfirmedAppointment] = useState(null);
 
@@ -260,6 +291,22 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
   const tallerId = taller?.id;
   const isOwnTaller = taller ? isOwn(taller) : false;
   const isLoggedIn = Boolean(user);
+  const diagnosticos = diagnosticosAbiertos(misDiagnosticos, taller?.id, vehiclePatent);
+  const motivoOk = motivoListo({ preguntar: preguntarMotivo, motivo, diagnosticos });
+  const textoMotivo = etiquetaMotivo({ motivo, diagnosisId, diagnosticos });
+  // Los repuestos de la compra viajan solo si la cita sigue siendo «con mis repuestos».
+  const repuestosLlevados = motivo === MOTIVO_REPUESTOS ? purchaseContext?.parts ?? [] : [];
+  const elegirMotivo = (siguiente) => {
+    setMotivo(siguiente);
+    touch('motivo');
+    const d = diagnosticos.find((item) => siguiente === `d:${item.id}`);
+    // El auto del diagnóstico ahorra escribirlo.
+    if (d?.patente && !vehiclePatent.trim() && !autoId) {
+      setVehiclePatent(d.patente);
+      setVehicleModel(d.vehiculo || [d.marca, d.modelo, d.anio].filter(Boolean).join(' '));
+      setDetectedPlate(normalizePlate(d.patente));
+    }
+  };
 
   const agendaConfig = useMemo(
     () => normalizeAgendaConfig(taller?.agendaConfig),
@@ -417,12 +464,13 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
         : plateLookup === 'searching' ? 'la consulta de tu vehículo' : 'la marca y el modelo de tu vehículo');
     }
     if (fieldErrors.address) missing.push('la dirección del servicio a domicilio');
+    if (!motivoOk) missing.push('para qué es la cita');
     return missing;
   };
 
   const canSubmit = Boolean(isLoggedIn && !isOwnTaller && !isWorkshopAccount && agendaConfig
     && appointmentDate && appointmentTime
-    && !fieldErrors.name && !fieldErrors.phone && !fieldErrors.vehicle && !fieldErrors.address);
+    && !fieldErrors.name && !fieldErrors.phone && !fieldErrors.vehicle && !fieldErrors.address && motivoOk);
 
   /** Valida el formulario y abre el resumen previo a confirmar, como en la app. */
   const handleReview = (event) => {
@@ -457,8 +505,8 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
     setSubmitError('');
     try {
       const form = {
-        service: 'Cita general',
-        services: [],
+        service: servicio?.name ?? 'Cita general',
+        services: servicio ? [servicio.name] : [],
         date: appointmentDate,
         time: appointmentTime,
         customerName: userName.trim(),
@@ -472,8 +520,9 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
         homeService: atHome,
         homeAddress,
         fallaId: fallaContext?.id ?? null,
-        // Desde un diagnóstico del Garage la hora es para el arreglo y queda unida a él.
-        ...(diagnosisId ? { stage: 'ARREGLO', diagnosisId } : {})
+        // Desde un diagnóstico (del Garage o elegido aquí) la hora es para el arreglo y queda unida a él; con «ya tengo
+        // los repuestos» también, y lleva los de la compra. Sin etapa la cita es de diagnóstico.
+        ...datosDelMotivo({ motivo, diagnosisId, diagnosticos, repuestos: purchaseContext?.parts })
       };
       const appointment = rescheduleFromId
         ? await rescheduleAppointment(rescheduleFromId, form)
@@ -680,6 +729,27 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
                     />
                   </section>
 
+                  {servicio && (
+                    <section className="bk-card bk-servicio" data-testid="servicio-buscado">
+                      <Wrench size={20} aria-hidden="true" />
+                      <div>
+                        <strong>{servicio.name}</strong>
+                        {precioServicio && <span>{precioServicio} · el taller confirma el valor</span>}
+                      </div>
+                      <button type="button" onClick={() => setServicio(null)} aria-label={`Quitar ${servicio.name} de la cita`}>Quitar</button>
+                    </section>
+                  )}
+                  <RepuestosDeLaCita parts={repuestosLlevados} titulo="Repuestos que llevas al taller" />
+                  {diagnosisId ? (
+                    <section className="bk-card">
+                      <h5 className="bk-section-title"><Wrench size={17} /> Cita para hacer el trabajo</h5>
+                      <p className="bk-hint">El taller ya tiene tu diagnóstico. Lleva los repuestos que compraste.</p>
+                    </section>
+                  ) : preguntarMotivo ? (
+                    <MotivoCita diagnosticos={diagnosticos} motivo={motivo} onElegir={elegirMotivo}
+                      error={touched.motivo && !motivoOk ? 'Elige para qué es la cita.' : ''} />
+                  ) : null}
+
                   {/* 1. Fecha y 2. hora */}
                   <section className="bk-card">
                     <h5 className="bk-section-title"><Calendar size={17} /> Primero elige la fecha</h5>
@@ -836,6 +906,8 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
               <div className="bk-confirm-intro"><LifeBuoy size={20} /> Revisa que todo esté correcto antes de enviar tu reserva al taller.</div>
               <div className="bk-voucher">
                 <VoucherRow label="Origen:" value={originLabel} />
+                {servicio && <VoucherRow label="Servicio:" value={servicio.name} />}
+                {textoMotivo && <VoucherRow label="Motivo:" value={textoMotivo} />}
                 {reason.trim() && <VoucherRow label="Detalle:" value={reason.trim()} />}
                 <VoucherRow label="Día:" value={dateLabel} />
                 <VoucherRow label="Hora:" value={appointmentTime} />
@@ -872,7 +944,6 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
             <div className="bk-success">
               <span className="bk-success-icon"><CheckCircle2 size={48} /></span>
               <h3>{isRescheduling ? '¡Cambio de hora solicitado!' : '¡Solicitud de cita enviada!'}</h3>
-              <RecordatorioCita citaId={confirmedAppointment?.id} />
               <p>
                 Avisamos a <strong>{taller.name}</strong>. Tu cita queda pendiente hasta que
                 el taller la confirme: te avisaremos con una notificación.
@@ -909,6 +980,8 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
                   </div>
                 )}
               </div>
+              {/* Después del resumen: primero lo que se agendó, luego el recordatorio opcional. */}
+              <RecordatorioCita citaId={confirmedAppointment?.id} />
               <button type="button" className="bk-primary" onClick={() => { onClose?.(); if (onVerCita) onVerCita(); else navigate(profilePath('mi_taller')); }}><Calendar size={18} /> Ver mi cita</button>
               {confirmedAppointment?.id && (
                 <button type="button" className="bk-outline" onClick={() => setChatOpen(true)}><MessageCircle size={17} /> Escribir al taller</button>

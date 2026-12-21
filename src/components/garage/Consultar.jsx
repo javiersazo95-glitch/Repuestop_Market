@@ -13,7 +13,9 @@ import { kmTexto, precioAvisoTexto } from '../../utils/ventas';
 import { estadoHistorialLabel, grupoHistorial } from '../../utils/garage/historial';
 import { borrarRecientes } from '../../utils/garage/recientes';
 import { Anillo, Aviso, Cargando, CifraViva, Contadores, ErrorVista, Estado, Vacio, VistaPerfil, sinMovimiento, useInclinar, usePerfil } from '../vista';
-import { mensajeDe, Pestanas, Placa, plural, soloDigitos, useAccion, Volver } from './comun';
+import { AYUDA_CONSULTAR } from '../../utils/garage/ayudas';
+import LectorQr from './LectorQr';
+import { Ayuda, mensajeDe, Pestanas, Placa, plural, soloDigitos, useAccion, Volver } from './comun';
 import FichaInvitado from './FichaInvitado';
 import FotoAuto from './FotoAuto';
 import { CampoPatente } from './Hojas';
@@ -78,11 +80,15 @@ function ConCodigo() {
   const ir = useNavigate();
   const [texto, setTexto] = useState('');
   const [mal, setMal] = useState(false);
+  const abrir = (valor) => { const token = tokenDeEnlaceQr(valor); if (token) ir(ROUTES.garageShared.replace(':token', token)); else setMal(true); };
   return (
-    <form className="ga-buscar-persona" onSubmit={(e) => { e.preventDefault(); const token = tokenDeEnlaceQr(texto); if (token) ir(ROUTES.garageShared.replace(':token', token)); else setMal(true); }}>
+    <>
+    <form className="ga-buscar-persona" onSubmit={(e) => { e.preventDefault(); abrir(texto); }}>
       <label className="vp-campo"><span>Enlace o código que te mandaron</span><input value={texto} onChange={(e) => { setTexto(e.target.value); setMal(false); }} placeholder="Pégalo aquí" autoComplete="off" aria-invalid={mal} />{mal ? <small className="is-mal" role="alert">Ese código no es de un auto de RepuesTop. Cópialo completo.</small> : <small>Si tienes el QR delante, escanéalo con la cámara de tu teléfono: se abre solo.</small>}</label>
       <button type="submit" className="vp-boton" disabled={!texto.trim()}><QrCode size={18} aria-hidden="true" /> Abrir</button>
     </form>
+    <LectorQr onLeido={(leido) => { setTexto(leido); setMal(false); abrir(leido); }} />
+    </>
   );
 }
 
@@ -215,7 +221,7 @@ export default function Consultar() {
     : { texto: PARA_QUE[perfil] || PARA_QUE.buyer };
   return (
     <VistaPerfil vista="garage_consultar" perfil="buyer" icono={Search} titulo="Mirar el Garage de otro auto" bajada="Su estado y su historia, si su dueño te deja verlos." className="ga gc" consejo={consejo}
-      accion={directo?.desde ? <Volver a={directo.desde}>Volver al perfil</Volver> : <Volver a={profilePath(esAutomotora ? 'flota' : tieneGarage ? 'garage' : 'resumen')}>{esAutomotora ? 'Mi flota' : tieneGarage ? 'Mi Garage' : 'Mi cuenta'}</Volver>}>
+      accion={<span className="ga-accion-ayuda">{directo?.desde ? <Volver a={directo.desde}>Volver al perfil</Volver> : <Volver a={profilePath(esAutomotora ? 'flota' : tieneGarage ? 'garage' : 'resumen')}>{esAutomotora ? 'Mi flota' : tieneGarage ? 'Mi Garage' : 'Mi cuenta'}</Volver>}<Ayuda seccion="consultar" titulo="Consultar otro Garage" parrafos={AYUDA_CONSULTAR} /></span>}>
       <div className="gc-visor" ref={visor}>
         <section className="gc-buscar" aria-label="Buscar un auto">
           <Pestanas etiqueta="Cómo buscarlo" activa={modo} onElegir={(m) => { setModo(m); setObjetivo(null); setError(''); }} items={[{ id: 'patente', texto: 'Por patente' }, { id: 'persona', texto: 'Por persona' }, { id: 'codigo', texto: 'Con código' }]} />

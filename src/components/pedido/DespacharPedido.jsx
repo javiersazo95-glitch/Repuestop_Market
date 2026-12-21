@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { FileUp, Loader2, X } from 'lucide-react';
+import { empresasDeEnvio } from '../../data/carrierTracking';
 import { validateUpload, FILE_LIMITS } from '../../utils/fileValidation';
 import { Aviso, HojaVista, Palabra } from '../vista';
 
@@ -9,16 +10,17 @@ const MAX_DIGITOS_VALOR = 9;
 const SEGUIMIENTO_MIN = 6;
 const SEGUIMIENTO_MAX = 30;
 const OTRA = '__OTRO__';
-// Dos listas según el envío del pedido: dentro de la comuna lo lleva la tienda o una app; fuera, una empresa de transporte.
+const COMPROBANTES = ['application/pdf', 'image/jpeg', 'image/png'];
+// Respaldo si el mantenedor no trae la lista: dentro de la comuna lo lleva la tienda o una app; fuera, una empresa de transporte.
 const DENTRO = ['Delivery Propio / Directo', 'Uber', 'Didi', 'PedidosYa'];
 const FUERA = ['Starken', 'Chilexpress', 'Blue Express', 'Correos de Chile', 'Varmontt', 'Pullman Cargo', 'Transportes Chevalier', 'TVP Transporte', 'Fletes / Transporte de carga'];
 
 /** La tienda registra el envío. Fuera de la comuna, el seguimiento y el comprobante son obligatorios (igual que en el backend). */
 export default function DespacharPedido({ order, codigo, onDespachar, onCerrar }) {
   const local = order?.tipoEnvio === 'local_delivery';
-  const empresas = local ? DENTRO : FUERA;
+  const empresas = empresasDeEnvio(local, local ? DENTRO : FUERA);
   // `order.courier` suele traer la forma de envío, que no es una empresa: solo se usa si está en la lista.
-  const [elegida, setElegida] = useState(empresas.includes(order?.courier) ? order.courier : '');
+  const [elegida, setElegida] = useState(empresas.some(({ valor }) => valor === order?.courier) ? order.courier : '');
   const [otra, setOtra] = useState('');
   const [seguimiento, setSeguimiento] = useState(order?.trackingNumber || '');
   const [valor, setValor] = useState(order?.shippingFee || '');
@@ -37,8 +39,9 @@ export default function DespacharPedido({ order, codigo, onDespachar, onCerrar }
   const elegirArchivo = (event) => {
     const nuevo = event.target.files?.[0];
     if (!nuevo) return;
-    const mal = nuevo.type !== 'application/pdf' || !nuevo.name.toLowerCase().endsWith('.pdf')
-      ? 'El comprobante debe ser un archivo PDF.'
+    // Los mismos formatos que acepta el backend (`PedidoEnvioSupport.validarComprobanteEnvio`).
+    const mal = !COMPROBANTES.includes(nuevo.type)
+      ? 'El comprobante debe ser una foto JPG o PNG, o un PDF.'
       : validateUpload(nuevo, { maxBytes: FILE_LIMITS.DOCUMENT, label: 'El comprobante' });
     setArchivo(mal ? null : nuevo);
     setError(mal || '');
@@ -75,7 +78,7 @@ export default function DespacharPedido({ order, codigo, onDespachar, onCerrar }
         <label className="vp-campo">¿Quién lo lleva?
           <select value={elegida} onChange={(event) => setElegida(event.target.value)}>
             <option value="" disabled>Elige una empresa</option>
-            {empresas.map((nombre) => <option key={nombre} value={nombre}>{nombre}</option>)}
+            {empresas.map(({ valor: clave, nombre }) => <option key={clave} value={clave}>{nombre}</option>)}
             <option value={OTRA}>Otra</option>
           </select>
         </label>
@@ -93,9 +96,9 @@ export default function DespacharPedido({ order, codigo, onDespachar, onCerrar }
             <input type="text" inputMode="numeric" placeholder="Ej: 4500" value={valor} onChange={(event) => setValor(event.target.value.replace(/\D/g, '').slice(0, MAX_DIGITOS_VALOR))} />
           </label>
         )}
-        <div className="vp-campo">Comprobante de envío en PDF{local ? ' (opcional)' : ''}
+        <div className="vp-campo">Comprobante de envío, en foto o PDF{local ? ' (opcional)' : ''}
           <div className="vped-archivo">
-            <label className="vp-boton is-suave"><FileUp size={18} aria-hidden="true" /><span>{archivo ? archivo.name : 'Elegir archivo'}</span><input type="file" accept="application/pdf,.pdf" onChange={elegirArchivo} /></label>
+            <label className="vp-boton is-suave"><FileUp size={18} aria-hidden="true" /><span>{archivo ? archivo.name : 'Elegir archivo'}</span><input type="file" accept={COMPROBANTES.join(',')} onChange={elegirArchivo} /></label>
             {archivo && <button type="button" className="vp-enlace" onClick={() => setArchivo(null)}><X size={16} aria-hidden="true" /> Quitar</button>}
           </div>
         </div>

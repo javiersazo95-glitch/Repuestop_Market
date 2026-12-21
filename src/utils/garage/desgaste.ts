@@ -52,3 +52,26 @@ export function packsDeCompras(compras: CompraPieza[]): { pedidoId: number; fech
   }
   return Array.from(packs.values());
 }
+
+/**
+ * Elegir o soltar compras para instalarlas: si todas las claves ya estaban elegidas se sueltan; si no, se suman hasta el
+ * tope de la cita. Devuelve un conjunto nuevo.
+ */
+export function alternarCompras(antes: ReadonlySet<string>, claves: string[], tope: number = MAX_REPUESTOS_CITA): Set<string> {
+  const nuevas = new Set(antes);
+  const quitar = claves.every((c) => nuevas.has(c));
+  claves.forEach((c) => {
+    if (quitar) nuevas.delete(c);
+    else if (nuevas.size < tope) nuevas.add(c);
+  });
+  return nuevas;
+}
+
+type AutoNota = { marca?: string | null; modelo?: string | null; anio?: number | null };
+
+/** Lo que se le cuenta al taller al pedir hora para instalar lo comprado (máximo 300 letras, como la cita). */
+export function notaInstalacion(auto: AutoNota, elegidas: Pick<CompraPieza, 'nombre' | 'cantidad'>[]): string {
+  const cosas = elegidas.map((c) => (c.cantidad > 1 ? `${c.cantidad} × ${c.nombre}` : c.nombre)).join(', ');
+  const texto = `Quiero instalar en mi ${[auto.marca, auto.modelo, auto.anio].filter(Boolean).join(' ') || 'vehículo'}: ${cosas}. Ya ${elegidas.length === 1 ? 'lo compré' : 'los compré'} en RepuesTop.`;
+  return texto.length > 300 ? `${texto.slice(0, 299)}…` : texto;
+}

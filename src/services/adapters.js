@@ -913,6 +913,12 @@ export function toAppointmentRequestPayload(form) {
     homeAddress: form?.homeService === true ? (text(form?.homeAddress) || null) : null,
     // Cita agendada desde el diagnostico de un taller: queda ligada a la falla.
     fallaId: form?.fallaId ? Number(form.fallaId) : null,
-    ...(form?.diagnosisId ? { stage: form.stage, diagnosisId: Number(form.diagnosisId) } : {})
+    // «¿Para qué es esta cita?»: sin etapa es de diagnóstico; al cambiar la hora el backend conserva la que tenía.
+    ...(form?.stage === 'ARREGLO' || form?.stage === 'DIAGNOSTICO' ? { stage: form.stage } : {}),
+    ...(form?.diagnosisId ? { diagnosisId: Number(form.diagnosisId) } : {}),
+    // Repuestos de compras propias que se llevan: solo el pedido y el producto, lo demás lo pone el servidor.
+    ...(Array.isArray(form?.parts) && form.parts.length
+      ? { parts: form.parts.slice(0, 10).map((p) => ({ orderId: Number(p.orderId), productId: Number(p.productId) })) }
+      : {})
   };
 }

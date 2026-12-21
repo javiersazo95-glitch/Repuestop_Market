@@ -950,6 +950,14 @@ export function obtenerDiagnostico(id: number): Promise<Diagnostico> {
   return call(`v1/diagnosticos/${id}`, undefined, 'No pudimos cargar el diagnóstico.');
 }
 
-export function actualizarPieza(id: number, itemId: number, accion: 'NO_ENCONTRADO' | 'LO_TENGO' | 'REABRIR'): Promise<Diagnostico> {
-  return call(`v1/diagnosticos/${id}/items/${itemId}`, json('PUT', { accion, productoId: null }), 'No pudimos actualizar el repuesto.');
+/** `VINCULAR` une a la pieza el producto que se eligió para ella (lo que se agregó al carro), como en la app. */
+export function actualizarPieza(id: number, itemId: number, accion: 'NO_ENCONTRADO' | 'LO_TENGO' | 'REABRIR' | 'VINCULAR', productoId: number | null = null): Promise<Diagnostico> {
+  return call(`v1/diagnosticos/${id}/items/${itemId}`, json('PUT', { accion, productoId }), 'No pudimos actualizar el repuesto.');
+}
+
+/** La dirección del taller del diagnóstico, para mandarle ahí los repuestos (solo el cliente). Igual que en la app. */
+export type EntregaTaller = { tallerId: number; tallerNombre: string; calleYNumero: string; comunaId: number; comunaNombre: string };
+
+export function obtenerEntregaTaller(id: number): Promise<EntregaTaller> {
+  return call(`v1/diagnosticos/${id}/entrega-taller`, undefined, 'No pudimos obtener la dirección del taller.');
 }

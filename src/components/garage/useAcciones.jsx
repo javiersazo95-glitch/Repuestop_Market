@@ -49,7 +49,12 @@ export function useAcciones(vehiculo, { onKm } = {}) {
       ir(garagePath(id, 'inspeccion') + (q ? `?${q}` : ''));
     } else if (tipo === 'buscar') {
       setActiveVehicle(vehiculoActivo(vehiculo));
-      ir(accion.subcategoriaId ? catalogPath({ categoryId: accion.categoriaId, subcategoryId: accion.subcategoriaId, subcategory: accion.repuesto }) : catalogPath(null, accion.repuesto ? { q: accion.repuesto } : { todos: true }));
+      const ruta = accion.subcategoriaId ? catalogPath({ categoryId: accion.categoriaId, subcategoryId: accion.subcategoriaId, subcategory: accion.repuesto }) : catalogPath(null, accion.repuesto ? { q: accion.repuesto } : { todos: true });
+      // Desde un diagnóstico: el catálogo muestra el pedido del taller y une a la pieza lo que se agregue al carro.
+      const pedido = accion.diagnosticoId && accion.piezaId
+        ? new URLSearchParams({ diagnostico: String(accion.diagnosticoId), pieza: String(accion.piezaId), ...(accion.piezas?.length > 1 ? { piezas: accion.piezas.join(',') } : {}) }).toString()
+        : '';
+      ir(pedido ? `${ruta}${ruta.includes('?') ? '&' : '?'}${pedido}` : ruta);
     } else if (tipo === 'asistente') asistente.open(contextoRepuesto(vehiculo, accion.repuesto, accion));
     else if (tipo === 'encargar') setCapa({ tipo, prefill: orderPrefill(toAssistantContext(contextoRepuesto(vehiculo, accion.repuesto, accion))) });
     else if (tipo === 'falla') setCapa({ tipo, borrador: borradorFalla(vehiculo, accion.titulo, user || {}) });
@@ -59,7 +64,7 @@ export function useAcciones(vehiculo, { onKm } = {}) {
     else if (tipo === 'agendar') {
       const cita = autoParaCita(vehiculo, accion.notas);
       setCapa({ tipo, cita });
-      try { const taller = await fetchTaller(accion.tallerId); setCapa({ tipo, cita, taller, diagnosisId: accion.diagnosisId }); } catch { setCapa({ tipo, cita, error: true, accion }); }
+      try { const taller = await fetchTaller(accion.tallerId); setCapa({ tipo, cita, taller, diagnosisId: accion.diagnosisId, compra: accion.compra ?? null }); } catch { setCapa({ tipo, cita, error: true, accion }); }
     }
   };
 
@@ -69,7 +74,7 @@ export function useAcciones(vehiculo, { onKm } = {}) {
       {capa.tipo === 'falla' && <CrearFalla isOpen fault={capa.borrador} onClose={cerrar} onCreated={(falla) => { cerrar(); ir(faultDetailPath(falla)); }} />}
       {capa.tipo === 'encargar' && <CrearEncargo isOpen prefill={capa.prefill} initialPatente={vehiculo.patente} onClose={cerrar} onSuccess={(encargo) => { cerrar(); if (encargo?.id) ir(auctionDetailPath(encargo.id)); }} />}
       {capa.tipo === 'agendar' && (capa.taller
-        ? <Reservar taller={capa.taller} autoGarage={vehiculo} fromAppointment={capa.cita} diagnosisId={capa.diagnosisId} onBooked={() => cache.invalidateQueries({ queryKey: ['garage'] })} onClose={cerrar} />
+        ? <Reservar taller={capa.taller} autoGarage={vehiculo} fromAppointment={capa.cita} diagnosisId={capa.diagnosisId} purchaseContext={capa.compra} onBooked={() => cache.invalidateQueries({ queryKey: ['garage'] })} onClose={cerrar} />
         : <HojaVista titulo="Reservar una hora" onCerrar={cerrar}>{capa.error ? <ErrorVista titulo="No pudimos abrir la agenda" onReintentar={() => ejecutar(capa.accion)} /> : <Cargando filas={1} />}</HojaVista>)}
     </Suspense>
   );

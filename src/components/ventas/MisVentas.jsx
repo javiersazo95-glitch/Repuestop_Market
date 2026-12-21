@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CarFront, Eye, HandCoins, Heart, MessagesSquare, PauseCircle, Pencil, PlayCircle, Send, Tag } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ROUTES, vehicleSalePath } from '../../routes/paths';
-import { chatsDeVenta, listarVentas, misOfertasEnviadas, misVentas, ofertasDeMisAvisos } from '../../services/ventasApi';
+import { autosGuardados, chatsDeVenta, misOfertasEnviadas, misVentas, ofertasDeMisAvisos } from '../../services/ventasApi';
 import { Cargando, CifraViva, Contadores, ErrorVista, Vacio, VistaPerfil } from '../vista';
 import Chats from './Chats';
 import { OfertasEnviadas, OfertasRecibidas } from './Ofertas';
@@ -13,17 +13,8 @@ import { useAccionesAviso } from './acciones';
 import { plural } from './comun';
 import useTieneGarage from '../../hooks/useTieneGarage';
 
-const PAGINAS_GUARDADOS = 10;
-/** Los autos que guardé. El servidor no tiene una lista propia: se sacan de los avisos activos. */
-export async function autosGuardados() {
-  const guardados = [];
-  for (let pagina = 0; pagina < PAGINAS_GUARDADOS; pagina += 1) {
-    const { items, hayMas } = await listarVentas({ tipo: 'TODOS', pagina });
-    guardados.push(...items.filter((v) => v.favorito));
-    if (!hayMas) break;
-  }
-  return guardados;
-}
+/** Los autos que guardé: una sola llamada al servidor (antes se recorrían 10 páginas del listado). */
+export { autosGuardados };
 
 export function Guardados() {
   const navigate = useNavigate();

@@ -9,7 +9,8 @@ import { ARREGLOS_COMUNES, hayDeclaracion, OPCIONES_HACE, PREGUNTAS_DECLARACION,
 import { formatCLP } from '../../utils/garage/base';
 import { formatKm, mesAnioLabel } from '../../utils/garage/garage';
 import { Aviso, Cargando, ErrorVista, FotoVista, HojaVista, SinResultados, Vacio } from '../vista';
-import { conPuntos, K, MarcoAuto, mensajeDe, Opciones, Pestanas, plural, soloDigitos, useAccion, useRefrescar } from './comun';
+import { AYUDA_HISTORIAL } from '../../utils/garage/ayudas';
+import { Ayuda, conPuntos, K, MarcoAuto, mensajeDe, Opciones, Pestanas, plural, soloDigitos, useAccion, useRefrescar } from './comun';
 import { HojaDeclaracion, LoDeclarado } from './Declaracion';
 import { fechaHaceMeses } from './Hojas';
 
@@ -124,7 +125,7 @@ export default function Historial({ id }) {
   const [anotando, setAnotando] = useState(false);
   return (
     <MarcoAuto id={id} vista="historial" icono={ClipboardList} titulo="Historial del auto" bajada="Todo lo que se le ha hecho, del más nuevo al más antiguo."
-      accion={() => <button type="button" className="vp-boton" onClick={() => setAnotando(true)}><Plus size={18} aria-hidden="true" /> Anotar algo</button>}
+      accion={() => <span className="ga-accion-ayuda"><Ayuda seccion="historial" titulo="El historial de tu auto" parrafos={AYUDA_HISTORIAL} /><button type="button" className="vp-boton" onClick={() => setAnotando(true)}><Plus size={18} aria-hidden="true" /> Anotar algo</button></span>}
       consejo={{ texto: 'Lo que registra un taller queda verificado. Lo tuyo también suma: un auto con historia se vende mejor.' }}>
       {({ mantenciones }) => <Linea {...{ id, mantenciones, anotando, setAnotando }} />}
     </MarcoAuto>

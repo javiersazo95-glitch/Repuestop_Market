@@ -5,6 +5,7 @@ import { getMyAuctionRequests } from '../services/auctionApi';
 import { fetchMyAppointments } from '../services/talleresStorage';
 import { qk } from '../services/queryKeys';
 import { POCAS_UNIDADES } from '../utils/consejosPerfil';
+import { isAppointmentCurrent } from '../utils/appointmentHistory';
 
 const lista = (valor) => (Array.isArray(valor) ? valor : Array.isArray(valor?.content) ? valor.content : []);
 const fechaCorta = (cita) => {
@@ -33,14 +34,14 @@ export function useResumenCuenta({ perfil, sellerId, userId, activo }) {
   const avisos = useQuery(pedir('avisos', () => getNotificationsApi(userId), taller)).data;
 
   const ahora = new Date();
-  const hoy = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-${String(ahora.getDate()).padStart(2, '0')}`;
   return {
     saldo,
     inventario,
     preguntasSinResponder: lista(preguntas).filter((p) => !(p.respuesta || p.answer || p.sellerResponse)).length,
     encargos: lista(encargos),
     citas: lista(citas)
-      .filter((c) => ['pending', 'accepted'].includes(c.status) && c.date >= hoy && String(c.customerUserId || '') === String(userId))
+      // Vigente por hora, no solo por fecha: una cita de la mañana ya no es «la próxima» en la tarde (misma regla que la app).
+      .filter((c) => isAppointmentCurrent(c, ahora) && String(c.customerUserId || '') === String(userId))
       .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
       .map((c) => ({ ...c, cuando: fechaCorta(c) })),
     agenda,

@@ -59,3 +59,15 @@
 @media (max-width: 900px) { .ps-fiesta { grid-template-columns: auto minmax(0, 1fr); padding: 1.2rem; } .ps-fiesta .vm-dice { grid-column: 1 / -1; } .ps-fiesta-check { width: 56px; height: 56px; } }
 @media (max-width: 767px) { .ps-fiesta { width: calc(100% - 24px); border-radius: 22px; } }
 @media (prefers-reduced-motion: reduce) { .ps-fiesta, .ps-fiesta-check, .ps-fiesta::after { animation: none; } }
+
+/* Enviar a la dirección del taller lo que pidió en su diagnóstico (como en la app). */
+.apc-entrega-taller { display: grid; gap: .35rem; margin-bottom: .6rem; padding: .7rem .8rem; border: 1px solid #cfe0ff; border-radius: 12px; background: #f2f7ff; }
+.apc-entrega-taller > strong { display: flex; align-items: center; gap: .35rem; font-size: .85rem; color: #243442; }
+.apc-entrega-taller > strong svg { color: #0066ff; }
+.apc-entrega-taller > small { color: #5a6b7a; font-size: .8rem; }
+.apc-entrega-taller [role='radiogroup'] { display: flex; gap: .5rem; }
+.apc-entrega-taller [role='radio'] { display: inline-flex; flex: 1; align-items: center; justify-content: center; gap: .35rem; min-height: 44px; border: 1.5px solid #0066ff; border-radius: 12px; background: #fff; color: #0066ff; font-weight: 800; cursor: pointer; }
+.apc-entrega-taller [role='radio'].is-on { background: #0066ff; color: #fff; }
+.apc-entrega-taller [role='radio']:disabled { cursor: progress; opacity: .7; }
+.apc-entrega-taller [role='radio']:focus-visible { outline: 2px solid #0066ff; outline-offset: 2px; }
+.apc-entrega-taller__error { color: #c0392b !important; font-weight: 600; }

@@ -23,6 +23,7 @@ import ConfirmDialog from './ConfirmDialog';
 import { Aviso, HojaVista } from './vista';
 import '../styles/vista-repuestos.css';
 import { activeOffersCount, discardOffersMessage, editDiscardsOffers } from '../utils/auctionEditImpact';
+import { useAutosDelComprador } from '../hooks/useAutosDelComprador';
 
 const MAX_ITEMS = 20;
 let itemSeq = 0;
@@ -216,6 +217,12 @@ function CreateAuctionModalContent({ enPerfil = false, onClose, onSuccess, aucti
   const [error, setError] = useState(null);
 
   const [patente, setPatente] = useState(() => source?.patente || initialPatente);
+  // Un encargo nuevo parte con el auto en uso del Garage cuando llega después de abrir (como en la app).
+  useEffect(() => {
+    if (!source && initialPatente) setPatente((actual) => actual || initialPatente);
+    // Solo cuando llega la patente sugerida; lo que la persona escriba manda.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPatente]);
   const { vehicle: plateVehicle, error: plateError, looking: lookingUpPlate } = usePlateLookup(patente);
   // Sin patente a mano: marca, modelo y año del catálogo (búsqueda manual, como en repuestos y fallas).
   const [vehicleMode, setVehicleMode] = useState(() => (source && !source.patente && source.marca ? 'manual' : 'plate'));
@@ -681,8 +688,12 @@ function CreateAuctionModalContent({ enPerfil = false, onClose, onSuccess, aucti
 }
 
 /* El contenido tiene hooks: se monta solo con el modal abierto. */
-export default function CreateAuctionModal(props) {
+export default function CreateAuctionModal(entrada) {
   const isMobile = useIsMobile();
+  // Sin un auto ya dado (Repuestín, plantilla, edición o patente), viene puesto el auto en uso del Garage.
+  const nuevo = Boolean(entrada.isOpen && !entrada.auction && !entrada.template && !entrada.prefill && !entrada.initialPatente);
+  const { enUso } = useAutosDelComprador(nuevo);
+  const props = nuevo && enUso?.patente ? { ...entrada, initialPatente: enUso.patente } : entrada;
   if (!props.isOpen) return null;
   // En el celular, publicar y editar usan el formulario idéntico al de la app.
   if (props.enPerfil) return <CreateAuctionModalContent {...props} />;

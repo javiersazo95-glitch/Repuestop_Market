@@ -6,6 +6,7 @@ import { profilePath, ROUTES } from '../../routes/paths';
 import '../../styles/accesos-comunidad.css';
 import { useAuth } from '../../context/AuthContext';
 import useTieneGarage from '../../hooks/useTieneGarage';
+import { garageDirecto } from '../../hooks/useEntradaDirecta';
 
 /**
  * Comunidad, Garage y los planes a un toque, en la portada de los cuatro perfiles: reemplazan a su grupo del menú. En el celular no hay
@@ -22,7 +23,7 @@ export default function AccesosComunidad({ enFila = false, esAutomotora = false,
     <nav className={`accesos-portada ${enFila ? 'is-fila' : ''}`} aria-label="Comunidad, Garage y planes">
       {planes}
       <Link to={ROUTES.community}><MessagesSquare size={19} aria-hidden="true" /> Comunidad</Link>
-      <Link to={consulta ? ROUTES.garageConsult : profilePath('garage')} className="is-garage" aria-current={activa === 'garage' ? 'page' : undefined}><CarFront size={19} aria-hidden="true" /> {consulta ? 'Consultar Garage' : 'Mi Garage'}</Link>
+      <Link to={consulta ? ROUTES.garageConsult : (activa === 'garage' ? profilePath('garage') : garageDirecto(profilePath('garage')))} className="is-garage" aria-current={activa === 'garage' ? 'page' : undefined}><CarFront size={19} aria-hidden="true" /> {consulta ? 'Consultar Garage' : 'Mi Garage'}</Link>
     </nav>
   );
 }

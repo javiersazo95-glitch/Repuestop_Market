@@ -155,7 +155,7 @@ export function HojaEditar({ vehiculo, onCerrar }) {
   return (
     <HojaVista titulo="Editar mi auto" bajada={`${vehiculoTitulo({ ...vehiculo, alias: null })} · ${vehiculo.patente}`} fijo={ocupado} onCerrar={onCerrar} pie={<Pie form="ga-editar" texto="Guardar" ocupado={ocupado} onCerrar={onCerrar} />}>
       <form id="ga-editar" className="ga-formulario" onSubmit={enviar}>
-        <label className="vp-campo"><span>¿Cómo le dices?</span><input value={alias} maxLength={40} onChange={(e) => setAlias(e.target.value)} placeholder={vehiculoTitulo({ ...vehiculo, alias: null })} /><small>Solo lo ves tú y con quien lo compartas.</small></label>
+        <label className="vp-campo"><span>¿Cómo le dices?</span><input value={alias} maxLength={60} onChange={(e) => setAlias(e.target.value)} placeholder={vehiculoTitulo({ ...vehiculo, alias: null })} /><small>Solo lo ves tú y con quien lo compartas.</small></label>
         <label className="vp-campo"><span>¿Cuánto anda al mes?</span><input inputMode="numeric" value={ritmo} onChange={(e) => setRitmo(conPuntos(e.target.value))} /><small>En kilómetros. Con eso estimamos cuándo le toca cada cosa.</small></label>
         {error && !quitando && <Aviso tono="rojo">{error}</Aviso>}
         <button type="button" className="vp-enlace is-peligro" onClick={() => setQuitando(true)}>Quitar este auto de mi Garage</button>

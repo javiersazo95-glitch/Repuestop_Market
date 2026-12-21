@@ -7,7 +7,7 @@ import { Aviso, HojaVista } from '../vista';
 const MINIMO_MOTIVO = 10;
 const OTRO = 'otro';
 
-/** Respaldo si el mantenedor aún no entrega la lista `MOTIVO_BAJA_PLAN`. */
+/** Respaldo si el mantenedor aún no entrega la lista `MOTIVO_BAJA_PLAN_TALLER`. */
 const MOTIVOS = [
   'No he recibido citas.',
   'La mensualidad no me conviene.',
@@ -22,7 +22,8 @@ export default function PlanTallerBaja({ onBaja }) {
   const [escrito, setEscrito] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
-  const motivos = useLista('MOTIVO_BAJA_PLAN', MOTIVOS);
+  // Lista propia del taller: la de la tienda habla de ventas.
+  const motivos = useLista('MOTIVO_BAJA_PLAN_TALLER', MOTIVOS);
   const motivo = elegido === OTRO ? escrito.trim() : motivos.find((m) => m.valor === elegido)?.etiqueta || '';
   const motivoListo = elegido === OTRO ? motivo.length >= MINIMO_MOTIVO : Boolean(motivo);
 

@@ -27,6 +27,9 @@ import { useUserLocation } from '../../hooks/useUserLocation';
 import { distanceKmTo, sortByDistance } from '../../utils/geoDistance';
 import { useSavedMarketplaceItems } from '../../hooks/useSavedMarketplaceItems';
 import TallerCard from './TallerCard';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { APPOINTMENTS_UPDATED_EVENT, fetchMyAppointments } from '../../services/talleresStorage';
+import { proximaCitaPorTaller } from '../../utils/proximaCita';
 import VitrinaDestacados from '../vivo/VitrinaDestacados';
 import { useDestacados } from '../../hooks/useDestacados';
 import TalleresSearchBar from './TalleresSearchBar';
@@ -86,6 +89,17 @@ export default function TalleresDirectoryView({ autoFijo = null, onVerCitas = nu
   const embebido = Boolean(autoFijo);
   const vistaId = embebido ? `${VIEW_ID}-garage-${autoFijo.id}` : VIEW_ID;
   const { isLoggedIn, user, role } = useAuth();
+  // Mis citas (misma consulta y clave que el calendario): la tarjeta muestra la próxima con cada taller, como en la app.
+  const yo = String(user?.userId ?? user?.id ?? '');
+  const misCitas = useQuery({ queryKey: ['citas-taller', yo], queryFn: ({ signal }) => fetchMyAppointments({ signal }), enabled: isLoggedIn && Boolean(yo), staleTime: 15_000 });
+  const proximasCitas = useMemo(() => proximaCitaPorTaller(misCitas.data, yo), [misCitas.data, yo]);
+  // Al reservar, cancelar o recibir un aviso de cita, la tarjeta se pone al día sin recargar la página.
+  const cacheCitas = useQueryClient();
+  useEffect(() => {
+    const alCambiar = () => cacheCitas.invalidateQueries({ queryKey: ['citas-taller'] });
+    window.addEventListener(APPOINTMENTS_UPDATED_EVENT, alCambiar);
+    return () => window.removeEventListener(APPOINTMENTS_UPDATED_EVENT, alCambiar);
+  }, [cacheCitas]);
   // El comprador no registra talleres: esa invitacion es para quien no tiene sesion o ya es taller.
   const showWorkshopInvite = !isLoggedIn || role !== 'BUYER';
   const { openAuthModal } = useMarketplace();
@@ -1046,6 +1060,7 @@ export default function TalleresDirectoryView({ autoFijo = null, onVerCitas = nu
                     key={taller.id}
                     taller={taller}
                     destacado={destacados.es(taller.id)}
+                    proximaCita={proximasCitas.get(String(taller.id)) ?? null}
                     onOpenProfile={(data) => nav.goTaller(data, conFechaCita(queryAutoCita(autoCita), fechaCita))}
                     onOpenBooking={(data) => setSelectedTallerForBooking(data)}
                     onSelectCategory={selectCategory}
@@ -1097,6 +1112,7 @@ export default function TalleresDirectoryView({ autoFijo = null, onVerCitas = nu
           patenteInicial={plateVehicle?.patente || ''}
           vehiculoInicial={plateVehicle && !autoGarage ? formatVehicleLabel(plateVehicle) : ''}
           fechaInicial={fechaCita}
+          initialService={serviceTerms[0] ? matchingServices(selectedTallerForBooking, serviceTerms)[0]?.name ?? null : null}
           onVerCita={onVerCitas}
           onClose={() => setSelectedTallerForBooking(null)}
         />

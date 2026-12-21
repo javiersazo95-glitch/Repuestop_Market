@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, Loader2, ReceiptText } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useRegistrarAvisoObligatorio } from '../utils/avisoObligatorio';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
 import { declareSellerIvaApi, getSellerVerificationStatusApi } from '../services/api';
 import { qk } from '../services/queryKeys';
@@ -42,6 +43,7 @@ export default function DeclaracionIvaPrompt() {
     // (undefined), y ahi el aviso apareceria y el POST fallaria. El nuevo lo envia en null.
     && verificacion?.declaracionIvaAt === null,
   );
+  useRegistrarAvisoObligatorio('declaracion-iva', pendiente);
 
   const [declara, setDeclara] = useState(false);
   const [enviando, setEnviando] = useState(false);

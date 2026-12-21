@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Inbox, KeyRound, X } from 'lucide-react';
-import { aceptarSolicitud, aceptarSolicitudTraspaso, HORAS_PERMISO, listarSolicitudes, listarSolicitudesTraspaso, perfilSolicitante, rechazarSolicitud, rechazarSolicitudTraspaso } from '../../services/garageApi';
-import { fechaConsultaLabel, fechaHoraLabel, nombreVehiculo } from '../../utils/garage/garage';
+import { CalendarDays, Car, Check, Inbox, KeyRound, MapPin, X } from 'lucide-react';
+import { ROUTES } from '../../routes/paths';
+import { aceptarSolicitud, aceptarSolicitudTraspaso, HORAS_PERMISO, listarSolicitudes, listarSolicitudesTraspaso, pedirAcceso, perfilSolicitante, rechazarSolicitud, rechazarSolicitudTraspaso } from '../../services/garageApi';
+import { fechaConsultaLabel, fechaHoraLabel, mesAnioLabel, nombreVehiculo, viaConsultaLabel } from '../../utils/garage/garage';
+import { conPerfilVisible, resueltaEn } from '../../utils/garage/solicitudes';
 import ConfirmDialog from '../ConfirmDialog';
 import { Aviso, Cargando, ErrorVista, Estado, HojaVista, Vacio } from '../vista';
 import { AutoLinea, K, mensajeDe, Opciones, plural, useAccion } from './comun';
@@ -41,23 +44,78 @@ export function SolicitudTraspasoTarjeta({ solicitud: s, onListo }) {
   );
 }
 
-const CUANTO = [['1 día', HORAS_PERMISO.DIA], ['2 días', HORAS_PERMISO.DOS_DIAS], ['3 días', HORAS_PERMISO.TRES_DIAS], ['1 semana', HORAS_PERMISO.SEMANA]].map(([label, valor]) => ({ label, valor }));
+const CUANTO = [['24 horas', HORAS_PERMISO.DIA], ['7 días', HORAS_PERMISO.SEMANA], ['30 días', HORAS_PERMISO.MES]].map(([label, valor]) => ({ label, valor }));
+const cuantoLabel = (horas) => CUANTO.find((c) => c.valor === horas)?.label ?? `${horas} horas`;
+const accesoDe = (v) => (v.via ? ['verde', viaConsultaLabel(v.via)] : v.solicitud === 'EN_REVISION' ? ['azul', 'En revisión'] : v.solicitud === 'RECHAZADA' ? ['rojo', 'Solicitud rechazada'] : ['gris', v.requierePin ? 'Cerrado · abre con PIN' : 'Cerrado · pide permiso']);
 
-function HojaAcceso({ solicitud: s, onCerrar }) {
+/**
+ * Quién pide ver mi Garage: su perfil, cuánto tiempo darle y su propio Garage, para entrar si está abierto o pedirle acceso
+ * (como en el celular). `pendiente`: aún no se responde; si no, es una ya aceptada.
+ */
+function HojaPerfil({ solicitud: s, pendiente, onCerrar, onRespondida }) {
+  const ir = useNavigate();
+  const cache = useQueryClient();
   const renovar = useRenovar();
-  const perfil = useQuery({ queryKey: [...K.solicitudes, 'perfil', s.id], queryFn: () => perfilSolicitante(s.id) });
-  const [horas, setHoras] = useState(HORAS_PERMISO.TRES_DIAS);
+  const clave = [...K.solicitudes, 'perfil', s.id];
+  const perfil = useQuery({ queryKey: clave, queryFn: () => perfilSolicitante(s.id) });
+  const [horas, setHoras] = useState(HORAS_PERMISO.SEMANA);
+  const [pidiendo, setPidiendo] = useState(null);
   const { ocupado, error, correr } = useAccion();
-  const responder = (fn) => correr(async () => { await fn(); renovar(); onCerrar(); });
+  const pedido = useAccion();
+  // Ya respondida: el pie se va al tiro. La lista se renueva después y, entre medio, se podía aceptar dos veces.
+  const [respondida, setRespondida] = useState(false);
+  const responder = (acepta) => correr(async () => {
+    await (acepta ? aceptarSolicitud(s.id, horas) : rechazarSolicitud(s.id));
+    setRespondida(true);
+    onRespondida(acepta ? `Le diste acceso a ${s.nombre} por ${cuantoLabel(horas)}.` : `Rechazaste la solicitud de ${s.nombre.replace(/\.$/, '')}.`);
+    renovar();
+    // Aceptando se sigue mirando su Garage; rechazando, se cierra.
+    if (!acepta) onCerrar();
+  });
+  const pedir = async (v) => {
+    setPidiendo(v.vehiculoId);
+    if (await pedido.correr(() => pedirAcceso({ solicitudId: s.id, vehiculoId: v.vehiculoId }))) cache.setQueryData(clave, (antes) => antes && { ...antes, vehiculos: antes.vehiculos.map((x) => (x.vehiculoId === v.vehiculoId ? { ...x, solicitud: 'EN_REVISION' } : x)) });
+    setPidiendo(null);
+  };
   const p = perfil.data;
   return (
-    <HojaVista titulo={`${s.nombre} quiere ver tu auto`} bajada={`${nombreVehiculo(s.marca, s.modelo)} · ${s.patente}`} fijo={ocupado} onCerrar={onCerrar}
-      pie={<><button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => responder(() => rechazarSolicitud(s.id))}>Rechazar</button><button type="button" className="vp-boton" disabled={ocupado} onClick={() => responder(() => aceptarSolicitud(s.id, horas))}>{ocupado ? 'Un momento…' : 'Dejarlo entrar'}</button></>}>
+    <HojaVista titulo={pendiente ? `${s.nombre} quiere ver tu auto` : `Perfil de ${s.nombre}`} bajada={`${nombreVehiculo(s.marca, s.modelo)} · ${s.patente}`} fijo={ocupado} onCerrar={onCerrar} ancha
+      pie={pendiente && !respondida && <><button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => responder(false)}>Rechazar</button><button type="button" className="vp-boton" disabled={ocupado} onClick={() => responder(true)}>{ocupado ? 'Un momento…' : 'Dejarlo entrar'}</button></>}>
       <div className="ga-formulario">
-        {perfil.isPending ? <Cargando filas={1} /> : p && <div className="ga-persona is-elegida"><Persona p={{ ...s, comuna: p.comuna }} /><small>{[p.miembroDesde && `En RepuesTop desde ${p.miembroDesde.slice(0, 4)}`, plural(p.vehiculos.length, 'auto en su Garage', 'autos en su Garage')].filter(Boolean).join(' · ')}</small></div>}
-        <div><p className="ga-rotulo">¿Por cuánto tiempo lo dejas mirar?</p><Opciones titulo="Por cuánto tiempo" columnas="cuatro" opciones={CUANTO} valor={horas} onCambiar={setHoras} /></div>
-        <p className="ga-apoyo">Verá el estado y el historial de tu auto. No ve tu teléfono ni tu dirección, y puedes cortarlo cuando quieras en la llave digital.</p>
+        {perfil.isPending ? <Cargando filas={2} /> : !p ? <ErrorVista titulo="No pudimos cargar el perfil" onReintentar={perfil.refetch}>{mensajeDe(perfil.error)}</ErrorVista> : (
+          <>
+            <div className="ga-persona is-elegida"><Persona p={{ ...s, comuna: p.comuna }} /></div>
+            <ul className="ga-perfil-datos">
+              {p.miembroDesde && <li><CalendarDays size={18} aria-hidden="true" /> En RepuesTop desde {mesAnioLabel(p.miembroDesde)}</li>}
+              {p.comuna && <li><MapPin size={18} aria-hidden="true" /> {p.comuna}</li>}
+              <li><Car size={18} aria-hidden="true" /> {plural(p.vehiculos.length, 'auto en su Garage', 'autos en su Garage')}</li>
+              <li><KeyRound size={18} aria-hidden="true" /> {pendiente ? 'Pide ver' : 'Le diste acceso a'} tu {nombreVehiculo(s.marca, s.modelo, 'auto')} · {s.patente}</li>
+            </ul>
+          </>
+        )}
+        {pendiente && <div><p className="ga-rotulo">¿Por cuánto tiempo lo dejas mirar?</p><Opciones titulo="Por cuánto tiempo" columnas="tres" opciones={CUANTO} valor={horas} onCambiar={setHoras} /><p className="ga-apoyo">Verá el estado y el historial de tu auto. No ve tu teléfono ni tu dirección, y puedes cortarlo cuando quieras en la llave digital.</p></div>}
         {error && <Aviso tono="rojo">{error}</Aviso>}
+        {p && (
+          <section className="ga-su-garage" aria-label="Su Garage">
+            <h4>Su Garage</h4>
+            {pedido.error && <Aviso tono="rojo">{pedido.error}</Aviso>}
+            {p.vehiculos.length === 0 ? <p className="ga-apoyo">No tiene autos en su Garage.</p> : (
+              <>
+                <ul>{p.vehiculos.map((v) => {
+                  const [tono, acceso] = accesoDe(v);
+                  return (
+                    <li key={v.vehiculoId}>
+                      <AutoLinea auto={{ ...v, alias: null }} detalle={[v.anio, v.version, v.combustible, v.patente || 'Patente oculta'].filter(Boolean).join(' · ')}><Estado tono={tono}>{acceso}</Estado></AutoLinea>
+                      {v.patente ? <button type="button" className="vp-boton" onClick={() => { onCerrar(); ir(`${ROUTES.garageConsult}?patente=${encodeURIComponent(v.patente)}`); }}>Entrar</button>
+                        : <button type="button" className="vp-boton is-suave" disabled={Boolean(v.solicitud) || pedido.ocupado} onClick={() => pedir(v)}>{pidiendo === v.vehiculoId ? 'Enviando…' : v.solicitud === 'EN_REVISION' ? 'Solicitud enviada' : v.solicitud === 'RECHAZADA' ? 'Rechazada' : 'Solicitar acceso'}</button>}
+                    </li>
+                  );
+                })}</ul>
+                <p className="ga-apoyo">Si le pides acceso, verá tu nombre, tu foto y tus autos.</p>
+              </>
+            )}
+          </section>
+        )}
       </div>
     </HojaVista>
   );
@@ -68,21 +126,25 @@ const pieDeAcceso = (s) => (s.estado !== 'ACEPTADA' ? s.respondidaAt && `Respond
 export default function Solicitudes() {
   const { accesos, traspasos } = useSolicitudes();
   const [abierta, setAbierta] = useState(null);
+  const [aviso, setAviso] = useState('');
   if (accesos.isPending || traspasos.isPending) return <Cargando />;
   if (!accesos.data || !traspasos.data) return <ErrorVista titulo="No pudimos cargar tus solicitudes" onReintentar={() => { accesos.refetch(); traspasos.refetch(); }}>{mensajeDe(accesos.error || traspasos.error)}</ErrorVista>;
-  const todas = [...traspasos.data.map((s) => ({ ...s, traspaso: true })), ...accesos.data].sort((a, b) => (b.estado === 'PENDIENTE') - (a.estado === 'PENDIENTE') || b.fecha.localeCompare(a.fecha));
+  const todas = [...traspasos.data.map((s) => ({ ...s, traspaso: true })), ...accesos.data].sort((a, b) => (b.estado === 'PENDIENTE') - (a.estado === 'PENDIENTE') || (a.estado === 'PENDIENTE' ? b.fecha.localeCompare(a.fecha) : resueltaEn(b) - resueltaEn(a)));
   if (!todas.length) return <Vacio icono={Inbox} titulo="Nadie te ha pedido nada">Cuando alguien quiera ver uno de tus autos, o recibirlo porque lo compró, lo decides aquí.</Vacio>;
+  const enAbierta = abierta && accesos.data.find((s) => s.id === abierta.id);
   return (
     <div className="ga-solicitudes">
-      {todas.map((s) => (s.traspaso ? <SolicitudTraspasoTarjeta key={`t${s.id}`} solicitud={s} /> : (
+      {aviso && <Aviso tono="verde">{aviso}</Aviso>}
+      {todas.map((s) => (s.traspaso ? <SolicitudTraspasoTarjeta key={`t${s.id}`} solicitud={s} onListo={(acepta) => setAviso(acepta ? `Entregaste tu ${nombreVehiculo(s.marca, s.modelo, 'auto')} a ${s.nombre.replace(/\.$/, '')}.` : `Rechazaste la solicitud de ${s.nombre.replace(/\.$/, '')}. El auto sigue en tu Garage.`)} /> : (
         <article key={`a${s.id}`} className={`ga-solicitud ${s.estado === 'PENDIENTE' ? 'is-viva' : ''}`}>
           <header><div className="ga-persona"><Persona p={s} /></div><Estado tono={ESTADOS[s.estado][0]}>{ESTADOS[s.estado][1]}</Estado></header>
           <p>{s.estado === 'PENDIENTE' ? 'Quiere ver' : 'Pidió ver'} tu <strong>{nombreVehiculo(s.marca, s.modelo)}</strong> · {fechaConsultaLabel(s.fecha)}</p>
           <AutoLinea auto={autoDe(s)} />
-          {s.estado === 'PENDIENTE' ? <button type="button" className="vp-boton" onClick={() => setAbierta(s)}>Responder</button> : pieDeAcceso(s) && <small>{pieDeAcceso(s)}</small>}
+          {s.estado === 'PENDIENTE' ? <button type="button" className="vp-boton" onClick={() => { setAviso(''); setAbierta(s); }}>Ver perfil y responder</button>
+            : <div className="ga-botones">{pieDeAcceso(s) && <small>{pieDeAcceso(s)}</small>}{conPerfilVisible(s) && <button type="button" className="vp-enlace" onClick={() => setAbierta(s)}>Ver perfil</button>}</div>}
         </article>
       )))}
-      {abierta && <HojaAcceso solicitud={abierta} onCerrar={() => setAbierta(null)} />}
+      {abierta && <HojaPerfil key={abierta.id} solicitud={enAbierta || abierta} pendiente={(enAbierta || abierta).estado === 'PENDIENTE'} onRespondida={setAviso} onCerrar={() => setAbierta(null)} />}
     </div>
   );
 }

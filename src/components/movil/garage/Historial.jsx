@@ -10,12 +10,7 @@ import { Boton, Cargando, Fallo, Hoja, Ico, PantallaApp, Txt, Vacio } from '../u
 import { ArregloCard, DeclaracionFormulario, DeclaracionTarjeta, FormArreglo, TIPOS } from './arreglos';
 import { Ayuda } from './comunes';
 import '../../../styles/movil-garage-funciones.css';
-
-const AYUDA = [
-  'Aquí queda todo lo que se le ha hecho a tu vehículo: mantenciones, reparaciones, fallas y notas.',
-  'Cuando un taller acreditado termina un servicio en RepuesTop, lo registra con el kilometraje y queda con el sello Verificado.',
-  'Te sirve para ti: Repuestín lo usa para orientarte. Y si algún día quieres compartirlo (por ejemplo, para venderlo), lo haces con la llave digital.',
-];
+import { AYUDA_HISTORIAL } from '../../../utils/garage/ayudas';
 
 function HojaDeclaracion({ id, declaracion, onCerrar }) {
   const refrescar = useRefrescar();
@@ -98,7 +93,7 @@ export default function Historial({ id }) {
       {!registros ? (isPending ? <Cargando /> : <Fallo titulo="No pudimos cargar el historial" onReintentar={refetch}>{error?.message}</Fallo>) : (
         <>
           <img className="af-portada" src="/garage/historial-banner.webp" alt="" />
-          <header className="af-quien-es"><div><Txt v="h3" as="h2">{auto ? nombreVehiculo(auto.marca, auto.modelo, 'Tu vehículo') : 'Tu vehículo'}</Txt>{auto && <Txt v="caption" c="muted">{[auto.patente, auto.anio].filter(Boolean).join(' • ')}</Txt>}</div><Ayuda seccion="historial" titulo="Historial de arreglos" parrafos={AYUDA} /></header>
+          <header className="af-quien-es"><div><Txt v="h3" as="h2">{auto ? nombreVehiculo(auto.marca, auto.modelo, 'Tu vehículo') : 'Tu vehículo'}</Txt>{auto && <Txt v="caption" c="muted">{[auto.patente, auto.anio].filter(Boolean).join(' • ')}</Txt>}</div><Ayuda seccion="historial" titulo="Historial de arreglos" parrafos={AYUDA_HISTORIAL} /></header>
           <DeclaracionTarjeta declaracion={declaracion.data} arreglos={arreglosDelDueno(registros).length} onEditar={() => setHoja('declaracion')} onAgregar={() => setHoja('arreglo')} />
           <Arreglos registros={registros} hayMas={hasNextPage} auto={auto} nombres={nombres} />
           {isFetchNextPageError && <Txt v="caption" c="error" as="p" role="alert">No pudimos cargar más registros.</Txt>}

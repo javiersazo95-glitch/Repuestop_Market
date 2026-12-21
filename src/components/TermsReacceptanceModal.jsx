@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { AlertTriangle, Loader2, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useRegistrarAvisoObligatorio } from '../utils/avisoObligatorio';
 import LegalDocument from './help/LegalDocument';
 import {
   COMPRADOR_TERMS, PRIVACIDAD_POLICY, PRIVACIDAD_WEB_EXTRA, TALLER_TERMS, VENDEDOR_TERMS,
@@ -32,7 +33,10 @@ export default function TermsReacceptanceModal() {
   // debe taparlas.
   const enPaginaLegal = location.pathname === ROUTES.terms || location.pathname === ROUTES.privacy;
 
-  if (!isLoggedIn || !user?.requiereAceptarTerminos || enPaginaLegal) return null;
+  const visible = Boolean(isLoggedIn && user?.requiereAceptarTerminos && !enPaginaLegal);
+  useRegistrarAvisoObligatorio('terminos', visible);
+
+  if (!visible) return null;
 
   const esVendedor = resolveReportType(role, user) === HELP_ROLES.SELLER;
   const esTaller = role === 'WORKSHOP';

@@ -79,6 +79,12 @@ export default function AuctionCreateMobile({ onClose, onSuccess, auction = null
   // `prefill`: lo que ya se le contó a Repuestín (repuestos, vehículo, fotos y entrega) para ajustarlo aquí.
   const source = auction || template || prefill;
   const [patente, setPatente] = useState(() => source?.patente || initialPatente);
+  // Un encargo nuevo parte con el auto en uso del Garage cuando llega después de abrir (como en la app).
+  useEffect(() => {
+    if (!source && initialPatente) setPatente((actual) => actual || initialPatente);
+    // Solo cuando llega la patente sugerida; lo que la persona escriba manda.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPatente]);
   const { vehicle: plateVehicle, error: plateError, looking } = usePlateLookup(patente);
   // Últimas patentes consultadas en este navegador: un toque y se completa la patente.
   const [recentPlates, setRecentPlates] = useState(() => getRecentPlates());

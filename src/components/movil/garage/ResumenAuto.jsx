@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { diagnosisPath, productPath, profileOrderPath } from '../../../routes/paths';
 import { obtenerRecomendaciones } from '../../../services/garageApi';
-import { claveCompra, estadoCompraLabel, fechaCompraLabel, MAX_REPUESTOS_CITA, packsDeCompras } from '../../../utils/garage/desgaste';
+import { alternarCompras, claveCompra, estadoCompraLabel, fechaCompraLabel, notaInstalacion, packsDeCompras } from '../../../utils/garage/desgaste';
 import { K } from '../../garage/comun';
 import { Boton, Cargando, Estado, Ico, Pestanas, Txt } from '../ui';
 import { citasDelAuto, diaCita, estadoDeCita, tipoDeCita } from './citas';
 import { ESTADO_DIAGNOSTICO, ESTADO_PIEZA, piezaLista, porComprar } from './diagnosticos';
 import { FilaTalleres, Foto, LogoTaller } from './repuestosPieza';
+import { contextoCompraGarage } from '../../../utils/motivoCita';
 
 const ENVIO = { ENTREGADO: ['checkmark-circle', 'green'], FINALIZADO: ['checkmark-circle', 'green'], ENVIADO: ['car-outline', 'blue'], EN_MEDIACION: ['chatbubbles-outline', 'amber'] };
 const Nada = ({ icono, titulo, children }) => <div className="af-nada"><i><Ico n={icono} s={24} /></i><Txt v="strong" centro>{titulo}</Txt><Txt v="caption" c="muted" centro>{children}</Txt></div>;
@@ -30,12 +31,7 @@ function MisRepuestos({ id, compras, permisos, onAgendar }) {
   const reco = useQuery({ queryKey: K.de(id, `recomendaciones-${codigo}`), queryFn: () => obtenerRecomendaciones(id, codigo), enabled: Boolean(codigo), staleTime: 5 * 60_000 });
   const talleres = (codigo && reco.data?.talleres.filter((t) => t.puedeAgendar).slice(0, 5)) || [];
   const recibidas = todas.filter((c) => ['ENTREGADO', 'FINALIZADO'].includes(c.estado)).length;
-  const alternar = (claves) => setElegidas((antes) => {
-    const nuevas = new Set(antes);
-    const quitar = claves.every((c) => nuevas.has(c));
-    claves.forEach((c) => { if (quitar) nuevas.delete(c); else if (nuevas.size < MAX_REPUESTOS_CITA) nuevas.add(c); });
-    return nuevas;
-  });
+  const alternar = (claves) => setElegidas((antes) => alternarCompras(antes, claves));
   if (!packs.length) return <Nada icono="bag-handle-outline" titulo="Sin compras por instalar">Toca una pieza del auto para ver su estado y sus repuestos.</Nada>;
   return (
     <>
@@ -121,11 +117,7 @@ export default function ResumenAuto({ auto, compras, diagnosticos, citas: todas,
   const [pestana, setPestana] = useState('compras');
   const citas = citasDelAuto(todas.data || [], auto.patente);
   const lista = diagnosticos.data?.filter((d) => d.esCliente) || [];
-  const agendar = (elegidas, tallerId) => {
-    const cosas = elegidas.map((c) => (c.cantidad > 1 ? `${c.cantidad} × ${c.nombre}` : c.nombre)).join(', ');
-    const texto = `Quiero instalar en mi ${[auto.marca, auto.modelo, auto.anio].filter(Boolean).join(' ') || 'vehículo'}: ${cosas}. Ya ${elegidas.length === 1 ? 'lo compré' : 'los compré'} en RepuesTop.`;
-    ejecutar(tallerId ? { tipo: 'agendar', tallerId, notas: texto.length > 300 ? `${texto.slice(0, 299)}…` : texto } : { tipo: 'talleres' });
-  };
+  const agendar = (elegidas, tallerId) => ejecutar(tallerId ? { tipo: 'agendar', tallerId, notas: notaInstalacion(auto, elegidas), compra: contextoCompraGarage(elegidas) } : { tipo: 'talleres' });
   return (
     <div className="af-ficha">
       <Pestanas delimitado etiqueta="Resumen de tu auto" activa={pestana} onElegir={setPestana} items={[

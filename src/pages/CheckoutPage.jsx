@@ -30,13 +30,15 @@ import BuyerAddressBook from '../components/BuyerAddressBook';
 import CheckoutSummaryPanel from '../components/CheckoutSummaryPanel';
 import CheckoutItemDelivery from '../components/CheckoutItemDelivery';
 import CheckoutStoreShipment from '../components/CheckoutStoreShipment';
+import EntregaTaller from '../components/EntregaTaller';
+import { listarDiagnosticos, obtenerEntregaTaller } from '../services/garageApi';
 import CheckoutVehicleDialog from '../components/CheckoutVehicleDialog';
 import { manualVehicleMissing } from '../utils/cartVehicleForm';
 import { useCompatibilityCheck } from '../hooks/useCompatibilityCheck';
 import { useFlag } from '../remoteConfig/hooks';
 import { COMPAT, compatCacheKey, mismatchCountText } from '../utils/compatibilityCheck';
 import {
-  cartStoreKey, defaultAddressForMethod, deliveryKind, isDispatch,
+  cartStoreKey, defaultAddressForMethod, deliveryKind, diagnosticoDeLosItems, envioHacia, isDispatch,
   offeredMethodsForItem, pendingDeliveryReason, shippingFees, withStoreShipment,
 } from '../utils/cartDelivery';
 import { ConditionBadge } from '../components/ProductCondition';
@@ -427,6 +429,63 @@ export default function CheckoutPage() {
       merged.addressId = defaultAddressForMethod(item, merged.method, addresses, merged.addressId);
       return withStoreShipment(cartItems, { ...current, [item.id]: merged }, item, merged);
     });
+  };
+
+  // Repuestos que pidió un taller en su diagnóstico: pueden llegar directo a él (como en la app). Las cuentas de taller
+  // no tienen diagnósticos como clientes.
+  const [diagnosticosCarro, setDiagnosticosCarro] = useState([]);
+  const [direccionesTaller, setDireccionesTaller] = useState({});
+  // La del taller se reconoce también por su texto («Calle 123 (Taller X)»): tras recargar seguía marcada «A mi domicilio».
+  const esDireccionTaller = (id) => {
+    if (!id) return false;
+    if (direccionesTaller[String(id)]) return true;
+    const guardada = addresses.find((a) => String(a.id) === String(id));
+    return Boolean(guardada && /\(Taller [^)]+\)$/.test(guardada.calleYNumero || ''));
+  };
+  const [enviandoAlTaller, setEnviandoAlTaller] = useState(null);
+  const [errorTaller, setErrorTaller] = useState({});
+  useEffect(() => {
+    if (!userId || isQuoteMode || user?.role === 'WORKSHOP') return undefined;
+    let activo = true;
+    listarDiagnosticos()
+      .then((lista) => { if (activo && Array.isArray(lista)) setDiagnosticosCarro(lista.filter((d) => d.esCliente)); })
+      .catch(() => {});
+    return () => { activo = false; };
+  }, [userId, isQuoteMode, user?.role]);
+  /** Pone el envío de la tienda hacia una dirección, con un despacho que llegue a su comuna. */
+  const enviarA = (item, address) => {
+    const method = envioHacia(item, address);
+    if (!method) {
+      setErrorTaller((actual) => ({ ...actual, [item.id]: `${item.storeName || 'Esta tienda'} no publica un envío que llegue a ${address.comunaNombre || 'esa comuna'}.` }));
+      return;
+    }
+    setErrorTaller((actual) => ({ ...actual, [item.id]: '' }));
+    const patch = { method, addressId: String(address.id) };
+    setDeliveries((current) => withStoreShipment(cartItems, { ...current, [item.id]: { vehicleKey: null, ...current[item.id], ...patch } }, item, patch));
+  };
+  const enviarAlTaller = async (item, diagnostico) => {
+    if (!userId || enviandoAlTaller) return;
+    setEnviandoAlTaller(item.id);
+    setErrorTaller((actual) => ({ ...actual, [item.id]: '' }));
+    try {
+      const entrega = await obtenerEntregaTaller(diagnostico.id);
+      const calle = `${entrega.calleYNumero} (Taller ${entrega.tallerNombre})`.slice(0, 250);
+      const existente = addresses.find((a) => String(a.comunaId) === String(entrega.comunaId) && a.calleYNumero === calle);
+      const creada = existente || await createAddressApi(userId, { calleYNumero: calle, comunaId: Number(entrega.comunaId), codigoPostal: null, tipoDireccion: 'DESPACHO', esPrincipal: false });
+      const lista = existente ? addresses : await getAddressesApi(userId);
+      if (!existente && Array.isArray(lista)) setAddresses(lista);
+      const address = (Array.isArray(lista) ? lista : []).find((a) => String(a.id) === String(creada?.id))
+        || { ...creada, comunaId: entrega.comunaId, comunaNombre: entrega.comunaNombre };
+      setDireccionesTaller((actual) => ({ ...actual, [String(address.id)]: entrega.tallerNombre }));
+      // Con la libreta recién recargada, el envío se pone después de que se rearmen las entregas: si no, ese rearme
+      // vuelve al método con que se agregó el producto.
+      if (!existente) await new Promise((listo) => { setTimeout(listo, 0); });
+      enviarA(item, address);
+    } catch (err) {
+      setErrorTaller((actual) => ({ ...actual, [item.id]: err?.message || 'No pudimos usar la dirección del taller. Inténtalo nuevamente.' }));
+    } finally {
+      setEnviandoAlTaller(null);
+    }
   };
 
   const saveCartVehicle = (vehicle, plateIdentified) => {
@@ -954,6 +1013,20 @@ export default function CheckoutPage() {
         {/* Un envío por tienda: método y dirección se eligen una vez, bajo sus productos. */}
         {!isQuoteMode && (
           <div className="apc-store-shipping">
+            {diagnosticoDeLosItems(diagnosticosCarro, group.items) && (
+              <EntregaTaller
+                taller={diagnosticoDeLosItems(diagnosticosCarro, group.items).tallerNombre || 'el taller'}
+                alTaller={esDireccionTaller(delivery.addressId)}
+                cargando={enviandoAlTaller === first.id}
+                error={errorTaller[first.id] || ''}
+                onTaller={() => enviarAlTaller(first, diagnosticoDeLosItems(diagnosticosCarro, group.items))}
+                onDomicilio={() => {
+                  const libres = addresses.filter((a) => !esDireccionTaller(a.id));
+                  const casa = libres.find((a) => a.esPrincipal) || libres[0];
+                  if (casa) enviarA(first, casa); else openAddressBook();
+                }}
+              />
+            )}
             <CheckoutStoreShipment
               item={first}
               productCount={group.items.length}

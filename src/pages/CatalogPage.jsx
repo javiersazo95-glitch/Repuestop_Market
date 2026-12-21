@@ -1,5 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import PartsCatalogView from '../components/PartsCatalogView';
+import PedidoTallerBar from '../components/PedidoTallerBar';
+import { useAutosDelComprador } from '../hooks/useAutosDelComprador';
+import { vehiculoActivo } from '../utils/garage/acciones';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useAppNavigation } from '../routes/useAppNavigation';
 import { useCatalogUrlState } from '../routes/useCatalogUrlState';
@@ -10,6 +13,15 @@ export default function CatalogPage() {
   const { activeVehicle, setActiveVehicle, openQuote, searchQuery, setSearchQuery } = useMarketplace();
 
   const { filter, query, page, showAll, advanced, syncUrl } = useCatalogUrlState();
+
+  // Sin un vehículo elegido viene puesto el auto en uso del Garage, una vez; se puede quitar o cambiar (como en la app).
+  const { enUso } = useAutosDelComprador(!activeVehicle);
+  const autoPuesto = useRef(false);
+  useEffect(() => {
+    if (autoPuesto.current || activeVehicle || !enUso) return;
+    autoPuesto.current = true;
+    setActiveVehicle(vehiculoActivo(enUso));
+  }, [enUso, activeVehicle, setActiveVehicle]);
 
   useDocumentTitle(query
     ? `Búsqueda: ${query}`
@@ -22,18 +34,21 @@ export default function CatalogPage() {
   }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <PartsCatalogView
-      onBackToStore={nav.goHome}
-      onQuickView={nav.goProduct}
-      onOpenQuote={openQuote}
-      activeVehicle={activeVehicle}
-      initialCatalogFilter={filter}
-      initialSearchQuery={query}
-      initialPage={page}
-      initialShowAll={showAll}
-      initialAdvancedFilters={advanced}
-      onVehicleChange={setActiveVehicle}
-      onNavigationStateChange={syncUrl}
-    />
+    <>
+      <PedidoTallerBar />
+      <PartsCatalogView
+        onBackToStore={nav.goHome}
+        onQuickView={nav.goProduct}
+        onOpenQuote={openQuote}
+        activeVehicle={activeVehicle}
+        initialCatalogFilter={filter}
+        initialSearchQuery={query}
+        initialPage={page}
+        initialShowAll={showAll}
+        initialAdvancedFilters={advanced}
+        onVehicleChange={setActiveVehicle}
+        onNavigationStateChange={syncUrl}
+      />
+    </>
   );
 }

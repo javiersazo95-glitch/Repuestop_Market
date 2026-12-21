@@ -203,6 +203,17 @@ export function getAgendaDayHours(config, day) {
   return config.customHours?.[day] || config.defaultHours;
 }
 
+/** Tope de horas al día para las citas de un taller que además atiende 24/7 (el mismo que valida el backend). */
+export const MAX_HORAS_CITAS_24_7 = 14;
+
+/** ¿Algún día supera ese tope? Un taller 24/7 que declara el día completo ofrecería citas de madrugada. */
+export function superaHorasDeCitas(config) {
+  if (!config) return false;
+  const jornadas = [config.defaultHours, ...(config.sameHoursEveryDay ? [] : Object.values(config.customHours ?? {}))];
+  return jornadas.some((jornada) => Boolean(jornada)
+    && timeToMinutes(jornada.end) - timeToMinutes(jornada.start) > MAX_HORAS_CITAS_24_7 * 60);
+}
+
 /** Indice interno (0 = Lunes) desde el `getDay()` de JS (0 = Domingo). */
 export function weekdayIndexFromDate(date) {
   return (date.getDay() + 6) % 7;
@@ -456,4 +467,13 @@ export function getTimeUntilLabel(isoDate, timeLabel, from = new Date()) {
   const diffDays = Math.round((startDay.getTime() - fromDay.getTime()) / 86400000);
   if (diffDays <= 1) return 'Mañana';
   return `En ${diffDays} días`;
+}
+
+/**
+ * Lo mismo, para una cita que sigue vigente (pendiente o confirmada, sin cerrar): pasada la hora está «En curso», no
+ * «Ya pasó». Se usa donde se muestra una cita activa («Tu auto en el taller», la tarjeta del taller, el resumen).
+ */
+export function etiquetaCitaVigente(isoDate, timeLabel, from = new Date()) {
+  const texto = getTimeUntilLabel(isoDate, timeLabel, from);
+  return texto === 'Ya pasó' ? 'En curso' : texto;
 }

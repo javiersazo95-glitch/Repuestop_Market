@@ -721,3 +721,62 @@ ofertas, seguimiento, favoritos, reserva de cita, ficha del taller, menú Más).
 
 Pendiente de revisar con sesión real (no hay backend en el entorno de desarrollo del agente): el resumen móvil del taller y del
 vendedor con datos reales, y la diferencia de redacción menor en textos de ayuda de pedidos.
+
+## 7. Paridad de funciones app ↔ Market (2026-12-21)
+
+Revisión por endpoint y por pantalla de las dos plataformas. La meta es que tengan las mismas funciones, cada una con su
+diseño. Queda fuera solo el **planificador de viaje**, que es exclusivo de la app.
+
+**Decisiones del dueño**
+- Tiendita en ambas, con el mismo catálogo y Flow. Las Monedas solo sirven para gastar el saldo que queda.
+- Patente obligatoria al reservar en las dos (por ahora la exigen solo los clientes, no el servidor).
+- Una cuenta de taller no reserva en otros talleres.
+- Automotora: razón social, RUT y giro se piden al inicio del registro y quedan precargados en la solicitud.
+
+### Hecho en el Market
+| Función | Dónde |
+|---|---|
+| Calificar una cita solo cuando el servidor lo permite (`canRate`) | `talleres/FichaCita.jsx` |
+| Empresas de envío del mantenedor, comprobante en foto o PDF y 8 fotos por repuesto | `DespacharPedido.jsx`, carga 1:1 |
+| Sin recarga de Monedas; tope de 14 h de citas en taller 24/7; horario y código de captador en los registros | varios |
+| Textos del viaje que aclaran «en la app» | `movil/garage/Ficha.jsx`, `tiendita/catalogo.js` |
+| Motivo de la cita y repuestos que se llevan (`stage`, `diagnosisId`, `parts`), diagnósticos abiertos y reagendar conservándolos | `utils/motivoCita.js`, `talleres/MotivoCita.jsx`, `BookingModal.jsx`, `services/adapters.js` |
+| Talleres sugeridos después de comprar, con la compra puesta en la cita | `utils/talleresSugeridos.js`, `talleres/TalleresSugeridos.jsx`, `OrderDetailView`, `PurchaseSuccessPage`, `TallerProfileView` |
+| Mandar la compra al taller del diagnóstico al pagar | `components/EntregaTaller.jsx`, `utils/cartDelivery.js`, `CheckoutPage.jsx` |
+| Pedido del taller dentro del catálogo: la franja muestra la pieza y lo que se agrega al carro queda unido a ella (`VINCULAR`) | `components/PedidoTallerBar.jsx`, `utils/pedidoTaller.js`, `MarketplaceContext.jsx`, `garage/useAcciones.jsx` |
+| Auto en uso del Garage (el último que abrió, el de la estrella o el primero) puesto en catálogo, fallas y encargos | `hooks/useAutosDelComprador.js`, `CatalogPage.jsx`, `CreateFaultModal.jsx`, `CreateAuctionModal.jsx`, `AuctionCreateMobile.jsx` |
+| Entrada directa al auto desde los accesos rápidos a «Mi Garage» | `hooks/useEntradaDirecta.js`, `garage/MiGarage.jsx`, `movil/garage/Inicio.jsx` |
+| El servicio buscado en el directorio llega elegido a la reserva | `TalleresDirectoryView.jsx`, `BookingModal.jsx` |
+| Garage de escritorio al nivel del de celular: instalar compras, desgaste, perfil del solicitante, valores del diagnóstico, informe PDF, bienvenida, novedades, ayuda «i», filtro de consejos y formato de Repuestín. La lógica se sacó del celular sin cambiar lo que hace | `components/garage/*` (nuevos `InformePdf`, `Kilometraje`, `LectorQr`, `Novedades`, `useEntradas`, `usePreciosDiagnostico`), `utils/garage/*`, `styles/garage-paridad.css` |
+| Kilometraje con lecturas y gráfico, y lector de QR (cámara o imagen, con `BarcodeDetector`) | `garage/Kilometraje.jsx`, `garage/LectorQr.jsx` |
+| Próxima cita con el taller en la tarjeta del directorio («Tu cita: mañana · por confirmar») | `utils/proximaCita.js`, `talleres/TallerCard.jsx`, `TalleresDirectoryView.jsx` |
+
+### Hecho en la app
+Tiendita y promociones de tienda; comprobante obligatorio fuera de la comuna; patente obligatoria y bloqueo de reserva para
+talleres; fases del trabajo y seguimiento en el Garage («Tu auto en el taller» y «Trabajo nuevo»); espacio y mesa de trabajo
+del taller; calendario de la cuenta con horas propias del taller; personalización del perfil del taller; clave API de la
+tienda en Mi plan; consultas de soporte resueltas que se reabren al responder, con sus adjuntos.
+
+Segunda tanda (2026-12-21):
+| Función | Dónde |
+|---|---|
+| Encargos: calificar al comprador, su historial y «Mis preguntas»; Garages abiertos ahora y borrar búsquedas recientes | `subastas/*`, `garage/consulta/GaragesAbiertos.tsx` |
+| Comunidad: buscar en las publicaciones, «Mías», ampliar fotos, releer las normas; en Búsqueda › Seguidos, lo último de quienes sigues y a quién seguir | `utils/comunidad-buscar.ts`, `comunidad/FeedComunidad.tsx`, `HojaNormas.tsx`, `busqueda/NovedadesSeguidos.tsx` |
+| Venta de vehículos: frases rápidas en el chat, mensaje al aceptar o rechazar una oferta, «Ya lo vendí» en la lista, enlace al compartir y autos guardados | `comunidad/venta-chat.tsx`, `venta/DecidirOfertaSheet.tsx`, `TarjetaVentaVehiculo.tsx`, `comunidad/guardados.tsx` |
+| Tienda: responder preguntas en la misma lista (con filtros y buscador), «Por acabarse» y contadores en el inventario, «Vendiste este mes», cartel QR en PDF y video tutorial | `(seller)/preguntas.tsx`, `(seller)/productos.tsx`, `utils/ventas-mes.ts`, `seller/CartelQrTienda.tsx`, `(seller)/mas.tsx` |
+| Mi plan (tienda y taller): motivo de la baja elegido de una lista (`MOTIVO_BAJA_PLAN`), «Otro» con texto | `components/planes/MotivoBaja.tsx` |
+| Repuestín dirigido a una tienda desde su perfil: el mensaje va solo a ella | `assistant/PartAssistantSheet.tsx`, `store/[id].tsx` |
+| «Cómo llegar»: la dirección del taller en el detalle de la cita abre el mapa | `talleres/AppointmentDetailPopup.tsx` |
+| Opiniones de quienes usan RepuesTop al final del inicio (`/feedback/public`) | `components/home/OpinionesUsuarios.tsx` |
+
+### Pendiente
+- **Probar con sesión real**: no hubo backend local en esta revisión; solo se corrieron pruebas, tipos, lint y build.
+  Quedan sin probar los recorridos: taller anota horas y marca fases → el dueño lo ve en las dos; compra → taller sugerido →
+  cita con repuestos; diagnóstico → catálogo → entrega en el taller; promoción y Tiendita hasta Flow de prueba.
+- **Market**: Garage de ejemplo para invitados y aviso de kilometraje dudoso (tampoco están en el celular del Market);
+  banner de concursos en las Novedades de escritorio.
+- **App, por confirmar**: anotar una nota o mantención propia en el historial, cambiar la frecuencia de una pieza y mostrar
+  los km al mes (la app ya calcula `kmMensualEstimado`, falta revisar si se muestra igual que en el Market).
+- **Menores en las dos**: filtros de fallas y de directorios (comparar uno a uno), vitrinas del inicio.
+- **Riesgos**: Google Play puede exigir su propio cobro para la Tiendita (producto digital); falta
+  `VITE_COMUNIDAD_ACTIVA=true` en producción para que se vean Garage, Comunidad y automotora.

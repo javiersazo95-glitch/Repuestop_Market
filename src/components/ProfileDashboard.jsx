@@ -27,6 +27,7 @@ import { datosDeTienda } from '../utils/datosTienda';
 import AssistantVisibilityScreen from './assistant/visibility/AssistantVisibilityScreen';
 import { AssistantMissingPopup, AssistantReminderIcon, AssistantVisibilityCard } from './assistant/visibility/AssistantReminder';
 import { useAssistantReminder } from '../utils/assistantReminder';
+import { useHayAvisoObligatorio } from '../utils/avisoObligatorio';
 import ActivacionTiendaAviso from './ActivacionTiendaAviso';
 import { tieneMiPlan } from '../utils/activacionTienda';
 import { getGuiaInicioTiendaApi } from '../services/api';
@@ -702,6 +703,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // «Que Repuestín te recomiende» (como el layout de la app): la tienda que aún no registra qué trabaja ve el aviso
   // «Estás perdiendo clientes» una vez y después un ícono de advertencia junto a la campana, hasta que registre.
   const assistantReminder = useAssistantReminder(effectiveSellerId, Boolean(isSeller && !isSellerBlocked));
+  // Términos, contrato o IVA por resolver: el aviso de Repuestín espera a que se cierren (no se abre encima).
+  const hayAvisoObligatorio = useHayAvisoObligatorio();
   // «Mi tienda: datos y diseño»: mientras falte algo, Repuestín invita a seguir y los accesos quedan encendidos.
   const datosTienda = useMemo(() => datosDeTienda(user, storeInfoQuery.data), [user, storeInfoQuery.data]);
   const { avance: avanceTienda, nunca: sinInvitacion, invitar, cerrar: cerrarInvitacion, noMostrarMas } = useInvitacionTienda(effectiveSellerId, {
@@ -1910,7 +1913,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       <MobileAppTabBar visibles={pestanasDisponibles} onIr={() => setProfileNavOpen(false)} onMas={() => setProfileNavOpen(true)} avisosMas={inquiryNewsCount} />
 
       <AssistantMissingPopup
-        open={assistantReminder.showPopup && activeTab !== 'tienda_asistente'}
+        open={assistantReminder.showPopup && activeTab !== 'tienda_asistente' && !hayAvisoObligatorio}
         storeName={storeInfo?.storeName || user?.storeName}
         storePhoto={user?.userProfileUrl || storeInfo?.logoUrl || null}
         onRegister={() => { assistantReminder.dismiss(); openAssistantScreen(); }}

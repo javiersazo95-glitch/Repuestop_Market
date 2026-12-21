@@ -6,7 +6,7 @@ import { getProductTopStatus, topExpiryDateLabel } from '../utils/productTop';
 import { coinsToPesos } from '../services/workshopApi';
 import ProductTopBadge from './ProductTopBadge';
 import RepuestopCoin from './wallet/RepuestopCoin';
-import RechargeTokensModal from './wallet/RechargeTokensModal';
+import { abrirTiendita } from './tiendita/Tiendita';
 import { Aviso, HojaVista } from './vista';
 import '../styles/vista-repuestos.css';
 
@@ -27,7 +27,6 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [rechargeOpen, setRechargeOpen] = useState(false);
 
   const status = useMemo(() => getProductTopStatus(product), [product]);
   const active = status.state === 'active';
@@ -68,9 +67,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
       onUpdated?.(updated, active ? 'Sumamos 30 días a tu repuesto destacado.' : 'Tu repuesto quedó destacado por 30 días.');
       onClose?.();
     } catch (requestError) {
-      const message = requestError?.message || 'No pudimos destacar el repuesto.';
-      setError(message);
-      if (message.toLocaleLowerCase('es').includes('saldo insuficiente')) setRechargeOpen(true);
+      setError(requestError?.message || 'No pudimos destacar el repuesto.');
     } finally {
       setSaving(false);
     }
@@ -85,49 +82,41 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
   const vence = topExpiryDateLabel(status);
   const nombre = product?.nombrePublicado || product?.repuestoNombre || product?.nombre;
 
-  return (
-    <>
-      {!rechargeOpen && (
-        <HojaVista
-          titulo={active ? 'Tu repuesto está destacado' : expired ? 'Tu repuesto dejó de estar destacado' : 'Destacar este repuesto'}
-          bajada={nombre}
-          icono={<span className="vr-hoja-icono"><Trophy size={22} aria-hidden="true" /></span>}
-          fijo={saving}
-          onCerrar={onClose}
-          pie={(
-            <button type="button" className="vp-boton" disabled={saving || loading || atLimit || missingCoins > 0} onClick={activate}>
-              {saving || loading ? <Loader2 size={18} className="spin-icon" /> : <Trophy size={18} aria-hidden="true" />}
-              {loading ? 'Revisando…' : saving ? 'Guardando…' : actionLabel}
-            </button>
-          )}
-        >
-          <div className="vr-destacar">
-            <ProductTopBadge compact />
-            <strong>{active ? (status.daysLeft ? `${status.daysLeft === 1 ? 'Queda 1 día' : `Quedan ${status.daysLeft} días`}` : 'Destacado') : `${summary.duracionDias} días`}</strong>
-            <span>{vence ? `${active ? 'Hasta' : 'Terminó'} el ${vence}` : 'Sale primero en las búsquedas y con una insignia.'}</span>
-          </div>
-          {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
-          <div className="vr-saldo">
-            <RepuestopCoin size={28} face="front" />
-            <span>Tienes <b>{Number(summary.saldoMonedas || 0).toLocaleString('es-CL')} monedas</b></span>
-            <button type="button" className={`vp-boton ${missingCoins > 0 && !loading ? '' : 'is-suave'}`} onClick={() => setRechargeOpen(true)}>Cargar monedas</button>
-          </div>
-          <h4>{loading ? 'Cómo funciona' : `Llevas ${summary.activos} de ${summary.maximo} destacados`}</h4>
-          <ul className="vr-reglas">
-            {Number(summary.incluidosMes) > 0 && <li>Tu plan trae {summary.incluidosMes} al mes y te quedan {summary.incluidosDisponibles}. No se acumulan.</li>}
-            {Number(summary.cuposGratuitos) > 0 && <li>Los primeros {summary.cuposGratuitos} repuestos que destacas son gratis la primera vez.</li>}
-            <li>Después, y cada vez que renuevas, cuesta {summary.costoMonedas} monedas ({coinsToPesos(summary.costoMonedas)} CLP).</li>
-            <li>Dura {summary.duracionDias} días y termina solo. Si renuevas antes, los días se suman.</li>
-          </ul>
-        </HojaVista>
-      )}
+  // Las Monedas ya no se venden: el sello también se compra con pesos en la Tiendita.
+  const irATiendita = () => { onClose?.(); abrirTiendita('repuesto'); };
 
-      <RechargeTokensModal
-        isOpen={rechargeOpen}
-        origin="INVENTARIO"
-        onClose={() => setRechargeOpen(false)}
-        onRechargeSuccess={(balance) => setSummary((current) => ({ ...current, saldoMonedas: balance }))}
-      />
-    </>
+  return (
+    <HojaVista
+      titulo={active ? 'Tu repuesto está destacado' : expired ? 'Tu repuesto dejó de estar destacado' : 'Destacar este repuesto'}
+      bajada={nombre}
+      icono={<span className="vr-hoja-icono"><Trophy size={22} aria-hidden="true" /></span>}
+      fijo={saving}
+      onCerrar={onClose}
+      pie={(
+        <button type="button" className="vp-boton" disabled={saving || loading || atLimit || missingCoins > 0} onClick={activate}>
+          {saving || loading ? <Loader2 size={18} className="spin-icon" /> : <Trophy size={18} aria-hidden="true" />}
+          {loading ? 'Revisando…' : saving ? 'Guardando…' : actionLabel}
+        </button>
+      )}
+    >
+      <div className="vr-destacar">
+        <ProductTopBadge compact />
+        <strong>{active ? (status.daysLeft ? `${status.daysLeft === 1 ? 'Queda 1 día' : `Quedan ${status.daysLeft} días`}` : 'Destacado') : `${summary.duracionDias} días`}</strong>
+        <span>{vence ? `${active ? 'Hasta' : 'Terminó'} el ${vence}` : 'Sale primero en las búsquedas y con una insignia.'}</span>
+      </div>
+      {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
+      <div className="vr-saldo">
+        <RepuestopCoin size={28} face="front" />
+        <span>Tienes <b>{Number(summary.saldoMonedas || 0).toLocaleString('es-CL')} monedas</b></span>
+        <button type="button" className={`vp-boton ${missingCoins > 0 && !loading ? '' : 'is-suave'}`} onClick={irATiendita}>Ir a la Tiendita</button>
+      </div>
+      <h4>{loading ? 'Cómo funciona' : `Llevas ${summary.activos} de ${summary.maximo} destacados`}</h4>
+      <ul className="vr-reglas">
+        {Number(summary.incluidosMes) > 0 && <li>Tu plan trae {summary.incluidosMes} al mes y te quedan {summary.incluidosDisponibles}. No se acumulan.</li>}
+        {Number(summary.cuposGratuitos) > 0 && <li>Los primeros {summary.cuposGratuitos} repuestos que destacas son gratis la primera vez.</li>}
+        <li>Después, y cada vez que renuevas, cuesta {summary.costoMonedas} monedas ({coinsToPesos(summary.costoMonedas)} CLP).</li>
+        <li>Dura {summary.duracionDias} días y termina solo. Si renuevas antes, los días se suman.</li>
+      </ul>
+    </HojaVista>
   );
 }

@@ -13,6 +13,7 @@ import { useCuentaId } from '../comunidad/usarComunidad';
 import '../../styles/comunidad.css';
 import '../../styles/home-comunidad.css';
 import useTieneGarage from '../../hooks/useTieneGarage';
+import { garageDirecto } from '../../hooks/useEntradaDirecta';
 
 /** El concurso abierto que cierra antes. Sin sesión el servidor no los entrega. */
 function useConcursoAbierto() {
@@ -45,7 +46,7 @@ const puertas = (esAutomotora, tieneGarage) => [
     ? { id: 'garage', titulo: 'Mi flota', texto: 'Publica y vende tus autos', foto: '/garage/agregar-auto.webp', ruta: profilePath('flota'), dice: 'Ten tus autos con fotos y precio: así se venden antes.' }
     : !tieneGarage
       ? { id: 'garage', titulo: 'Consultar un Garage', texto: 'El historial de un auto', foto: '/garage/agregar-auto.webp', ruta: ROUTES.garageConsult, dice: 'Si su dueño te deja, verás sus piezas, mantenciones y arreglos.' }
-    : { id: 'garage', titulo: 'Mi Garage', texto: 'La salud de tu auto, al día', foto: '/garage/agregar-auto.webp', ruta: profilePath('garage'), dice: 'Te aviso qué pieza toca cambiar antes de que te deje botado.' },
+    : { id: 'garage', titulo: 'Mi Garage', texto: 'La salud de tu auto, al día', foto: '/garage/agregar-auto.webp', ruta: garageDirecto(profilePath('garage')), dice: 'Te aviso qué pieza toca cambiar antes de que te deje botado.' },
 ];
 
 /** Inicio · las cuatro puertas de la Comunidad. Repuestín comenta la que se mira. */

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import TallerRating from './TallerRating';
 import {
+  CalendarClock,
   MapPin, MessageCircle, Phone, Calendar, ShieldCheck, ArrowRight, Heart, Navigation,
   AlarmClock, Home, Clock, UserCheck, CheckCircle2, ChevronDown, ChevronUp, Crown, Wrench
 } from 'lucide-react';
@@ -15,6 +16,9 @@ import ContextualReportButton from '../ContextualReportButton';
 import VehicleBrandLogo from '../VehicleBrandLogo';
 import { confirmWhatsappContact } from '../../utils/whatsappContact';
 import { formatDistanceKm } from '../../utils/geoDistance';
+import { Link } from 'react-router-dom';
+import { etiquetaCitaVigente } from '../../data/agendaConfig';
+import { profilePath } from '../../routes/paths';
 import './ads-wall-redesign.css';
 import './taller-card.css';
 
@@ -36,6 +40,15 @@ const formatPrice = (service) => (
  *   servicios que calzan suben primero y se marcan.
  * - `plateBrand`: marca del vehiculo identificado por patente; la card dice si el taller la atiende.
  */
+/**
+ * Cuándo es la cita, en minúscula para seguir a «Tu cita:» («mañana», «en 3 horas»). Una cita confirmada que dura más de
+ * una hora sigue en curso hasta su término: ahí no dice «ya pasó».
+ */
+function cuandoCita(cita) {
+  const texto = etiquetaCitaVigente(cita.date, cita.time);
+  return texto.charAt(0).toLowerCase() + texto.slice(1);
+}
+
 export default function TallerCard({
   taller,
   onOpenProfile,
@@ -48,6 +61,7 @@ export default function TallerCard({
   plateBrand = null,
   filterMatch = null,
   destacado = false,
+  proximaCita = null,
 }) {
   const [blockNotice, setBlockNotice] = useState(null);
   const [expanded, setExpanded] = useState(false);
@@ -171,6 +185,13 @@ export default function TallerCard({
             )}
           </div>
         </div>
+      )}
+      {proximaCita && !isOwnCard && (
+        // Como en la app: ya tengo una hora con este taller; se ve antes de pedir otra. El enlace abre esa cita.
+        <Link className="taller-card__cita" to={`${profilePath('mi_taller')}?citas=pedidas&cita=${encodeURIComponent(proximaCita.id)}`} aria-label={`Tu cita en ${taller.name}: ${cuandoCita(proximaCita)}. Ver la cita`}>
+          <CalendarClock size={15} aria-hidden="true" />
+          <span>Tu cita: {cuandoCita(proximaCita)}{proximaCita.status === 'pending' ? ' · por confirmar' : ''}</span>
+        </Link>
       )}
 
       {!compact && <button

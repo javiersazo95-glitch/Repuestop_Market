@@ -8,6 +8,7 @@ import { pagarPlanTallerPath, profilePath } from '../../routes/paths';
 import { VistaPerfil, usePerfil } from '../vista';
 import PremiosTaller from '../workshop/PremiosTaller';
 import CatalogoPlanes from './CatalogoPlanes';
+import { garageDirecto } from '../../hooks/useEntradaDirecta';
 
 /**
  * «Planes y precios» dentro de la cuenta: los planes de su perfil. Contratar o cambiar se hace en «Mi plan». Para el taller es
@@ -27,7 +28,7 @@ export default function PlanesCuenta() {
   const irMiPlan = () => navigate(cuenta.ruta);
 
   const accionDe = (plan, servidor) => {
-    if (esGarage) return { texto: 'Ir a mi Garage', alTocar: () => navigate(profilePath('garage')) };
+    if (esGarage) return { texto: 'Ir a mi Garage', alTocar: () => navigate(garageDirecto(profilePath('garage'))) };
     if (!cuenta?.puedeCambiar) return esTaller && !cuenta?.cargando ? null : false;
     if (plan.codigo === actual) return { texto: 'Ver mi plan', alTocar: irMiPlan };
     if (!servidor?.disponible) return null;

@@ -20,17 +20,8 @@ import { Cargando, Confirmar, Estado, Fallo, Hoja, Ico, PantallaApp, Pestanas, T
 import { Anillo, ATENCION, Ayuda, faltaDe, Opcion, Patente } from './comunes';
 import Funciones from './Funciones';
 import SelectorAuto from './SelectorAuto';
+import { AYUDA_FUNCIONES, AYUDA_SALUD } from '../../../utils/garage/ayudas';
 
-const AYUDA_FUNCIONES = [
-  'Todo lo que puedes hacer con tu auto en un solo lugar: inspeccionar las piezas, buscar y encargar repuestos, revisar tus compras, registrar una falla, agendar en talleres, tener tus documentos al día, ver el historial, compartir con la llave digital y entregarla al vender.',
-  'El nombre del auto y su kilometraje se cambian en la tarjeta del auto, tocando el lápiz.',
-  'Los puntos de color te avisan lo que necesita atención.',
-];
-const AYUDA_SALUD = [
-  'Aquí ves la salud general de tu auto y la pieza que hay que revisar primero. Tócala para verla en el auto, con los repuestos para cambiarla.',
-  'Las misiones son lo pendiente, ordenado por urgencia. Cada una dice cuánta salud gana tu auto al cumplirla. Las de «Cuéntame» completan una pieza que aún no conocemos.',
-  'En «Del taller» está lo que te falta para que el taller que diagnosticó tu auto pueda arreglarlo.',
-];
 const SALUD = { green: ['Buena', 'checkmark-circle'], amber: ['Regular', 'alert-circle'], red: ['Crítica', 'alert-circle'], neutral: ['Sin datos', 'alert-circle'] };
 const MISION = { urgente: ['flame', 'red'], pronto: ['time', 'amber'], dato: ['help-buoy', 'blue'] };
 
@@ -187,7 +178,7 @@ export default function Ficha({ id }) {
       <div className="ag-cabecera-caja"><Cabecera auto={auto} tasacion={tasacion.data} onEditar={() => setHoja('editar')} onKm={() => setHoja('km')} /><SelectorAuto id={auto.id} /></div>
       <AutoEnTaller items={enTaller} />
       <TrabajoNuevo trabajos={trabajos} onVer={verTrabajo} />
-      {!esAutomotora && <div className="ag-viaje-fila"><Link to={garagePath(id, 'viaje')}><Ico n="navigate-outline" s={20} c="var(--p)" /><Txt c="muted" l={1}>¿A dónde vas?</Txt></Link><Link to={garagePath(id, 'viaje')}><Ico n="time-outline" s={16} c="var(--p)" /><Txt v="caption" c="primary">Mis viajes</Txt></Link></div>}
+      {!esAutomotora && <div className="ag-viaje-fila"><Link to={garagePath(id, 'viaje')}><Ico n="navigate-outline" s={20} c="var(--p)" /><Txt c="muted" l={1}>¿A dónde vas? Planifícalo en la app</Txt></Link><Link to={garagePath(id, 'viaje')}><Ico n="time-outline" s={16} c="var(--p)" /><Txt v="caption" c="primary">Mis viajes</Txt></Link></div>}
       <Titulo chico icono="apps" color="var(--p)" derecha={<Ayuda seccion="funciones" titulo="Funciones del Garage" parrafos={AYUDA_FUNCIONES} />}>Funciones del Garage</Titulo>
       <Funciones grupos={grupos} />
       <Salud piezas={piezas} misiones={calcularMisiones(piezas, 3)} diagnosticos={(Array.isArray(diagnosticos.data) ? diagnosticos.data : []).filter((d) => d.estado !== 'CERRADO')} conMisiones={!esAutomotora} onInspeccionar={inspeccionar} onMision={(m) => (m.tipo === 'dato' ? setHoja(piezas.find((p) => p.codigo === m.codigo)) : inspeccionar(m.codigo))} />

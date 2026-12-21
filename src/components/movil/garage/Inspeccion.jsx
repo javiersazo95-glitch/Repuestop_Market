@@ -20,14 +20,9 @@ import RayosX, { colorEstado } from './RayosX';
 import { useZonasVistas } from './repuestosPieza';
 import ResumenAuto from './ResumenAuto';
 import '../../../styles/movil-garage-funciones.css';
+import { AYUDA_INSPECCION } from '../../../utils/garage/ayudas';
 
 const ChatCita = lazy(() => import('../../talleres/AppointmentChatDialog'));
-
-const AYUDA = [
-  'Estás en modo rayos X: arrastra el auto con el dedo para girarlo y verlo desde cualquier ángulo, o usa las vistas de abajo (3/4, lado, frente, atrás, arriba).',
-  'Cada punto es una zona. Tócala y se abre un anillo con sus piezas: elige una para ver cuánta vida útil le queda, el repuesto recomendado y los talleres que la instalan.',
-  'Si una pieza no tiene datos, responde cuándo la cambiaste y queda registrada. Completa todas para terminar la misión de tu Garage.',
-];
 
 /** Todo el historial (hasta 100 arreglos): de él salen las citas cerradas y los cambios de cada pieza. */
 async function todoElHistorial(id) {
@@ -88,7 +83,7 @@ function Escena({ id, detalle }) {
         <button type="button" aria-label="Salir de la inspección" onClick={() => (window.history.state?.idx > 0 ? ir(-1) : ir(garagePath(id), { replace: true }))}><Ico n="close" s={20} /></button>
         <div className="af-hud-panel"><Anillo puntaje={saludDePiezas(mantenciones)} s={44} /><div><Txt v="label">SALUD</Txt><Txt v="caption" w={700} c="inverse">{conDato ? 'de 100' : 'Sin datos'}</Txt></div></div>
         <div className="af-hud-panel"><Ico n="school" s={16} c="var(--oro)" /><Txt v="caption" w={700} c="inverse">Conoces {zonas.filter((z) => vistas.includes(z.zona.id)).length}/{zonas.length}</Txt></div>
-        <Ayuda clara seccion="inspeccion_completa" titulo="Inspección del vehículo" parrafos={AYUDA} />
+        <Ayuda clara seccion="inspeccion_completa" titulo="Inspección del vehículo" parrafos={AYUDA_INSPECCION} />
       </header>
       <div className="af-mision"><Ico n="trophy" s={16} /><Txt v="overline" w={800}>{completo ? 'GARAGE COMPLETO' : 'MISIÓN: REGISTRA TUS PIEZAS'}</Txt><span role="progressbar" aria-label="Piezas registradas" aria-valuemin={0} aria-valuemax={mantenciones.length} aria-valuenow={conDato}><i style={{ width: `${mantenciones.length ? (conDato / mantenciones.length) * 100 : 0}%` }} /></span><Txt v="overline" w={800} c="inverse">{conDato}/{mantenciones.length}</Txt></div>
       <RayosX auto={auto} zonas={zonas} zona={zonaId} pieza={pieza?.codigo} vistas={vistas} onZona={(z) => elegir({ zona: z })} onPieza={(codigo) => elegir({ pieza: codigo })} fiesta={fiesta} />

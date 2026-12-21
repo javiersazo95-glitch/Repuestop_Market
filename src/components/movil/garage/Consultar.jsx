@@ -16,15 +16,8 @@ import { Boton, Campo, Cargando, Estado, Fallo, Hoja, Ico, Txt, Vacio } from '..
 import Invitado, { PantallaConsulta } from './Invitado';
 import { Pista } from './InvitadoPiezas';
 import { Rostro } from './piezasLlave';
+import { AYUDA_CONSULTAR } from '../../../utils/garage/ayudas';
 
-const AYUDA = [
-  'Sirve para talleres, tiendas o si vas a comprar un usado: ves el estado de las mantenciones y el historial del vehículo.',
-  'Solo funciona si el dueño dejó su Garage abierto, te dio permiso, te pasó su PIN o te mostró su código QR.',
-  'Por usuario encuentras compradores por su nombre y ves sus vehículos. La patente y la ficha solo aparecen si ya tienes acceso; si no, se abre con el PIN del dueño.',
-  'Si no quieres aparecer en esta búsqueda, apágalo en la Llave digital de tu Garage.',
-  'Si está cerrado, puedes pedirle acceso: le llega un aviso y decide si lo acepta.',
-  'El dueño sabe quién lo consultó. Nunca verás su contacto.',
-];
 const ESTADO = {
   ABIERTO: ['green', 'lock-open', 'Garage abierto', 'El dueño lo dejó abierto: puedes entrar a ver su estado y su historial.'],
   CON_ACCESO: ['blue', 'key', 'Tienes acceso', 'Tienes permiso para ver este Garage.'],
@@ -270,7 +263,7 @@ export default function Consultar() {
         {pestana === 'historial' ? lista : (
           <>
             <section className="ap-carta ai-formulario">
-              <header><Ico n="m:garage-variant" s={40} c="var(--marino)" /><div><Txt v="h3" as="h2">Consultar el Garage de otro usuario</Txt><Txt v="caption" c="muted" as="p">Ingresa la patente del vehículo o el usuario que quieres consultar.</Txt></div><Pista titulo="Consultar otro Garage" parrafos={AYUDA} s={24} /></header>
+              <header><Ico n="m:garage-variant" s={40} c="var(--marino)" /><div><Txt v="h3" as="h2">Consultar el Garage de otro usuario</Txt><Txt v="caption" c="muted" as="p">Ingresa la patente del vehículo o el usuario que quieres consultar.</Txt></div><Pista titulo="Consultar otro Garage" parrafos={AYUDA_CONSULTAR} s={24} /></header>
               <div className="ai-modos" role="radiogroup" aria-label="Cómo buscarlo">{[['patente', 'Por patente'], ['usuario', 'Por usuario']].map(([id, texto]) => <button key={id} type="button" role="radio" aria-checked={modo === id} onClick={() => cambiarModo(id)}><Ico n={modo === id ? 'radio-button-on' : 'radio-button-off'} s={20} /><Txt v="strong">{texto}</Txt></button>)}</div>
               {modo === 'patente' ? (
                 <form onSubmit={(e) => { e.preventDefault(); setRepite(false); porPatente(); }}>

@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Info, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { garagePath, profilePath } from '../../routes/paths';
-import { listarGarage, obtenerGarageVehiculo } from '../../services/garageApi';
+import { enviarFeedbackGarage, listarGarage, obtenerGarageVehiculo } from '../../services/garageApi';
 import { formatKm, patenteVisual, vehiculoTitulo } from '../../utils/garage/garage';
-import { Cargando, ErrorVista, VistaPerfil } from '../vista';
+import { Aviso, Cargando, ErrorVista, HojaVista, VistaPerfil } from '../vista';
 import FotoAuto from './FotoAuto';
 import '../../styles/garage.css';
+import '../../styles/garage-paridad.css';
 
 export const K = {
   lista: ['garage', 'lista'],
@@ -130,3 +131,36 @@ export function useCopiar() {
 export const soloDigitos = (texto) => String(texto ?? '').replace(/\D/g, '');
 export const conPuntos = (texto) => { const d = soloDigitos(texto).slice(0, 9); return d ? Number(d).toLocaleString('es-CL') : ''; };
 export const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+
+/** Botón «i»: explica una función en simple y pregunta si sirvió; la opinión llega al equipo (igual que en el celular). */
+export function Ayuda({ seccion, titulo, parrafos }) {
+  const [abierta, setAbierta] = useState(false);
+  const [util, setUtil] = useState(null);
+  const [comentario, setComentario] = useState('');
+  const [enviado, setEnviado] = useState(false);
+  const { ocupado, error, correr } = useAccion();
+  const enviar = async () => { if (await correr(() => enviarFeedbackGarage(seccion, util, comentario))) setEnviado(true); };
+  return (
+    <>
+      <button type="button" className="ga-ayuda" aria-label={`Qué es: ${titulo}`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setAbierta(true); }}><Info size={18} aria-hidden="true" /></button>
+      {abierta && (
+        <HojaVista titulo={titulo} fijo={ocupado} onCerrar={() => setAbierta(false)}>
+          <div className="ga-formulario">
+            {parrafos.map((p) => <p key={p} className="ga-apoyo">{p}</p>)}
+            <section className="ga-opinion" aria-label="Tu opinión">
+              {enviado ? <p role="status"><strong>¡Gracias! Leemos cada opinión para mejorar el Garage.</strong></p> : (
+                <>
+                  <p className="ga-rotulo">¿Te sirve esta función?</p>
+                  <div className="ga-botones">{[[true, ThumbsUp, 'Sí'], [false, ThumbsDown, 'No mucho']].map(([v, Icono, texto]) => <button key={texto} type="button" className="vp-chip" aria-pressed={util === v} onClick={() => setUtil(v)}><Icono size={17} aria-hidden="true" /> {texto}</button>)}</div>
+                  <label className="vp-campo"><span>Cuéntanos qué mejorarías (opcional)</span><textarea value={comentario} onChange={(e) => setComentario(e.target.value)} maxLength={1000} /></label>
+                  {error && <Aviso tono="rojo">{error}</Aviso>}
+                  <button type="button" className="vp-boton" disabled={ocupado || (util == null && !comentario.trim())} onClick={enviar}>{ocupado ? 'Enviando…' : 'Enviar opinión'}</button>
+                </>
+              )}
+            </section>
+          </div>
+        </HojaVista>
+      )}
+    </>
+  );
+}

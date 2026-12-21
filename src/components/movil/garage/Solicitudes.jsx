@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../../../routes/paths';
 import { aceptarSolicitud, HORAS_PERMISO, pedirAcceso, perfilSolicitante, rechazarSolicitud } from '../../../services/garageApi';
 import { mesAnioLabel, nombreVehiculo, viaConsultaLabel } from '../../../utils/garage/garage';
+import { conPerfilVisible, resueltaEn } from '../../../utils/garage/solicitudes';
 import { K, mensajeDe, plural, useAccion } from '../../garage/comun';
 import { useSolicitudes } from '../../garage/Solicitudes';
 import { Boton, Cargando, Estado, Fallo, Hoja, Ico, Pestanas, Txt, Vacio } from '../ui';
@@ -11,9 +12,6 @@ import { FotoLibre, Rostro } from './piezasLlave';
 import { Duracion, duracionLabel, TarjetaAcceso, TarjetaEntrega, TarjetaResuelta, useResponder } from './SolicitudesTarjetas';
 
 const TIPO = { TALLER: ['Taller', 'green'], TIENDA: ['Tienda', 'blue'], PERSONA: ['Persona', 'neutral'] };
-/** El servidor deja ver el perfil de quien pidió hasta 30 días después de aceptarlo. */
-const conPerfil = (s) => s.estado === 'ACEPTADA' && (!s.respondidaAt || Date.now() - Date.parse(s.respondidaAt) < 30 * 86_400_000);
-const resueltaEn = (s) => Date.parse(s.respondidaAt ?? s.fecha) || 0;
 
 /** Un vehículo del Garage de otro: lo abierto se entra; a lo cerrado se le pide acceso. */
 function Ajeno({ v, accion }) {
@@ -103,7 +101,7 @@ export default function Solicitudes() {
   const historial = recibidas.filter((s) => s.estado !== 'PENDIENTE').sort((a, b) => resueltaEn(b) - resueltaEn(a));
   const grupos = [
     ['Entregas de vehículos', resueltas.map((t) => <TarjetaEntrega key={t.id} solicitud={t} />)],
-    ...[['Con acceso vigente', (s) => s.accesoEstado === 'VIGENTE'], ['Anteriores', (s) => s.accesoEstado !== 'VIGENTE']].map(([titulo, va]) => [titulo, historial.filter(va).map((s) => <TarjetaResuelta key={s.id} solicitud={s} onPerfil={conPerfil(s) ? () => { setError(''); setPerfil(s.id); } : undefined} />)]),
+    ...[['Con acceso vigente', (s) => s.accesoEstado === 'VIGENTE'], ['Anteriores', (s) => s.accesoEstado !== 'VIGENTE']].map(([titulo, va]) => [titulo, historial.filter(va).map((s) => <TarjetaResuelta key={s.id} solicitud={s} onPerfil={conPerfilVisible(s) ? () => { setError(''); setPerfil(s.id); } : undefined} />)]),
   ].filter(([, lista]) => lista.length);
   const enPerfil = perfil && porVer.find((s) => s.id === perfil);
 

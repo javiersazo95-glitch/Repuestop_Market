@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, FileSignature, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useRegistrarAvisoObligatorio } from '../utils/avisoObligatorio';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
 import { acceptSellerAdhesionApi, getSellerAdhesionPreviewApi, getSellerVerificationStatusApi } from '../services/api';
 import { qk } from '../services/queryKeys';
@@ -55,6 +56,7 @@ export default function SellerAdhesionModal() {
     && (verificacion?.tiendaAprobada ?? verificacion?.reviewStatus === 'APPROVED')
     && !verificacion?.adhesionContractDoc,
   );
+  useRegistrarAvisoObligatorio('contrato-adhesion', pendiente);
 
   const [pdfUrl, setPdfUrl] = useState('');
   const [aceptado, setAceptado] = useState(false);

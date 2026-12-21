@@ -1,21 +1,33 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
 import { History, MessageSquarePlus, SendHorizontal, Trash2, Wrench } from 'lucide-react';
 import { listarRegistros, obtenerDeclaracion, obtenerDocumentos, obtenerRecomendaciones } from '../../services/garageApi';
 import { borrarConversacion, conversarConRepuestin, guardarMensajes, listarConversaciones, nuevaConversacion, obtenerConversacionActual, reabrirConversacion } from '../../services/repuestinGarageApi';
 import { arreglosDelDueno } from '../../utils/garage/declaracion';
 import { fechaHoraLabel, ordenarPorUrgencia, vehiculoTitulo } from '../../utils/garage/garage';
 import { botonesDeAccion, FUNCIONES_REPUESTIN, PREGUNTAS_EJEMPLO, responderRepuestin } from '../../utils/garage/intenciones';
-import { saludoRepuestin } from '../../utils/garage/repuestin';
+import { consejoPieza, saludoRepuestin } from '../../utils/garage/repuestin';
+import { lineasRepuestin, saludoCorto } from '../../utils/garage/texto-repuestin';
+import { AYUDA_REPUESTIN } from '../../utils/garage/ayudas';
 import { RepuestinAvatar, TypingDots } from '../assistant/AssistantBits';
 import ConfirmDialog from '../ConfirmDialog';
 import { Aviso, Cargando, ErrorVista, HojaVista, sinMovimiento, Vacio } from '../vista';
-import { K, MarcoAuto, mensajeDe, plural, useAccion } from './comun';
+import { Ayuda, K, MarcoAuto, mensajeDe, plural, useAccion } from './comun';
 import { ICONO_TEMA } from './iconos';
 import { TallerSugerido } from './Pieza';
 import { useAcciones, usePermisos } from './useAcciones';
 
 const TURNOS = 8;
+
+/** Lo que dice Repuestín con su título, viñetas y negritas, como en el celular. */
+function Respuesta({ texto }) {
+  return lineasRepuestin(texto).map((linea, i) => {
+    const trozos = linea.trozos.map((t, j) => (t.negrita ? <strong key={j}>{t.texto}</strong> : t.texto));
+    if (linea.tipo === 'titulo') return <p key={i} className="ga-chat-titulo">{trozos}</p>;
+    return <p key={i} className={linea.tipo === 'vineta' ? 'ga-chat-vineta' : undefined}>{trozos}</p>;
+  });
+}
 
 function Anteriores({ id, onAbrir, onCerrar }) {
   const lista = useQuery({ queryKey: K.de(id, 'conversaciones'), queryFn: () => listarConversaciones(id) });
@@ -72,6 +84,8 @@ export function useChatRepuestin(id, { vehiculo, mantenciones }) {
 
 function Chat({ id, detalle }) {
   const { vehiculo, mantenciones } = detalle;
+  const [parametros] = useSearchParams();
+  const pieza = mantenciones.find((m) => m.codigo === parametros.get('pieza'));
   const { dichos, pensando, cargando, decir: preguntar, puede, permisos, nueva, empezar, abrir } = useChatRepuestin(id, detalle);
   const [texto, setTexto] = useState('');
   const [anteriores, setAnteriores] = useState(false);
@@ -83,20 +97,25 @@ function Chat({ id, detalle }) {
     if (cuantos) el?.scrollTo({ top: el.scrollHeight, behavior: sinMovimiento() ? 'auto' : 'smooth' });
   }, [cuantos, pensando]);
   const decir = (dicho) => { if (!dicho.trim() || pensando || cargando) return; setTexto(''); preguntar(dicho); };
+  const ordenadas = ordenarPorUrgencia(mantenciones);
+  const urgente = ordenadas.find((m) => m.estado === 'TOCA' || m.estado === 'VENCIDO') ?? ordenadas.find((m) => m.estado === 'PRONTO');
+  const saludo = pieza ? `Estabas mirando ${pieza.nombre.toLowerCase()}. ${consejoPieza(pieza)} ¿Qué más quieres saber?` : saludoCorto(vehiculo, ordenadas, saludoRepuestin(vehiculo, mantenciones));
 
   return (
     <section className="ga-chat" aria-label="Conversación con Repuestín">
-      <header><RepuestinAvatar size={46} /><div><strong>Repuestín</strong><small>Tu mecánico. Conoce tu {vehiculoTitulo(vehiculo)}.</small></div>
+      <header><RepuestinAvatar size={46} /><div><strong className="ga-titulo-ayuda">Repuestín <Ayuda seccion="repuestin_asistente" titulo="Repuestín en tu Garage" parrafos={AYUDA_REPUESTIN} /></strong><small>Tu mecánico. Conoce tu {vehiculoTitulo(vehiculo)}.</small></div>
         <button type="button" className="vp-enlace" onClick={() => setAnteriores(true)}><History size={18} aria-hidden="true" /> Anteriores</button>
         {cuantos > 0 && <button type="button" className="vp-enlace" disabled={nueva.ocupado || pensando} onClick={empezar}><MessageSquarePlus size={18} aria-hidden="true" /> Nueva</button>}</header>
       <div className="ga-chat-lista" ref={lista} role="log" aria-live="polite" tabIndex={0}>
-        <div className="ga-burbuja is-el"><p>{saludoRepuestin(vehiculo, mantenciones)}</p></div>
+        <div className="ga-burbuja is-el"><Respuesta texto={saludo} />
+          {!pieza && cuantos === 0 && <div className="ga-botones">{urgente && <button type="button" className="vp-boton is-suave" onClick={() => ejecutar({ tipo: 'inspeccionar', codigo: urgente.codigo })}>{`Ver ${urgente.nombre.toLowerCase()}`}</button>}<button type="button" className="vp-boton is-suave" onClick={() => decir(urgente ? '¿Qué hago primero?' : '¿Cómo ves mi auto?')}>{urgente ? '¿Qué hago primero?' : '¿Cómo ves mi auto?'}</button></div>}
+        </div>
         {cuantos === 0 && !pensando && (
           <div className="ga-temas">{FUNCIONES_REPUESTIN.filter((f) => ({ falla: permisos.falla, encargar: permisos.encargar, buscar: permisos.buscar }[f.id] ?? true)).slice(0, 8).map((f) => { const Icono = ICONO_TEMA[f.id]; return <button key={f.id} type="button" onClick={() => decir(f.mensaje)}><Icono size={21} aria-hidden="true" /> {f.label}</button>; })}</div>
         )}
         {dichos.map((m, i) => (
           <div key={i} className={`ga-burbuja ${m.rol === 'user' ? 'is-yo' : 'is-el'}`}>
-            <p>{m.texto}</p>
+            {m.rol === 'user' ? <p>{m.texto}</p> : <Respuesta texto={m.texto} />}
             {m.botones?.filter(puede).length > 0 && <div className="ga-botones">{m.botones.filter(puede).map((b) => <button key={b.label} type="button" className="vp-boton is-suave" onClick={() => ejecutar(b.accion)}>{b.label}</button>)}</div>}
             {m.talleresPara && permisos.buscar && <TalleresEnChat id={id} codigo={m.talleresPara} permisos={permisos} acciones={ejecutar} />}
           </div>

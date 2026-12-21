@@ -352,3 +352,22 @@ export function cartPackages(items, deliveries, addresses, vehicles) {
   });
   return [...packages.values()];
 }
+
+/**
+ * El envío de la tienda que llega a una dirección (como `enviarA` de la app): dentro de la comuna de la tienda su despacho
+ * local, fuera de ella el courier. `null` si la tienda no publica uno que llegue ahí.
+ */
+export function envioHacia(item, address) {
+  const mismaComuna = isStoreComuna(item, address);
+  const publicados = storeMethodsForItem(item);
+  const tipo = mismaComuna === false ? 'courier' : 'local';
+  const method = publicados.find((m) => deliveryKind(m) === tipo) ?? publicados.find((m) => isDispatch(m));
+  if (!method || (mismaComuna === false && deliveryKind(method) === 'local')) return null;
+  return method;
+}
+
+/** El diagnóstico al que pertenecen los productos de una tienda (los que se eligieron para sus piezas). */
+export function diagnosticoDeLosItems(diagnosticos, items) {
+  return (diagnosticos || []).find((d) => (d.items || []).some((i) => i.productoId != null
+    && (items || []).some((s) => String(s.id) === String(i.productoId))));
+}

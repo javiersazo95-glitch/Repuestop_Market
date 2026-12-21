@@ -1,0 +1,148 @@
+/* Garage en el computador: lo que trae del celular (precios del diagnóstico, instalar compras, desgaste, kilometraje, ayuda «i»…). Usa los tonos de vista-perfil.css. */
+
+/* Diagnóstico: valor promedio de cada pieza y lo que falta */
+.ga .ga-pedido { grid-template-columns: 46px minmax(0, 1fr) auto auto; }
+.ga-elegir { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 13px; background: #e8f0fd; color: #0F4EC2; cursor: pointer; }
+.ga-promedio { display: grid; justify-items: end; gap: .1rem; text-align: right; }
+.ga-promedio strong { color: #0F4EC2; font-size: var(--l-texto); }
+.ga-promedio small { color: #64748b; font-size: var(--l-mini); }
+.ga-estimado { display: grid; gap: .6rem; padding-top: .9rem; border-top: 1px dashed #cbd8ea; }
+.ga-estimado > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; }
+.ga-estimado b { color: #0F4EC2; font-size: var(--l-cifra, 1.5rem); }
+.ga-estimado .vp-boton { justify-self: start; }
+@media (max-width: 640px) {
+  .ga .ga-pedido { grid-template-columns: 46px minmax(0, 1fr); }
+  .ga-pedido > .ga-promedio { grid-column: 2; justify-items: start; text-align: left; }
+}
+
+/* Ayuda «i» */
+.ga-ayuda { display: inline-grid; flex: 0 0 auto; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #0F4EC2; cursor: pointer; vertical-align: middle; transition: background .2s; }
+.ga-ayuda:hover { background: #e8f0fd; }
+.ga-ayuda:focus-visible, .ga-opinion :is(button, textarea):focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+.ga-opinion { display: grid; gap: .7rem; padding: 1rem; border-radius: 14px; background: #f3f7fd; }
+.ga-opinion .vp-chip { min-height: 44px; }
+.ga-titulo-ayuda { display: inline-flex; align-items: center; gap: .2rem; }
+
+/* Repuestín: título, viñetas y negritas en sus respuestas */
+.ga-burbuja { gap: .35rem; } .ga-burbuja .ga-chat-titulo { color: #0F4EC2; font-weight: 800; }
+.ga-burbuja .ga-chat-vineta { position: relative; padding-left: 1.1rem; }
+.ga-burbuja .ga-chat-vineta::before { content: ''; position: absolute; top: .6em; left: .3rem; width: .35rem; height: .35rem; border-radius: 50%; background: currentColor; opacity: .7; }
+.ga-titulo-ayuda .ga-ayuda { width: 44px; height: 44px; margin: -.6rem 0; }
+
+/* Consejos: solo lo que necesitan mis autos */
+.ga-solo-mios { justify-self: start; min-height: 44px; }
+.ga-solo-mios[aria-checked='true'] { border-color: #0F4EC2; background: #0F4EC2; color: #fff; }
+
+/* Solicitudes: perfil de quien pide y su Garage */
+.ga-perfil-datos { display: grid; gap: .45rem; padding: 0; list-style: none; color: #334155; font-size: var(--l-apoyo); }
+.ga-perfil-datos li { display: flex; align-items: center; gap: .55rem; } .ga-perfil-datos svg { flex: 0 0 auto; color: #64748b; }
+.ga-su-garage { display: grid; gap: .7rem; } .ga-su-garage h4 { color: #0b1736; font-size: var(--l-texto); }
+.ga-su-garage ul { display: grid; gap: .6rem; padding: 0; list-style: none; }
+.ga-su-garage li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .5rem; border: 1px solid #e2eaf5; border-radius: 14px; }
+@media (max-width: 620px) { .ga-su-garage li { grid-template-columns: minmax(0, 1fr); } }
+.ga-elegir:hover { background: #d6e4fb; } .ga-elegir:focus-visible, .ga-solo-mios:focus-visible, .ga-compradas a:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+
+/* Compras: instalar lo comprado y piezas con desgaste */
+.ga-instalar, .ga-desgaste { display: grid; gap: 1rem; padding: 0; list-style: none; }
+.ga-pasos-instalar { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; padding: 0; list-style: none; color: #64748b; font-weight: 700; }
+.ga-pasos-instalar li { display: flex; align-items: center; gap: .45rem; }
+.ga-pasos-instalar b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #e2eaf5; color: #334155; }
+.ga-pasos-instalar [aria-current='step'] { color: #0F4EC2; } .ga-pasos-instalar [aria-current='step'] b { background: #0F4EC2; color: #fff; }
+.ga-pack.is-elegido { border-color: #0F4EC2; }
+.ga-compradas { display: grid; gap: .6rem; padding: 0; list-style: none; }
+.ga-compradas li { display: grid; grid-template-columns: auto 62px minmax(0, 1fr) auto; align-items: center; gap: .8rem; padding: .5rem; border: 1px solid #e2eaf5; border-radius: 14px; }
+.ga-compradas li.is-elegida { border-color: #0F4EC2; background: #f3f7fd; }
+.ga-compradas a { color: #0b1736; text-decoration: none; } .ga-compradas a:hover strong { text-decoration: underline; }
+.ga-compradas li > div { display: grid; gap: .15rem; min-width: 0; } .ga-compradas small { color: #64748b; }
+.ga-compradas-foto { position: relative; width: 62px; height: 62px; overflow: hidden; border-radius: 12px; background: #f3f7fd; }
+.ga-compradas-foto b { position: absolute; right: 4px; bottom: 4px; padding: 0 .35rem; border-radius: 8px; background: #0b1736; color: #fff; font-size: var(--l-mini); }
+.ga-agendar-instalar h3 { display: flex; align-items: center; gap: .5rem; }
+.ga-agendar-instalar .vp-boton { justify-self: start; }
+.ga-gastada > header { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center; gap: .8rem; }
+.ga-gastada > header i { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: #e8f0fd; color: #0F4EC2; }
+.ga-gastada > header i b { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #0b1736; color: #fff; font-size: var(--l-mini); }
+.ga-gastada > header small { color: #64748b; }
+.ga-ya-comprado { display: grid; gap: .5rem; padding: 0; list-style: none; }
+.ga-ya-comprado li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .6rem; padding: .6rem .8rem; border-radius: 12px; background: #ecfdf3; color: #14532d; }
+.ga-ya-comprado span { display: grid; gap: .1rem; } .ga-ya-comprado small { color: #3f6b50; }
+.ga-fuera { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; color: #14532d; }
+@media (max-width: 620px) {
+  .ga-compradas li { grid-template-columns: auto 54px minmax(0, 1fr); } .ga-compradas li > .vp-estado { grid-column: 3; justify-self: start; }
+  .ga-ya-comprado li { grid-template-columns: auto minmax(0, 1fr); } .ga-ya-comprado .vp-enlace { grid-column: 2; }
+  .ga-gastada > header { grid-template-columns: 46px minmax(0, 1fr); } .ga-gastada > header .vp-estado { grid-column: 2; justify-self: start; }
+}
+
+/* Visita: kilometraje, otras referencias de valor e informe en PDF */
+.ga-km h3, .ga-dos h3 { display: flex; align-items: center; gap: .5rem; }
+.ga-km-grafico { display: grid; gap: .5rem; margin: 0; }
+.ga-km-grafico svg { width: 100%; height: auto; overflow: visible; }
+.ga-km-grafico text { fill: #5b6784; font-size: 12px; } .ga-km-grafico .es-ultimo { fill: #0b2a5b; font-weight: 700; }
+.ga-km-grafico .es-guia { stroke: #e4e9f2; } .ga-km-grafico .es-corte { stroke-dasharray: 3 3; }
+.ga-km-grafico .es-tramo { stroke: #0f4aa8; stroke-width: 2.5; stroke-linecap: round; } .ga-km-grafico .es-tramo.es-bajo { stroke: #d6161d; }
+.ga-km-grafico .es-punto { fill: #fff; stroke: #0f4aa8; stroke-width: 2.5; } .ga-km-grafico .es-punto.es-lleno { fill: #0f4aa8; stroke: #fff; }
+.ga-km-grafico .es-punto.es-bajo { stroke: #d6161d; } .ga-km-grafico .es-punto.es-bajo.es-lleno { fill: #d6161d; stroke: #fff; }
+.ga-km-grafico figcaption { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; color: #5b6784; font-size: var(--l-mini); }
+.ga-km-grafico figcaption span { display: inline-flex; align-items: center; gap: .4rem; }
+.ga-km-grafico figcaption i { width: 11px; height: 11px; border: 2px solid #0f4aa8; border-radius: 50%; background: #fff; } .ga-km-grafico figcaption i.es-lleno { background: #0f4aa8; }
+.ga-km-lecturas { display: grid; gap: .4rem; padding: 0; list-style: none; }
+.ga-km-lecturas li { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: .6rem; padding: .4rem 0; border-bottom: 1px solid #eef2f8; } .ga-km-lecturas small { color: #64748b; }
+.ga-km-alerta { display: flex; align-items: flex-start; gap: .5rem; padding: .7rem .9rem; border-radius: 12px; background: #fff1f1; color: #8a1116; }
+.ga-km-alerta svg { flex: 0 0 auto; margin-top: .15rem; }
+.ga-referencias { display: grid; gap: .7rem; padding: 0; list-style: none; }
+.ga-referencias li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .8rem; }
+.ga-referencias span { display: grid; gap: .15rem; } .ga-referencias small { color: #64748b; }
+.ga-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin: 0; }
+.ga-cifras div { display: grid; gap: .2rem; padding: .7rem; border-radius: 12px; background: #f3f7fd; text-align: center; }
+.ga-cifras dt { color: #64748b; font-size: var(--l-mini); } .ga-cifras dd { margin: 0; color: #0b1736; font-weight: 800; }
+.ga-informe-hoja { max-height: min(68vh, 900px); overflow: auto; border: 1px solid #d7e2f2; border-radius: 12px; background: #eef2f8; }
+.ga-informe-hoja iframe { display: block; margin: 0 auto; border: 0; background: #fff; }
+
+/* Ficha: valor del auto con su detalle */
+.ga-valor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .8rem; width: 100%; min-height: 44px; border: 0; text-align: left; cursor: pointer; }
+.ga-valor em { display: inline-flex; align-items: center; gap: .2rem; font-style: normal; font-weight: 700; }
+.ga-valor:hover { background: #fff2b8; } .ga-valor:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+.ga-referencias b { color: #0b1736; font-size: var(--l-texto); }
+
+/* Bienvenida: lo obligatorio que falta y los arreglos */
+.ga-le-falta { --falta: #d6161d; }
+.ga-zona-pregunta.ga-le-falta { border-radius: 12px; box-shadow: inset 4px 0 0 var(--falta); background: #fff6f6; }
+.ga-zona-pregunta.ga-le-falta small { color: var(--falta); font-weight: 700; }
+.ga-zona-preguntas.ga-le-falta > summary em { color: var(--falta); }
+.vp-campo.ga-le-falta input { border-color: var(--falta); }
+.ga-falta { color: #b3141a; font-weight: 700; }
+.ga-arreglos-nuevos { display: grid; gap: .5rem; padding: 0; list-style: none; }
+.ga-arreglos-nuevos li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .7rem; padding: .5rem .5rem .5rem .8rem; border: 1px solid #e2eaf5; border-radius: 14px; color: #0F4EC2; }
+.ga-arreglos-nuevos span { display: grid; gap: .1rem; color: #0b1736; } .ga-arreglos-nuevos small { color: #64748b; }
+.ga-quitar { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #64748b; cursor: pointer; }
+.ga-quitar:hover { background: #f1f5f9; } .ga-quitar:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+.ga-agregar-arreglo { justify-self: start; }
+.ga-arreglo-nuevo { padding: 1rem; border: 1px dashed #cbd8ea; border-radius: 14px; }
+
+/* Mi Garage: novedades */
+.ga-novedades .ga-consejo-abrir .vp-estado { justify-self: start; margin-bottom: .2rem; }
+.ga-al-final { justify-self: start; display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; }
+.ga-nada { display: flex; align-items: center; gap: .6rem; padding: 1rem; border: 1px solid #e2eaf5; border-radius: 14px; color: #475569; }
+.ga-nada svg { color: #12945a; }
+.ga-pendientes, .ga-temas-comunidad { display: grid; gap: .6rem; padding: 0; list-style: none; }
+.ga-pendientes a, .ga-temas-comunidad a { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto auto; align-items: center; gap: .8rem; padding: .5rem .8rem .5rem .5rem; border: 1px solid #e2eaf5; border-radius: 14px; background: #fff; color: #0b1736; text-decoration: none; transition: border-color .2s; }
+.ga-temas-comunidad a { grid-template-columns: 56px minmax(0, 1fr) auto; }
+.ga-pendientes a:hover, .ga-temas-comunidad a:hover { border-color: #0F4EC2; }
+.ga-pendientes a:focus-visible, .ga-temas-comunidad a:focus-visible, .ga-chips a:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+.ga-pendientes a > span:nth-child(2), .ga-temas-comunidad a > span:nth-child(2) { display: grid; gap: .15rem; min-width: 0; }
+.ga-pendientes small, .ga-temas-comunidad small { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; color: #64748b; }
+.ga-pendiente-foto { display: block; width: 72px; height: 52px; overflow: hidden; border-radius: 10px; background: #f3f7fd; }
+.ga-pendiente-foto img { width: 100%; height: 100%; object-fit: cover; }
+.ga-tema-foto { display: block; width: 56px; height: 56px; overflow: hidden; border-radius: 12px; background: #f3f7fd; }
+.ga-novedades-comunidad { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1rem; align-items: start; }
+.ga-novedades-comunidad h4 { display: flex; align-items: center; gap: .5rem; color: #0b1736; font-size: var(--l-texto); }
+.ga-comunidad-portada { overflow: hidden; padding: 0; } .ga-comunidad-portada img { width: 100%; height: 150px; object-fit: cover; }
+.ga-comunidad-portada > div { display: grid; gap: .6rem; padding: 0 1.2rem 1.2rem; } .ga-comunidad-portada .vp-boton { justify-self: start; }
+.ga-chips a.vp-chip { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; text-decoration: none; }
+@media (max-width: 620px) { .ga-pendientes a { grid-template-columns: 72px minmax(0, 1fr); } .ga-pendientes a > .vp-estado { grid-column: 2; justify-self: start; } .ga-pendientes a > svg { display: none; } }
+.ga-accion-ayuda { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+
+/* Consultar: leer el QR con la cámara o una foto */
+.ga-qr-lector { display: grid; gap: .5rem; margin-top: .6rem; }
+.ga-qr-camara { position: relative; overflow: hidden; border-radius: 16px; background: #0b1736; aspect-ratio: 4 / 3; }
+.ga-qr-camara video { width: 100%; height: 100%; object-fit: cover; }
+.ga-qr-camara i { position: absolute; inset: 18%; border: 3px solid #fff; border-radius: 18px; box-shadow: 0 0 0 999px rgba(11, 23, 54, .35); }
