@@ -1,0 +1,27 @@
+/* Agendamientos del Garage: las citas y el directorio de talleres dentro de la vista de un auto, sin su portada. */
+.vg-embebida { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
+.vg-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; }
+
+.ads-wall-page.es-embebido { min-height: 0; padding-bottom: 0; background: none; }
+.ads-wall-page.es-embebido .ads-wall-shell.container, .ads-wall-page.es-embebido .ads-layout.container { width: 100%; max-width: none; margin-inline: 0; padding-inline: 0; }
+
+@media (min-width: 769px) {
+  .ads-wall-page.es-embebido .ads-wall-shell.container { padding-top: 0; }
+  .ads-wall-page.es-embebido .ads-layout.container { display: block; margin-top: 1.1rem; }
+  .es-embebido .ads-main-head-text { flex: 1 1 260px; }
+  .es-embebido .ads-abrir-filtros { gap: .45rem; padding: 0 1rem; color: #0b1736; font: inherit; font-size: var(--l-apoyo); font-weight: 700; cursor: pointer; }
+  .es-embebido .ads-abrir-filtros:hover { background: #eef5ff; }
+  .es-embebido .ads-abrir-filtros:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+  .es-embebido .ads-abrir-filtros b { min-width: 22px; padding: 0 .35rem; border-radius: 99px; background: #0F4EC2; color: #fff; font-size: var(--l-mini); line-height: 22px; text-align: center; }
+}
+
+/* Celular: la barra y las pestañas son las de la app; lo de abajo va con su propio estilo. */
+.ap.ag-agendamientos { display: contents; }
+.ag-agendamientos > .ap-cuerpo { padding-bottom: 8px; }
+.ag-agendamientos-cuerpo { max-width: 720px; margin: 0 auto; padding: 8px 16px 32px; }
+@media (max-width: 768px) {
+  /* `.container` trae su margen con !important en celular; aquí ya lo pone la vista. */
+  .ads-wall-page.es-embebido :is(.ads-wall-shell, .ads-layout).container { padding-inline: 0 !important; }
+  .ads-wall-page.es-embebido .ads-wall-shell.container { padding-top: 0; }
+  .ads-wall-page.es-embebido .ads-layout.container { margin-top: 12px; }
+}

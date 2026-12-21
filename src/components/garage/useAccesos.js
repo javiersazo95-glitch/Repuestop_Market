@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useResumenCitas } from '../../hooks/useCalendarioCuenta';
 import { obtenerComprasPiezas, obtenerDocumentos } from '../../services/garageApi';
 import { packsDeCompras } from '../../utils/garage/desgaste';
 import { esUrgente } from '../../utils/garage/garage';
@@ -18,6 +19,8 @@ export function useAccesos(id) {
   const vehiculo = data?.vehiculo;
   const documentos = useQuery({ queryKey: K.de(id, 'documentos'), queryFn: () => obtenerDocumentos(id), enabled: Boolean(vehiculo) });
   const compras = useQuery({ queryKey: K.de(id, 'compras'), queryFn: () => obtenerComprasPiezas(id), enabled: Boolean(vehiculo) && permisos.compras });
+  const resumen = useResumenCitas(permisos.agendar)?.cliente;
+  const citas = (resumen?.pendientes ?? 0) + (resumen?.aceptadas ?? 0);
   const urgentes = (data?.mantenciones || []).filter(esUrgente).length;
   const vencidos = (documentos.data || []).filter((d) => d.estado === 'VENCIDO').length;
   const pronto = (documentos.data || []).filter((d) => d.estado === 'PRONTO').length;
@@ -28,7 +31,7 @@ export function useAccesos(id) {
       !esAutomotora && F('repuestin', 'Hablar con Repuestín', 'Cuéntale qué le pasa', { tipo: 'repuestin' }),
       F('historial', 'Historial', 'Arreglos y mantenciones', { tipo: 'historial' }),
       permisos.falla && F('falla', 'Contar una falla', 'Los talleres te orientan', { tipo: 'falla' }),
-      permisos.agendar && F('agendamientos', 'Pedir hora', 'Elige un taller', { tipo: 'talleres' }),
+      permisos.agendar && F('agendamientos', 'Agendar hora', citas ? plural(citas, 'cita por venir', 'citas por venir') : 'Tus citas y talleres', { tipo: 'agendamientos' }, { cuantos: citas }),
     ]],
     !esAutomotora && ['Repuestos', [
       F('buscar', 'Buscar repuestos', 'Solo los que le sirven', { tipo: 'buscar' }),

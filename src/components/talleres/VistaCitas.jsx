@@ -63,6 +63,12 @@ export default function VistaCitas({
   onClearClient,
   /** Taller: abre al cliente de la cita en «Mis clientes». */
   onOpenClient,
+  /** Va dentro de otra vista que ya tiene título y a Repuestín (Agendamientos del Garage). */
+  embebida = false,
+  /** «Toyota Yaris»: el auto con que se entró, para invitar a pedirle hora. */
+  nombreAuto = '',
+  /** Qué hace «Buscar un taller»; si no viene, abre el directorio. */
+  onBuscarTaller,
 }) {
   const navigate = useNavigate();
   const perfilCalendario = usePerfilCalendario();
@@ -204,24 +210,19 @@ export default function VistaCitas({
   }, recibidas) : null;
   // «Invitar clientes» y «Mis clientes» son de la cuenta Taller: una tienda con taller no las tiene.
   if (consejo?.destino === 'invitar_compradores' && !onOpenClient) consejo.boton = null;
-  const buscarTaller = <button type="button" className="vp-boton" onClick={() => navigate(ROUTES.talleres)}><Wrench size={17} aria-hidden="true" /> Buscar un taller</button>;
+  const buscarTaller = <button type="button" className="vp-boton" onClick={onBuscarTaller || (() => navigate(ROUTES.talleres))}><Wrench size={17} aria-hidden="true" /> Buscar un taller</button>;
   const tocarConsejo = () => (consejo.filtro ? setVer(consejo.filtro) : navigate(consejo.destino === 'talleres' ? ROUTES.talleres : profilePath(consejo.destino)));
 
-  return (
-    <VistaPerfil
-      vista={customerOnly ? 'mi_taller' : 'citas_taller'}
-      perfil={customerOnly ? 'buyer' : 'workshop'}
-      className="vg"
-      icono={CalendarClock}
-      consejo={consejo && { ...consejo, alTocar: tocarConsejo }}
-      accion={listo && (
-        <>
-          {!customerOnly && isProviderAccount && <Link className="vp-boton is-suave" to={seccionTallerPath('horario')}><Clock size={17} aria-hidden="true" /> Mi horario</Link>}
-          {perfilCalendario && <button type="button" className="vp-boton is-suave" onClick={(event) => abrirCalendario(null, event.currentTarget)}><CalendarDays size={17} aria-hidden="true" /> Calendario</button>}
-          {!recibidas && !sinCitas && buscarTaller}
-        </>
-      )}
-    >
+  const acciones = listo && (
+    <>
+      {!customerOnly && isProviderAccount && <Link className="vp-boton is-suave" to={seccionTallerPath('horario')}><Clock size={17} aria-hidden="true" /> Mi horario</Link>}
+      {perfilCalendario && <button type="button" className="vp-boton is-suave" onClick={(event) => abrirCalendario(null, event.currentTarget)}><CalendarDays size={17} aria-hidden="true" /> Calendario</button>}
+      {!embebida && !recibidas && !sinCitas && buscarTaller}
+    </>
+  );
+
+  const cuerpo = (
+    <>
       {!listo ? (error ? <ErrorVista titulo="No pudimos cargar tus citas" onReintentar={onReintentar} /> : <Cargando texto="Cargando tus citas…" />) : (
         <>
           {/* Un taller recibe citas; «las que pediste» solo aparece si tiene alguna propia. */}
@@ -251,7 +252,7 @@ export default function VistaCitas({
           {sinCitas ? (
             recibidas
               ? <Vacio icono={CalendarDays} titulo="Todavía no tienes citas">Cuando un cliente te pida hora, la verás aquí para aceptarla.</Vacio>
-              : <Vacio icono={CalendarDays} titulo="Todavía no tienes citas" accion={buscarTaller}>Elige un taller y pide hora desde su perfil.</Vacio>
+              : <Vacio icono={CalendarDays} titulo="Todavía no tienes citas" accion={buscarTaller}>{nombreAuto ? `Busca un taller para tu ${nombreAuto} y pide tu hora.` : 'Elige un taller y pide hora desde su perfil.'}</Vacio>
           ) : historial ? (
             <>
               <BarraBuscar valor={query.text} onCambio={(text) => cambiar({ text })} placeholder={recibidas ? 'Busca por cliente, auto o servicio' : 'Busca por taller, patente o servicio'}
@@ -276,7 +277,7 @@ export default function VistaCitas({
             </>
           ) : secciones.length === 0 ? (
             <Vacio icono={CalendarDays} titulo={ver ? 'No hay citas aquí' : recibidas ? 'No tienes citas por atender' : 'No tienes citas por venir'}
-              accion={<button type="button" className="vp-boton is-suave" onClick={() => setVer(ver ? null : 'historial')}>{ver ? 'Ver todas las que vienen' : 'Ver el historial'}</button>}>
+              accion={<>{embebida && !ver && buscarTaller}<button type="button" className="vp-boton is-suave" onClick={() => setVer(ver ? null : 'historial')}>{ver ? 'Ver todas las que vienen' : 'Ver el historial'}</button></>}>
               {ver ? 'Toca otra cifra para ver el resto.' : 'Las que ya pasaron están en el historial.'}
             </Vacio>
           ) : secciones.map(({ titulo, items }) => (
@@ -321,6 +322,20 @@ export default function VistaCitas({
       )}
 
       {chatTarget && <AppointmentChatDialog appointment={chatTarget} sessionUserId={sessionUserId} onClose={() => setChatTarget(null)} />}
+    </>
+  );
+
+  if (embebida) return <div className="vg vg-embebida">{listo && !sinCitas && <div className="vg-acciones">{acciones}</div>}{cuerpo}</div>;
+  return (
+    <VistaPerfil
+      vista={customerOnly ? 'mi_taller' : 'citas_taller'}
+      perfil={customerOnly ? 'buyer' : 'workshop'}
+      className="vg"
+      icono={CalendarClock}
+      consejo={consejo && { ...consejo, alTocar: tocarConsejo }}
+      accion={acciones}
+    >
+      {cuerpo}
     </VistaPerfil>
   );
 }

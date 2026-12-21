@@ -5,6 +5,7 @@ export const FUNCIONES = {
   bienvenida: { titulo: 'Bienvenida a tu Garage', Vista: lazy(() => import('./Bienvenida')) },
   inspeccion: { titulo: 'Inspeccionar mi auto', Vista: lazy(() => import('./Inspeccion')) },
   mantencion: { titulo: 'Piezas y mantenciones', Vista: lazy(() => import('./Mantencion')) },
+  agendamientos: { titulo: 'Agendamientos', Vista: lazy(() => import('./Agendamientos')) },
   documentos: { titulo: 'Documentos del auto', Vista: lazy(() => import('./Documentos')) },
   historial: { titulo: 'Historial del auto', Vista: lazy(() => import('./Historial')) },
   llave: { titulo: 'Llave digital', Vista: lazy(() => import('./Llave')) },

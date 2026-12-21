@@ -164,7 +164,7 @@ export default function Ficha({ id }) {
     ['Cuidar mi auto', [
       { imagen: 'inspeccion', texto: 'Inspeccionar', nombre: 'Inspeccionar piezas', detalle: urgentes ? plural(urgentes, 'urgente', 'urgentes') : pronto ? `${pronto} pronto` : 'Todo al día', alerta: urgentes ? 'roja' : pronto ? 'ambar' : null, alTocar: a('inspeccionar') },
       permisos.falla && { imagen: 'falla', texto: 'Registrar falla', detalle: fallas ? plural(fallas, 'falla', 'fallas') : undefined, alTocar: a('falla') },
-      permisos.agendar && { imagen: 'agendamientos', texto: 'Agendar', nombre: 'Agendar en un taller', detalle: citas ? plural(citas, 'pendiente', 'pendientes') : undefined, cuantos: citas, alTocar: a('talleres') },
+      permisos.agendar && { imagen: 'agendamientos', texto: 'Agendar', nombre: 'Agendar en un taller', detalle: citas ? plural(citas, 'pendiente', 'pendientes') : undefined, cuantos: citas, alTocar: a('agendamientos') },
       { imagen: 'historial', texto: 'Historial', nombre: 'Historial de arreglos', alTocar: a('historial') },
     ]],
     ['Repuestos', [

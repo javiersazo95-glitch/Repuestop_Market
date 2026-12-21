@@ -75,7 +75,7 @@ const HOME_SERVICE_PREFIX = 'Servicio a domicilio. Dirección del servicio: ';
 /** Largo del comentario "¿Qué necesitas?" (el backend acepta más, pero un motivo corto se lee de un vistazo). */
 const MAX_REASON_LENGTH = 300;
 
-export default function BookingModal({ taller, onClose, onBooked, isRescheduling = false, rescheduleFromId = null, fromAppointment: fromAppointmentProp = null, fallaContext = null, diagnosisId = null, initialService: _initialService = null, autoGarage = null, garageVehicleId = null, patenteInicial = '', vehiculoInicial = '', fechaInicial = '' }) {
+export default function BookingModal({ taller, onClose, onBooked, isRescheduling = false, rescheduleFromId = null, fromAppointment: fromAppointmentProp = null, fallaContext = null, diagnosisId = null, initialService: _initialService = null, autoGarage = null, garageVehicleId = null, patenteInicial = '', vehiculoInicial = '', fechaInicial = '', onVerCita = null }) {
   const { user, role } = useAuth();
   const navigate = useNavigate();
   // «Escribir al taller» abre el chat de la cita sin salir de la agenda.
@@ -909,7 +909,7 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
                   </div>
                 )}
               </div>
-              <button type="button" className="bk-primary" onClick={() => { onClose?.(); navigate(profilePath('mi_taller')); }}><Calendar size={18} /> Ver mi cita</button>
+              <button type="button" className="bk-primary" onClick={() => { onClose?.(); if (onVerCita) onVerCita(); else navigate(profilePath('mi_taller')); }}><Calendar size={18} /> Ver mi cita</button>
               {confirmedAppointment?.id && (
                 <button type="button" className="bk-outline" onClick={() => setChatOpen(true)}><MessageCircle size={17} /> Escribir al taller</button>
               )}

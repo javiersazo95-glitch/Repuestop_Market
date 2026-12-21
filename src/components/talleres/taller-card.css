@@ -353,6 +353,7 @@
   background: #f3f5f7; color: #243442; cursor: pointer;
 }
 .taller-card__icon-btn.is-active { color: #d92d20; }
+.taller-card__icon-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .taller-card.is-compact .taller-card__facts { gap: 4px 16px; }
 .taller-card.is-compact .taller-card__facts li { font-size: 13px; line-height: 18px; color: #5a6b7a; }
 .taller-card.is-compact .taller-card__facts li.is-good { color: #0e7038; }

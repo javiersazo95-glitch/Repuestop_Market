@@ -6,6 +6,7 @@ export const VISTAS_GARAGE = {
   ficha: lazy(() => import('./Ficha')),
   inspeccion: lazy(() => import('./Inspeccion')),
   mantencion: lazy(() => import('./Mantencion')),
+  agendamientos: lazy(() => import('./Agendamientos')),
   documentos: lazy(() => import('./Documentos')),
   historial: lazy(() => import('./Historial')),
   compras: lazy(() => import('./Compras')),

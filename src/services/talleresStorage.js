@@ -143,11 +143,13 @@ export async function sendAppointmentMessage(appointmentId, text) {
 /**
  * Reserva una hora y devuelve la cita ya creada.
  *
- * No notifica: quien llama decide cuando disparar `notifyAppointmentCreated()`, porque los avisos
- * no deben poder tumbar una reserva que el backend ya guardo.
+ * No manda los correos: quien llama decide cuando disparar `notifyAppointmentCreated()`, porque los
+ * avisos no deben poder tumbar una reserva que el backend ya guardo.
  */
 export async function createTallerAppointment(tallerId, form) {
-  return adaptAppointment(await createTallerAppointmentApi(tallerId, toAppointmentRequestPayload(form)));
+  const created = adaptAppointment(await createTallerAppointmentApi(tallerId, toAppointmentRequestPayload(form)));
+  notifyAppointmentsChanged();
+  return created;
 }
 
 /** Evento de ventana: las citas cambiaron (una accion propia o una notificacion de cita). */

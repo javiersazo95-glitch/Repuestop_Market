@@ -14,7 +14,7 @@ import './ads-wall.css';
  * citas y el taller propio (para saber cuáles son «recibidas»); un fallo al pedir el taller no deja sin citas a quien no lo
  * tiene. Lo que se ve está en `VistaCitas`.
  */
-export default function MyAppointmentsHub({ initialSegment, focusAppointmentId = null, customerOnly = false, initialView, clientKey = null, onClearClient, onOpenClient }) {
+export default function MyAppointmentsHub({ initialSegment, focusAppointmentId = null, customerOnly = false, initialView, clientKey = null, onClearClient, onOpenClient, embebida = false, nombreAuto = '', onBuscarTaller }) {
   const { user } = useAuth();
   const sessionUserId = user?.userId ?? user?.id ?? user?.buyerId ?? null;
   const accreditation = useAutomotiveAccreditation(Boolean(user));
@@ -62,6 +62,9 @@ export default function MyAppointmentsHub({ initialSegment, focusAppointmentId =
         clientKey={clientKey}
         onClearClient={onClearClient}
         onOpenClient={onOpenClient}
+        embebida={embebida}
+        nombreAuto={nombreAuto}
+        onBuscarTaller={onBuscarTaller}
         myTaller={myTaller}
         tallerLoaded={!accreditation.isLoading}
         appointments={appointments}

@@ -25,19 +25,21 @@ export function usePerfilCalendario() {
 }
 
 /** Los contadores de citas vigentes del icono; todos los iconos de la pantalla comparten la misma consulta. */
-export function useResumenCitas(activo) {
+export function useConsultaResumenCitas(activo) {
   const { user } = useAuth();
   const yo = String(user?.userId ?? user?.id ?? '');
   const cache = useQueryClient();
-  const { data } = useQuery({ queryKey: ['citas-resumen', yo], queryFn: ({ signal }) => getAppointmentsSummaryApi({ signal }), enabled: Boolean(activo && yo), staleTime: 30_000, refetchInterval: MINUTO, refetchOnWindowFocus: true, retry: false });
+  const consulta = useQuery({ queryKey: ['citas-resumen', yo], queryFn: ({ signal }) => getAppointmentsSummaryApi({ signal }), enabled: Boolean(activo && yo), staleTime: 30_000, refetchInterval: MINUTO, refetchOnWindowFocus: true, retry: false });
   useEffect(() => {
     if (!activo) return undefined;
     const alCambiar = () => cache.invalidateQueries({ queryKey: ['citas-resumen'] });
     window.addEventListener(APPOINTMENTS_UPDATED_EVENT, alCambiar);
     return () => window.removeEventListener(APPOINTMENTS_UPDATED_EVENT, alCambiar);
   }, [activo, cache]);
-  return data;
+  return consulta;
 }
+
+export const useResumenCitas = (activo) => useConsultaResumenCitas(activo).data;
 
 /** Sus compras y encargos como eventos del calendario. */
 export function useComprasCalendario(activo, ahora) {

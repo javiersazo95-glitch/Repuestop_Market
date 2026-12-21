@@ -42,7 +42,7 @@ export function useAcciones(vehiculo, { onKm } = {}) {
     if (!vehiculo) return;
     const { tipo } = accion;
     const { id } = vehiculo;
-    const aFuncion = { documentos: 'documentos', historial: 'historial', llave: 'llave', traspaso: 'vender', vender: 'vender', compras: 'compras', repuestin: 'repuestin', mantencion: 'mantencion', viaje: 'viaje' }[tipo];
+    const aFuncion = { documentos: 'documentos', historial: 'historial', llave: 'llave', traspaso: 'vender', vender: 'vender', compras: 'compras', repuestin: 'repuestin', mantencion: 'mantencion', viaje: 'viaje', agendamientos: 'agendamientos' }[tipo];
     if (aFuncion) { ir(garagePath(id, aFuncion) + (tipo === 'traspaso' ? '?ver=entregar' : '')); return; }
     if (tipo === 'inspeccionar') {
       const q = new URLSearchParams(Object.entries({ zona: accion.zona, pieza: accion.codigo }).filter(([, v]) => v)).toString();

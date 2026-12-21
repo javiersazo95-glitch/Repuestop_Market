@@ -75,7 +75,16 @@ function sortPrice(taller, matchedPrices) {
   return prices.length > 0 ? Math.min(...prices) : null;
 }
 
-export default function TalleresDirectoryView() {
+/** El auto del Garage con la forma que da la consulta por patente. */
+const vehiculoDe = (auto) => ({ patente: auto.patente, marca: auto.marca || '', modelo: auto.modelo || '', anio: auto.anio || 0, version: auto.version || '' });
+
+/**
+ * El directorio de talleres. Con `autoFijo` (un auto del Garage) va dentro de «Agendamientos»: sin portada, con ese auto
+ * puesto y los filtros en su panel. `onVerCitas`: a dónde lleva «Ver mi cita» al terminar de reservar.
+ */
+export default function TalleresDirectoryView({ autoFijo = null, onVerCitas = null }) {
+  const embebido = Boolean(autoFijo);
+  const vistaId = embebido ? `${VIEW_ID}-garage-${autoFijo.id}` : VIEW_ID;
   const { isLoggedIn, user, role } = useAuth();
   // El comprador no registra talleres: esa invitacion es para quien no tiene sesion o ya es taller.
   const showWorkshopInvite = !isLoggedIn || role !== 'BUYER';
@@ -130,13 +139,13 @@ export default function TalleresDirectoryView() {
   }, []);
 
   // --- Filtros ---
-  const [searchInput, setSearchInput] = useRestoredState(VIEW_ID, 'searchInput', '');
-  const [searchQuery, setSearchQuery] = useRestoredState(VIEW_ID, 'searchQuery', '');
+  const [searchInput, setSearchInput] = useRestoredState(vistaId, 'searchInput', '');
+  const [searchQuery, setSearchQuery] = useRestoredState(vistaId, 'searchQuery', '');
   // Servicios buscados: cada uno queda como etiqueta bajo el buscador (hasta 5), igual que la app.
-  const [serviceTerms, setServiceTerms] = useRestoredState(VIEW_ID, 'serviceTerms', []);
+  const [serviceTerms, setServiceTerms] = useRestoredState(vistaId, 'serviceTerms', []);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useRestoredState(VIEW_ID, 'selectedCategory', 'TODAS');
-  const [selectedCommune, setSelectedCommune] = useRestoredState(VIEW_ID, 'selectedCommune', ALL_COMMUNES);
+  const [selectedCategory, setSelectedCategory] = useRestoredState(vistaId, 'selectedCategory', 'TODAS');
+  const [selectedCommune, setSelectedCommune] = useRestoredState(vistaId, 'selectedCommune', ALL_COMMUNES);
   // Lo que se busca al mirar una comuna se cuenta una vez, cuando deja de escribirse (sin datos personales).
   const busquedasContadas = useRef(new Set());
   useEffect(() => {
@@ -151,17 +160,17 @@ export default function TalleresDirectoryView() {
     }, 1500);
     return () => clearTimeout(timer);
   }, [searchQuery, serviceTerms, selectedCommune]);
-  const [selectedServiceTag, setSelectedServiceTag] = useRestoredState(VIEW_ID, 'selectedServiceTag', ALL_TAGS);
+  const [selectedServiceTag, setSelectedServiceTag] = useRestoredState(vistaId, 'selectedServiceTag', ALL_TAGS);
   // Filtro por marca especialista del taller (paridad con la app, ads-wall.tsx).
-  const [selectedSpecialistBrand, setSelectedSpecialistBrand] = useRestoredState(VIEW_ID, 'selectedSpecialistBrand', ALL_BRANDS);
-  const [onlyBooking, setOnlyBooking] = useRestoredState(VIEW_ID, 'onlyBooking', false);
-  const [only24Hours, setOnly24Hours] = useRestoredState(VIEW_ID, 'only24Hours', false);
-  const [onlyHomeService, setOnlyHomeService] = useRestoredState(VIEW_ID, 'onlyHomeService', false);
-  const [sortBy, setSortBy] = useRestoredState(VIEW_ID, 'sortBy', 'relevancia');
+  const [selectedSpecialistBrand, setSelectedSpecialistBrand] = useRestoredState(vistaId, 'selectedSpecialistBrand', ALL_BRANDS);
+  const [onlyBooking, setOnlyBooking] = useRestoredState(vistaId, 'onlyBooking', false);
+  const [only24Hours, setOnly24Hours] = useRestoredState(vistaId, 'only24Hours', false);
+  const [onlyHomeService, setOnlyHomeService] = useRestoredState(vistaId, 'onlyHomeService', false);
+  const [sortBy, setSortBy] = useRestoredState(vistaId, 'sortBy', 'relevancia');
 
-  const [searchMode, setSearchMode] = useRestoredState(VIEW_ID, 'searchMode', 'service'); // 'service' | 'plate'
-  const [plateQuery, setPlateQuery] = useRestoredState(VIEW_ID, 'plateQuery', '');
-  const [plateVehicle, setPlateVehicle] = useRestoredState(VIEW_ID, 'plateVehicle', null);
+  const [searchMode, setSearchMode] = useRestoredState(vistaId, 'searchMode', 'service'); // 'service' | 'plate'
+  const [plateQuery, setPlateQuery] = useRestoredState(vistaId, 'plateQuery', autoFijo?.patente || '');
+  const [plateVehicle, setPlateVehicle] = useRestoredState(vistaId, 'plateVehicle', autoFijo ? vehiculoDe(autoFijo) : null);
   const [plateError, setPlateError] = useState('');
   const [isPlateSearching, setIsPlateSearching] = useState(false);
   // Desde el Garage llega el auto en `?vehiculo=`: queda puesto con sus datos, sin consultar la patente.
@@ -171,7 +180,7 @@ export default function TalleresDirectoryView() {
   useEffect(() => {
     const auto = autoDeLaRuta && misAutos.find((a) => a.id === autoDeLaRuta);
     if (!auto) return;
-    setPlateVehicle({ patente: auto.patente, marca: auto.marca || '', modelo: auto.modelo || '', anio: auto.anio || 0, version: auto.version || '' });
+    setPlateVehicle(vehiculoDe(auto));
     setPlateQuery(auto.patente);
     setPlateError('');
     setParams((actual) => { const siguiente = new URLSearchParams(actual); siguiente.delete('vehiculo'); return siguiente; }, { replace: true });
@@ -183,12 +192,12 @@ export default function TalleresDirectoryView() {
   const fechaCita = leerFechaCita(params);
   const autoCita = plateVehicle ? { garageVehicleId: autoGarage?.id, patente: plateVehicle.patente } : null;
   // Con patente: por defecto tambien entran los talleres sin marca declarada (multimarca).
-  const [includeMultibrand, setIncludeMultibrand] = useRestoredState(VIEW_ID, 'includeMultibrand', true);
+  const [includeMultibrand, setIncludeMultibrand] = useRestoredState(vistaId, 'includeMultibrand', true);
   const [recentPlates, setRecentPlates] = useState(() => getRecentPlates());
 
   // Modal de filtros: solo celular. En escritorio los filtros viven en la sidebar.
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useRestoredState(VIEW_ID, 'visibleCount', PAGE_SIZE);
+  const [visibleCount, setVisibleCount] = useRestoredState(vistaId, 'visibleCount', PAGE_SIZE);
 
   const [selectedTallerForBooking, setSelectedTallerForBooking] = useState(null);
 
@@ -668,14 +677,15 @@ export default function TalleresDirectoryView() {
         </div>
   );
 
+  const Marco = embebido ? 'div' : 'main';
   return (
-    <main className={`ads-wall-page talleres-page${esCelular ? '' : ' es-vivo'}`}>
+    <Marco className={`ads-wall-page talleres-page${esCelular ? '' : ' es-vivo'}${embebido ? ' es-embebido' : ''}`}>
       <div className="container ads-wall-shell">
         {/* Celular (rediseño del 4-oct): como en repuestos, tabs de busqueda y una sola
             fila con el campo (pin de "cerca de mi" adentro), el filtro avanzado (panel
             lateral) y el orden. La barra de escritorio de abajo se oculta en celular. */}
         {/* Celular: cabecera de la app (foto del taller con degradado, etiqueta, título y el acceso a Mis citas / Mi taller). */}
-        <section className="ads-mobile-hero" aria-label="Talleres y servicios automotrices cerca de ti">
+        {!embebido && <section className="ads-mobile-hero" aria-label="Talleres y servicios automotrices cerca de ti">
           <img src="/workshop-hero-mechanic.webp" alt="" decoding="async" />
           <div className="ads-mobile-hero-copy">
             <span className="ads-mobile-hero-tag"><Wrench size={12} /> Servicio automotriz</span>
@@ -690,8 +700,8 @@ export default function TalleresDirectoryView() {
           >
             {role === 'WORKSHOP' ? <Store size={22} /> : <CalendarDays size={22} />}
           </button>
-        </section>
-        {esCelular && <RepuestinTip texto={dichoTalleres({ total: filteredTalleres.length, filtrando: activeFiltersCount > 0 || Boolean(searchQuery.trim()) || Boolean(plateVehicle) })} />}
+        </section>}
+        {esCelular && <RepuestinTip texto={embebido ? `Elige un taller y pide hora. Los datos de tu ${[autoFijo.marca, autoFijo.modelo].filter(Boolean).join(' ') || 'auto'} ya van puestos.` : dichoTalleres({ total: filteredTalleres.length, filtrando: activeFiltersCount > 0 || Boolean(searchQuery.trim()) || Boolean(plateVehicle) })} />}
 
         <div className="ads-mobile-search">
           <div className="ads-mobile-tabs" role="tablist" aria-label="Tipo de búsqueda">
@@ -841,7 +851,7 @@ export default function TalleresDirectoryView() {
           )}
         </div>
 
-        {esCelular ? barraTalleres : (
+        {esCelular ? barraTalleres : embebido ? <div className="vm-buscador vm-buscador-talleres">{barraTalleres}</div> : (
           <PortadaVista
             tono="talleres"
             id="talleres-portada-titulo"
@@ -870,7 +880,7 @@ export default function TalleresDirectoryView() {
 
       {/* 3. Layout de 2 columnas: sidebar + grilla */}
       <div className="container ads-layout">
-        <TalleresFiltersSidebar
+        {!embebido && <TalleresFiltersSidebar
           activeFiltersCount={activeFiltersCount}
           onResetFilters={handleResetFilters}
           plateVehicle={plateVehicle}
@@ -921,10 +931,10 @@ export default function TalleresDirectoryView() {
               <span><Zap size={13} /> Agenda en línea</span>
             </div>
           </div>}
-        </TalleresFiltersSidebar>
+        </TalleresFiltersSidebar>}
 
         <section className="ads-main-col">
-          {esCelular && <div className="workshop-directory-banner" aria-label="Encuentra el taller ideal para tu vehículo">
+          {esCelular && !embebido && <div className="workshop-directory-banner" aria-label="Encuentra el taller ideal para tu vehículo">
             <img src="/workshop-directory-banner.webp" alt="Encuentra el taller ideal para tu vehículo: talleres verificados, variedad de servicios y atención en tu zona" />
           </div>}
           <div className="ads-main-head" id="talleres-results-top">
@@ -932,6 +942,11 @@ export default function TalleresDirectoryView() {
               <h2>Talleres y servicios automotrices</h2>
               <p>Compara servicios, precios y horarios, y agenda directo con el taller</p>
             </div>
+            {embebido && !esCelular && (
+              <button type="button" className="ads-sort-field ads-abrir-filtros" onClick={() => setIsFilterOpen(true)}>
+                <SlidersHorizontal size={16} aria-hidden="true" /> Filtros{mobileFiltersCount > 0 && <b>{mobileFiltersCount}</b>}
+              </button>
+            )}
             <label className="ads-sort-field">
               <ArrowUpDown size={15} />
               <span>Ordenar por:</span>
@@ -1082,6 +1097,7 @@ export default function TalleresDirectoryView() {
           patenteInicial={plateVehicle?.patente || ''}
           vehiculoInicial={plateVehicle && !autoGarage ? formatVehicleLabel(plateVehicle) : ''}
           fechaInicial={fechaCita}
+          onVerCita={onVerCitas}
           onClose={() => setSelectedTallerForBooking(null)}
         />
       )}
@@ -1112,6 +1128,6 @@ export default function TalleresDirectoryView() {
         activeFiltersCount={mobileFiltersCount + (searchQuery.trim() ? 1 : 0)}
         totalResults={filteredTalleres.length}
       />
-    </main>
+    </Marco>
   );
 }
