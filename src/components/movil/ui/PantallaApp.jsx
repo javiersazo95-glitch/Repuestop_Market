@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
 import { useMarketplace } from '../../../context/MarketplaceContext';
 import { profilePath, ROUTES } from '../../../routes/paths';
+import CalendarioBoton from '../../calendario/CalendarioBoton';
 import ProfileNotificationsBell from '../../ProfileNotificationsBell';
 import RepuesTopLogo from '../../RepuesTopLogo';
 import { Tocable } from './Controles';
@@ -38,6 +39,7 @@ export default function PantallaApp({ titulo, marca, volver = ROUTES.home, onVol
           {accion && <Tocable to={accion.to} onClick={accion.alTocar} className={`ap-barra-boton ${marca ? 'es-relleno' : ''}`} aria-label={accion.texto}><span><Ico n={accion.icono} s={24} /></span></Tocable>}
           {isLoggedIn ? (
             <>
+              {!sinCampana && <CalendarioBoton />}
               {!sinCampana && <ProfileNotificationsBell user={user} />}
               {marca && <button type="button" className="ap-barra-boton" aria-label="Más" onClick={() => ir(`${pathname.startsWith('/perfil') ? pathname : profilePath('resumen')}?mas=1`)}><Ico n="menu-outline" s={24} /></button>}
             </>

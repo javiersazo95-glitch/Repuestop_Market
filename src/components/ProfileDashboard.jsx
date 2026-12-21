@@ -80,7 +80,7 @@ import ProfileSupportPanel from './ProfileSupportPanel';
 import { INVENTORY_PANEL_URL } from '../config/inventoryPanel';
 import SellerChatsView from './SellerChatsView';
 import ProfileNotificationsBell from './ProfileNotificationsBell';
-import ProfileAppointmentsButton from './ProfileAppointmentsButton';
+import CalendarioBoton from './calendario/CalendarioBoton';
 import TienditaBoton, { abrirTiendita } from './tiendita/Tiendita';
 import CompraLista from './tiendita/CompraLista';
 import AvisoRecarga from './wallet/AvisoRecarga';
@@ -1437,7 +1437,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             </div>
             <TienditaBoton variant="topbar" />
             {/* Las citas son de compradores y talleres; una tienda no las pide ni las recibe. */}
-            {!isSeller && <ProfileAppointmentsButton user={user} />}
+            {!isSeller && <CalendarioBoton />}
             {assistantReminder.showHeaderIcon && activeTab !== 'tienda_asistente' && <AssistantReminderIcon onPress={openAssistantScreen} />}
             <ProfileNotificationsBell user={user} />
             <button className="btn-topbar-logout" onClick={handleLogout}>

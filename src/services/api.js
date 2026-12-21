@@ -2414,6 +2414,27 @@ export async function rescheduleAppointmentApi(appointmentId, payload) {
   });
 }
 
+/**
+ * Horas que el taller de la sesion anoto a mano (`CLIENTE`) o bloqueo (`BLOQUEO`) entre dos fechas, y los feriados del rango en
+ * que no atiende: `{ horas: [{id, tipo, fecha, hora, termino, nombre, telefono, patente, vehiculo, nota}], feriados: ['AAAA-MM-DD'] }`.
+ */
+export async function getOwnHoursApi(desde, hasta, { signal } = {}) {
+  return fetchApi(`/agendamientos/horas-propias?desde=${desde}&hasta=${hasta}`, { method: 'GET', signal });
+}
+
+/** Anota a un cliente o bloquea; `horas` son los inicios de cada bloque. Se guardan todas o ninguna (409 si una ya esta tomada). */
+export async function createOwnHoursApi(datos) {
+  return fetchApi('/agendamientos/horas-propias', { method: 'POST', body: JSON.stringify(datos) });
+}
+
+export async function updateOwnHourApi(id, datos) {
+  return fetchApi(`/agendamientos/horas-propias/${id}`, { method: 'PUT', body: JSON.stringify(datos) });
+}
+
+export async function deleteOwnHourApi(id) {
+  return fetchApi(`/agendamientos/horas-propias/${id}`, { method: 'DELETE' });
+}
+
 /** Contadores de citas vigentes de la sesion: `{ cliente: {pendientes, aceptadas}, taller: {porResponder, aceptadas, hoy} }`. */
 export async function getAppointmentsSummaryApi({ signal } = {}) {
   return fetchApi('/agendamientos/resumen', { method: 'GET', signal });

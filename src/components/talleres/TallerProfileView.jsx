@@ -16,7 +16,7 @@ import { useCompartir } from '../../hooks/useCompartir';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { useSavedMarketplaceItems } from '../../hooks/useSavedMarketplaceItems';
 import { useTallerOwnership } from './useTallerOwnership';
-import { leerAutoCita } from '../../utils/autoCita';
+import { leerAutoCita, leerFechaCita } from '../../utils/autoCita';
 import BookingModal from './BookingModal';
 import ContextualReportButton from '../ContextualReportButton';
 import MobileStickyBar from '../MobileStickyBar';
@@ -340,7 +340,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
 
       <PerfilAviso texto={compartir.aviso} />
       {/* El auto con que se llegó (del Garage o consultado por patente en el directorio) viene puesto en la reserva. */}
-      {agendando && <BookingModal taller={taller} garageVehicleId={autoCita.garageVehicleId} patenteInicial={autoCita.patente} onClose={() => setAgendando(false)} />}
+      {agendando && <BookingModal taller={taller} garageVehicleId={autoCita.garageVehicleId} patenteInicial={autoCita.patente} fechaInicial={leerFechaCita(params)} onClose={() => setAgendando(false)} />}
     </div>
   );
 }

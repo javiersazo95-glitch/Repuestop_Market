@@ -5,6 +5,7 @@ import RequireAuth from './RequireAuth';
 import ScrollToTop from './ScrollToTop';
 import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import { ROUTES } from './paths';
+import CalendarioCuenta from '../components/calendario/CalendarioCuenta';
 import RouteErrorBoundary from '../components/RouteErrorBoundary';
 import PageLoadingSkeleton from '../components/skeletons/PageLoadingSkeleton';
 
@@ -56,6 +57,8 @@ export default function AppRoutes() {
   return (
     <>
       <ScrollToTop />
+      {/* El calendario del icono de arriba: aquí, porque el perfil queda fuera de `AppLayout`. */}
+      <CalendarioCuenta />
       <RouteErrorBoundary>
         <Suspense fallback={<PageLoadingSkeleton />}>
           <Routes>

@@ -117,9 +117,14 @@ export function normalizeAgendaConfig(raw) {
     customHours,
     breakEnabled: raw.breakEnabled === true,
     breakHours: hours(raw.breakHours, base.breakHours),
-    slotMinutes: Number.isFinite(slotMinutes) ? slotMinutes : base.slotMinutes
+    slotMinutes: Number.isFinite(slotMinutes) ? slotMinutes : base.slotMinutes,
+    // Los próximos feriados en que no atiende; llega vacío si el taller dijo que los trabaja. No se guarda: lo calcula el backend.
+    feriados: (Array.isArray(raw.feriados) ? raw.feriados : []).map((fecha) => String(fecha).slice(0, 10))
   };
 }
+
+/** ¿Es un feriado en que este taller no atiende? El backend rechaza las reservas de esos días. */
+export const esFeriadoCerrado = (config, isoDate) => Boolean(config?.feriados?.includes(isoDate));
 
 /**
  * Agenda -> el `Map<String,Object>` que espera `AnuncioRequestDTO`.
@@ -263,7 +268,7 @@ export function buildAgendaPreview(config) {
 /** Bloques de una fecha 'YYYY-MM-DD'. */
 export function getAgendaSlotsForDate(config, isoDate) {
   const date = parseIsoDate(isoDate);
-  if (!date) return [];
+  if (!date || esFeriadoCerrado(config, isoDate)) return [];
   return buildAgendaDaySlots(config, weekdayIndexFromDate(date));
 }
 
@@ -393,7 +398,7 @@ export function getUpcomingAgendaDates(config, { daysAhead = 60, from = new Date
     const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset);
     const day = weekdayIndexFromDate(date);
     const iso = toIsoDate(date);
-    let slots = config ? buildAgendaDaySlots(config, day) : [];
+    let slots = config ? getAgendaSlotsForDate(config, iso) : [];
     if (config && offset === 0) slots = slots.filter((slot) => !isSlotPast(iso, slot.label, from));
     if (config && slots.length === 0) continue;
 

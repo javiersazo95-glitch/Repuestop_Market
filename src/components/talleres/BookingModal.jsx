@@ -67,12 +67,15 @@ import AppointmentChatDialog from './AppointmentChatDialog';
  * llegado en la dirección) lo dejan puesto sin preguntar nada. `patenteInicial` y `vehiculoInicial` traen uno consultado
  * por patente fuera del Garage. Sin ninguno viene puesto el auto de la estrella del comprador; si no tiene autos, la
  * patente es obligatoria y se consulta.
+ *
+ * `fechaInicial`: el día elegido en el calendario de la cuenta. Si el taller atiende ese día se parte eligiendo la hora; si no,
+ * se dice y se ofrece el día con atención más cercano.
  */
 const HOME_SERVICE_PREFIX = 'Servicio a domicilio. Dirección del servicio: ';
 /** Largo del comentario "¿Qué necesitas?" (el backend acepta más, pero un motivo corto se lee de un vistazo). */
 const MAX_REASON_LENGTH = 300;
 
-export default function BookingModal({ taller, onClose, onBooked, isRescheduling = false, rescheduleFromId = null, fromAppointment: fromAppointmentProp = null, fallaContext = null, diagnosisId = null, initialService: _initialService = null, autoGarage = null, garageVehicleId = null, patenteInicial = '', vehiculoInicial = '' }) {
+export default function BookingModal({ taller, onClose, onBooked, isRescheduling = false, rescheduleFromId = null, fromAppointment: fromAppointmentProp = null, fallaContext = null, diagnosisId = null, initialService: _initialService = null, autoGarage = null, garageVehicleId = null, patenteInicial = '', vehiculoInicial = '', fechaInicial = '' }) {
   const { user, role } = useAuth();
   const navigate = useNavigate();
   // «Escribir al taller» abre el chat de la cita sin salir de la agenda.
@@ -282,11 +285,18 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
   // Igual que la app: no se elige un día por el usuario; el calendario abre en el mes de la
   // primera fecha con atención y los horarios aparecen al tocar un día.
   const availableDateSet = useMemo(() => new Set(availableDates.map((date) => date.iso)), [availableDates]);
+  const fechaAtendida = fechaInicial && availableDateSet.has(fechaInicial);
+  const fechaCercana = fechaInicial && !fechaAtendida
+    ? (availableDates.find((date) => date.iso > fechaInicial) || availableDates[availableDates.length - 1])?.iso || '' : '';
+  // Una sola vez: `availableDates` se rehace cada minuto y no debe devolver el mes ni el día que la persona ya eligió.
+  const mesPuesto = useRef(false);
   useEffect(() => {
-    if (availableDates.length === 0) return;
-    const first = parseIsoDate(availableDates[0].iso);
+    if (availableDates.length === 0 || mesPuesto.current) return;
+    mesPuesto.current = true;
+    const first = parseIsoDate(fechaAtendida ? fechaInicial : fechaCercana || availableDates[0].iso);
     if (first) setMonthCursor(new Date(first.getFullYear(), first.getMonth(), 1));
-  }, [availableDates]);
+    if (fechaAtendida) setAppointmentDate(fechaInicial);
+  }, [availableDates, fechaAtendida, fechaCercana, fechaInicial]);
 
   const monthCells = useMemo(() => {
     const year = monthCursor.getFullYear();
@@ -679,6 +689,9 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
                       <div className="bk-warn"><AlertCircle size={15} /> Este taller no tiene días disponibles en las próximas semanas.</div>
                     ) : (
                       <>
+                        {fechaCercana && !appointmentDate && (
+                          <div className="bk-warn" role="status"><AlertCircle size={15} /> <span>El taller no atiende el {formatAgendaDateLong(fechaInicial)}. <button type="button" className="bk-otro-dia" onClick={() => setAppointmentDate(fechaCercana)}>Ver las horas del {formatAgendaDateLong(fechaCercana)}</button></span></div>
+                        )}
                         <div className="bk-pick">
                         <div className="bk-pick__cal">
                         <div className="bk-month">

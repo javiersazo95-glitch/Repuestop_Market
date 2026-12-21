@@ -9,13 +9,14 @@ import { seccionTallerPath } from '../../utils/estudioTaller';
 import { profilePath, ROUTES } from '../../routes/paths';
 import { rateAppointmentWorkshop, updateAppointmentStatus } from '../../services/talleresStorage';
 import { apiErrorMessage } from '../../services/walletStorage';
+import { usePerfilCalendario } from '../../hooks/useCalendarioCuenta';
 import usePagedList from '../../hooks/usePagedList';
 import ListPager from '../ListPager';
 import { Aviso, BarraBuscar, Cargando, Contadores, Elegir, ErrorVista, FiltroOpciones, SinResultados, Vacio, VistaPerfil } from '../vista';
+import { abrirCalendario } from '../calendario/CalendarioBoton';
 import AppointmentChatDialog from './AppointmentChatDialog';
 import AppointmentDetailDialog from './AppointmentDetailDialog';
 import AppointmentReasonDialog from './AppointmentReasonDialog';
-import AppointmentsCalendarModal from './AppointmentsCalendarModal';
 import FichaCita from './FichaCita';
 import WorkshopRatingDialog from './WorkshopRatingDialog';
 import '../../styles/vista-agenda.css';
@@ -64,6 +65,7 @@ export default function VistaCitas({
   onOpenClient,
 }) {
   const navigate = useNavigate();
+  const perfilCalendario = usePerfilCalendario();
   const [segment, setSegment] = useState(initialSegment || null); // 'pedidas' | 'recibidas'
   const [ver, setVer] = useState(initialView === 'history' ? 'historial' : null); // null | 'pend' | 'acc' | 'hoy' | 'historial'
   const [reasonTarget, setReasonTarget] = useState(null); // { kind, appointment }
@@ -71,7 +73,6 @@ export default function VistaCitas({
   const [rateTarget, setRateTarget] = useState(null);
   const [chatTarget, setChatTarget] = useState(null);
   const [givenRatings, setGivenRatings] = useState({}); // { [citaId]: estrellas } recién dadas
-  const [conCalendario, setConCalendario] = useState(false);
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState('');
   const [query, setQuery] = useState(EMPTY_HISTORY_QUERY);
@@ -216,7 +217,7 @@ export default function VistaCitas({
       accion={listo && (
         <>
           {!customerOnly && isProviderAccount && <Link className="vp-boton is-suave" to={seccionTallerPath('horario')}><Clock size={17} aria-hidden="true" /> Mi horario</Link>}
-          {!sinCitas && <button type="button" className="vp-boton is-suave" onClick={() => setConCalendario(true)}><CalendarDays size={17} aria-hidden="true" /> Calendario</button>}
+          {perfilCalendario && <button type="button" className="vp-boton is-suave" onClick={(event) => abrirCalendario(null, event.currentTarget)}><CalendarDays size={17} aria-hidden="true" /> Calendario</button>}
           {!recibidas && !sinCitas && buscarTaller}
         </>
       )}
@@ -288,17 +289,6 @@ export default function VistaCitas({
             </section>
           ))}
         </>
-      )}
-
-      {conCalendario && (
-        <AppointmentsCalendarModal
-          bookedAppointments={booked}
-          receivedAppointments={received}
-          ahora={now}
-          initialSegment={recibidas ? 'recibidas' : 'mias'}
-          onClose={() => setConCalendario(false)}
-          renderCita={(cita, recibida) => ficha(recibida)(cita)}
-        />
       )}
 
       {detalle && (

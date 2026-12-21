@@ -4647,6 +4647,7 @@
 .bk-service-chip.is-selected { border-color: #0066ff; background: #eaf2ff; color: #0066ff; }
 .bk-locked-box { display: flex; align-items: center; gap: 8px; padding: 12px; border: 1px dashed #d9e0e7; border-radius: 12px; background: #f3f5f7; font-size: 12px; color: #5a6b7a; }
 .bk-warn { display: flex; align-items: center; gap: 6px; padding: 10px; border-radius: 8px; background: #fff7e6; color: #9a5a00; font-size: 12px; font-weight: 600; }
+.bk-otro-dia { padding: 4px 0; border: 0; background: none; color: #0F4EC2; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .bk-free-notice { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #bfd6f7; border-radius: 10px; background: #eaf2ff; color: #243442; font-size: 12.5px; line-height: 1.45; }
 .bk-free-notice svg { flex: 0 0 auto; color: #0066ff; }
 .bk-free-notice strong { color: #0066ff; }

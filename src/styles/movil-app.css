@@ -56,6 +56,9 @@
 .ap-barra-titulo { flex: 1; min-width: 0; }
 .ap-barra:has(.ap-barra-titulo) > .ap-barra-boton:first-child { margin-right: calc(var(--lado, 48px) - 48px); }
 .ap-barra:has(.ap-barra-titulo):has(.ap-barra-acciones > :nth-child(2)) { --lado: 92px; }
+/* Con tres accesos no cabe el mismo espacio a los dos lados: el título parte junto a la flecha. */
+.ap-barra:has(.ap-barra-titulo):has(.ap-barra-acciones > :nth-child(3)) { --lado: 48px; }
+.ap-barra:has(.ap-barra-acciones > :nth-child(3)) .ap-barra-titulo { text-align: left; }
 .ap-barra-acciones { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 0; min-width: 44px; }
 .ap .ap-barra-boton { position: relative; display: grid; flex: 0 0 auto; width: 44px; height: 44px; place-items: center; border-radius: 12px; color: var(--tinta); }
 .ap-barra-boton:active { background: var(--sup-gris); }

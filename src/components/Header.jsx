@@ -16,6 +16,8 @@ import EngineIcon from './EngineIcon';
 import { useAuth } from '../context/AuthContext';
 import { INVENTORY_PANEL_URL } from '../config/inventoryPanel';
 import TienditaBoton from './tiendita/Tiendita';
+import CalendarioBoton from './calendario/CalendarioBoton';
+import { usePerfilCalendario } from '../hooks/useCalendarioCuenta';
 import WithdrawalFailureAlert from './WithdrawalFailureAlert';
 import AccesoAsistidoBanner from './acceso-asistido/AccesoAsistidoBanner';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
@@ -90,6 +92,7 @@ export default function Header({
   const { isBlocked: isBuyerBlockedAccount } = useBuyerBlocked();
   const isBlockedAccount = isSellerBlockedAccount || isBuyerBlockedAccount;
   const { esAutomotora, totalPendientes } = useAutomotora();
+  const conCalendario = Boolean(usePerfilCalendario());
   const isSellerAccount = String(user?.role || role || '').toUpperCase() === 'SELLER'
     && Boolean(user?.sellerId);
   const inventoryPanelUrl = INVENTORY_PANEL_URL;
@@ -401,6 +404,7 @@ export default function Header({
         <div className="mobile-header-actions">
           <button type="button" aria-label={isLoggedIn ? 'Abrir mi perfil' : 'Iniciar sesión'} onClick={() => isLoggedIn ? onOpenProfile?.() : onOpenAuthModal?.()}><User size={22} /></button>
           {!isBlockedAccount && !isSellerAccount && !esAutomotora && <button type="button" aria-label={`Abrir carrito${cartCount ? `, ${cartCount} productos` : ''}`} onClick={onOpenCart}><ShoppingCart size={22} />{cartCount > 0 && <span className="mobile-cart-count">{cartCount}</span>}</button>}
+          <CalendarioBoton variante="celular" />
           <button type="button" className="mobile-nav-toggle" aria-label={showMobileNav ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={showMobileNav} aria-controls="marketplace-navigation" onClick={() => { if (showMobileNav) setShowCategoryMenu(false); setShowMobileNav((open) => !open); }}>{showMobileNav ? <X size={24} /> : <Menu size={24} />}</button>
         </div>
 
@@ -509,6 +513,13 @@ export default function Header({
             <>
               <div className="header-divider" />
               <TienditaBoton variant="header" />
+            </>
+          )}
+
+          {conCalendario && (
+            <>
+              <div className="header-divider" />
+              <CalendarioBoton variante="encabezado" />
             </>
           )}
 

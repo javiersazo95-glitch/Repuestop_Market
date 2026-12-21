@@ -34,7 +34,7 @@ import TalleresFiltersSidebar, { ALL_BRANDS, ALL_COMMUNES, ALL_TAGS } from './Ta
 import TalleresFilterModal from './TalleresFilterModal';
 import BookingModal from './BookingModal';
 import { useAutosDelComprador } from '../../hooks/useAutosDelComprador';
-import { queryAutoCita } from '../../utils/autoCita';
+import { conFechaCita, leerFechaCita, queryAutoCita } from '../../utils/autoCita';
 import './ads-wall.css';
 import './ads-wall-redesign.css';
 import './taller-card.css';
@@ -179,6 +179,8 @@ export default function TalleresDirectoryView() {
   }, [autoDeLaRuta, misAutos]);
   // El auto puesto, si es uno de los suyos: la reserva toma sus datos del Garage. Si no, va su patente y se consulta.
   const autoGarage = plateVehicle ? misAutos.find((a) => normalizePlate(a.patente) === normalizePlate(plateVehicle.patente)) || null : null;
+  // El día elegido en el calendario de la cuenta (`?fecha=`): viaja a la reserva y al perfil del taller.
+  const fechaCita = leerFechaCita(params);
   const autoCita = plateVehicle ? { garageVehicleId: autoGarage?.id, patente: plateVehicle.patente } : null;
   // Con patente: por defecto tambien entran los talleres sin marca declarada (multimarca).
   const [includeMultibrand, setIncludeMultibrand] = useRestoredState(VIEW_ID, 'includeMultibrand', true);
@@ -1029,7 +1031,7 @@ export default function TalleresDirectoryView() {
                     key={taller.id}
                     taller={taller}
                     destacado={destacados.es(taller.id)}
-                    onOpenProfile={(data) => nav.goTaller(data, queryAutoCita(autoCita))}
+                    onOpenProfile={(data) => nav.goTaller(data, conFechaCita(queryAutoCita(autoCita), fechaCita))}
                     onOpenBooking={(data) => setSelectedTallerForBooking(data)}
                     onSelectCategory={selectCategory}
                     filterMatch={filterMatch}
@@ -1079,6 +1081,7 @@ export default function TalleresDirectoryView() {
           autoGarage={autoGarage}
           patenteInicial={plateVehicle?.patente || ''}
           vehiculoInicial={plateVehicle && !autoGarage ? formatVehicleLabel(plateVehicle) : ''}
+          fechaInicial={fechaCita}
           onClose={() => setSelectedTallerForBooking(null)}
         />
       )}

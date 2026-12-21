@@ -26,25 +26,6 @@
 .vg-cita .vp-ficha-arriba b { color: var(--tinta); font-size: var(--l-texto); }
 .vg-cancelar { margin-left: auto; }
 
-/* Calendario */
-.vg-calendario { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
-.vg-mes { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .7rem; }
-.vg-mes strong { font-size: var(--l-ficha); font-weight: 800; text-transform: capitalize; }
-.vg-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.vg-dias > small { padding: .2rem 0; color: var(--gris); font-size: var(--l-mini); font-weight: 700; text-align: center; }
-.vg-dias > button { display: grid; align-content: center; justify-items: center; gap: 3px; min-height: 50px; padding: 0; border: 1.5px solid transparent; border-radius: 12px; background: none; color: var(--tinta); font: inherit; font-weight: 600; cursor: pointer; }
-.vg-dias > button:hover { background: #eef4ff; }
-.vg-dias > .is-con { background: #f1f6ff; font-weight: 800; }
-.vg-dias > .is-paso { color: #64748b; }
-.vg-dias > .is-hoy { border-color: #9dbff5; }
-.vg-dias > button[aria-pressed='true'] { border-color: var(--azul); background: #e0ebff; color: var(--azul); }
-.vg-dias > button > span { display: flex; gap: 3px; height: 7px; }
-.vg-dias i, .vg-leyenda i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--t); }
-.vg-leyenda { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .7rem !important; color: var(--gris); font-size: var(--l-apoyo); }
-.vg-leyenda span { display: inline-flex; align-items: center; gap: .4rem; }
-.vg-leyenda i { width: 10px; height: 10px; }
-.vg-del-dia { display: grid; align-content: start; gap: .8rem; }
-.vg-del-dia h4::first-letter { text-transform: uppercase; }
 .vg-texto { padding: .7rem .9rem; border-radius: 12px; background: #f3f7fd; overflow-wrap: anywhere; }
 .vg-resultado { display: grid; justify-items: start; gap: .6rem; padding: .9rem 1rem; border: 1.5px solid var(--borde); border-radius: 14px; }
 .vg-resultado .vp-datos { width: 100%; }
@@ -218,9 +199,6 @@
 .vg-visitas ol { display: grid; padding: 0; list-style: none; }
 .vg-visitas li { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-top: 1px solid var(--borde); }
 
-@media (min-width: 820px) {
-  .vp-hoja.is-ancha .vg-calendario { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-}
 @media (max-width: 1000px) {
   .vg-dos, .vg-invitar { grid-template-columns: minmax(0, 1fr); }
 }

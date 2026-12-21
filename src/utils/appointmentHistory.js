@@ -173,16 +173,6 @@ export function countAppointments(appointments, now = new Date()) {
 
 const TONE_BY_STATE = { pending: 'warning', accepted: 'success', cancelled: 'danger', past: 'muted' };
 
-/** Orden y nombre de los estados en la leyenda del calendario (igual que la app). */
-export const APPOINTMENT_LEGEND = [
-  { state: 'pending', label: 'Pendiente' },
-  { state: 'accepted', label: 'Aceptada' },
-  { state: 'cancelled', label: 'Cancelada' },
-  { state: 'past', label: 'Ya pasó' }
-];
-
-export const APPOINTMENT_STATE_ORDER = APPOINTMENT_LEGEND.map((item) => item.state);
-
 /**
  * Cómo se muestra una cita a quien la mira (`viewer`: 'customer' | 'provider'): estado visual,
  * tono (warning amarillo, success verde, danger rojo, muted gris), etiqueta corta y frase

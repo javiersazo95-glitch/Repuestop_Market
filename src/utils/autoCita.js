@@ -1,3 +1,4 @@
+import { parseIsoDate, toIsoDate } from '../data/agendaConfig';
 import { isValidPlate, normalizePlate } from './quoteFlow';
 
 /** «Toyota Yaris 2020», como lo ve el taller en la cita. */
@@ -12,6 +13,16 @@ export function queryAutoCita(auto) {
   const patente = normalizePlate(auto?.patente || '');
   return isValidPlate(patente) ? `?patente=${encodeURIComponent(patente)}` : '';
 }
+
+/** El día en que se quiere la hora (`?fecha=AAAA-MM-DD`), elegido en el calendario; vacío si no viene, no es una fecha o ya pasó. */
+export function leerFechaCita(params, hoy = toIsoDate(new Date())) {
+  const fecha = params?.get('fecha') || '';
+  const dia = parseIsoDate(fecha);
+  return dia && toIsoDate(dia) === fecha && fecha >= hoy ? fecha : '';
+}
+
+/** Agrega el día a una ruta (`/talleres`) o a la consulta que arma `queryAutoCita`. */
+export const conFechaCita = (destino, fecha) => (fecha ? `${destino}${destino.includes('?') ? '&' : '?'}fecha=${fecha}` : destino);
 
 /** Lo contrario de `queryAutoCita`, desde los parámetros de la dirección. */
 export function leerAutoCita(params) {

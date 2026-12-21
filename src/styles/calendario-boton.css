@@ -1,0 +1,24 @@
+/* El icono del calendario en las barras de arriba (cb-). Va aparte del panel, que se descarga al abrirlo. */
+.cb { position: relative; font: inherit; cursor: pointer; }
+.cb-icono { position: relative; display: grid; place-items: center; }
+.cb-icono b { position: absolute; top: -8px; right: -11px; display: grid; place-items: center; box-sizing: content-box; min-width: 10px; height: 16px; padding: 0 4px; border: 2px solid #fff; border-radius: 999px; background: #0F4EC2; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; }
+.cb-icono b.is-pendiente { background: #ffc53d; color: #1c1600; }
+.cb.is-cuenta .cb-icono b { top: -13px; right: -15px; }
+.cb.is-encabezado { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: #07162f; }
+.cb.is-encabezado:hover { color: #0F4EC2; }
+.cb.is-encabezado:focus-visible { border-radius: 8px; outline: 2px solid #0066ff; outline-offset: 4px; }
+.cb-texto { font-size: 14px; font-weight: 800; }
+/* Hasta el escritorio ancho la fila va justa: queda solo el icono, para no achicar el buscador. */
+@media (max-width: 1599px) { .cb-texto { display: none; } }
+.ap .ap-barra .cb.is-cuenta .cb-icono b { top: -9px; right: -11px; }
+
+/* El encabezado del market en el celular: logo, menú, buscador, calendario y carrito en una sola fila. */
+@media (max-width: 768px) {
+  .light-market-header .mobile-header-actions > .cb.is-celular { display: grid; grid-column: 4; grid-row: 1; width: 40px; height: 44px; padding: 0; border: 0; background: none; }
+  .light-market-header .header-brand-row:has(.cb.is-celular):has(.mobile-header-actions > button[aria-label^="Abrir carrito"]) { grid-template-columns: 40px 40px minmax(0, 1fr) 40px 40px; gap: 2px; }
+  .light-market-header .header-brand-row:has(.cb.is-celular) .mobile-header-actions > button[aria-label^="Abrir carrito"] { grid-column: 5; width: 40px; }
+}
+@media (max-width: 359px) {
+  .light-market-header .header-brand-row:has(.cb.is-celular):has(.mobile-header-actions > button[aria-label^="Abrir carrito"]) { grid-template-columns: 32px 36px minmax(0, 1fr) 36px 36px; }
+  .light-market-header .header-brand-row:has(.cb.is-celular) .mobile-header-actions > button { width: 36px; }
+}

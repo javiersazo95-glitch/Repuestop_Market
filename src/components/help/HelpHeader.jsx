@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { HELP_ROLES, resolveReportType } from '../../data/helpContent';
 import { profilePath, ROUTES } from '../../routes/paths';
+import CalendarioBoton from '../calendario/CalendarioBoton';
 
 /**
  * Barra propia del centro de ayuda. La vista vive fuera de `AppLayout` (no usa
@@ -45,6 +46,8 @@ export default function HelpHeader() {
             <ChevronLeft size={16} />
             <span>Regresar</span>
           </button>
+
+          <CalendarioBoton />
 
           {isGuest && (
             <button type="button" className="help-header-cta" onClick={goLogin}>
