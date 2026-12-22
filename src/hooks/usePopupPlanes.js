@@ -1,9 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useBuyerBlocked } from './useBuyerBlocked';
-import { useCuentaConPlan } from './useCuentaConPlan';
-import { usePlanesPublicos } from './usePlanesPublicos';
-import { useSellerBlocked } from './useSellerBlocked';
 
 // Sin el prefijo `repuestop_` para que cerrar la sesión no la borre (`sessionCleanup`).
 const VISTO = 'repuestopPopupPlanesVisto';
@@ -29,23 +25,14 @@ const ocupado = () => document.hidden
   || Boolean(document.activeElement?.matches('input, textarea, select'));
 
 /**
- * Cuándo invita Repuestín a ver los planes: una vez cada 24 horas, a los 3 segundos de entrar. A una tienda o un taller
- * solo si puede subir a un plan mayor; a una cuenta suspendida, nunca.
+ * Cuándo invita Repuestín a los visitantes a ver los planes: una vez cada 24 horas, a los 3 segundos de entrar. A quien
+ * tiene cuenta no se le interrumpe: ve la tarjeta de planes en su Garage o en su panel.
  */
 export function usePopupPlanes() {
   const [pendiente] = useState(() => !vistoHacePoco());
   const [abierto, setAbierto] = useState(false);
-  const { isLoggedIn, role } = useAuth();
-  const cuenta = useCuentaConPlan();
-  const { isBlocked: tiendaBloqueada } = useSellerBlocked();
-  const { isBlocked: compradorBloqueado } = useBuyerBlocked();
-  const { planes } = usePlanesPublicos(cuenta?.clave === 'talleres' ? 'TALLER' : 'TIENDA', { activa: pendiente });
-
-  const actual = planes.find((p) => p.codigo === cuenta?.plan);
-  const puedeSubir = Boolean(cuenta?.puedeCambiar && actual)
-    && planes.some((p) => p.disponible && p.mensualidad > actual.mensualidad);
-  const yaProvee = isLoggedIn && ['SELLER', 'WORKSHOP'].includes(String(role || '').toUpperCase());
-  const corresponde = pendiente && !tiendaBloqueada && !compradorBloqueado && (yaProvee ? puedeSubir : true);
+  const { isLoggedIn } = useAuth();
+  const corresponde = pendiente && !isLoggedIn;
 
   useEffect(() => {
     if (!corresponde) return undefined;
@@ -62,5 +49,5 @@ export function usePopupPlanes() {
   }, [corresponde]);
 
   const cerrar = useCallback(() => setAbierto(false), []);
-  return { abierto: abierto && corresponde, cerrar, cuenta };
+  return { abierto: abierto && corresponde, cerrar };
 }

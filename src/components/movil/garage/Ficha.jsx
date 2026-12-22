@@ -11,6 +11,7 @@ import { piezaDe } from '../../../utils/garage/piezas';
 import { misiones as calcularMisiones } from '../../../utils/garage/repuestin';
 import { K, mensajeDe, plural, useAccion, useAuto, useRefrescar } from '../../garage/comun';
 import FotoAuto from '../../garage/FotoAuto';
+import TarjetaPlanes from '../../planes/TarjetaPlanes';
 import { useGestiones } from '../../garage/Gestiones';
 import { HojaCambie, HojaEditar, HojaKm } from '../../garage/Hojas';
 import AutoEnTaller, { useAutosEnTaller } from '../../garage/AutoEnTaller';
@@ -182,6 +183,7 @@ export default function Ficha({ id }) {
       <Titulo chico icono="apps" color="var(--p)" derecha={<Ayuda seccion="funciones" titulo="Funciones del Garage" parrafos={AYUDA_FUNCIONES} />}>Funciones del Garage</Titulo>
       <Funciones grupos={grupos} />
       <Salud piezas={piezas} misiones={calcularMisiones(piezas, 3)} diagnosticos={(Array.isArray(diagnosticos.data) ? diagnosticos.data : []).filter((d) => d.estado !== 'CERRADO')} conMisiones={!esAutomotora} onInspeccionar={inspeccionar} onMision={(m) => (m.tipo === 'dato' ? setHoja(piezas.find((p) => p.codigo === m.codigo)) : inspeccionar(m.codigo))} />
+      {!esAutomotora && <TarjetaPlanes />}
       <button type="button" className="ag-quitar" onClick={() => setHoja('quitar')}><Ico n="trash-outline" s={20} /> {esAutomotora ? 'Quitar de mi flota' : 'Quitar del Garage'}</button>
       {hoja === 'km' && <HojaKm vehiculo={auto} onCerrar={() => setHoja(null)} />}
       {hoja === 'editar' && <HojaEditar vehiculo={auto} onCerrar={() => setHoja(null)} />}

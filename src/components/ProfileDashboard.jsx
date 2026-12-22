@@ -101,6 +101,7 @@ import AutomotiveServiceAccreditation from './AutomotiveServiceAccreditation';
 import ProfileServicioTallerPanel from './workshop/ProfileServicioTallerPanel';
 import WorkshopBookingStatus from './workshop/WorkshopBookingStatus';
 import PlanTallerAviso from './workshop/PlanTallerAviso';
+import TarjetaPlanes from './planes/TarjetaPlanes';
 import AccesoEspacioTrabajo from './taller/AccesoEspacioTrabajo';
 import EspacioTrabajo from './taller/EspacioTrabajo';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
@@ -1663,6 +1664,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                       {isWorkshop && <WorkshopBookingStatus onOpenWorkshop={() => setActiveTab('mi_taller')} onOpenService={() => setActiveTab('diagnostico')} />}
                       {/* Modelo con suscripción: sin activar, la tienda no se ve. Va antes que todo lo demás. */}
                       {isSeller && <ActivacionTiendaAviso sellerId={effectiveSellerId} />}
+                      {(isSeller || isWorkshop) && <TarjetaPlanes clave={isSeller ? 'tiendas' : 'talleres'} />}
                       {/* Si soporte pide entrar (o ya está dentro), el contador va a la vista. */}
                       {isSeller && accesoAsistidoHabilitado && <AccesoAsistidoResumen sellerId={effectiveSellerId} onVerDetalle={() => setActiveTab('ayuda_carga')} />}
                       {/* En el celular no hay portada: la invitación va aquí. */}

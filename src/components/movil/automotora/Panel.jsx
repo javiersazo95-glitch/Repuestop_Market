@@ -7,6 +7,7 @@ import { cifraCorta, diasPublicadoTexto, fichaCortaFlota, selloSalud, tituloSinA
 import { shareLink } from '../../../utils/shareLink';
 import { enPrecio, precioAvisoTexto } from '../../../utils/ventas';
 import { sinFotos } from '../../automotora/flota';
+import TarjetaPlanes from '../../planes/TarjetaPlanes';
 import { Boton, Cargando, Contador, Estado, Fallo, Ico, IconoApp, PantallaApp, Tocable, Txt } from '../ui';
 import { BuscarFlota, Carta, ControlesFlota, Dato, Encabezado, EstadoSolicitud, Foto, Menu, SinCoincidencias, opcionesDeAuto, useFlota } from './comunes';
 
@@ -125,6 +126,7 @@ export default function Panel({ onIr, pendientes }) {
         </Carta>
       )}
 
+      {!cuenta.bloqueo && <TarjetaPlanes clave="automotora" />}
       <section className="am-flota">
         <div><Txt v="h2" className="am-marino">Mi flota de vehículos</Txt><Txt v="caption" c="muted" as="p">Gestiona y monitorea tu inventario en venta.</Txt></div>
         {vacia ? (

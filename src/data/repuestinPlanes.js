@@ -15,30 +15,24 @@ export const CIERRES = {
   talleres: 'Registra tu taller y partamos. ¡Yo te acompaño en cada paso!',
 };
 
-/** Textos del popup según quién entra. `cuenta`: ya tiene tienda o taller y puede mejorar su plan. */
+/** Textos del popup del inicio, para quien todavía no tiene cuenta. */
 export const POPUP = {
-  visita: {
-    tiendas: {
-      titulo: '¿Vendes repuestos? ¡Te guardo un lugar!',
-      texto: 'Los compradores escriben su patente y ven lo que le sirve a su auto. ¡Que te encuentren a ti!',
-      puntos: ['Tu tienda online con enlace y QR', 'Te buscan por patente', 'Pagos con respaldo'],
-    },
-    talleres: {
-      titulo: '¿Tienes un taller? ¡Llenemos tu agenda!',
-      texto: 'Que te encuentren por tu comuna y por la marca del auto, y te pidan hora en línea.',
-      puntos: ['Apareces cerca de tus clientes', 'Reservas de hora en línea', 'Sin comisión por tus trabajos'],
-    },
+  tiendas: {
+    titulo: '¿Vendes repuestos? ¡Te guardo un lugar!',
+    texto: 'Los compradores escriben su patente y ven lo que le sirve a su auto. ¡Que te encuentren a ti!',
+    puntos: ['Tu tienda online con enlace y QR', 'Te buscan por patente', 'Pagos con respaldo'],
   },
-  cuenta: {
-    tiendas: {
-      titulo: '¡Llevemos tu tienda más lejos!',
-      texto: 'Ya tienes tu lugar en RepuesTop. Mira lo que ganas si subes de plan.',
-      puntos: ['Más visibilidad para tu tienda', 'Espacio para más productos', 'Subes de plan cuando quieras'],
-    },
-    talleres: {
-      titulo: '¡Llevemos tu taller más lejos!',
-      texto: 'Ya tienes tu lugar en RepuesTop. Mira lo que ganas si subes de plan.',
-      puntos: ['Más visibilidad para tu taller', 'Espacio para más servicios', 'Subes de plan cuando quieras'],
-    },
+  talleres: {
+    titulo: '¿Tienes un taller? ¡Llenemos tu agenda!',
+    texto: 'Que te encuentren por tu comuna y por la marca del auto, y te pidan hora en línea.',
+    puntos: ['Apareces cerca de tus clientes', 'Reservas de hora en línea', 'Sin comisión por tus trabajos'],
   },
+};
+
+/** Textos de la tarjeta que ve quien ya tiene cuenta, en su Garage o su panel. */
+export const TARJETA = {
+  tiendas: { titulo: '¡Llevemos tu tienda más lejos!', texto: 'Ya tienes tu lugar en RepuesTop. Mira lo que ganas si subes de plan.' },
+  talleres: { titulo: '¡Llevemos tu taller más lejos!', texto: 'Ya tienes tu lugar en RepuesTop. Mira lo que ganas si subes de plan.' },
+  automotora: { titulo: '¡Mostremos tu flota!', texto: 'Mira los planes para automotoras: más autos publicados, informes y más visibilidad.' },
+  garage: { titulo: '¡Lleva tu Garage más lejos!', texto: 'Tu Garage es gratis. Con un plan sumas más vehículos y te avisamos de tus multas.' },
 };

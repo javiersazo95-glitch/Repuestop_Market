@@ -3,10 +3,8 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, Building2, CarFront, Check, Store, Wrench, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { COMUNIDAD_ACTIVA } from '../../config/comunidad';
-import { useAuth } from '../../context/AuthContext';
 import { PLANES_PERFIL } from '../../data/planes';
 import { POPUP, REPUESTIN_SALUDA } from '../../data/repuestinPlanes';
-import { useAutomotora } from '../../hooks/useAutomotora';
 import { usePlanesPublicos } from '../../hooks/usePlanesPublicos';
 import { usePopupPlanes } from '../../hooks/usePopupPlanes';
 import { ROUTES } from '../../routes/paths';
@@ -50,18 +48,15 @@ function useDialogo(ref, cerrar) {
   }, [ref, cerrar]);
 }
 
-function Invitacion({ cuenta, onCerrar }) {
+function Invitacion({ onCerrar }) {
   const navigate = useNavigate();
   const ref = useRef(null);
-  const { isLoggedIn } = useAuth();
-  const { esAutomotora } = useAutomotora();
-  // Parte por lo que le sirve a quien entra: a un comprador, su Garage.
-  const [clave, setClave] = useState(cuenta?.clave || (COMUNIDAD_ACTIVA && esAutomotora ? 'automotora' : COMUNIDAD_ACTIVA && isLoggedIn ? 'garage' : 'tiendas'));
+  const [clave, setClave] = useState('tiendas');
   const [saliendo, setSaliendo] = useState(false);
   const { perfil, ruta } = PERFILES[clave];
   const { lanzamiento } = usePlanesPublicos(perfil);
   const proximo = PLANES_PERFIL[clave];
-  const { titulo, texto, puntos } = proximo.popup || POPUP[cuenta ? 'cuenta' : 'visita'][clave];
+  const { titulo, texto, puntos } = proximo.popup || POPUP[clave];
   useDialogo(ref, onCerrar);
 
   const salir = () => { setSaliendo(true); setTimeout(onCerrar, DURA_SALIDA); };
@@ -76,18 +71,15 @@ function Invitacion({ cuenta, onCerrar }) {
             <h2 id="pp-titulo">{titulo}</h2>
             <p id="pp-texto">{texto}</p>
           </div>
-          {!cuenta && (
-            <div className={`pp-perfiles ${COMUNIDAD_ACTIVA ? 'son-cuatro' : ''}`} role="group" aria-label="Qué tienes">
-              {Object.entries(PERFILES).map(([id, { etiqueta, Icono }]) => (
-                <button key={id} type="button" aria-pressed={id === clave} onClick={() => setClave(id)}><Icono size={19} aria-hidden="true" />{etiqueta}</button>
-              ))}
-            </div>
-          )}
+          <div className={`pp-perfiles ${COMUNIDAD_ACTIVA ? 'son-cuatro' : ''}`} role="group" aria-label="Qué tienes">
+            {Object.entries(PERFILES).map(([id, { etiqueta, Icono }]) => (
+              <button key={id} type="button" aria-pressed={id === clave} onClick={() => setClave(id)}><Icono size={19} aria-hidden="true" />{etiqueta}</button>
+            ))}
+          </div>
           <ul key={`puntos-${clave}`}>
             {puntos.map((punto, i) => <li key={punto} style={{ '--i': i }}><i><Check size={16} strokeWidth={3.5} aria-hidden="true" /></i>{punto}</li>)}
           </ul>
-          {/* La rebaja es para cuentas nuevas: a quien ya tiene plan no se le ofrece. */}
-          {!cuenta && lanzamiento && (
+          {lanzamiento && (
             <p className="pp-oferta">
               <small>Lanzamiento</small>
               <span><b>{montoCLP(lanzamiento.descuento)} menos</b> {lanzamiento.meses > 1 ? `cada mes, durante ${lanzamiento.meses} meses` : 'en tu primer mes'}</span>
@@ -103,8 +95,8 @@ function Invitacion({ cuenta, onCerrar }) {
   );
 }
 
-/** Popup del inicio: Repuestín invita a suscribirse y lleva a la página de planes. */
+/** Popup del inicio para visitantes: Repuestín invita a suscribirse. Quien tiene cuenta ve la `TarjetaPlanes` en su panel. */
 export default function PopupPlanes() {
-  const { abierto, cerrar, cuenta } = usePopupPlanes();
-  return abierto ? <Invitacion cuenta={cuenta} onCerrar={cerrar} /> : null;
+  const { abierto, cerrar } = usePopupPlanes();
+  return abierto ? <Invitacion onCerrar={cerrar} /> : null;
 }

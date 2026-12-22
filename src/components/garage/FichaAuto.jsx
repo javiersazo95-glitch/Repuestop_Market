@@ -12,6 +12,7 @@ import { ordenarPorUrgencia, saludDePiezas, vehiculoTitulo } from '../../utils/g
 import { colorPorVida, zonasDelVehiculo } from '../../utils/garage/piezas';
 import { misiones, saludoRepuestin } from '../../utils/garage/repuestin';
 import { Anillo, Aviso, Cargando, CifraViva, Confeti, HojaVista, useInclinar, VistaPerfil } from '../vista';
+import TarjetaPlanes from '../planes/TarjetaPlanes';
 import { AutoNoEsta, Ayuda, K, Placa, useAuto, Volver } from './comun';
 import FotoAuto from './FotoAuto';
 import Gestiones, { useGestiones } from './Gestiones';
@@ -107,6 +108,7 @@ export default function FichaAuto({ id }) {
               })}</ol>
             </section>
           )}
+          {!esAutomotora && <TarjetaPlanes />}
           {grupos.map(([titulo, funciones]) => (
             <section key={titulo} className="ga-grupo ga-accesos"><h3 className="ga-titulo-ayuda">{titulo}{titulo === grupos[0][0] && <Ayuda seccion="funciones" titulo="Funciones del Garage" parrafos={AYUDA_FUNCIONES} />}</h3><div className="ga-funciones">{funciones.map((f) => <button key={f.imagen} type="button" className={f.aviso ? 'is-aviso' : ''} onClick={() => ejecutar(f.accion)}><img src={`/garage/funciones/${f.imagen}.png`} alt="" loading="lazy" /><strong>{f.titulo}</strong><span>{f.detalle}</span></button>)}</div></section>
           ))}

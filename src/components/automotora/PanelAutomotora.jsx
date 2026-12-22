@@ -7,6 +7,7 @@ import { useAutomotora } from '../../hooks/useAutomotora';
 import { cifraCorta } from '../../utils/automotora';
 import FotoAuto from '../garage/FotoAuto';
 import { Anillo, BarraVida, Cargando, CifraViva, Contadores, ErrorVista, VistaPerfil } from '../vista';
+import TarjetaPlanes from '../planes/TarjetaPlanes';
 import PublicarVehiculo from '../ventas/PublicarVehiculo';
 import { plural } from '../ventas/comun';
 import { AgregarAuto, Bloqueo, TarjetaFlota, pendientesDe, sinFotos, usePanel } from './flota';
@@ -59,6 +60,8 @@ export default function PanelAutomotora({ onIr }) {
         { id: 'mensajes', valor: <CifraViva valor={t.mensajes ?? t.mensajesSinLeer} />, texto: 'mensajes', icono: MessagesSquare, tono: 'rojo', alTocar: () => bandeja('chats') },
         { id: 'guardados', valor: <CifraViva valor={t.favoritos} />, texto: 'veces guardados', icono: Heart, tono: 'ambar' },
       ]} />
+
+      {puede && <TarjetaPlanes clave="automotora" />}
 
       <div className="au-panel">
         <section className="vp-caja">
