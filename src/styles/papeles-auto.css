@@ -1,0 +1,11 @@
+/* «Papeles del auto»: el padrón y la declaración de una automotora. Se usa dentro de una caja, en computador y en celular. */
+.pa { display: grid; gap: .7rem; min-width: 0; }
+.pa b, .pa small { display: block; overflow-wrap: anywhere; } .pa small { color: #475569; } .pa span { min-width: 0; text-align: left; }
+.pa-subir { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .8rem; width: 100%; min-height: 64px; padding: .8rem .9rem; border: 1.5px dashed #b9cdec; border-radius: 14px; background: #f7faff; color: #0f172a; font: inherit; cursor: pointer; }
+.pa-subir svg { color: #0F4EC2; } .pa-subir.esta-listo { border-style: solid; border-color: #12945a; background: #e4f6ed; } .pa-subir.esta-listo svg { color: #0b6b40; }
+.pa-declara { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .7rem; min-height: 44px; cursor: pointer; } .pa-declara input { width: 22px; height: 22px; margin: 0; accent-color: #0F4EC2; }
+.pa-fila { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .8rem; } .pa-fila + .pa-fila { padding-top: .7rem; border-top: 1px solid #dfe7f2; } .pa-fila svg { color: #0F4EC2; } .pa-fila.es-lista svg { color: #12945a; }
+.pa-fila button, .pa-dejar, .pa-error button { min-height: 44px; padding: 0 .4rem; border: 0; background: none; color: #0F4EC2; font: inherit; font-weight: 700; cursor: pointer; } .pa-dejar { justify-self: start; }
+.pa button:disabled { opacity: .6; cursor: default; } .pa button:focus-visible, .pa input:focus-visible { outline: 3px solid #0F4EC2; outline-offset: 2px; }
+.pa-nota { margin: 0; color: #475569; } .pa-error { margin: 0; color: #b42318; }
+.ve-papeles { display: grid; gap: .6rem; } .ve-papeles p { margin: 0; } .al-papeles { display: grid; gap: 10px; padding: 16px; }

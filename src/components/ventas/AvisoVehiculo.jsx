@@ -11,6 +11,7 @@ import { resolveMediaUrl } from '../../services/api';
 import { metricasDeVenta, obtenerVenta, ofertasRecibidasDeVenta, pedirAccesoInforme, registrarVisitaDeVenta } from '../../services/ventasApi';
 import { diasPublicadoTexto, selloSalud } from '../../utils/automotora';
 import { fechaLarga } from '../../utils/garage/fechas';
+import { fechaCorta } from '../../utils/garage/documentacion';
 import { enPrecio, kmTexto, precioAvisoTexto, precioTexto } from '../../utils/ventas';
 import { FUENTE_KM, saludTexto, usoDeclarado } from '../../utils/ventaValor';
 import FotoAuto from '../garage/FotoAuto';
@@ -235,7 +236,7 @@ export default function AvisoVehiculo({ id }) {
 
         <aside className="ve-lado">
           <section className="vp-caja ve-compra">
-            <div className="ve-sellos"><SelloPrecio posicion={v.valor?.posicion} />{(r.propio || !activo) && <EstadoAviso estado={r.estado} />}{bajo && <Estado tono="verde">Bajó de precio</Estado>}</div>
+            <div className="ve-sellos"><SelloPrecio posicion={v.valor?.posicion} />{(r.propio || !activo) && <EstadoAviso estado={r.estado} />}{bajo && <Estado tono="verde">Bajó de precio</Estado>}{v.papelesRevisados && <Estado tono="verde" icono={ShieldCheck}>Papeles revisados · {fechaCorta(v.papelesRevisados)}</Estado>}</div>
             <div className="ve-precio is-grande"><strong>{precioAvisoTexto(r.precio)}</strong>{bajo && <s>{precioTexto(r.precioAnterior)}</s>}<small>{vendido ? 'Lo que pedía' : r.precio == null ? 'Propón tú el precio' : conOfertas ? 'Precio conversable' : 'Precio fijo'}</small></div>
 
             {r.propio ? (

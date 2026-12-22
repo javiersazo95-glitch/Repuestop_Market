@@ -9,8 +9,10 @@ import { useAutomotora } from '../../hooks/useAutomotora';
 import { vehiculoTitulo } from '../../utils/garage/garage';
 import { kmTexto, precioAvisoTexto, precioTexto, TRACCIONES } from '../../utils/ventas';
 import { celularValido, correoValido } from '../../utils/ventaValor';
+import { PAPELES_BAJADA, PAPELES_FALTA, PAPELES_TITULO } from '../../utils/garage/papeles';
 import FotosSubir from '../comunidad/FotosSubir';
 import FotoAuto from '../garage/FotoAuto';
+import PapelesAuto, { usePapeles } from '../garage/PapelesAuto';
 import { Aviso, Cargando, Confeti, ErrorVista, Etapas, HojaVista, Vacio } from '../vista';
 import { AceptarNormas, MedidorPrecio, conPuntos, soloDigitos } from './comun';
 import usePublicar, { EQUIPAMIENTO, celular } from './usePublicar';
@@ -69,11 +71,12 @@ function PorPasos({ ventaId, garageId, onCerrar, onListo }) {
   const [subiendo, setSubiendo] = useState(false);
   const caja = useRef(null);
   const { f, poner: cambiar, editando, yo, venta, b, autoId, llenado, regiones, comunas, elegir, nombre, precio, posicion, diferencia, sinCupo, guardar, guardando, error, listo, fallo, reintentar } = usePublicar({ ventaId, garageId, onListo });
+  const papeles = usePapeles(autoId, b?.vendedorTipo === 'AUTOMOTORA');
   const poner = (cambio) => { cambiar(cambio); setMal(null); };
 
   const irA = (destino) => { setPaso(destino); setMal(null); caja.current?.closest('.vp-hoja-cuerpo')?.scrollTo({ top: 0 }); };
   const seguir = () => {
-    const falta = faltaEnPaso(paso, f);
+    const falta = faltaEnPaso(paso, f) || (paso === 2 && !editando && papeles.faltan ? ['papeles', PAPELES_FALTA] : null);
     if (falta) { setMal(falta); caja.current?.querySelector(`[name="${falta[0]}"]`)?.focus(); return; }
     if (paso < PASOS.length - 1) irA(paso + 1); else guardar();
   };
@@ -159,6 +162,7 @@ function PorPasos({ ventaId, garageId, onCerrar, onListo }) {
               <label className="vp-campo">Región<select name="regionId" value={f.regionId} onChange={(e) => poner({ regionId: e.target.value, comunaId: '' })}><option value="">Elige la región</option>{(regiones.data || []).map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}</select>{regiones.isError && <small className="is-mal">No pudimos cargar las regiones. Cierra y vuelve a abrir.</small>}</label>
               <label className="vp-campo">Comuna<select name="comunaId" value={f.comunaId} disabled={!f.regionId} onChange={(e) => poner({ comunaId: e.target.value })} {...errorDe('comunaId')}><option value="">{f.regionId ? 'Elige la comuna' : 'Primero la región'}</option>{(comunas.data || []).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}</select>{ayudaMal('comunaId')}</label>
             </div>
+            {papeles.papeles && (!editando || papeles.faltan) && <section className="vp-caja ve-papeles"><h3>{PAPELES_TITULO}</h3><p className="ve-nota">{PAPELES_BAJADA}</p><PapelesAuto id={autoId} papeles={papeles.papeles} enRevision={papeles.enRevision} onGuardado={(estado) => { papeles.guardar(estado); setMal(null); }} />{ayudaMal('papeles')}</section>}
             <Aviso tono="azul" icono={LockOpen} titulo="Su historial quedará a la vista">Mientras el aviso esté activo, cualquiera podrá ver sus mantenciones y arreglos. Tu nombre y los documentos no se muestran. Al pausarlo o venderlo puedes cerrarlo otra vez.</Aviso>
             {b.km != null && <p className="ve-nota">El aviso muestra {kmTexto(b.km)}, según tu Garage. <button type="button" className="vp-enlace" onClick={() => ir(garagePath(b.garageVehiculoId))}>¿Cambió? Actualízalo</button></p>}
             {error && <Aviso tono="rojo" titulo="No pudimos guardarlo">{error.message}</Aviso>}

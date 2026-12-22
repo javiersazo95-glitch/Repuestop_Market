@@ -137,6 +137,8 @@ export type DetalleVenta = {
   mecanica?: MecanicaVenta | null;
   acceso?: AccesoVenta;
   informeLegal?: InformeLegalVenta | null;
+  /** Fecha del certificado de anotaciones que subió la automotora; null si no lo hizo. */
+  papelesRevisados?: string | null;
   vendedorInfo?: VendedorVenta | null;
   contactoEmail?: string | null;
   /** Solo avisos de automotora: se chatea con ella dentro de la app. */

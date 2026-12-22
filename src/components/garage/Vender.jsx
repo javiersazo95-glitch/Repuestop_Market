@@ -9,11 +9,13 @@ import { cancelarTraspaso, crearTraspaso, enlaceTraspaso, estadoTraspaso, listar
 import { misVentas } from '../../services/ventasApi';
 import { formatCLP } from '../../utils/garage/base';
 import { formatearCodigoEntrega, vehiculoTitulo, venceEnLabel } from '../../utils/garage/garage';
+import { PAPELES_BAJADA, PAPELES_TITULO } from '../../utils/garage/papeles';
 import { borrarTraspaso, guardarTraspaso, leerTraspaso } from '../../utils/garage/traspasoGuardado';
 import ConfirmDialog from '../ConfirmDialog';
 import PublicarVehiculo from '../ventas/PublicarVehiculo';
 import { Aviso, Cargando, ErrorVista, Etapas } from '../vista';
 import { K, MarcoAuto, mensajeDe, Pestanas, useAccion, useCopiar } from './comun';
+import PapelesAuto, { usePapeles } from './PapelesAuto';
 import { SolicitudTraspasoTarjeta } from './Solicitudes';
 
 const SE_VA = ['Sus mantenciones', 'Los arreglos que verificó un taller', 'El kilometraje', 'Las fechas de sus papeles'];
@@ -55,6 +57,7 @@ export function useEntrega(id) {
   const cache = useQueryClient();
   const [creado, setCreado] = useState(null);
   const { ocupado, error, correr } = useAccion();
+  const papeles = usePapeles(id, esAutomotora);
   const estado = useQuery({ queryKey: K.de(id, 'traspaso'), queryFn: () => estadoTraspaso(id) });
   const vigente = Boolean(estado.data?.pendiente);
   // Con un código en la mano, la solicitud del comprador aparece sola. Al usarlo el código se gasta, pero la solicitud sigue viva.
@@ -76,11 +79,11 @@ export function useEntrega(id) {
   });
   const anular = () => correr(async () => { await cancelarTraspaso(id); await borrarTraspaso(id); setCreado(null); await estado.refetch(); });
   const alResponder = (aceptada) => { if (aceptada) { borrarTraspaso(id); ir(profilePath(esAutomotora ? 'flota' : 'garage')); } else { setCreado(null); estado.refetch(); } };
-  return { estado, creado, vigente, expira, pedido, generar, anular, alResponder, ocupado, error };
+  return { papeles, estado, creado, vigente, expira, pedido, generar, anular, alResponder, ocupado, error };
 }
 
 function Entregar({ id, vehiculo }) {
-  const { estado, creado, vigente, expira, pedido, generar, anular, alResponder, ocupado, error } = useEntrega(id);
+  const { papeles, estado, creado, vigente, expira, pedido, generar, anular, alResponder, ocupado, error } = useEntrega(id);
   const [anulando, setAnulando] = useState(false);
   const [copiado, copiar] = useCopiar();
   if (estado.isPending) return <Cargando filas={2} />;
@@ -105,6 +108,8 @@ function Entregar({ id, vehiculo }) {
             </>
           ) : <div><h3>Ya creaste un código de entrega</h3><p>Por seguridad solo se muestra en el equipo donde lo creaste. Si lo perdiste, anúlalo y crea otro.</p><button type="button" className="vp-enlace is-peligro" onClick={() => setAnulando(true)}>Anular el código</button></div>}
         </section>
+      ) : papeles.faltan || papeles.enRevision ? (
+        <section className="vp-caja"><h3>{PAPELES_TITULO}</h3><p className="ga-apoyo">{PAPELES_BAJADA}</p><PapelesAuto id={id} papeles={papeles.papeles} enRevision={papeles.enRevision} onGuardado={papeles.guardar} /></section>
       ) : (
         <section className="vp-caja ga-entrega">
           <img src="/garage/funciones/llave.png" alt="" />

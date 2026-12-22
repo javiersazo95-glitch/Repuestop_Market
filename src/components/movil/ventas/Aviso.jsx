@@ -5,6 +5,7 @@ import { ROUTES, garagePath, personPath, profilePath, vehicleGaragePath } from '
 import { resolveMediaUrl } from '../../../services/api';
 import { metricasDeVenta, obtenerVenta, pedirAccesoInforme, registrarVisitaDeVenta } from '../../../services/ventasApi';
 import { diasPublicadoTexto } from '../../../utils/automotora';
+import { fechaCorta } from '../../../utils/garage/documentacion';
 import { enPrecio, kmTexto, precioAvisoTexto, precioTexto } from '../../../utils/ventas';
 import FotoAuto from '../../garage/FotoAuto';
 import PublicarVehiculo from '../../ventas/PublicarVehiculo';
@@ -195,7 +196,7 @@ export default function Aviso({ id }) {
 
       <header className="av-titular"><div><Txt v="h1" as="h2" className="av-marino">{titulo}</Txt><Txt c="muted" as="p">{[v.carroceria, v.motor, r.combustible, r.anio].filter(Boolean).join('  •  ')}</Txt></div>
         {r.propio ? <span className="av-pildora">{tipo} Tu aviso</span> : <Tocable to={personPath(r.vendedor.usuarioId)} className="av-pildora" aria-label={`Ver perfil de ${vendedor}, ${automotora ? 'automotora' : 'particular'}`}>{tipo} Ver perfil <Ico n="chevron-forward" s={16} /></Tocable>}</header>
-      {(bajo || !activo) && <div className="av-insignias">{bajo && <Estado chico tono="green" icono="trending-down">Bajó de precio</Estado>}{r.estado === 'PAUSADO' && <Estado chico tono="amber" icono="pause-circle-outline">{r.propio ? 'Pausado: nadie más lo ve' : 'Pausado'}</Estado>}{vendido && <Estado chico icono="checkmark-done">Vendido</Estado>}</div>}
+      {(bajo || !activo || v.papelesRevisados) && <div className="av-insignias">{v.papelesRevisados && <Estado chico tono="green" icono="shield-checkmark">Papeles revisados · {fechaCorta(v.papelesRevisados)}</Estado>}{bajo && <Estado chico tono="green" icono="trending-down">Bajó de precio</Estado>}{r.estado === 'PAUSADO' && <Estado chico tono="amber" icono="pause-circle-outline">{r.propio ? 'Pausado: nadie más lo ve' : 'Pausado'}</Estado>}{vendido && <Estado chico icono="checkmark-done">Vendido</Estado>}</div>}
 
       <section className="av-precios" aria-label="Precio">
         <div>

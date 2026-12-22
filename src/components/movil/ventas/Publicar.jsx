@@ -8,7 +8,9 @@ import { listarGarage } from '../../../services/garageApi';
 import { vehiculoTitulo } from '../../../utils/garage/garage';
 import { TRACCIONES, kmTexto, precioTexto } from '../../../utils/ventas';
 import { celularValido, correoValido } from '../../../utils/ventaValor';
+import { PAPELES_BAJADA, PAPELES_FALTA, PAPELES_TITULO } from '../../../utils/garage/papeles';
 import FotosSubir from '../../comunidad/FotosSubir';
+import PapelesAuto, { usePapeles } from '../../garage/PapelesAuto';
 import { conPuntos, soloDigitos } from '../../ventas/comun';
 import usePublicar, { EQUIPAMIENTO, celular } from '../../ventas/usePublicar';
 import { Boton, Campo, Cargando, Chip, Fallo, Hoja, Ico, Interruptor, Txt, Vacio } from '../ui';
@@ -38,6 +40,7 @@ export default function Publicar({ ventaId, garageId, onCerrar, onListo }) {
   const { f, poner, editando, yo, venta, b, autoId, llenado, regiones, comunas, elegir, nombre, precio, posicion, diferencia, sinCupo, guardar, guardando, error, fallo, reintentar } = usePublicar({
     ventaId, garageId, onListo: (detalle) => { onListo?.(detalle); ir(vehicleSalePath(detalle.resumen.id), { replace: true }); },
   });
+  const papeles = usePapeles(autoId, b?.vendedorTipo === 'AUTOMOTORA');
   const eligiendo = !editando && garageId == null;
   const flota = useQuery({ queryKey: ['ventas', 'garage'], queryFn: listarGarage, enabled: eligiendo && puedeVender });
   const autos = flota.data || [];
@@ -49,6 +52,8 @@ export default function Publicar({ ventaId, garageId, onCerrar, onListo }) {
         <div><img src="/garage/repuestin-saluda.webp" alt="" width="96" height="88" /><span><Txt v="strong">Repuestín ya tiene los datos de tu {nombre}</Txt><Txt v="caption" c="muted">Los tomé de tu Garage. Solo agrega precio, descripción, teléfono y comuna.</Txt></span></div>
         <ul>{datosDelGarage(b).map((d) => <li key={d}><Ico n="m:check-circle" s={12} /><Txt v="label">{d}</Txt></li>)}</ul>
       </section>
+
+      {papeles.papeles && (!editando || papeles.faltan) && <Tarjeta icono="m:file-document-outline" titulo={PAPELES_TITULO} bajada={PAPELES_BAJADA}><PapelesAuto id={autoId} papeles={papeles.papeles} enRevision={papeles.enRevision} onGuardado={papeles.guardar} /></Tarjeta>}
 
       <Tarjeta icono="m:cash" titulo="Precio" bajada={f.sinPrecio ? 'Sin precio publicado: quienes se interesen te harán ofertas.' : 'Te mostramos cómo queda frente al promedio.'}>
         <div className="av-linea"><span className="av-crece av-grupo es-junto"><Txt v="strong">Solo ofertas (sin precio)</Txt><Txt v="caption" c="muted">El aviso dice «Recibe ofertas» y cada interesado te propone su precio en privado.</Txt></span><Interruptor activo={f.sinPrecio} etiqueta="Solo ofertas, sin precio" onCambiar={(sinPrecio) => poner({ sinPrecio, ofertas: sinPrecio || f.ofertas })} /></div>
@@ -83,7 +88,7 @@ export default function Publicar({ ventaId, garageId, onCerrar, onListo }) {
       {b.km != null && <button type="button" className="av-km" onClick={() => ir(garagePath(b.garageVehiculoId))}><Ico n="speedometer-outline" s={16} /><Txt v="caption" c="primary">El aviso muestra {kmTexto(b.km)} según tu Garage. ¿Cambió? Actualízalo ahí.</Txt></button>}
       <section className="av-abierto"><Ico n="lock-open-outline" s={20} /><div><Txt v="strong">Tu Garage quedará abierto</Txt><Txt v="caption" as="p">Todo vehículo publicado en RepuesTop, a precio fijo o recibiendo ofertas, deja su Garage abierto mientras el aviso esté activo: los interesados verán su historial de mantenciones y arreglos sin pedirte permiso. Tu nombre, tu contacto y los documentos legales no se muestran. Al pausar o cerrar el aviso puedes volver a cerrarlo.</Txt></div></section>
       {error && <Txt v="caption" c="error" as="p" role="alert">{error.message}</Txt>}
-      <Boton alto="lg" ancho cargando={guardando} falta={subiendo ? 'Espera a que terminen de subir las fotos.' : queFalta(f, precio)} onFalta={() => setTimeout(() => document.querySelector('.av-pantalla .ap-falta')?.scrollIntoView({ block: 'nearest' }))} onClick={() => guardar()}>{editando ? 'Guardar cambios' : 'Publicar aviso'}</Boton>
+      <Boton alto="lg" ancho cargando={guardando} falta={subiendo ? 'Espera a que terminen de subir las fotos.' : !editando && papeles.faltan ? PAPELES_FALTA : queFalta(f, precio)} onFalta={() => setTimeout(() => document.querySelector('.av-pantalla .ap-falta')?.scrollIntoView({ block: 'nearest' }))} onClick={() => guardar()}>{editando ? 'Guardar cambios' : 'Publicar aviso'}</Boton>
     </>
   );
 

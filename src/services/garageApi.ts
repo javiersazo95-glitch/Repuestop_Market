@@ -790,6 +790,34 @@ export function enlaceArchivoDocumento(id: number, tipo: TipoArchivo): Promise<{
   return call(`${BASE}/${id}/archivos/${tipo}/url`, undefined, 'No pudimos abrir el documento.');
 }
 
+// ------------------------------------------------------------------ dueño verificado y papeles de una automotora
+
+export type PapelesAutomotora = {
+  obligatorios: boolean;
+  listos: boolean;
+  subidosAt: string | null;
+  /** Del certificado opcional, que suma el sello al aviso. "YYYY-MM-DD". */
+  certificadoFecha: string | null;
+  /** El texto que acepta al marcar la casilla. */
+  declaracion: string;
+};
+/** Lo que usa la web de `GarageDuenoService.EstadoDTO`. `papeles` viene solo para una automotora aprobada. */
+export type EstadoDueno = { verificado: boolean; exento: boolean; enRevision: boolean; papeles?: PapelesAutomotora | null };
+
+export function obtenerDueno(id: number): Promise<EstadoDueno> {
+  return call(`${BASE}/${id}/dueno`, undefined, 'No pudimos revisar los papeles del auto.');
+}
+
+/** `formData` lleva el archivo en `padron` (foto o PDF) y `declara` en true. */
+export function subirPapeles(id: number, formData: FormData): Promise<EstadoDueno> {
+  return call(`${BASE}/${id}/papeles`, { method: 'POST', body: formData }, 'No pudimos guardar el padrón.');
+}
+
+/** `formData` lleva el PDF original en `certificado`. */
+export function subirCertificadoAuto(id: number, formData: FormData): Promise<EstadoDueno> {
+  return call(`${BASE}/${id}/dueno`, { method: 'POST', body: formData }, 'No pudimos revisar el certificado.');
+}
+
 // ------------------------------------------------------------------ traspaso (venta)
 
 export type TraspasoCreado = { codigo: string; expiraAt: string };

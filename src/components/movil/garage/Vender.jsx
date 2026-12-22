@@ -5,7 +5,9 @@ import { garagePath, vehicleSalePath } from '../../../routes/paths';
 import { enlaceTraspaso } from '../../../services/garageApi';
 import { formatCLP } from '../../../utils/garage/base';
 import { formatearCodigoEntrega, nombreVehiculo, patenteVisual, vehiculoTitulo, venceEnLabel } from '../../../utils/garage/garage';
+import { PAPELES_BAJADA, PAPELES_TITULO } from '../../../utils/garage/papeles';
 import { mensajeDe, useCopiar } from '../../garage/comun';
+import PapelesAuto from '../../garage/PapelesAuto';
 import { useEntrega, useVentaDelAuto } from '../../garage/Vender';
 import PublicarVehiculo from '../../ventas/PublicarVehiculo';
 import { Boton, Cargando, Confirmar, Fallo, Ico, Txt } from '../ui';
@@ -55,7 +57,7 @@ const Lista = ({ titulo, icono, marca, items, className }) => <section className
 
 /** El código de un solo uso con que el comprador recibe el auto en su Garage (`app/garage/traspaso.tsx`). */
 function Entregar({ id, vehiculo }) {
-  const { estado, creado, vigente, expira, pedido, generar, anular, alResponder, ocupado, error } = useEntrega(id);
+  const { papeles, estado, creado, vigente, expira, pedido, generar, anular, alResponder, ocupado, error } = useEntrega(id);
   const respuesta = useResponder(alResponder);
   const [anulando, setAnulando] = useState(false);
   const [copiado, copiar] = useCopiar();
@@ -92,7 +94,9 @@ function Entregar({ id, vehiculo }) {
             </section>
           ) : vigente && <div className="al-pendiente"><Ico n="hourglass" s={20} c="var(--ojo-t)" /><Txt v="caption" as="p"><b>Ya hay un código esperando al comprador</b> ({expira ? venceEnLabel(expira).toLowerCase() : 'vigente'}). Si lo perdiste, genera otro: el anterior deja de servir.</Txt></div>}
           {error && !anulando && <Txt v="caption" c="error" as="p" role="alert">{error}</Txt>}
-          <Boton ancho tipo={creado ? 'borde' : 'primario'} icono="key" cargando={ocupado && !anulando} onClick={generarYBajar}>{vigente ? 'Generar un código nuevo' : 'Generar código de entrega'}</Boton>
+          {papeles.faltan || papeles.enRevision
+            ? <section className="ap-carta al-papeles"><Txt v="h3" as="h3">{PAPELES_TITULO}</Txt><Txt v="caption" c="muted" as="p">{PAPELES_BAJADA}</Txt><PapelesAuto id={id} papeles={papeles.papeles} enRevision={papeles.enRevision} onGuardado={papeles.guardar} /></section>
+            : <Boton ancho tipo={creado ? 'borde' : 'primario'} icono="key" cargando={ocupado && !anulando} onClick={generarYBajar}>{vigente ? 'Generar un código nuevo' : 'Generar código de entrega'}</Boton>}
           {vigente && <Boton ancho tipo="borde" disabled={ocupado} onClick={() => setAnulando(true)}>Anular el código</Boton>}
         </>
       )}
