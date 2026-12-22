@@ -1,7 +1,7 @@
 import React from 'react';
 import { formatCLP } from '../../../utils/garage/base';
 import { antecedente, juzgarPrecio, leerMonto, PASOS_COMPRA_SEGURA, rangoDePrecio, vistaAntecedente } from '../../../utils/garage/compra';
-import { fechaCorta } from '../../../utils/garage/documentacion';
+import { AUTO_SEGURO_URL, fechaCorta } from '../../../utils/garage/documentacion';
 import { INFORME_LEGAL_PROXIMAMENTE } from '../../../utils/ventaValor';
 import { Boton, Estado, Ico, Txt } from '../ui';
 import { ICONO_ESTADO, Pildora, Pista, Sello, Tarjeta } from './InvitadoPiezas';
@@ -28,6 +28,14 @@ function Antecedente({ ficha, tipo, icono, titulo, sinConsulta, ayuda }) {
   );
 }
 
+/** El comprador revisa por su cuenta si tiene encargo por robo: el sitio oficial pide captcha, así que solo se enlaza. */
+const EnlaceAutoSeguro = ({ patente }) => (
+  <>
+    <Txt v="caption" c="muted" as="p">Revisa en el sitio oficial si tiene encargo por robo{patente ? `: escribe la patente ${patente}` : ''}.</Txt>
+    <Boton tipo="borde" ancho icono="open-outline" href={AUTO_SEGURO_URL} target="_blank" rel="noopener noreferrer">Ir a Auto Seguro</Boton>
+  </>
+);
+
 /** Documentos, multas y encargo por robo. */
 export function InvitadoLegal({ ficha }) {
   const doc = (tipo) => ficha.compra?.documentos?.find((d) => d.tipo === tipo);
@@ -47,16 +55,18 @@ export function InvitadoLegal({ ficha }) {
       </Tarjeta>
       <Tarjeta icono="m:shield-car" color={MARINO} titulo="Encargo por robo">
         <Antecedente ficha={ficha} tipo="ENCARGO_ROBO" icono="m:police-badge-outline" titulo="Historial de encargo por robo" sinConsulta="Si alguna vez fue robado o tiene un encargo vigente." ayuda={['Nunca compres un vehículo con encargo vigente: Carabineros puede requisarlo.', 'El certificado de anotaciones vigentes del Registro Civil es la prueba oficial.']} />
+        <EnlaceAutoSeguro patente={ficha.patente} />
       </Tarjeta>
     </>
   );
 }
 
 /** Desde un aviso de venta lo legal va en un informe aparte: aquí solo se dice qué traerá. */
-export const InvitadoInformeLegal = () => (
+export const InvitadoInformeLegal = ({ patente }) => (
   <Tarjeta icono="m:file-lock-outline" color="#8A6112" titulo="Informe legal del vehículo" bajada="Antes de cerrar el trato, revisa que esté limpio." accion={<Estado chico icono="time-outline">Próximamente</Estado>}>
     <ul className="ai-incluye">{INFORME_LEGAL_PROXIMAMENTE.incluye.map((i) => <li key={i}><Ico n="m:lock-outline" s={16} c="var(--gris)" /><Txt v="caption">{i}</Txt></li>)}</ul>
     <Boton tipo="tonal" ancho disabled icono="m:file-lock-outline">Disponible muy pronto</Boton>
+    <EnlaceAutoSeguro patente={patente} />
   </Tarjeta>
 );
 

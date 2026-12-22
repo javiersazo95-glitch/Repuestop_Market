@@ -110,6 +110,9 @@ export type Punto = {
   pie?: { icono: Icono; rotulo: string; valor: string };
 };
 
+/** Consulta pública y oficial de vehículos con encargo por robo (Carabineros, PDI y Registro Civil). */
+export const AUTO_SEGURO_URL = 'https://www.autoseguro.gob.cl/';
+
 /** Dónde sacar el CAV. El precio es referencial: confirmar en el sitio oficial. */
 export const CAV_TRAMITE = {
   precio: 'Cuesta aproximadamente $1.560 (precio referencial; confírmalo antes de pagar).',

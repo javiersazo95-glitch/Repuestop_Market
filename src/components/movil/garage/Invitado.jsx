@@ -77,7 +77,7 @@ export function FichaInvitado({ ficha, sinLegal = false, venta, nota }) {
         </section>
         {pestana === 'resumen' && <InvitadoResumen ficha={ficha} pedido={pedido} sinLegal={sinLegal} onIr={setPestana} onInforme={() => setHoja('informe')} />}
         {pestana === 'mecanica' && <InvitadoMecanica ficha={ficha} pedido={pedido} sinLegal={sinLegal} />}
-        {pestana === 'legal' && (sinLegal ? <InvitadoInformeLegal /> : <InvitadoLegal ficha={ficha} />)}
+        {pestana === 'legal' && (sinLegal ? <InvitadoInformeLegal patente={ficha.patente} /> : <InvitadoLegal ficha={ficha} />)}
         {pestana === 'valor' && <InvitadoValor ficha={ficha} pedido={pedido} onPedido={setPedido} />}
         <p className="ai-aviso"><Ico n="shield-checkmark-outline" s={20} c="var(--gris)" /><Txt v="caption">El dueño sabe que consultaste su vehículo. Nunca verás su nombre completo ni su contacto, ni el VIN o el número de motor.</Txt></p>
         {nota}

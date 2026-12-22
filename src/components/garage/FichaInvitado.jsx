@@ -1,13 +1,13 @@
 import React, { lazy, Suspense, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCheck, Eye, FileDown, Gauge, HelpCircle, KeyRound, LayoutDashboard, ListChecks, Scale, ScanSearch, ShieldAlert, TriangleAlert, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCheck, ExternalLink, Eye, FileDown, Gauge, HelpCircle, KeyRound, LayoutDashboard, ListChecks, Scale, ScanSearch, ShieldAlert, TriangleAlert, Users } from 'lucide-react';
 import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
 import { obtenerAnalisisGarage } from '../../services/garageApi';
 import { formatCLP } from '../../utils/garage/base';
 import { antesDeComprar, indicadoresMecanica, juzgarPrecio, leerMonto, PASOS_COMPRA_SEGURA, puntajeRepuestop, rangoDePrecio, revisionEnTerreno, veredicto, vistaAntecedente } from '../../utils/garage/compra';
 import { hayDeclaracion } from '../../utils/garage/declaracion';
-import { PUNTOS } from '../../utils/garage/documentacion';
+import { AUTO_SEGURO_URL, PUNTOS } from '../../utils/garage/documentacion';
 import { cuandoLabel, fechaLarga } from '../../utils/garage/fechas';
 import { formatKm, nombreVehiculo, ordenarPorUrgencia, viaLabel } from '../../utils/garage/garage';
 import { estadoGeneral } from '../../utils/garage/invitado';
@@ -198,7 +198,16 @@ export default function FichaInvitado({ ficha, volver, informe = false, sinLegal
           {actual.id === 'piezas' && (ficha.mantenciones.length ? <div className="ga-piezas">{ordenarPorUrgencia(ficha.mantenciones).map((m) => <FilaPieza key={m.codigo} pieza={m} onElegir={() => abrir('inspeccion', { pieza: m.codigo })} />)}</div> : <Vacio titulo="Sin piezas registradas">Su dueño aún no las anota.</Vacio>)}
           {actual.id === 'inspeccion' && <Inspeccion ficha={ficha} parametros={parametros} elegir={(cambio) => ir({ ver: 'inspeccion', ...cambio })} />}
           {actual.id === 'historial' && (ficha.registros.length ? <section className="ga-historia"><ol className="ga-una">{ficha.registros.map((r) => <Registro key={r.id} registro={r} nombres={nombres} invitado />)}</ol></section> : <Vacio titulo="Sin registros todavía">Su dueño aún no anota arreglos ni mantenciones.</Vacio>)}
-          {actual.id === 'papeles' && <Papeles compra={ficha.compra} sinLegal={sinLegal} />}
+          {actual.id === 'papeles' && (
+            <>
+              <Papeles compra={ficha.compra} sinLegal={sinLegal} />
+              <section className="vp-caja">
+                <h3>¿Tiene encargo por robo?</h3>
+                <p className="ga-apoyo">Revísalo en el sitio oficial con la patente {ficha.patente}.</p>
+                <a className="vp-boton is-suave" href={AUTO_SEGURO_URL} target="_blank" rel="noopener noreferrer"><ExternalLink size={18} aria-hidden="true" /> Ir a Auto Seguro</a>
+              </section>
+            </>
+          )}
           {actual.id === 'comprar' && <Comprar ficha={ficha} sinLegal={sinLegal} pide={pide} setPide={setPide} />}
         </VistaPerfil>
       </div>
