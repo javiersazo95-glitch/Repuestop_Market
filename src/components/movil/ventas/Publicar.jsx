@@ -53,7 +53,7 @@ export default function Publicar({ ventaId, garageId, onCerrar, onListo }) {
         <ul>{datosDelGarage(b).map((d) => <li key={d}><Ico n="m:check-circle" s={12} /><Txt v="label">{d}</Txt></li>)}</ul>
       </section>
 
-      {papeles.papeles && (!editando || papeles.faltan) && <Tarjeta icono="m:file-document-outline" titulo={PAPELES_TITULO} bajada={PAPELES_BAJADA}><PapelesAuto id={autoId} papeles={papeles.papeles} enRevision={papeles.enRevision} onGuardado={papeles.guardar} /></Tarjeta>}
+      {papeles.papeles && <Tarjeta icono="m:file-document-outline" titulo={PAPELES_TITULO} bajada={PAPELES_BAJADA}><PapelesAuto id={autoId} papeles={papeles.papeles} enRevision={papeles.enRevision} onGuardado={papeles.guardar} /></Tarjeta>}
 
       <Tarjeta icono="m:cash" titulo="Precio" bajada={f.sinPrecio ? 'Sin precio publicado: quienes se interesen te harán ofertas.' : 'Te mostramos cómo queda frente al promedio.'}>
         <div className="av-linea"><span className="av-crece av-grupo es-junto"><Txt v="strong">Solo ofertas (sin precio)</Txt><Txt v="caption" c="muted">El aviso dice «Recibe ofertas» y cada interesado te propone su precio en privado.</Txt></span><Interruptor activo={f.sinPrecio} etiqueta="Solo ofertas, sin precio" onCambiar={(sinPrecio) => poner({ sinPrecio, ofertas: sinPrecio || f.ofertas })} /></div>
