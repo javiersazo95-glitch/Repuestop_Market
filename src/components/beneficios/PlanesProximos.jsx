@@ -3,8 +3,10 @@ import { ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useMarketplace } from '../../context/MarketplaceContext';
-import { PLANES_PERFIL } from '../../data/planes';
 import { useAutomotora } from '../../hooks/useAutomotora';
+import { usePerfilPlanes } from '../../hooks/usePerfilPlanes';
+import { usePlanGarage } from '../../hooks/usePlanGarage';
+import { pagarPlanGaragePath } from '../../routes/paths';
 import { useDocumentTitle } from '../../routes/useDocumentTitle';
 import CatalogoPlanes from '../planes/CatalogoPlanes';
 import PlanesPortada from '../planes/PlanesPortada';
@@ -14,7 +16,8 @@ import '../../styles/planes.css';
 
 /** Planes de Automotora y de Garage: sus precios, lo que trae cada uno y lo que se puede hacer. */
 export default function PlanesProximos({ clave }) {
-  const perfil = PLANES_PERFIL[clave];
+  const perfil = usePerfilPlanes(clave);
+  const { plan: planGarage, activo: garageEnVenta } = usePlanGarage();
   useDocumentTitle(clave === 'automotora' ? 'Planes para automotoras' : 'Planes de Garage');
   const navigate = useNavigate();
   const { isLoggedIn } = useAuth();
@@ -29,6 +32,13 @@ export default function PlanesProximos({ clave }) {
   // Una cuenta que ya existe no puede registrarse de nuevo como automotora, y la automotora no tiene Garage propio.
   const sinCta = isLoggedIn && !tieneCuenta;
 
+  // Quien ya tiene su Garage elige el plan aquí mismo; quien no, primero crea su cuenta.
+  const accionDe = (plan, servidor, _fallo, anual) => {
+    if (sinCta) return false;
+    if (clave !== 'garage' || !tieneCuenta || !garageEnVenta || !plan.precio) return { texto: cta, alTocar: alCta };
+    return servidor?.disponible ? { texto: `Elegir ${plan.nombre}`, alTocar: () => navigate(pagarPlanGaragePath(plan.codigo, anual)) } : null;
+  };
+
   return (
     <main className="pl">
       <PlanesPortada perfil={perfil} vista={perfil} cta={cta} onCta={sinCta ? null : alCta} />
@@ -37,7 +47,7 @@ export default function PlanesProximos({ clave }) {
       <section className="pl-planes" id="planes" aria-labelledby="pl-planes">
         <div className="pl-ancho">
           <h2 id="pl-planes">{perfil.tituloPlanes}</h2>
-          <CatalogoPlanes key={clave} perfil={perfil} actual={clave === 'garage' && tieneCuenta ? 'GARAGE_BASICO' : null} accionDe={() => (sinCta ? false : { texto: cta, alTocar: alCta })} />
+          <CatalogoPlanes key={clave} perfil={perfil} actual={clave === 'garage' && tieneCuenta ? planGarage?.planCodigo || 'GARAGE_BASICO' : null} accionDe={accionDe} />
         </div>
       </section>
 

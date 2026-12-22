@@ -15,8 +15,11 @@ import { OFERTAS, categoriasDe, choques, diaMes, dinero, porId, precioSuelto } f
 import CajaTiendita from './CajaTiendita';
 import './tiendita.css';
 
-/** Abre la Tiendita desde cualquier parte: `abrirTiendita('reels')`. */
-export const abrirTiendita = (categoria = 'resumen') => window.dispatchEvent(new CustomEvent('repuestop:tiendita', { detail: categoria }));
+/** Abre la Tiendita desde cualquier parte: `abrirTiendita('reels')`. Falso si esta vista no la tiene (el Garage en el celular). */
+export const abrirTiendita = (categoria = 'resumen') => {
+  window.dispatchEvent(new CustomEvent('repuestop:tiendita', { detail: categoria }));
+  return botones.length > 0;
+};
 
 const ICONOS = { resumen: Gift, perfil: Rocket, repuesto: Star, reels: Clapperboard, prioridad: Flame, extras: PackagePlus };
 /** El ícono de cada oferta; sin el suyo, el de su menú. */

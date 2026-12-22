@@ -8,6 +8,7 @@ import { obtenerTemasMasComentados } from '../../../services/comunidadApi';
 import { marcarPrincipal, obtenerPrincipal } from '../../../services/garageApi';
 import { recomendacionesDelGarage, soloProxima } from '../../../utils/garage/consejos';
 import { estadoVehiculo, faltanteLabel, proximaCorta, vehiculoTitulo } from '../../../utils/garage/garage';
+import { useAutosEnPausa } from '../../../hooks/usePlanGarage';
 import { MAX_VEHICULOS_GARAGE } from '../../../utils/garage/limites';
 import { K, mensajeDe, plural, useAccion, useGarage } from '../../garage/comun';
 import { fotoConsejo } from '../../garage/Consejos';
@@ -30,7 +31,7 @@ function Acceso({ icono, texto, etiqueta, destacado, mas, ...resto }) {
 }
 
 /** Un auto de «Mi Garage»: foto, patente, cuándo toca la próxima mantención y sus accesos en «…». */
-function TarjetaAuto({ auto, principal, onPrincipal, onKm }) {
+function TarjetaAuto({ auto, principal, enPausa, onPrincipal, onKm }) {
   const estado = estadoVehiculo(auto.proxima);
   const titulo = vehiculoTitulo(auto);
   const alerta = estado.tone === 'red' || estado.tone === 'amber' ? `es-${estado.tone}` : '';
@@ -42,7 +43,7 @@ function TarjetaAuto({ auto, principal, onPrincipal, onKm }) {
         <span className="ag-auto-datos">
           <Txt v="strong" w={800}>{titulo}</Txt>
           <Patente clara>{auto.patente}</Patente>
-          <span className="ag-auto-proxima"><Ico n="calendar-outline" s={20} c="var(--p)" /><span><Txt v="overline" c="muted">Próxima mantención</Txt><Txt v="label" w={800} className={`ag-pildora ${alerta}`}>{proximaCorta(auto.proxima)}</Txt></span></span>
+          <span className="ag-auto-proxima"><Ico n="calendar-outline" s={20} c="var(--p)" /><span><Txt v="overline" c="muted">{enPausa ? 'Por tu plan' : 'Próxima mantención'}</Txt><Txt v="label" w={800} className={`ag-pildora ${enPausa ? 'es-amber' : alerta}`}>{enPausa ? 'En pausa' : proximaCorta(auto.proxima)}</Txt></span></span>
         </span>
       </Link>
       <button type="button" className="ag-auto-estrella" aria-pressed={principal} aria-label={principal ? `${titulo} es tu vehículo principal` : `Marcar ${titulo} como principal`} onClick={onPrincipal}><Ico n={principal ? 'star' : 'star-outline'} s={20} c={principal ? '#FFC53D' : '#fff'} /></button>
@@ -120,6 +121,7 @@ export default function Inicio() {
   const [todos, setTodos] = useState(false);
   const garage = useGarage();
   const principal = useQuery({ queryKey: K.principal, queryFn: obtenerPrincipal });
+  const pausados = useAutosEnPausa();
   useEntradaDirecta(garage.data, principal.data?.vehiculoId, principal.isFetched || principal.isError);
   const { pendientes } = useSolicitudes();
   const { comprador } = usePermisos();
@@ -154,7 +156,7 @@ export default function Inicio() {
             {autos.length === 0 ? (
               <button type="button" className="ag-primero" onClick={agregar}><Ico n="m:car-outline" s={32} c="var(--p)" /><Txt v="strong">Estaciona tu primer auto</Txt><Txt v="caption" c="muted">Solo con la patente: el resto lo completamos nosotros.</Txt><span className="ag-pastilla"><Ico n="add" s={20} /> Agregar mi auto</span></button>
             ) : (
-              <div className={autos.length === 1 || todos ? 'ap-lista' : 'ap-fila ag-carrusel'}>{autos.map((a) => <TarjetaAuto key={a.id} auto={a} principal={a.id === elegido} onKm={() => setHoja(a)} onPrincipal={() => a.id !== elegido && marcar.correr(async () => { cache.setQueryData(K.principal, await marcarPrincipal(a.id)); })} />)}</div>
+              <div className={autos.length === 1 || todos ? 'ap-lista' : 'ap-fila ag-carrusel'}>{autos.map((a) => <TarjetaAuto key={a.id} auto={a} enPausa={pausados.includes(a.id)} principal={a.id === elegido} onKm={() => setHoja(a)} onPrincipal={() => a.id !== elegido && marcar.correr(async () => { cache.setQueryData(K.principal, await marcarPrincipal(a.id)); })} />)}</div>
             )}
           </section>
           <Novedades autos={autos} />

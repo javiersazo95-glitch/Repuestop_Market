@@ -86,6 +86,8 @@ export const ROUTES = {
   // Lo que dejó el taller tras una visita: el id es el del diagnóstico, no el del auto.
   garageDiagnosis: '/garage/diagnostico/:id',
   garageVehicle: '/garage/:id/:funcion?',
+  // El plan de la persona: elegirlo, pagarlo y ver lo que lleva usado. Flow y los correos vuelven aquí.
+  garagePlan: '/mi-garage/plan',
   notFound: '/404',
 };
 
@@ -96,6 +98,8 @@ export const vehicleSalePath = (id, parametros) => {
   const consulta = new URLSearchParams(Object.entries(parametros || {}).filter(([, v]) => v != null && v !== '')).toString();
   return `${ROUTES.vehicles}/${encodeURIComponent(String(id ?? ''))}${consulta ? `?${consulta}` : ''}`;
 };
+/** «Mi plan» del Garage con uno elegido en «Planes y precios». */
+export const pagarPlanGaragePath = (codigo, anual) => `${ROUTES.garagePlan}?plan=${encodeURIComponent(codigo)}${anual ? '&periodo=ANUAL' : ''}`;
 export const vehicleGaragePath = (id) => `${vehicleSalePath(id)}/garage`;
 export const offerGaragePath = (id) => `/comunidad/ofertas/${encodeURIComponent(String(id ?? ''))}/garage`;
 export const diagnosisPath = (id) => `/garage/diagnostico/${encodeURIComponent(String(id ?? ''))}`;

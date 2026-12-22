@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useAdmiteBienvenida } from '../../../hooks/usePlanGarage';
 import { diagnosisPath, garagePath, profilePath } from '../../../routes/paths';
 import { listarDiagnosticos, obtenerDocumentos, obtenerTasacion, quitarDelGarage } from '../../../services/garageApi';
 import { misVentas } from '../../../services/ventasApi';
@@ -10,6 +11,7 @@ import { esUrgente, formatKm, ordenarPorUrgencia, saludDePiezas, saludTone, vehi
 import { piezaDe } from '../../../utils/garage/piezas';
 import { misiones as calcularMisiones } from '../../../utils/garage/repuestin';
 import { K, mensajeDe, plural, useAccion, useAuto, useRefrescar } from '../../garage/comun';
+import { AvisoAutoEnPausa } from '../../garage/AutosEnPausa';
 import FotoAuto from '../../garage/FotoAuto';
 import TarjetaPlanes from '../../planes/TarjetaPlanes';
 import { useGestiones } from '../../garage/Gestiones';
@@ -130,6 +132,7 @@ export default function Ficha({ id }) {
   const { ejecutar, capas } = useAcciones(auto);
   const tasacion = useQuery({ queryKey: K.de(id, 'tasacion'), queryFn: () => obtenerTasacion(id), enabled: Boolean(auto) });
   const documentos = useQuery({ queryKey: K.de(id, 'documentos'), queryFn: () => obtenerDocumentos(id), enabled: Boolean(auto) });
+  const admiteBienvenida = useAdmiteBienvenida(id);
   const contado = useQuery({ queryKey: K.de(id, 'contado'), queryFn: () => historialCompleto(id) });
   const diagnosticos = useQuery({ queryKey: K.de(id, 'diagnosticos'), queryFn: () => listarDiagnosticos(auto.patente), enabled: Boolean(auto) && permisos.comprador });
   const gestiones = useGestiones(auto?.patente, Boolean(auto) && permisos.comprador);
@@ -140,7 +143,7 @@ export default function Ficha({ id }) {
   const volver = profilePath(esAutomotora ? 'flota' : 'garage');
 
   // Un auto recién agregado, sin ningún dato, pasa primero por la bienvenida.
-  if (auto && !esAutomotora && piezas.length > 0 && piezas.every((m) => m.estado === 'SIN_DATO') && contado.data === false) return <Navigate to={garagePath(id, 'bienvenida')} replace />;
+  if (auto && !esAutomotora && piezas.length > 0 && piezas.every((m) => m.estado === 'SIN_DATO') && contado.data === false && admiteBienvenida) return <Navigate to={garagePath(id, 'bienvenida')} replace />;
 
   if (!auto) return <PantallaApp titulo="Mi Garage" volver={volver}>{isPending ? <Cargando filas={4} /> : <Fallo titulo="No encontramos este auto" onReintentar={refetch}>{mensajeDe(error)}</Fallo>}</PantallaApp>;
 
@@ -177,6 +180,7 @@ export default function Ficha({ id }) {
   return (
     <PantallaApp titulo={vehiculoTitulo(auto)} volver={volver}>
       <div className="ag-cabecera-caja"><Cabecera auto={auto} tasacion={tasacion.data} onEditar={() => setHoja('editar')} onKm={() => setHoja('km')} /><SelectorAuto id={auto.id} /></div>
+      <AvisoAutoEnPausa id={auto.id} />
       <AutoEnTaller items={enTaller} />
       <TrabajoNuevo trabajos={trabajos} onVer={verTrabajo} />
       {!esAutomotora && <div className="ag-viaje-fila"><Link to={garagePath(id, 'viaje')}><Ico n="navigate-outline" s={20} c="var(--p)" /><Txt c="muted" l={1}>¿A dónde vas? Planifícalo en la app</Txt></Link><Link to={garagePath(id, 'viaje')}><Ico n="time-outline" s={16} c="var(--p)" /><Txt v="caption" c="primary">Mis viajes</Txt></Link></div>}

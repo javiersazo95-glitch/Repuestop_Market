@@ -45,7 +45,7 @@ export const MARCA_PERFIL = {
     },
   },
   garage: {
-    clave: 'garage', etiqueta: 'Garage', detalle: 'Cuido mi auto', ruta: ROUTES.benefitsGarage,
+    clave: 'garage', perfilServidor: 'GARAGE', etiqueta: 'Garage', detalle: 'Cuido mi auto', ruta: ROUTES.benefitsGarage,
     titulo: 'La vida de tu auto,', tituloFuerte: 'siempre a la vista.',
     subtitulo: 'Sabe qué pieza toca cambiar, guarda sus papeles y vende con su historial al día.',
     foto: '/garage/portada-taller.webp', fotoAlt: 'Un auto en un taller ordenado',

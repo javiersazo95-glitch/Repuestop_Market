@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Car, CheckCheck, ChevronRight, Gauge, Pencil, Search, Sparkles } from 'lucide-react';
 import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
+import { useAdmiteBienvenida } from '../../hooks/usePlanGarage';
 import { garagePath, profilePath } from '../../routes/paths';
 import { obtenerTasacion } from '../../services/garageApi';
 import { AYUDA_FUNCIONES, AYUDA_SALUD } from '../../utils/garage/ayudas';
@@ -14,6 +15,7 @@ import { misiones, saludoRepuestin } from '../../utils/garage/repuestin';
 import { Anillo, Aviso, Cargando, CifraViva, Confeti, HojaVista, useInclinar, VistaPerfil } from '../vista';
 import TarjetaPlanes from '../planes/TarjetaPlanes';
 import { AutoNoEsta, Ayuda, K, Placa, useAuto, Volver } from './comun';
+import { AvisoAutoEnPausa } from './AutosEnPausa';
 import FotoAuto from './FotoAuto';
 import Gestiones, { useGestiones } from './Gestiones';
 import { HojaCambie, HojaEditar, HojaKm } from './Hojas';
@@ -68,6 +70,7 @@ export default function FichaAuto({ id }) {
   const { esAutomotora } = permisos;
   const [hoja, setHoja] = useState(null);
   const [fiesta, setFiesta] = useState(null);
+  const admiteBienvenida = useAdmiteBienvenida(id);
   const vehiculo = data?.vehiculo;
   const mantenciones = data?.mantenciones || [];
   const { ejecutar, capas } = useAcciones(vehiculo);
@@ -84,7 +87,7 @@ export default function FichaAuto({ id }) {
   const grupos = useAccesos(id);
 
   // Un auto recién agregado, sin ningún dato, pasa primero por la bienvenida (como en el celular).
-  if (vehiculo && !esAutomotora && sinDato && contado.data === false) return <Navigate to={garagePath(id, 'bienvenida')} replace />;
+  if (vehiculo && !esAutomotora && sinDato && contado.data === false && admiteBienvenida) return <Navigate to={garagePath(id, 'bienvenida')} replace />;
 
   return (
     <VistaPerfil vista="garage_ficha" perfil="buyer" icono={Car} titulo={vehiculo ? vehiculoTitulo(vehiculo) : 'Mi auto'} bajada={vehiculo ? (esAutomotora ? 'Todo lo de este auto de tu flota.' : 'Todo lo de tu auto en un solo lugar.') : 'Abriendo tu auto…'} className="ga"
@@ -92,6 +95,7 @@ export default function FichaAuto({ id }) {
       <Volver a={lista}>{esAutomotora ? 'Mi flota' : 'Mi Garage'}</Volver>
       {isPending ? <Cargando /> : !vehiculo ? <AutoNoEsta error={error} onReintentar={refetch} /> : (
         <>
+          <AvisoAutoEnPausa id={id} />
           <Portada vehiculo={vehiculo} mantenciones={mantenciones} onZona={(zona) => ejecutar({ tipo: 'inspeccionar', zona })} salud={salud} tasacion={tasacion.data} onKm={() => setHoja('km')} onEditar={() => setHoja('editar')} onValores={() => setHoja('valores')} />
           <AutoEnTaller items={enTaller} />
           <TrabajoNuevo trabajos={trabajos} onVer={verTrabajo} />

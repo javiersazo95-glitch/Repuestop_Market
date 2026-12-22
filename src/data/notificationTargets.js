@@ -155,6 +155,7 @@ function destinoComunidad(route, params = {}) {
   const [, diagnostico] = /^\/garage\/diagnostico\/(\d+)$/.exec(route) || [];
   if (diagnostico) return diagnosisPath(diagnostico);
   if (route === '/garage/documentos' && /^\d+$/.test(String(params.vehiculoId ?? ''))) return garagePath(params.vehiculoId, 'documentos');
+  if (route === '/garage/mi-plan') return ROUTES.garagePlan;
   if (route === '/garage/solicitudes') return `${PROFILE('garage')}?ver=solicitudes`;
   if (route === '/garage/ver') return params.patente ? `${ROUTES.garageConsult}?patente=${encodeURIComponent(params.patente)}` : ROUTES.garageConsult;
   const [, auto] = /^\/garage\/(\d+)$/.exec(route) || [];

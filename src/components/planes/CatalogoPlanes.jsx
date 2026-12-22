@@ -112,7 +112,7 @@ function EnTodos({ perfil, servidor }) {
 
 /**
  * Los planes de un perfil: cuál conviene según el tamaño, tarjetas, lo común, adicionales y reglas. Lo usan la página pública
- * y «Planes y precios» de la cuenta. `accionDe(plan, servidor, fallo)`: { texto, alTocar } del botón, nada si todavía no se vende
+ * y «Planes y precios» de la cuenta. `accionDe(plan, servidor, fallo, anual)`: { texto, alTocar } del botón, nada si todavía no se vende
  * (se lee «Disponible pronto») o `false` para no mostrar botón. `fallo`: el servidor no respondió.
  * `actual`: el código del plan que tiene. `esCuenta`: ya está en RepuesTop, así que no se le ofrece la rebaja de las nuevas.
  * `tarjetasPrimero`: las tarjetas van arriba de todo y la ayuda para decidir, debajo.
@@ -152,7 +152,7 @@ export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = fa
       <div className={`pl-tarjetas son-${planes.length}`}>
         {planes.map((p, i) => (
           <Tarjeta key={p.codigo} perfil={perfil} plan={p} i={i} servidor={delServidor(p)} conveniente={p.codigo === conveniente.plan.codigo} actual={p.codigo === actual}
-            anual={anual} lanzamiento={p.precio ? ofrecido : null} accion={p.pronto ? null : accionDe(p, delServidor(p), fallo)} />
+            anual={anual} lanzamiento={p.precio ? ofrecido : null} accion={p.pronto ? null : accionDe(p, delServidor(p), fallo, anual)} />
         ))}
       </div>
       {tarjetasPrimero && ayuda}

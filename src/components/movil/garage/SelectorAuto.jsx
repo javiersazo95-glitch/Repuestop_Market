@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { garagePath, profilePath } from '../../../routes/paths';
 import { marcarPrincipal, obtenerPrincipal } from '../../../services/garageApi';
 import { formatKm, proximaCorta, vehiculoTitulo } from '../../../utils/garage/garage';
+import { useAutosEnPausa } from '../../../hooks/usePlanGarage';
 import { K, useGarage } from '../../garage/comun';
 import FotoAuto from '../../garage/FotoAuto';
 import { Ico, Txt } from '../ui';
@@ -31,6 +32,7 @@ function Elegir({ autos, actual, principal, onUsar, onPrincipal, onCerrar }) {
   }, [inicial]);
   const auto = autos[i] || autos[0];
   const oro = auto.id === principal;
+  const enPausa = useAutosEnPausa().includes(auto.id);
   const cifras = [auto.kmActual != null && [formatKm(auto.kmActual).replace(/ km$/, ''), 'km'], auto.saludPuntaje != null && [auto.saludPuntaje, 'salud'], [proximaCorta(auto.proxima), 'mantención']].filter(Boolean);
   return createPortal(
     <section className={`ap ag-elegir ${oro ? 'es-oro' : ''}`} role="dialog" aria-modal="true" aria-label="Elige tu auto" tabIndex={-1} ref={caja}>
@@ -44,7 +46,7 @@ function Elegir({ autos, actual, principal, onUsar, onPrincipal, onCerrar }) {
       </div>
       <div className="ag-elegir-datos" aria-live="polite">
         <Txt v="h1" as="h2" l={1} centro className="ag-elegir-nombre">{vehiculoTitulo(auto)}</Txt>
-        <Txt v="caption">{[auto.alias && [auto.marca, auto.modelo].filter(Boolean).join(' '), auto.anio].filter(Boolean).join(' · ')}</Txt>
+        <Txt v="caption">{[auto.alias && [auto.marca, auto.modelo].filter(Boolean).join(' '), auto.anio, enPausa && 'En pausa'].filter(Boolean).join(' · ')}</Txt>
         <Patente>{auto.patente}</Patente>
         <button type="button" className="ag-elegir-principal" disabled={oro} onClick={() => onPrincipal(auto.id)}><Ico n={oro ? 'star' : 'star-outline'} s={16} /> {oro ? 'Principal' : 'Hacer principal'}</button>
         <dl>{cifras.map(([valor, nombre]) => <div key={nombre}><dt>{nombre}</dt><dd>{valor}</dd></div>)}</dl>

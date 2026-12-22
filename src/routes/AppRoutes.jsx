@@ -50,6 +50,7 @@ const PurchaseSuccessPage = lazy(() => import('../pages/PurchaseSuccessPage'));
 const ActivarTiendaPage = lazy(() => import('../pages/ActivarTiendaPage'));
 const BajaProgramadaPage = lazy(() => import('../pages/BajaProgramadaPage'));
 const ComunidadPage = lazy(() => import('../pages/ComunidadPage'));
+const PlanGaragePage = lazy(() => import('../pages/PlanGaragePage'));
 const GaragePage = lazy(() => import('../pages/GaragePage'));
 const MesaTrabajoPage = lazy(() => import('../pages/MesaTrabajoPage'));
 
@@ -119,6 +120,7 @@ export default function AppRoutes() {
               {COMUNIDAD_ACTIVA && [ROUTES.garageConsult, ROUTES.garageTips, ROUTES.garageReceive, ROUTES.garageShared, ROUTES.garageDiagnosis, ROUTES.garageVehicle].map((path) => (
                 <Route key={path} path={path} element={<RequireAuth><GaragePage /></RequireAuth>} />
               ))}
+              {COMUNIDAD_ACTIVA && <Route path={ROUTES.garagePlan} element={<RequireAuth><PlanGaragePage /></RequireAuth>} />}
               <Route path={ROUTES.notFound} element={<NotFoundPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Route>

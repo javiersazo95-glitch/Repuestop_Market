@@ -1,3 +1,4 @@
+import { avisarSiEsLimite } from '../utils/limitePlan';
 import { LEGAL_VERSION_CODE } from '../data/legalTexts';
 import { compressImageFile } from '../utils/imageCompression';
 import { origenParaRegistro } from '../utils/origenVisita';
@@ -181,6 +182,7 @@ export async function fetchApi(endpoint, options = {}) {
         : (typeof data === 'object' && (data?.message || data?.error))
           || (typeof data === 'string' && data)
           || `Error HTTP ${response.status}`;
+      avisarSiEsLimite(options.method, response.status, data);
       throw new ApiError(errorMessage, response.status, data);
     }
 
