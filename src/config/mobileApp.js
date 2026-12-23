@@ -4,7 +4,8 @@ const PLAY_URL = 'https://play.google.com/store/apps/details?id=cl.repuestop.app
 
 function resolvePlayUrl() {
   // `VITE_PLAY_STORE_URL` manda si está definida (vacía = sin Play Store); si no, siempre la ficha oficial.
-  const configured = import.meta.env?.VITE_PLAY_STORE_URL;
+  // Sin `?.`: con él Vite copia aquí TODAS las variables VITE_ en vez de reemplazar solo esta.
+  const configured = import.meta.env.VITE_PLAY_STORE_URL;
   if (typeof configured === 'string') return configured.trim();
   return PLAY_URL;
 }

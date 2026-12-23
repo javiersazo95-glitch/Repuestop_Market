@@ -21,6 +21,10 @@ const getDeployBranch = () => {
   }
 }
 
+// Vercel publica sus datos internos (autor, mensaje y rama del cambio) como VITE_VERCEL_*, y todo lo VITE_ puede terminar en la web.
+// La web no los usa: se sacan antes de que Vite los lea.
+Object.keys(process.env).filter((clave) => clave.startsWith('VITE_VERCEL_')).forEach((clave) => delete process.env[clave])
+
 const escapeAttr = (value) => value
   .replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
