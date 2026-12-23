@@ -20,6 +20,7 @@ import { ConfirmarBloqueo } from './MenuContenido';
 import Muro from './Muro';
 import { HojaNormas } from './Normas';
 import { Cara, EtiquetaPerfil, useDecir } from './Piezas';
+import { Destacadas, HistoriaAbierta, LogoHistoria, useHistorias } from '../reels/Historias';
 import { BotonSeguir, Portada, Sugeridos } from './Social';
 import { useCuentaId, useMiComunidad, useSeguir } from './usarComunidad';
 
@@ -112,6 +113,9 @@ export default function Persona({ id }) {
   const [hoja, setHoja] = useState(null);
   const { data: p, isPending, isError, error, refetch } = useQuery({ queryKey: ['comunidad', cuenta, 'persona', numero], queryFn: () => obtenerPerfilComunidad(numero), enabled: numero > 0, retry: false });
 
+  // La tienda y el taller muestran sus reels en su propio perfil; el de la automotora es este.
+  const historias = useHistorias('automotora', p?.automotora && !p.bloqueado ? numero : null);
+
   const autor = p && perfilPorDefecto(p.perfiles);
   const visible = Boolean(autor && !p.bloqueado);
   const deTienda = visible && p.perfiles.find((x) => x.tiendaId);
@@ -178,14 +182,15 @@ export default function Persona({ id }) {
         <Portada perfil={tipo} src={p.automotora ? null : taller.data?.banner || taller.data?.cover || tienda.data?.coverUrl}>
           {dice && <div className="cs-dice"><RepuestinAvatar size={58} /><p>{dice}</p></div>}
         </Portada>
-        <div className="cs-perfil-fila">
-          <Cara autor={{ ...autor, nombre, ...(p.automotora ? { vehiculoImagenUrl: null, fotoUrl: p.automotora.logoUrl || autor.fotoUrl } : {}) }} tamano={148} />
+        <div className={`cs-perfil-fila ${historias.reels.length ? 'con-reels' : ''}`}>
+          <LogoHistoria historias={historias} nombre={nombre}><Cara autor={{ ...autor, nombre, ...(p.automotora ? { vehiculoImagenUrl: null, fotoUrl: p.automotora.logoUrl || autor.fotoUrl } : {}) }} tamano={148} /></LogoHistoria>
           <div className="cs-perfil-texto">
             <h1>{nombre}</h1>
             <p>{p.automotora ? <Estado tono="rojo" icono={BadgeCheck}>Automotora{p.automotora.verificada === false ? '' : ' verificada'}</Estado> : p.perfiles.map((x) => <EtiquetaPerfil key={x.perfil} perfil={x.perfil} />)}
               {lugar && <span><MapPin size={17} aria-hidden="true" /> {lugar}</span>}
               {!p.bloqueado && <span><Users size={17} aria-hidden="true" /> <b><CifraViva valor={p.seguidores ?? 0} /></b> {p.seguidores === 1 ? 'seguidor' : 'seguidores'}</span>}</p>
           </div>
+          <Destacadas historias={historias} nombre={nombre} />
           <div className="cs-perfil-acciones">
             {!esMio && !p.bloqueado && <BotonSeguir siguiendo={Boolean(p.siguiendo)} nombre={nombre} disabled={seguir.isPending} onClick={() => seguir.mutate({ autor, publicaciones: p.publicaciones, seguir: !p.siguiendo })} />}
             {esMio && <Link className="vp-boton" to={ROUTES.community}><PenLine size={18} aria-hidden="true" /> Publicar</Link>}
@@ -195,6 +200,7 @@ export default function Persona({ id }) {
             {bloquear}
           </div>
         </div>
+        <HistoriaAbierta historias={historias} nombre={nombre} logo={resolveMediaUrl(p.automotora?.logoUrl || autor.fotoUrl)} boton="Ver sus autos" alTocar={() => ver('autos')} />
         {PESTANAS.length > 0 && <div className="cs-pestanas" role="group" aria-label={`Lo de ${nombre}`}>{PESTANAS.map(({ id: cual, texto, icono: Icono, n }) => <button key={cual} type="button" className={`va-${cual}`} aria-pressed={vista === cual} onClick={() => ver(cual)}><i><Icono size={21} aria-hidden="true" /></i><span><b>{n == null ? '·' : <CifraViva valor={n} />}</b>{texto}</span></button>)}</div>}
       </section>
 

@@ -31,6 +31,7 @@
 .tp-acciones .store-share-menu { right: 0; left: auto; }
 
 .tp-boton { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; box-sizing: border-box; min-height: 38px; padding: 0.35rem 1.1rem; border: 1px solid #0066ff; border-radius: 10px; background: #0066ff; color: #fff; font: inherit; font-size: var(--l-apoyo); font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.tp-boton svg { flex: none; }
 .tp-boton:hover { background: #0052cc; border-color: #0052cc; }
 .tp-boton.is-claro { border-color: #b9c6dc; background: #fff; color: #0b1736; }
 .tp-boton.is-claro:hover { border-color: #0066ff; color: #0066ff; }

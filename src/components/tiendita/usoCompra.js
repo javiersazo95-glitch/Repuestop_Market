@@ -13,8 +13,8 @@ export const ORDENES = [['', 'Con stock'], ['precio', 'Mayor precio'], ['recient
 const PARA_QUE = {
   'repuesto-top': 'Saldrá primero en las búsquedas por 30 días.',
   'repuesto-top-3': 'Los 3 saldrán primero en las búsquedas por 30 días.',
-  'repuesto-home': 'Saldrá en «Las mejores ofertas» del inicio por 30 días.',
-  'pack-vitrina': 'Saldrá primero en las búsquedas y en el inicio por 30 días.',
+  'repuesto-home': 'Saldrá en «Las mejores ofertas» de la web por 30 días.',
+  'pack-vitrina': 'Saldrá primero en las búsquedas y en el inicio de la web por 30 días.',
 };
 /** Qué gana lo que elija. */
 export const paraQue = (oferta, tipo) => ({

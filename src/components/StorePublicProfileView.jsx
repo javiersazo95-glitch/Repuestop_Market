@@ -23,6 +23,7 @@ import TiendaPatente from './TiendaPatente';
 import TiendaPestanas from './TiendaPestanas';
 import TiendaPoliticas from './TiendaPoliticas';
 import { useDestacados } from '../hooks/useDestacados';
+import { Destacadas, HistoriaAbierta, LogoHistoria, useHistorias } from './reels/Historias';
 import { TiendaCifras, TiendaIdentidad, TiendaPortada, TiendaPromos } from './TiendaPortada';
 import { TiendaBanners, TiendaDestacados, TiendaPromocion } from './TiendaPromociones';
 import TiendaPreguntas from './TiendaPreguntas';
@@ -138,6 +139,7 @@ export default function StorePublicProfileView({
   usePageSeo(fetchedStore && !storeNotPublished ? storeSeo(fetchedStore, sobreTienda) : null);
   useNoIndexWhen(storeUnavailable);
   const storeId = currentStore?.id;
+  const historias = useHistorias('tienda', storeId);
   const rating = Number(currentStore?.rating ?? 0);
   const reviewCount = Number(currentStore?.reviewCount ?? 0);
   const responseRate = currentStore?.responseRate != null ? Number(currentStore.responseRate) : null;
@@ -293,7 +295,8 @@ export default function StorePublicProfileView({
       </TiendaPortada>
 
       <TiendaIdentidad
-        logo={logo}
+        logo={<LogoHistoria historias={historias} nombre={currentStore.nombre}>{logo}</LogoHistoria>}
+        reels={historias.reels.length > 0 && <Destacadas historias={historias} nombre={currentStore.nombre} />}
         destacada={esDestacada ? 'Promocionada' : null}
         nombre={currentStore.nombre}
         verificada={isVerified}
@@ -317,6 +320,7 @@ export default function StorePublicProfileView({
         </button>
         {!isMobile && <MenuCompartir opciones={compartir.opciones} titulo="Compartir enlace de la tienda" />}
       </TiendaIdentidad>
+      <HistoriaAbierta historias={historias} nombre={currentStore.nombre} logo={currentStore.logoUrl} boton="Ver sus repuestos" alTocar={() => vistas.abrir('productos')} />
 
       <TiendaCifras
         productos={totalProductos}

@@ -18,7 +18,7 @@ describe('elegir antes de pagar', () => {
 
   it('dice qué gana lo que elija', () => {
     expect(paraQue('repuesto-top', 'REPUESTO')).toContain('búsquedas');
-    expect(paraQue('repuesto-home', 'REPUESTO')).toContain('inicio');
+    expect(paraQue('repuesto-home', 'REPUESTO')).toContain('de la web');
     expect(paraQue('pack-urgente', 'FALLA')).toContain('talleres');
   });
 });

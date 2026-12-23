@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { personPath, profilePath, vehicleSalePath } from '../../../routes/paths';
+import { Destacadas, HistoriaAbierta, useHistorias } from '../../reels/Historias';
 import { resolveMediaUrl } from '../../../services/api';
 import { kmTexto, precioAvisoTexto } from '../../../utils/ventas';
 import useFlotaPublica, { useFlotaDe } from '../../automotora/useFlotaPublica';
@@ -103,6 +104,7 @@ function Flota({ de, esMio }) {
 export default function Automotora({ perfil, id, esMio, vista, onVer, comentarios, siguiendo, siguiendoOcupado, onSeguir, onChat, decir, children }) {
   const a = perfil.automotora;
   const flota = useFlotaDe(id, !perfil.bloqueado);
+  const historias = useHistorias('automotora', perfil.bloqueado ? null : id);
   const [eligiendo, setEligiendo] = useState(false);
   const publicados = (flota.data || []).filter((x) => x.estado === 'PUBLICADO' && x.aviso).map((x) => x.aviso);
   const cuantos = flota.data?.length ?? a.avisosActivos;
@@ -123,6 +125,8 @@ export default function Automotora({ perfil, id, esMio, vista, onVer, comentario
     <>
       <div className="ac-automotora">
         <Banner a={a} />
+        <Destacadas historias={historias} nombre={a.nombreFantasia} />
+        <HistoriaAbierta historias={historias} nombre={a.nombreFantasia} logo={resolveMediaUrl(a.logoUrl)} boton="Ver sus autos" alTocar={() => onVer('autos')} />
         <ul className="ac-hechos">
           <Dato icono="m:car-multiple" valor={cuantos} detalle={cuantos === 1 ? 'Vehículo en su flota' : 'Vehículos en su flota'} />
           {a.comuna && <Dato icono="m:map-marker-outline" valor={a.comuna} detalle={a.region} />}

@@ -23,6 +23,7 @@ import ContextualReportButton from '../ContextualReportButton';
 import MobileStickyBar from '../MobileStickyBar';
 import { HojaOpciones, MenuCompartir, PerfilAviso, PerfilCifras, PerfilPestanas } from '../PerfilPublico';
 import TiendaSobre from '../TiendaSobre';
+import { Destacadas, HistoriaAbierta, LogoHistoria, useHistorias } from '../reels/Historias';
 import { TiendaIdentidad, TiendaPortada } from '../TiendaPortada';
 import { useDestacados } from '../../hooks/useDestacados';
 import { FichaDatos, TiendaCinta, TiendaComparte, TiendaGaleria, TiendaPorQue } from '../TiendaVitrina';
@@ -50,6 +51,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
   const isMobile = useIsMobile();
   const [params, setParams] = useSearchParams();
   const [logoFallo, setLogoFallo] = useState(false);
+  const historias = useHistorias('taller', taller.id);
   const [opcionesAbiertas, setOpcionesAbiertas] = useState(false);
   const cerrarOpciones = useCallback(() => setOpcionesAbiertas(false), []);
   const [agendando, setAgendando] = useState(false);
@@ -181,12 +183,13 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
 
       <TiendaIdentidad
         logo={(
-          <div className="store-avatar-box">
+          <LogoHistoria historias={historias} nombre={taller.name}><div className="store-avatar-box">
             {taller.logo && !logoFallo
               ? <img src={taller.logo} alt={`Logo de ${taller.name}`} className="store-avatar-img" onError={() => setLogoFallo(true)} />
               : <div className="store-avatar-fallback"><span>{(taller.name || 'T').split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase()}</span></div>}
-          </div>
+          </div></LogoHistoria>
         )}
+        reels={historias.reels.length > 0 && <Destacadas historias={historias} nombre={taller.name} />}
         nombre={taller.name}
         destacada={esDestacado ? 'Promocionado' : null}
         verificada
@@ -208,6 +211,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
         )}
         {!isMobile && <MenuCompartir opciones={compartir.opciones} titulo="Compartir enlace del taller" />}
       </TiendaIdentidad>
+      <HistoriaAbierta historias={historias} nombre={taller.name} logo={taller.logo} boton="Ver sus servicios" alTocar={() => abrir('servicios')} />
 
       <PerfilCifras cifras={cifras} />
 

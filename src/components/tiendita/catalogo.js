@@ -14,20 +14,20 @@ const NEGOCIOS = ['seller', 'workshop'];
 
 export const OFERTAS = [
   // Destacar perfil
-  { id: 'perfil-home', categoria: 'perfil', titulo: 'Portada del inicio', gancho: 'Lo primero que ve quien entra a RepuesTop.', precio: 19990, periodo: '30 días', perfiles: COMERCIOS, escena: 'home-perfil', zona: 'Inicio · vitrina destacada', sello: 'Recomendado', popular: 1, tono: '#ff8a1f' },
+  { id: 'perfil-home', categoria: 'perfil', titulo: 'Portada del inicio', gancho: 'Lo primero que ve quien entra a la web de RepuesTop.', precio: 19990, periodo: '30 días', perfiles: COMERCIOS, escena: 'home-perfil', zona: 'Inicio de la web · vitrina destacada', sello: 'Recomendado', popular: 1, tono: '#ff8a1f' },
   { id: 'perfil-comunidad', categoria: 'perfil', titulo: 'Promociona en la Comunidad', gancho: 'Tu negocio entre las publicaciones, mientras la gente conversa de autos.', precio: 9990, periodo: '30 días', perfiles: COMERCIOS, escena: 'comunidad', zona: 'Comunidad · publicaciones', popular: 4, tono: '#7c3aed' },
   { id: 'perfil-personas', categoria: 'perfil', titulo: 'Promociona en «Personas»', gancho: 'Sales primero cuando alguien busca gente en la Comunidad.', precio: 7990, periodo: '30 días', perfiles: NEGOCIOS, escena: 'personas', zona: 'Comunidad · búsqueda de personas', tono: '#0ea5e9' },
   { id: 'perfil-directorio', categoria: 'perfil', titulo: 'Primero en el directorio', gancho: 'Arriba de la lista, con sello de promocionado.', precio: 4990, periodo: '30 días', perfiles: NEGOCIOS, escena: 'directorio', zona: 'Listado de tu rubro', sello: 'Precio de entrada', popular: 3, tono: '#0e8a52' },
   { id: 'taller-compra', categoria: 'perfil', titulo: 'Taller sugerido al comprar', gancho: 'Cuando alguien de tu zona paga un repuesto que instalas, tu taller aparece primero.', precio: 12990, periodo: '30 días', perfiles: ['workshop'], escena: 'taller-compra', zona: 'Compra lista · ¿Quién te lo instala?', sello: 'Clientes listos', popular: 2, tono: '#0b6b44' },
 
   // Destacar repuesto
-  { id: 'repuesto-home', categoria: 'repuesto', titulo: 'Promociona en el inicio', gancho: 'Tu producto en «Las mejores ofertas» del inicio.', precio: 14990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-home', zona: 'Inicio · mejores ofertas', sello: 'Recomendado', popular: 2, tono: '#ff8a1f' },
+  { id: 'repuesto-home', categoria: 'repuesto', titulo: 'Promociona en el inicio', gancho: 'Tu producto en «Las mejores ofertas», en el inicio de la web.', precio: 14990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-home', zona: 'Inicio de la web · mejores ofertas', sello: 'Recomendado', popular: 2, tono: '#ff8a1f' },
   { id: 'repuesto-top', categoria: 'repuesto', titulo: 'Promociona en búsquedas', gancho: 'Tu repuesto sale primero cuando alguien busca.', precio: 7990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-top', zona: 'Catálogo y ficha del repuesto', sello: 'Recomendado', popular: 1, tono: '#f2a000' },
   { id: 'repuesto-top-3', categoria: 'repuesto', titulo: 'Promociona 3 repuestos', gancho: 'Los tres salen primero en las búsquedas y pagas menos por cada uno.', precio: 19990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-top', zona: 'Catálogo y ficha del repuesto', cuantos: 3, de: 'repuesto-top', sello: 'Conviene', popular: 3, tono: '#f2a000' },
 
   // Reels
   { id: 'reel', categoria: 'reels', titulo: 'Reel publicitario', gancho: 'Te armamos un video vertical de 15 s y lo mostramos en tu perfil.', precio: 14990, periodo: 'por reel', perfiles: COMERCIOS, escena: 'reel-perfil', zona: 'Tu perfil público', popular: 5, tono: '#e11d74' },
-  { id: 'reel-home', categoria: 'reels', titulo: 'Reel en el inicio', gancho: 'Tu reel en la franja de videos de la portada, 30 días.', precio: 24990, periodo: '30 días', perfiles: COMERCIOS, escena: 'reel-home', zona: 'Inicio · reels', sello: 'Nuevo', tono: '#e11d74' },
+  { id: 'reel-home', categoria: 'reels', titulo: 'Reel en el inicio', gancho: 'Tu reel en el inicio de la web, 30 días.', precio: 24990, periodo: '30 días', perfiles: COMERCIOS, escena: 'reel-home', zona: 'Inicio de la web · reels', sello: 'Nuevo', tono: '#e11d74' },
 
   // Comprador: priorizar consultas
   { id: 'encargo', categoria: 'prioridad', titulo: 'Encargo prioritario', gancho: 'Tu encargo arriba de la lista que revisan las tiendas.', precio: 2990, periodo: 'por encargo', perfiles: ['buyer'], escena: 'encargo', zona: 'Encargos · lo que ven las tiendas', sello: 'Recomendado', popular: 1, tono: '#ff8a1f' },

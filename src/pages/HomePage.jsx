@@ -1,5 +1,6 @@
 import React from 'react';
 import OfficialPatentHero from '../components/OfficialPatentHero';
+import FranjaReels from '../components/reels/FranjaReels';
 import HomeComunidad, { TiraComunidad } from '../components/home/HomeComunidad';
 import HomeFeaturedParts from '../components/home/HomeFeaturedParts';
 import HomeEncargarBanner from '../components/home/HomeEncargarBanner';
@@ -50,7 +51,7 @@ export default function HomePage() {
       </Feature>
 
       {/* Comunidad, concursos, autos en venta y Garage */}
-      {COMUNIDAD_ACTIVA && <Feature flag="market.home.comunidad"><HomeComunidad /></Feature>}
+      {COMUNIDAD_ACTIVA && <Feature flag="market.home.comunidad"><HomeComunidad /><FranjaReels /></Feature>}
 
       {/* 1b. Ultimos repuestos agregados */}
       <Feature flag="market.home.ultimos-agregados">
