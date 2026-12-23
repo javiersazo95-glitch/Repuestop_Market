@@ -14,7 +14,7 @@ const QUE_HACE = [
 /** El planificador de viajes es exclusivo de la app: se explica y se lleva a Google Play. */
 export default function Viaje({ id }) {
   return (
-    <Pantalla titulo="Planificar viaje" volver={id ? garagePath(id) : profilePath('garage')}>
+    <Pantalla titulo="Planificador de viaje" volver={id ? garagePath(id) : profilePath('garage')}>
       <img className="al-viaje-foto" src="/garage/viaje-banner.webp" alt="" />
       <section className="al-carta al-viaje">
         <Estado tono="blue" icono="phone-portrait-outline">Solo en la app</Estado>

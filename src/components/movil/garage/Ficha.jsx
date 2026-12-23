@@ -172,7 +172,7 @@ export default function Ficha({ id }) {
       { imagen: 'documentos', texto: 'Documentos', detalle: papel ? (papel.estado === 'VENCIDO' ? `${papel.nombre.split(' ')[0]} vencido` : `${papel.nombre.split(' ')[0]} en ${papel.dias} días`) : revision?.dias != null ? `RT en ${revision.dias} días` : 'Al día', alerta: papel ? (papel.estado === 'VENCIDO' ? 'roja' : 'ambar') : null, alTocar: a('documentos') },
       { imagen: 'llave', texto: 'Llave digital', detalle: auto.modoLlave === 'ABIERTO' ? 'Abierta' : 'Cerrada', alTocar: a('llave') },
       { imagen: 'vender', texto: 'Vender o entregar', alTocar: () => setHoja('vender') },
-      !esAutomotora && { imagen: 'viaje', texto: 'Viaje', nombre: 'Planificador de viaje', detalle: 'En la app', alTocar: a('viaje') },
+      !esAutomotora && { imagen: 'viaje', texto: 'Planificador de viaje', detalle: 'En la app', alTocar: a('viaje') },
     ]],
   ].map(([titulo, lista]) => [titulo, lista.filter(Boolean)]);
   const inspeccionar = (codigo) => ejecutar(codigo ? { tipo: 'inspeccionar', zona: piezaDe(codigo).zona, codigo } : { tipo: 'inspeccionar' });

@@ -42,7 +42,7 @@ export function useAccesos(id) {
       F('documentos', 'Papeles', vencidos ? plural(vencidos, 'vencido', 'vencidos') : pronto ? plural(pronto, 'por vencer', 'por vencer') : 'Revisión, permiso y SOAP', { tipo: 'documentos' }, { aviso: vencidos > 0, cuantos: vencidos }),
       F('llave', 'Llave digital', vehiculo?.modoLlave === 'ABIERTO' ? 'A la vista de todos' : 'Cerrada: solo tú', { tipo: 'llave' }),
       F('vender', 'Vender o entregar', 'Publícalo o pásalo al comprador', { tipo: 'vender' }),
-      !esAutomotora && F('viaje', 'Planificar un viaje', 'Solo en la app', { tipo: 'viaje' }, { sello: 'App' }),
+      !esAutomotora && F('viaje', 'Planificador de viaje', 'Solo en la app', { tipo: 'viaje' }, { sello: 'App' }),
     ]],
   ].filter(Boolean).map(([titulo, lista]) => [titulo, lista.filter(Boolean)]);
 }

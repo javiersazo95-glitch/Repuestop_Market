@@ -11,7 +11,7 @@ const QUE_HACE = [[MapPinned, 'Arma la ruta', 'con sus paradas, peajes y cuánto
 /** El planificador de viajes vive en la app: aquí se explica y se lleva a Google Play. */
 export default function AvisoViaje({ id }) {
   return (
-    <VistaPerfil vista="garage_viaje" perfil="buyer" icono={MapPinned} titulo="Planifica tu viaje" bajada="Una función exclusiva de la app de RepuesTop." className="ga"
+    <VistaPerfil vista="garage_viaje" perfil="buyer" icono={MapPinned} titulo="Planificador de viaje" bajada="Una función exclusiva de la app de RepuesTop." className="ga"
       consejo={{ texto: 'Para acompañarte en la ruta necesito ir contigo en el teléfono. Descarga la app, entra con tu misma cuenta y tu auto ya estará ahí.' }}>
       <Volver a={id ? garagePath(id) : profilePath('garage')}>{id ? 'Volver a mi auto' : 'Volver a mi Garage'}</Volver>
       <section className="ga-viaje">

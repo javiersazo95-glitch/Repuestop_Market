@@ -12,5 +12,5 @@ export const FUNCIONES = {
   vender: { titulo: 'Vender o entregar', Vista: lazy(() => import('./Vender')) },
   repuestin: { titulo: 'Repuestín, tu mecánico', Vista: lazy(() => import('./Repuestin')) },
   compras: { titulo: 'Compras para este auto', Vista: lazy(() => import('./Compras')) },
-  viaje: { titulo: 'Planificar un viaje', Vista: lazy(() => import('./AvisoViaje')) },
+  viaje: { titulo: 'Planificador de viaje', Vista: lazy(() => import('./AvisoViaje')) },
 };
