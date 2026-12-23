@@ -24,6 +24,7 @@ import MobileStickyBar from '../MobileStickyBar';
 import { HojaOpciones, MenuCompartir, PerfilAviso, PerfilCifras, PerfilPestanas } from '../PerfilPublico';
 import TiendaSobre from '../TiendaSobre';
 import { Destacadas, HistoriaAbierta, LogoHistoria, useHistorias } from '../reels/Historias';
+import { CitasCompletas } from './CupoCitas';
 import { TiendaIdentidad, TiendaPortada } from '../TiendaPortada';
 import { useDestacados } from '../../hooks/useDestacados';
 import { FichaDatos, TiendaCinta, TiendaComparte, TiendaGaleria, TiendaPorQue } from '../TiendaVitrina';
@@ -212,6 +213,8 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
         {!isMobile && <MenuCompartir opciones={compartir.opciones} titulo="Compartir enlace del taller" />}
       </TiendaIdentidad>
       <HistoriaAbierta historias={historias} nombre={taller.name} logo={taller.logo} boton="Ver sus servicios" alTocar={() => abrir('servicios')} />
+
+      {taller.bookingFull && !propio && <CitasCompletas taller={taller} />}
 
       <PerfilCifras cifras={cifras} />
 

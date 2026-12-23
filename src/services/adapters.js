@@ -733,6 +733,8 @@ export function adaptTaller(dto) {
     services24h: Array.isArray(dto.servicios24Horas) ? dto.servicios24Horas.filter(Boolean) : [],
     homeService: dto.servicioADomicilio === true,
     hasOnlineBooking: dto.puedeAgendar === true && Boolean(agendaConfig),
+    // Recibe reservas, pero ya completó las de este mes.
+    bookingFull: dto.citasCompletas === true,
     // Solo en el perfil propio: lo que el taller dejó guardado en "Recibir citas en línea" (su interruptor).
     // `hasOnlineBooking` además exige el servicio vigente; con el servicio vencido el interruptor se apagaba solo.
     ...(typeof dto.permiteReservas === 'boolean' ? { bookingSwitchOn: dto.permiteReservas } : {}),

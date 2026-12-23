@@ -1,0 +1,13 @@
+/* Cupo de citas del mes: la barra del taller y el aviso a quien quería reservar. */
+.cc { display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.4rem; margin-bottom: 1rem; padding: 1rem 1.2rem; border: 1px solid #cfdcf2; border-radius: 16px; background: #f4f8ff; color: #0b1736; }
+.cc.is-cerca { border-color: #f3cf6b; background: #fff9e8; } .cc.is-completo { border-color: #f1b6b0; background: #fff4f3; }
+.cc > div { flex: 1; min-width: 0; } .cc p { margin: 0; } .cc small { color: #475569; font-size: .875rem; }
+.cc i { display: block; height: 8px; margin: .5rem 0 .4rem; overflow: hidden; border-radius: 9px; background: #dbe5f5; } .cc i span { display: block; height: 100%; border-radius: 9px; background: #0f4ec2; }
+.cc.is-cerca i span { background: #d99a00; } .cc.is-completo i span { background: #c8322b; } .cc > span { display: flex; flex-wrap: wrap; gap: .6rem; }
+.cc-otros { margin-top: 1rem; } .cc-otros > div { display: flex; align-items: center; gap: .9rem; padding: 1rem 1.2rem; border: 1px solid #f3cf6b; border-radius: 16px; background: #fff9e8; color: #7a5200; } .cc-otros > div > svg { flex: none; }
+.cc-otros p { margin: 0; color: #0b1736; } .cc-otros p span { display: block; color: #475569; }
+.cc-otros ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: .8rem; margin: .8rem 0; padding: 0; list-style: none; }
+.cc-otros li a { display: flex; align-items: center; gap: .8rem; min-height: 68px; padding: .7rem .9rem; border: 1px solid #dbe5f5; border-radius: 14px; background: #fff; color: #0b1736; text-decoration: none; } .cc-otros li a:hover { border-color: #0f4ec2; } .cc-otros li a > svg { flex: none; color: #0f4ec2; }
+.cc-otros li :is(img, i) { display: grid; flex: none; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #e8f0ff; color: #0f4ec2; object-fit: cover; } .cc-otros li span { flex: 1; min-width: 0; } .cc-otros li b { display: block; overflow-wrap: anywhere; } .cc-otros li small { color: #475569; } .cc-otros li small svg { color: #b77900; vertical-align: -.1em; }
+.cc-todos { color: #0f4ec2; font-weight: 700; }
+@media (max-width: 767px) { .cc { flex-direction: column; align-items: stretch; } .cc > span > * { flex: 1; justify-content: center; } }

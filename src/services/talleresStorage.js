@@ -7,6 +7,7 @@
 // localStorage guarda solo la ultima copia del buscador, para que la grilla no aparezca vacia
 // mientras responde la red.
 import {
+  fetchApi,
   getTalleresApi, getTallerApi, getMiTallerPerfilApi, updateMiTallerPerfilApi, uploadTallerPhotosApi, resolveMediaUrl,
   getTallerCoverTemplatesApi, selectTallerCoverTemplateApi,
   getTallerAppointmentsApi, getMyAppointmentsApi, createTallerAppointmentApi,
@@ -127,6 +128,9 @@ export async function fetchTallerAppointments(tallerId, { signal } = {}) {
  * pidio como cliente y las que le hicieron a su taller). Se separan comparando `customerUserId`
  * con el id de la sesion.
  */
+/** Citas del mes que lleva usadas el taller de la cuenta y cuántas incluye su plan. */
+export const fetchCupoCitas = () => fetchApi('/agendamientos/cupo');
+
 export async function fetchMyAppointments({ signal } = {}) {
   return adaptAppointments(await getMyAppointmentsApi({ signal }));
 }

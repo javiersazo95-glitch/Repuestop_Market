@@ -14,6 +14,7 @@ import usePagedList from '../../hooks/usePagedList';
 import ListPager from '../ListPager';
 import { Aviso, BarraBuscar, Cargando, Contadores, Elegir, ErrorVista, FiltroOpciones, SinResultados, Vacio, VistaPerfil } from '../vista';
 import { abrirCalendario } from '../calendario/CalendarioBoton';
+import { CupoCitas } from './CupoCitas';
 import AppointmentChatDialog from './AppointmentChatDialog';
 import AppointmentDetailDialog from './AppointmentDetailDialog';
 import AppointmentReasonDialog from './AppointmentReasonDialog';
@@ -233,6 +234,8 @@ export default function VistaCitas({
               ))}
             </div>
           )}
+
+          {!customerOnly && isProviderAccount && recibidas && <CupoCitas />}
 
           {!sinCitas && (
             <Contadores activo={ver} onElegir={(id) => setVer(ver === id ? null : id)} items={[

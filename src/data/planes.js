@@ -151,3 +151,14 @@ const PLANES = {
 export const PLANES_PERFIL = Object.fromEntries(Object.entries(PLANES).map(([clave, p]) => [clave, { clave, ...MARCA_PERFIL[clave], ...p }]));
 /** Perfil de la cuenta (`perfilDeCuenta`) → sus planes. */
 export const PLANES_DE_CUENTA = { seller: 'tiendas', workshop: 'talleres', dealer: 'automotora', buyer: 'garage' };
+
+/** Los planes de talleres sin las marcas «Pronto» de las citas, cuando su tope ya rige (`citas.tope.activo`). */
+export function conTopeDeCitas(perfil, activo) {
+  if (perfil.clave !== 'talleres' || !activo) return perfil;
+  return {
+    ...perfil,
+    medida: { ...perfil.medida, pronto: false },
+    adicionales: perfil.adicionales.map((a) => ({ ...a, pronto: false })),
+    notas: perfil.notas.map(([titulo, texto]) => [titulo, texto]),
+  };
+}

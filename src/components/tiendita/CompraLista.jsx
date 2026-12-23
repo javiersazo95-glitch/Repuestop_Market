@@ -33,7 +33,7 @@ const USO = {
   vehiculo: { dice: 'Ya tienes un auto más en tu Garage', ir: 'garage', boton: 'Ir a mi Garage' },
   viajes: { dice: 'Se usan en la app, después de los de tu plan, y no vencen', ir: 'garage', boton: 'Ir a mi Garage' },
   conversaciones: { dice: 'Se usan después de las de tu plan y no vencen', ir: 'garage', boton: 'Ir a mi Garage' },
-  citas: { dice: 'Quedó registrado: 10 citas más este mes', ir: 'citas', boton: 'Ver mi agenda' },
+  citas: { dice: 'Ya tienes 10 citas más por 30 días', ir: 'citas', boton: 'Ver mi agenda' },
 };
 
 /** Lo que aún pide algo de la persona: elegir dónde se usa o contar su reel. */
