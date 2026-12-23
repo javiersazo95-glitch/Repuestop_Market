@@ -14,7 +14,7 @@ import RepuestopCoin from './RepuestopCoin';
  * Se abre desde el boton de informacion del monedero (`TokensWalletCard`).
  */
 
-// El texto cambia segun el perfil: una tienda usa las monedas en productos Top y un taller en su agendamiento.
+// El texto cambia segun el perfil: una tienda usa las monedas en repuestos promocionados y un taller en su agendamiento.
 const VENTAJAS = [
   { Icon: Server, title: 'Moneda exclusiva', detail: 'de RepuesTop' },
   { Icon: ShieldCheck, title: 'Úsala para destacar', detail: 'tus repuestos' },
@@ -44,7 +44,7 @@ export default function CoinInfoModal({ isOpen, onClose, isWorkshop = false }) {
         <div className="booking-modal-header">
           <div>
             <h3>Moneda RepuesTop</h3>
-            <p>{isWorkshop ? 'La moneda oficial para tu servicio de agendamiento' : 'La moneda oficial para productos Top'} · 1 moneda = $50 CLP.</p>
+            <p>{isWorkshop ? 'La moneda oficial para tu servicio de agendamiento' : 'La moneda oficial para repuestos promocionados'} · 1 moneda = $50 CLP.</p>
           </div>
           <button
             type="button"
@@ -86,7 +86,7 @@ export default function CoinInfoModal({ isOpen, onClose, isWorkshop = false }) {
             <p>
               {isWorkshop
                 ? 'Es la moneda oficial de RepuesTop que te permite activar tu servicio de agendamiento y recibir citas en línea de los clientes que registran su falla.'
-                : 'Es la moneda oficial de RepuesTop que te permite mejorar la visibilidad de tus repuestos con la insignia Top Ventas y llegar a más clientes.'}
+                : 'Es la moneda oficial de RepuesTop que te permite mejorar la visibilidad de tus repuestos con la etiqueta Promocionado y llegar a más clientes.'}
             </p>
           </div>
         </div>

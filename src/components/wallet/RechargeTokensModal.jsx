@@ -125,7 +125,7 @@ export default function RechargeTokensModal({
                 <div>
                   <span className="recharge-modal-eyebrow">MONEDERO REPUESTOP</span>
                   <h3>Recargar Monedas RepuesTop</h3>
-                  <p>{role === 'WORKSHOP' ? 'Para tu servicio de agendamiento' : 'Para destacar tus productos Top'} <i /> <strong>1 moneda = $50 CLP</strong></p>
+                  <p>{role === 'WORKSHOP' ? 'Para tu servicio de agendamiento' : 'Para destacar tus repuestos promocionados'} <i /> <strong>1 moneda = $50 CLP</strong></p>
                 </div>
               </div>
               <button

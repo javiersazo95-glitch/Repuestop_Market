@@ -20,8 +20,8 @@ export const OFERTAS = [
   { id: 'taller-compra', categoria: 'perfil', titulo: 'Taller sugerido al comprar', gancho: 'Cuando alguien de tu zona paga un repuesto que instalas, tu taller aparece primero.', precio: 12990, periodo: '30 días', perfiles: ['workshop'], escena: 'taller-compra', zona: 'Compra lista · ¿Quién te lo instala?', sello: 'Clientes listos', popular: 2, tono: '#0b6b44' },
 
   // Destacar repuesto
-  { id: 'repuesto-home', categoria: 'repuesto', titulo: 'Repuesto en portada', gancho: 'Tu producto en «Las mejores ofertas» del inicio.', precio: 14990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-home', zona: 'Inicio · mejores ofertas', sello: 'La más vista', popular: 2, tono: '#ff8a1f' },
-  { id: 'repuesto-top', categoria: 'repuesto', titulo: 'Sello Top Ventas', gancho: 'La chapa dorada que da confianza en el catálogo y en la ficha.', precio: 7990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-top', zona: 'Catálogo y ficha del repuesto', sello: 'Más vendido', popular: 1, tono: '#f2a000' },
+  { id: 'repuesto-home', categoria: 'repuesto', titulo: 'Promociona en el inicio', gancho: 'Tu producto en «Las mejores ofertas» del inicio.', precio: 14990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-home', zona: 'Inicio · mejores ofertas', sello: 'La más vista', popular: 2, tono: '#ff8a1f' },
+  { id: 'repuesto-top', categoria: 'repuesto', titulo: 'Promociona en búsquedas', gancho: 'Tu repuesto sale primero cuando alguien busca.', precio: 7990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-top', zona: 'Catálogo y ficha del repuesto', sello: 'Más vendido', popular: 1, tono: '#f2a000' },
   { id: 'repuesto-perfil', categoria: 'repuesto', titulo: 'Vitrina de tu tienda', gancho: 'Lo primero que se ve al entrar a tu perfil.', precio: 3990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-perfil', zona: 'Tu perfil · destacados', tono: '#0F4EC2' },
 
   // Reels
@@ -56,6 +56,10 @@ export const porId = (id) => OFERTAS.find((o) => o.id === id);
 
 const INFORMES = ['informe', 'pack-informes', 'informe-dealer'];
 export const esInforme = (id) => INFORMES.includes(id);
+const POR_USO = { 'repuesto-home': 'REPUESTO', 'repuesto-top': 'REPUESTO', 'repuesto-perfil': 'REPUESTO', encargo: 'ENCARGO', falla: 'FALLA' };
+/** Lo que hay que elegir antes de pagar una oferta: el repuesto, el encargo o la falla. Un pack puede pedir dos. */
+export const eligeDe = (oferta) => [...new Set(piezas(oferta).map((id) => POR_USO[id]).filter(Boolean))];
+
 /** Se gastan al usarlos y no vencen. */
 export const seGasta = (id) => id === 'viajes' || id === 'conversaciones';
 

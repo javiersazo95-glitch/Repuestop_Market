@@ -54,7 +54,7 @@ const normalizeNameKey = (value) => String(value || '').normalize('NFD')
  * NO se consulta hasta que el usuario elige un contexto.
  */
 // La vitrina inicial combina publicaciones Top y recientes en una sola grilla.
-// Los productos Top se anteponen al entrar con “Recomendados”; después se completa
+// Los repuestos promocionados se anteponen al entrar con “Recomendados”; después se completa
 // con el orden que corresponde al filtro seleccionado.
 
 /**

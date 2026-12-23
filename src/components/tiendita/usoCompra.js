@@ -1,0 +1,25 @@
+/** Cuántos trae el servidor de una vez: con más, se busca. */
+export const MAXIMO = 40;
+
+/** Qué se le pregunta según lo comprado, y qué decirle si no tiene nada donde usarlo. */
+export const ELEGIR = {
+  REPUESTO: { pide: '¿Qué repuesto quieres promocionar?', elegir: 'Elegir repuesto', busca: 'Nombre, código o auto', vacio: 'Aún no tienes repuestos publicados.', ir: 'productos', boton: 'Subir un repuesto' },
+  ENCARGO: { pide: '¿Qué encargo quieres poner primero?', elegir: 'Elegir encargo', vacio: 'Aún no tienes encargos abiertos.', ir: 'subastas', boton: 'Crear un encargo' },
+  FALLA: { pide: '¿Qué falla quieres poner primero?', elegir: 'Elegir falla', vacio: 'Aún no tienes fallas abiertas.', ir: 'mis_fallas', boton: 'Publicar una falla' },
+};
+
+export const ORDENES = [['', 'Con stock'], ['precio', 'Mayor precio'], ['recientes', 'Recientes']];
+
+const PARA_QUE = {
+  'repuesto-top': 'Saldrá primero en las búsquedas por 30 días.',
+  'repuesto-home': 'Saldrá en «Las mejores ofertas» del inicio por 30 días.',
+  'pack-vitrina': 'Saldrá primero en las búsquedas y en el inicio por 30 días.',
+};
+/** Qué gana lo que elija. */
+export const paraQue = (oferta, tipo) => ({
+  ENCARGO: 'Las tiendas lo verán primero mientras siga abierto.',
+  FALLA: 'Los talleres la verán primero mientras siga abierta.',
+}[tipo] || PARA_QUE[oferta] || 'Se usará en el repuesto que elijas.');
+
+/** Los pasos de la bolsa antes de pagar: uno por cada cosa que hay que elegir. `eligeDe` dice qué pide cada oferta. */
+export const pasosDe = (bolsa, eligeDe) => bolsa.flatMap((o) => eligeDe(o).map((tipo) => ({ clave: `${o.id}:${tipo}`, oferta: o, tipo })));

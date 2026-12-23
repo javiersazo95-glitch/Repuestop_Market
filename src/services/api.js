@@ -1732,6 +1732,11 @@ export async function getStoreProductsApi(storeId, { page = 0, size = 12, texto,
   return fetchApi(`/tiendas/${storeId}/productos?${params.toString()}`, { method: 'GET', signal });
 }
 
+/** Los repuestos que pagaron por salir en las ofertas del inicio; vienen barajados para que se turnen. */
+export async function getRepuestosEnPortadaApi({ signal } = {}) {
+  return fetchApi('/inventario/productos/portada', { method: 'GET', signal, anonymous: true });
+}
+
 export async function getPublicProductsApi({ page = 0, size = 12, texto, patente, soloCotizacion, soloDestacados, categoriaId, subcategoriaId, marcaId, precioMin, precioMax, comunaId, proveedorId, compatibilidadMarca, compatibilidadModelo, compatibilidadAnio, compatibilidadVersionIds, condicion, origen, sort, signal } = {}) {
   const params = new URLSearchParams({ page: String(page), size: String(size) });
   // Sin `sort` el backend usa precio ascendente en el catalogo general y, con vehiculo, la regla
@@ -2537,6 +2542,14 @@ export async function iniciarRecargaFichasApi(payload) {
 /** Lo que la Tiendita le vende a esta cuenta, con su precio de verdad. */
 export async function getCatalogoTienditaApi({ signal } = {}) {
   return fetchApi('/tiendita/catalogo', { method: 'GET', signal });
+}
+
+/** Lo que se puede elegir para una oferta (sus repuestos, encargos o fallas), con el motivo de lo que no sirve. */
+export async function getElegiblesTienditaApi({ oferta, tipo, texto, orden, signal }) {
+  const params = new URLSearchParams({ oferta, tipo });
+  if (texto) params.set('texto', texto);
+  if (orden) params.set('orden', orden);
+  return fetchApi(`/tiendita/elegibles?${params}`, { method: 'GET', signal });
 }
 
 /** Arranca el pago de la bolsa: `{ url, token }` de Flow. Si repite algo responde 409 con `repetidas`. */

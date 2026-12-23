@@ -36,7 +36,7 @@ const PORTADA = { seller: '/repuestos_warehouse_bg.jpg', workshop: '/workshop-he
 const DICE = {
   resumen: (p) => (p === 'buyer' ? '¡Bienvenido! Estos combos son los que más se llevan los conductores.' : '¡Bienvenido a mi tiendita! Los packs salen más baratos que comprar cada cosa por separado.'),
   perfil: () => 'Elige dónde quieres que te vean. Toca una opción y te muestro cómo quedaría tu perfil ahí.',
-  repuesto: () => 'Los repuestos destacados venden más. El Sello Top Ventas es el favorito de las tiendas.',
+  repuesto: () => 'Los repuestos destacados venden más. Promocionar en búsquedas es lo que más eligen las tiendas.',
   reels: () => 'Me mandas fotos o un video corto y te armamos un reel vertical de 15 segundos. ¡Mira cómo se ve!',
   prioridad: () => 'Si estás apurado, tu caso pasa primero y te responden antes.',
   extras: () => '¿Tu plan te queda corto? Agrándalo como un combo: sumas solo lo que te falta, sin cambiar de plan.',

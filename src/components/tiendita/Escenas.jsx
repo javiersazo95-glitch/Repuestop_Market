@@ -262,7 +262,7 @@ function Repuesto({ yo, datos, badge, top, tuyo }) {
   const tarjeta = (
     <article className="hb-part">
       <div className="hb-part-media">
-        {badge && <span className={`hb-part-badge is-${badge[1]}`}>{badge[0]}</span>}
+        {badge && (badge[1] === 'paid' ? <ProductTopBadge compact /> : <span className={`hb-part-badge is-${badge[1]}`}>{badge[0]}</span>)}
         {top && <ProductTopBadge compact className="market-product-top-badge" />}
         <span className="hb-part-fav"><Heart size={20} /></span>
         <img src={foto} alt="" />
@@ -292,7 +292,7 @@ function RepuestoHome({ yo }) {
             <div className="hb-dice"><span className="hc-sello"><RepuestinAvatar size={84} /></span><p>Elegí estos para ti. Pasa por uno y te cuento.</p></div>
           </div>
           <div className="hb-offers-grid">
-            <Repuesto yo={yo} datos={REPUESTOS[0]} badge={['Destacado', 'offer']} tuyo />
+            <Repuesto yo={yo} datos={REPUESTOS[0]} badge={['Promocionado', 'paid']} tuyo />
             {REPUESTOS.slice(1, 3).map((r, i) => <Repuesto key={r[0]} yo={yo} datos={r} badge={i === 0 ? ['-15%', 'discount'] : ['Más vendido', 'best']} />)}
           </div>
         </section>
@@ -339,7 +339,7 @@ function RepuestoPerfil({ yo, perfil }) {
         <PerfilCabeza yo={yo} perfil={perfil} />
         <h2 className="tm-titulo"><Star size={20} fill="#f2a000" color="#f2a000" /> Destacados de la tienda</h2>
         <div className="tm-catalogo">
-          <Repuesto yo={yo} datos={REPUESTOS[0]} badge={['Destacado', 'offer']} tuyo />
+          <Repuesto yo={yo} datos={REPUESTOS[0]} badge={['Promocionado', 'paid']} tuyo />
           {REPUESTOS.slice(1, 4).map((r) => <Repuesto key={r[0]} yo={{ ...yo, nombre: yo.nombre }} datos={r} />)}
         </div>
       </div>

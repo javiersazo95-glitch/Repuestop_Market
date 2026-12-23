@@ -102,7 +102,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
       <div className="vr-destacar">
         <ProductTopBadge compact />
         <strong>{active ? (status.daysLeft ? `${status.daysLeft === 1 ? 'Queda 1 día' : `Quedan ${status.daysLeft} días`}` : 'Destacado') : `${summary.duracionDias} días`}</strong>
-        <span>{vence ? `${active ? 'Hasta' : 'Terminó'} el ${vence}` : 'Sale primero en las búsquedas y con una insignia.'}</span>
+        <span>{vence ? `${active ? 'Hasta' : 'Terminó'} el ${vence}` : 'Sale primero en las búsquedas y con la etiqueta «Promocionado».'}</span>
       </div>
       {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
       <div className="vr-saldo">

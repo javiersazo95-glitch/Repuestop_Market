@@ -2,14 +2,16 @@ import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, BadgeCheck, Heart, Inbox, Loader2, Package, ShoppingCart, Star, Tag, Truck } from 'lucide-react';
 import { getPartImage, useCategories } from '../../data/categories';
-import { getPublicProductsApi } from '../../services/api';
+import { getPublicProductsApi, getRepuestosEnPortadaApi } from '../../services/api';
 import { qk } from '../../services/queryKeys';
 import { adaptPage, adaptLatestPart, compatibilidadLinea } from '../../services/adapters';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../hooks/useFavorites';
 import { productPath } from '../../routes/paths';
+import { ofertasInicio } from '../../utils/ofertasInicio';
 import { isModifiedClick } from '../../utils/linkClick';
 import { ConditionBadge } from '../ProductCondition';
+import ProductTopBadge from '../ProductTopBadge';
 import { isPreOwned } from '../../data/productConditions';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import '../../styles/home-comunidad.css';
@@ -18,12 +20,12 @@ const FEATURED_COUNT = 4;
 const FETCH_COUNT = 12;
 const nf = new Intl.NumberFormat('es-CL');
 
-/** Etiqueta de la esquina: el descuento si lo hay; si no, lo mas vendido o simplemente destacado. */
+/** Etiqueta de la esquina. Los que pagaron llevan el sello «Promocionado»; los demas, su descuento, lo mas vendido o que es nuevo. */
 function badgeOf(product) {
   const discount = Math.round(Number(product.descuento || 0));
   if (discount > 0) return { label: `-${discount}%`, kind: 'discount' };
   if (Number(product.ventas || 0) > 0) return { label: 'Más vendido', kind: 'best' };
-  return { label: 'Destacado', kind: 'offer' };
+  return { label: 'Nuevo', kind: 'offer' };
 }
 
 /** Foto del repuesto; si no carga prueba la referencial de la pieza y, al final, un icono neutro. */
@@ -47,6 +49,7 @@ function comentario(producto, lista) {
     const mayor = Math.max(0, ...lista.map((p) => Math.round(Number(p.descuento || 0))));
     return mayor > 0 ? `Hoy hay repuestos con hasta ${mayor}% menos. Pasa por uno y te cuento.` : 'Elegí estos para ti. Pasa por uno y te cuento.';
   }
+  if (producto.pagado) return 'Su tienda paga para mostrarlo aquí. Revisa que sea para tu modelo.';
   const precio = Number(producto.precio || 0);
   const ahorro = Number(producto.precioOriginal || 0) - precio;
   if (precio > 0 && ahorro > 0) return `Con este ahorras $${nf.format(ahorro)}. Revisa que sea para tu modelo.`;
@@ -73,9 +76,9 @@ function FeaturedCard({ product, onView, onMirar, isFavorite, onToggleFavorite }
   const href = productPath(product);
 
   return (
-    <article className="hb-part" onMouseEnter={onMirar} onFocus={onMirar}>
+    <article className={`hb-part ${product.pagado ? 'is-pagado' : ''}`} onMouseEnter={onMirar} onFocus={onMirar}>
       <div className="hb-part-media" onClick={() => onView?.(product)}>
-        <span className={`hb-part-badge is-${badge.kind}`}>{badge.label}</span>
+        {product.pagado ? <ProductTopBadge compact /> : <span className={`hb-part-badge is-${badge.kind}`}>{badge.label}</span>}
         {isPreOwned(product.condicion) && <ConditionBadge condition={product.condicion} compact className="hb-part-condition" />}
         <button
           type="button"
@@ -137,7 +140,7 @@ function FeaturedCard({ product, onView, onMirar, isFavorite, onToggleFavorite }
   );
 }
 
-/** Inicio · "Aprovecha las mejores ofertas en repuestos": 4 repuestos con descuento primero, luego los mas vendidos. */
+/** Inicio · "Aprovecha las mejores ofertas en repuestos": los que pagaron en la Tiendita, y luego los con descuento y los mas vendidos. */
 export default function HomeFeaturedParts({ onQuickView, onOpenCatalog }) {
   const { user, isLoggedIn } = useAuth();
   const { isFavorite, toggleFavorite } = useFavorites(user?.userId ?? user?.id);
@@ -150,12 +153,19 @@ export default function HomeFeaturedParts({ onQuickView, onOpenCatalog }) {
     ).items,
     staleTime: 60 * 1000,
   });
+  // Sin respuesta se muestran solo las ofertas normales.
+  const { data: pagados } = useQuery({
+    queryKey: [...qk.products(), 'portada'],
+    queryFn: async ({ signal }) => adaptPage({ content: await getRepuestosEnPortadaApi({ signal }) }, adaptLatestPart).items,
+    staleTime: 60 * 1000,
+    retry: false,
+  });
   const [mirando, setMirando] = React.useState(null);
-  const featured = React.useMemo(() => [...parts]
+  const featured = React.useMemo(() => ofertasInicio(pagados, [...parts]
     .sort((a, b) => (Number(b.descuento || 0) > 0) - (Number(a.descuento || 0) > 0)
       || Number(b.descuento || 0) - Number(a.descuento || 0)
       || Number(b.ventas || 0) - Number(a.ventas || 0))
-    .slice(0, FEATURED_COUNT), [parts]);
+    , FEATURED_COUNT), [parts, pagados]);
 
   return (
     <section className="hb-offers" aria-labelledby="home-offers-title">

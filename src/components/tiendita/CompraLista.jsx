@@ -1,16 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Award, Check, Clapperboard, Clock, Flame, Loader2, PlusCircle, ShoppingBag, Star, X } from 'lucide-react';
 import {
-  avisoTienditaVistoApi, getMisComprasTienditaApi, getStoreProductsApi, pedirReelTienditaApi, usarCompraTienditaApi,
+  avisoTienditaVistoApi, getMisComprasTienditaApi, pedirReelTienditaApi, usarCompraTienditaApi,
 } from '../../services/api';
-import { getMyAuctionRequests } from '../../services/auctionApi';
-import { getMyFaults } from '../../services/faultApi';
 import { apiErrorMessage } from '../../services/walletStorage';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import { abrirTiendita } from './Tiendita';
 import { diaMes, porId } from './catalogo';
+import { ELEGIR } from './usoCompra';
+import ElegirUso from './ElegirUso';
 import '../../styles/tienda-invitacion.css';
 import './compra-lista.css';
 
@@ -34,11 +35,6 @@ const USO = {
   conversaciones: { dice: 'Se usan después de las de tu plan y no vencen', ir: 'garage', boton: 'Ir a mi Garage' },
   citas: { dice: 'Quedó registrado: 10 citas más este mes', ir: 'citas', boton: 'Ver mi agenda' },
 };
-const ELEGIR = {
-  REPUESTO: { pide: 'Elige el repuesto que quieres destacar', vacio: 'Aún no tienes repuestos publicados.', ir: 'productos', boton: 'Subir un repuesto' },
-  ENCARGO: { pide: 'Elige el encargo que quieres destacar', vacio: 'Aún no tienes encargos abiertos.', ir: 'subastas', boton: 'Crear un encargo' },
-  FALLA: { pide: 'Elige la falla que quieres destacar', vacio: 'Aún no tienes fallas publicadas.', ir: 'mis_fallas', boton: 'Publicar una falla' },
-};
 
 /** Lo que aún pide algo de la persona: elegir dónde se usa o contar su reel. */
 const pendiente = (c) => c.estado === 'PAGADO' && c.activa !== false && ((c.porUso && !c.usadoEn) || (c.traeReel && !c.reelPedido));
@@ -48,7 +44,7 @@ const pendiente = (c) => c.estado === 'PAGADO' && c.activa !== false && ((c.porU
  * para usarlo. Sigue a la vista mientras algo espere a la persona (elegir el repuesto, contar el reel) o no lo haya visto.
  * Una cosa a la vez en la portada: si no hay nada que mostrar, va `alternativa` (la invitación a personalizar la tienda).
  */
-export default function CompraLista({ perfil, sellerId, onIr, alternativa = null }) {
+export default function CompraLista({ perfil, onIr, alternativa = null }) {
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -125,7 +121,7 @@ export default function CompraLista({ perfil, sellerId, onIr, alternativa = null
             {confirmando.map((c) => (
               <li key={c.id} className="is-confirmando"><Loader2 className="cl-gira" size={18} aria-hidden="true" /><span><b>{c.titulo}</b><small>Confirmando el pago…</small></span></li>
             ))}
-            {visibles.map((c) => <Compra key={c.id} compra={c} perfil={perfil} sellerId={sellerId} onIr={onIr} />)}
+            {visibles.map((c) => <Compra key={c.id} compra={c} perfil={perfil} onIr={onIr} />)}
           </ul>
         )}
       </div>
@@ -138,7 +134,7 @@ export default function CompraLista({ perfil, sellerId, onIr, alternativa = null
 }
 
 /** Una compra: qué es, hasta cuándo, y el acceso directo (o el paso que falta, aquí mismo). */
-function Compra({ compra, perfil, sellerId, onIr }) {
+function Compra({ compra, perfil, onIr }) {
   const oferta = porId(compra.oferta);
   const tono = oferta?.tono || '#0F4EC2';
   const hasta = compra.vigenteHasta ? `hasta el ${diaMes(compra.vigenteHasta)}` : '';
@@ -158,7 +154,7 @@ function Compra({ compra, perfil, sellerId, onIr }) {
           {hasta && <span className="cl-hasta"><Clock size={11} aria-hidden="true" /> {hasta}</span>}
           {compra.traeReel && compra.reelPedido && <> · Reel: {etiquetaReel(compra.reelEstado)}</>}
         </small>
-        {elegir && <Elegir key={compra.porUso} compra={compra} pide={elegir} sellerId={sellerId} onIr={onIr} />}
+        {elegir && <Elegir key={compra.porUso} compra={compra} pide={elegir} onIr={onIr} />}
         {reel && <PedirReel compra={compra} perfil={perfil} />}
       </span>
       {!elegir && !reel && (uso || compra.usadoEn) && (
@@ -173,48 +169,23 @@ function Compra({ compra, perfil, sellerId, onIr }) {
 const ICONO = { perfil: Award, repuesto: Star, reels: Clapperboard, prioridad: Flame, extras: PlusCircle, resumen: ShoppingBag };
 const etiquetaReel = (estado) => ({ NUEVA: 'recibido por el equipo', EN_PRODUCCION: 'en producción', POR_APROBAR: 'listo, te lo mostramos para aprobarlo', PUBLICADA: 'publicado', CANCELADA: 'cancelado' }[estado] || 'recibido por el equipo');
 
-/** Las opciones de lo que se puede destacar: sus repuestos, sus encargos o sus fallas. */
-async function opciones(porUso, sellerId) {
-  if (porUso === 'REPUESTO') {
-    if (!sellerId) return [];
-    const pagina = await getStoreProductsApi(sellerId, { size: 60 });
-    return (pagina?.content || pagina || []).map((p) => ({ id: p.id, nombre: p.nombre || p.name || `Repuesto ${p.id}` }));
-  }
-  if (porUso === 'ENCARGO') {
-    const datos = await getMyAuctionRequests();
-    const lista = Array.isArray(datos) ? datos : datos?.content || [];
-    return lista.filter((e) => !['CERRADA', 'CANCELADA', 'EXPIRADA'].includes(e.estado))
-      .map((e) => ({ id: e.id, nombre: [e.repuestoSolicitado, [e.marca, e.modelo, e.anio].filter(Boolean).join(' ')].filter(Boolean).join(' · ') }));
-  }
-  const fallas = await getMyFaults();
-  return (Array.isArray(fallas) ? fallas : []).filter((f) => !['CERRADA', 'RESUELTA'].includes(f.estado))
-    .map((f) => ({ id: f.id, nombre: f.titulo || `Falla ${f.id}` }));
-}
-
-function Elegir({ compra, pide, sellerId, onIr }) {
+function Elegir({ compra, pide, onIr }) {
   const queryClient = useQueryClient();
-  const { data: lista, isLoading } = useQuery({
-    queryKey: ['tiendita', 'opciones', compra.porUso, sellerId],
-    queryFn: () => opciones(compra.porUso, sellerId),
-    staleTime: 60 * 1000,
-  });
-  const [elegido, setElegido] = useState('');
+  const [abierto, setAbierto] = useState(false);
+  const [elegido, setElegido] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  useEffect(() => {
+    if (!abierto) return undefined;
+    const tecla = (e) => { if (e.key === 'Escape') setAbierto(false); };
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, [abierto]);
   const [error, setError] = useState('');
-
-  if (isLoading) return <p className="cl-paso"><Loader2 className="cl-gira" size={14} aria-hidden="true" /> Buscando tus opciones…</p>;
-  if (!lista?.length) {
-    return (
-      <p className="cl-paso">{pide.vacio} <button type="button" className="cl-enlace" onClick={() => onIr(pide.ir)}>{pide.boton}</button> y vuelve aquí: tu compra te espera.</p>
-    );
-  }
   const guardar = async () => {
-    const opcion = lista.find((o) => String(o.id) === elegido);
-    if (!opcion) return;
     setGuardando(true);
     setError('');
     try {
-      await usarCompraTienditaApi(compra.id, opcion.id, opcion.nombre);
+      await usarCompraTienditaApi(compra.id, elegido.id, elegido.titulo);
       await queryClient.invalidateQueries({ queryKey: CLAVE });
     } catch (e) {
       setError(apiErrorMessage(e, 'No pudimos guardarlo. Intenta de nuevo.'));
@@ -222,16 +193,21 @@ function Elegir({ compra, pide, sellerId, onIr }) {
     }
   };
   return (
-    <span className="cl-paso cl-elegir">
-      <label>
-        <em>{pide.pide}</em>
-        <select value={elegido} onChange={(e) => setElegido(e.target.value)}>
-          <option value="">Elige…</option>
-          {lista.map((o) => <option key={o.id} value={o.id}>{o.nombre}</option>)}
-        </select>
-      </label>
-      <button type="button" className="cl-ir" onClick={guardar} disabled={!elegido || guardando}>{guardando ? 'Guardando…' : 'Usarlo aquí'}</button>
-      {error && <small className="cl-error" role="alert">{error}</small>}
+    <span className="cl-paso">
+      <button type="button" className="cl-ir" onClick={() => setAbierto(true)}>{pide.elegir} <ArrowRight size={15} aria-hidden="true" /></button>
+      {abierto && createPortal(
+        <div className="eu-fondo" onClick={(e) => { if (e.target === e.currentTarget) setAbierto(false); }}>
+          <section className="eu-ventana" role="dialog" aria-modal="true" aria-labelledby="eu-titulo">
+            <button type="button" className="eu-cerrar" onClick={() => setAbierto(false)} aria-label="Cerrar"><X size={20} /></button>
+            <ElegirUso oferta={compra.oferta} tipo={compra.porUso} valor={elegido} onElegir={(v) => { setError(''); setElegido(v); }} idTitulo="eu-titulo"
+              vacio={<>{pide.vacio} <button type="button" onClick={() => onIr(pide.ir)}>{pide.boton}</button> y vuelve: tu compra te espera.</>}>
+              {error && <p className="eu-nota is-error" role="alert">{error}</p>}
+              <button type="button" className="eu-seguir" onClick={guardar} disabled={!elegido || guardando}>{guardando ? 'Guardando…' : 'Usarlo aquí'}</button>
+            </ElegirUso>
+          </section>
+        </div>,
+        document.body,
+      )}
     </span>
   );
 }

@@ -20,9 +20,6 @@
 .cl-ir:disabled { cursor: not-allowed; opacity: .6; }
 .cl-lista .cl-hasta { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .cl-paso { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 6px 0 0; color: #fff; font-size: 13px; }
-.cl-elegir label { display: grid; flex: 1 1 240px; gap: 4px; }
-.cl-elegir em { color: #ffe07a; font-style: normal; font-weight: 750; }
-.cl-elegir select { min-height: 38px; padding: 0 10px; border: 0; border-radius: 10px; background: #fff; color: #0b1736; font: inherit; font-size: 14px; }
 .cl-reel { align-items: flex-end; }
 .cl-reel textarea { flex: 1 1 280px; min-height: 64px; padding: 8px 10px; border: 0; border-radius: 10px; color: #0b1736; font: inherit; font-size: 14px; resize: vertical; }
 .cl-enlace { padding: 0; border: 0; background: none; color: #ffd43b; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }

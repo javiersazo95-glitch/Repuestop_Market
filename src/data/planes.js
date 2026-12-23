@@ -35,7 +35,7 @@ const PLANES = {
       { nombre: 'Promociones a la vez', valores: [1, 3, 10], clave: 'promociones.max', en: cuantos('promoción a la vez', 'promociones a la vez') },
       { nombre: 'Fotos en su página', valores: [4, 8, 12], clave: 'pagina.fotos_local', en: cuantos('foto en tu página', 'fotos en tu página') },
       { nombre: 'Repuestos destacados en su página', valores: [6, 12, 24], clave: 'pagina.destacados', en: cuantos('repuesto destacado', 'repuestos destacados') },
-      { nombre: 'Productos Top incluidos al mes', valores: [null, 1, 4], clave: 'top.incluidos_mes', en: cuantos('producto Top al mes', 'productos Top al mes') },
+      { nombre: 'Repuestos promocionados al mes', valores: [null, 1, 4], clave: 'top.incluidos_mes', en: cuantos('repuesto promocionado al mes', 'repuestos promocionados al mes') },
       ...redes([1, 0], [1, 1], [2, 2]),
       { nombre: 'Prioridad en Repuestín', valores: [null, 'Sí', 'Primero'], en: (v) => (v === 'Primero' ? 'Repuestín te recomienda primero' : 'Prioridad en Repuestín') },
       { nombre: 'Portada de RepuesTop', valores: [null, null, true], clave: 'portada.destacada', en: () => 'Tu tienda en la portada de RepuesTop' },
@@ -50,7 +50,7 @@ const PLANES = {
     ],
     adicionales: [
       { titulo: '500 repuestos más', precio: '$5.000 al mes', texto: 'En el Básico, hasta llegar a 1.500.', pronto: true },
-      { titulo: 'Producto Top', precio: '$10.000', texto: 'Tu repuesto primero por 30 días.' },
+      { titulo: 'Promociona en búsquedas', precio: '$7.990', texto: 'Tu repuesto primero por 30 días.' },
     ],
     notas: [
       ['Ingreso de $50.000, una sola vez.', 'Te ayudamos a cargar hasta 500 productos con foto y compatibilidad.'],

@@ -23,7 +23,7 @@ export function beneficiosDelPlan(beneficios, { sinTope = false } = {}) {
   listo(numero(b['repuestin.prioridad']) > 0, 'Prioridad en Repuestín');
   listo(Boolean(b['visitas.nivel']), b['visitas.nivel'] === 'CONTEO' ? 'Visitas a tu tienda'
     : b['visitas.nivel'] === 'BUSQUEDAS' ? 'Visitas y qué buscan' : 'Lo que piden y no tienes');
-  listo(numero(b['top.incluidos_mes']) > 0, cuantos(numero(b['top.incluidos_mes']), 'producto Top al mes', 'productos Top al mes'));
+  listo(numero(b['top.incluidos_mes']) > 0, cuantos(numero(b['top.incluidos_mes']), 'repuesto promocionado al mes', 'repuestos promocionados al mes'));
   listo(si(b['portada.destacada']), 'Destacado en la portada');
   listo(si(b['pagina.banner']), 'Banner de ofertas');
   listo(numero(b['marketing.publicaciones_mes']) > 0,
@@ -75,7 +75,7 @@ export function beneficiosDelPlanTaller(beneficios) {
 
 /**
  * Lo que un plan de tienda suma sobre el anterior, en lenguaje de venta, para la fase de elegir plan del registro.
- * Sin `anterior` es el plan de entrada y lista todo lo suyo. `valorTop` es lo que vale un producto Top en pesos.
+ * Sin `anterior` es el plan de entrada y lista todo lo suyo. `valorTop` es lo que vale un repuesto promocionado en pesos.
  */
 export function beneficiosParaRegistro(beneficios, anterior, valorTop = 0) {
   if (!beneficios) return [];
@@ -89,7 +89,7 @@ export function beneficiosParaRegistro(beneficios, anterior, valorTop = 0) {
   if (crece('top.incluidos_mes')) {
     const n = numero(b['top.incluidos_mes']);
     const valor = valorTop > 0 ? ` (valor $${(n * valorTop).toLocaleString('es-CL')})` : '';
-    lista.push(`${cuantos(n, 'producto Top', 'productos Top')} al mes${valor}`);
+    lista.push(`${cuantos(n, 'repuesto promocionado', 'repuestos promocionados')} al mes${valor}`);
   }
   if (b['visitas.nivel'] && b['visitas.nivel'] !== a['visitas.nivel']) {
     lista.push(b['visitas.nivel'] === 'CONTEO' ? 'Cuántos visitan tu tienda'

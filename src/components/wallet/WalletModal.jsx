@@ -16,14 +16,14 @@ import ProductTopBadge from '../ProductTopBadge';
  * en la cabecera (sitio público y panel de perfil), igual que en la app móvil el
  * saldo del `TopAppBar` abre la pantalla de monedas (`mobile/app/wallet.tsx`).
  *
- * Hoy las Monedas se gastan en destacar repuestos con la insignia Top Ventas.
+ * Hoy las Monedas se gastan en destacar repuestos con la etiqueta Promocionado.
  */
 
 const TOP_SALES_STEPS = [
   'Abre "Mi catálogo" desde tu perfil.',
   'Ubica el repuesto que quieres destacar.',
-  'Pulsa "Marcar como Top" en su tarjeta y revisa la vigencia de la insignia Top Ventas.',
-  'Confirma. La insignia y la prioridad duran 30 días; si corresponde canje, se descuentan las Monedas.'
+  'Pulsa "Marcar como Top" en su tarjeta y revisa la vigencia de la etiqueta Promocionado.',
+  'Confirma. La promoción dura 30 días; si corresponde canje, se descuentan las Monedas.'
 ];
 
 function StepList({ steps }) {
@@ -101,7 +101,7 @@ export default function WalletModal({
               ? 'Pronto tendrán un uso para tu taller; hoy tu agendamiento va incluido en el plan'
               : isWorkshop
                 ? 'Se usan para activar tu servicio de agendamiento y recibir citas en línea'
-                : 'Se usan para dar más visibilidad a tus repuestos con la insignia Top Ventas'}
+                : 'Se usan para dar más visibilidad a tus repuestos con la etiqueta Promocionado'}
             {' '}y <b>nunca se descuentan sin tu confirmación</b>.
           </p>
         </div>
@@ -110,11 +110,11 @@ export default function WalletModal({
           <div className="wallet-modal-guide is-top-sales">
             <h4><ProductTopBadge compact className="wallet-top-sales-badge" /> Destaca uno de tus repuestos</h4>
             <p className="wallet-modal-guide-lead">
-              La insignia <strong>Top Ventas</strong> posiciona el repuesto primero en las búsquedas
+              La etiqueta <strong>Promocionado</strong> posiciona el repuesto primero en las búsquedas
               y filtros de tu tienda y de la portada.
             </p>
             <div className="wallet-modal-value-banner">
-              <strong>Tus 2 primeros productos Top son gratis</strong>
+              <strong>Tus 2 primeros repuestos promocionados son gratis</strong>
               <span>Del 3.º al 10.º: {costoTop} Monedas ({coinsToPesos(costoTop)} CLP) por cada período de 30 días.</span>
             </div>
             <StepList steps={TOP_SALES_STEPS} />

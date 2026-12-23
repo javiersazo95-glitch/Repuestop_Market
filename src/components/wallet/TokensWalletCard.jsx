@@ -29,7 +29,7 @@ const BENEFITS = [
   { Icon: Gift, label: 'Primeros 2 Top', detail: 'gratis', color: '#6ee7b7' },
   { Icon: Trophy, label: 'Del 3.º al 10.º', color: '#fbbf24' }
 ];
-// Al taller las monedas le sirven para el servicio de agendamiento, no para Top Ventas.
+// Al taller las monedas le sirven para el servicio de agendamiento, no para promocionar repuestos.
 const WORKSHOP_BENEFITS = [
   { Icon: CalendarClock, label: 'Agendamiento', detail: '400 monedas', color: '#6ee7b7' },
   { Icon: Gift, label: '30 días', detail: 'de citas en línea', color: '#fbbf24' }
@@ -90,7 +90,7 @@ export default function TokensWalletCard({
       <p className="tokens-wallet-hint">
         {isWorkshop
           ? sinUso ? 'Tu agendamiento va incluido en el plan de tu taller.' : 'Usa tus monedas para activar tu servicio de agendamiento.'
-          : 'Usa tus monedas para destacar tus repuestos con la insignia Top Ventas.'}
+          : 'Usa tus monedas para destacar tus repuestos con la etiqueta Promocionado.'}
       </p>
 
       {/* Tarifario y acciones en la misma fila: el tarifario es la referencia que

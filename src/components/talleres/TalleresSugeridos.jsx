@@ -41,7 +41,7 @@ export default function TalleresSugeridos({ pedido, codigo, usuarioId }) {
                   aria-label={`${canBookTaller(taller) ? 'Agendar con' : 'Ver perfil de'} ${taller.name}`}>
                   {taller.logo ? <img src={taller.logo} alt="" loading="lazy" /> : <span className="ts-logo" aria-hidden="true"><Store size={22} /></span>}
                   <strong>{taller.name}</strong>
-                  {taller.suggestedOnPurchase && <small className="ts-destacado">Destacado</small>}
+                  {taller.suggestedOnPurchase && <small className="ts-destacado">Promocionado</small>}
                   {taller.reviewsCount > 0 && (
                     <small className="ts-nota"><Star size={12} aria-hidden="true" /> {Number(taller.rating).toFixed(1).replace('.', ',')} ({taller.reviewsCount})</small>
                   )}

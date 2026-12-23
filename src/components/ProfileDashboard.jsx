@@ -729,7 +729,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     else setActiveTab(destino);
   };
   const portadaPerfil = activeTab === 'resumen' && !assistantReminder.showPopup && (
-    <CompraLista perfil={perfil} sellerId={isSeller ? effectiveSellerId : null} onIr={irDesdeCompra} alternativa={invitacion || null} />
+    <CompraLista perfil={perfil} onIr={irDesdeCompra} alternativa={invitacion || null} />
   );
   const openAssistantScreen = useCallback(() => setActiveTab('tienda_asistente'), [setActiveTab]);
   // Guia de inicio (I10): los pasos de «Completa tu tienda» salen del backend, que es la misma fuente que ve el backoffice.

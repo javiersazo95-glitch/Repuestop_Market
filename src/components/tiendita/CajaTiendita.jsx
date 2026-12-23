@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Lock, Pencil, ShieldCheck } from 'lucide-react';
 import { getDatosDocumentoRecargaApi, iniciarCompraTienditaApi } from '../../services/api';
 import { apiErrorMessage } from '../../services/walletStorage';
 import { formatRut, isValidRut } from '../../services/adapters';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
-import { PERFIL_API, dinero, esInforme, porId } from './catalogo';
+import { PERFIL_API, dinero, eligeDe, esInforme, porId } from './catalogo';
+import ElegirUso from './ElegirUso';
+import { pasosDe } from './usoCompra';
 import { CLAVE_CATALOGO } from './useOfertas';
 import './tiendita.css';
 
 /**
- * El último paso de la Tiendita: lo que se paga, boleta o factura, y a Flow. La boleta o factura se pregunta antes de cobrar,
+ * El último paso de la Tiendita: elegir dónde se usa lo que lo pide, lo que se paga, boleta o factura, y a Flow. La boleta o factura se pregunta antes de cobrar,
  * igual que en la recarga: una factura mal pedida después obliga a devolver la plata. Lo que se cobra lo calcula el backend.
  * `bolsa`: las ofertas con su precio. `enHoja`: ya va dentro de una ventana, sin fondo ni título propios. `onPagando`: justo antes de ir a Flow.
  */
@@ -20,6 +22,13 @@ export default function CajaTiendita({ bolsa: items, perfil, onVolver, onRepetid
   const [documento, setDocumento] = useState({ tipo: 'BOLETA', rut: '', razonSocial: '', giro: '' });
   const [rutTocado, setRutTocado] = useState(false);
   const [pagando, setPagando] = useState(false);
+  // Lo que va en un repuesto, un encargo o una falla se elige antes de pagar: { 'oferta:TIPO': { id, nombre } }.
+  const [elegidos, setElegidos] = useState({});
+  const pasos = pasosDe(items, eligeDe);
+  // El paso a la vista; null cuando ya eligió todo y va a pagar. Parte por lo que haya que elegir.
+  const [eligiendo, setEligiendo] = useState(() => pasos[0]?.clave ?? null);
+  const paso = pasos.find((p) => p.clave === eligiendo);
+  const faltan = pasos.filter((p) => !elegidos[p.clave]);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -37,6 +46,7 @@ export default function CajaTiendita({ bolsa: items, perfil, onVolver, onRepetid
 
   const pagar = async (evento) => {
     evento.preventDefault();
+    if (faltan.length) { setEligiendo(faltan[0].clave); return; }
     if (factura && !rutValido) { setRutTocado(true); setError('Revisa el RUT: no es válido.'); return; }
     if (faltaFactura) { setError('Para la factura necesitamos la razón social y el giro.'); return; }
     setPagando(true);
@@ -44,6 +54,7 @@ export default function CajaTiendita({ bolsa: items, perfil, onVolver, onRepetid
     try {
       const { url } = await iniciarCompraTienditaApi({
         ofertas: items.map((o) => o.id),
+        destinos: Object.fromEntries(items.map((o) => [o.id, Object.fromEntries(eligeDe(o).map((t) => [t, elegidos[`${o.id}:${t}`].id]))]).filter(([, d]) => Object.keys(d).length)),
         perfil: PERFIL_API[perfil],
         // El informe cuesta distinto según el plan: si el precio cambió, el servidor no cobra y avisa.
         ...(items.some((o) => esInforme(o.id)) && { total }),
@@ -67,6 +78,35 @@ export default function CajaTiendita({ bolsa: items, perfil, onVolver, onRepetid
     }
   };
 
+  if (paso) {
+    const otros = faltan.filter((p) => p.clave !== paso.clave);
+    const numero = pasos.indexOf(paso) + 1;
+    const eleccion = (
+      <div className="tt-pago-caja es-elegir">
+        {!enHoja && (
+          <header>
+            <button type="button" className="tt-pago-volver" onClick={onVolver}><ArrowLeft size={16} aria-hidden="true" /> Seguir mirando</button>
+            {pasos.length > 1 && <span>{numero} de {pasos.length}</span>}
+          </header>
+        )}
+        <ElegirUso key={paso.clave} oferta={paso.oferta.id} tipo={paso.tipo} valor={elegidos[paso.clave] || null} idTitulo="tt-pago-titulo"
+          onElegir={(v) => { setError(''); setElegidos((e) => ({ ...e, [paso.clave]: v })); }}
+          resumen={(
+            <dl className="eu-total">
+              {items.map((o) => <div key={o.id}><dt>{o.titulo}</dt><dd>{items.length > 1 ? dinero(o.precio) : o.periodo}</dd></div>)}
+              <div><dt>Total</dt><dd>{dinero(total)}</dd></div>
+            </dl>
+          )}>
+          <button type="button" className="eu-seguir" disabled={!elegidos[paso.clave]} onClick={() => setEligiendo(otros[0]?.clave ?? null)}>
+            {otros.length ? 'Continuar' : 'Continuar al pago'}
+          </button>
+        </ElegirUso>
+      </div>
+    );
+    if (enHoja) return <div className="tt-local es-suelta">{eleccion}</div>;
+    return <div className="tt-pago" role="dialog" aria-modal="true" aria-labelledby="tt-pago-titulo">{eleccion}</div>;
+  }
+
   const caja = (
       <form className="tt-pago-caja" onSubmit={pagar}>
         {!enHoja && (
@@ -84,6 +124,11 @@ export default function CajaTiendita({ bolsa: items, perfil, onVolver, onRepetid
             <li key={o.id} style={{ '--tono': o.tono }}>
               <span><b>{o.titulo}</b><small>{o.incluye ? o.incluye.map((id) => porId(id)?.titulo).join(' · ') : o.zona}</small></span>
               <strong>{dinero(o.precio)}<small>{o.periodo}</small></strong>
+              {pasos.filter((p) => p.oferta === o).map((p) => (
+                <button key={p.clave} type="button" className="tt-pago-elegido" disabled={pagando} onClick={() => { setError(''); setEligiendo(p.clave); }}>
+                  <span>{elegidos[p.clave]?.titulo}</span><b><Pencil size={13} aria-hidden="true" /> Cambiar</b>
+                </button>
+              ))}
             </li>
           ))}
         </ul>

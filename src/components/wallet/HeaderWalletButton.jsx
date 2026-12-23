@@ -54,7 +54,7 @@ export default function HeaderWalletButton({ variant = 'header' }) {
   // La guía de "Top Ventas" del modal es solo para vendedores con tienda.
   const isSeller = String(user?.role || role || '').toUpperCase() === 'SELLER' && Boolean(user?.sellerId);
 
-  // Las Monedas sirven solo a la tienda (marcar un producto como Top Ventas) y al taller (derecho a
+  // Las Monedas sirven solo a la tienda (marcar un producto como promocionados) y al taller (derecho a
   // agendamiento). El comprador no las usa, así que no ve el indicador.
   const isWorkshop = String(user?.role || role || '').toUpperCase() === 'WORKSHOP';
   if (!isLoggedIn || (!isSeller && !isWorkshop) || (isWorkshop && planTaller)) return null;

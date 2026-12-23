@@ -117,7 +117,7 @@ function faqGroups(plan: PlanPublico = null): FaqGroup[] {
     items: [
       ['¿Cuánto cuesta usar RepuesTop?', plan ? conPlan(`Para quien compra, nada: buscar por patente, comparar, pedir cotizaciones y comprar es gratis. Las casas de repuestos pagan una implementación única de {implementacion} y una mensualidad de {mensualidad}, con IVA incluido; las primeras {cupo} tiendas no pagan mensualidad durante los primeros {meses} meses. Además, la plataforma cobra una tarifa de servicio sobre las ventas concretadas, ${planRatesText()}, y el costo de la pasarela Flow se mantiene.`, plan) : `Nada. Buscar por patente, comparar, pedir cotizaciones y comprar es gratis para cualquier persona, y publicar tu catálogo como casa de repuestos tampoco tiene costo. La plataforma cobra una tarifa de servicio solo sobre las ventas concretadas: ${standardRateLabel()} + IVA por venta. Las primeras ${founderQuota()} tiendas aprobadas como Fundadoras tienen ${founderOfferLabel()} gratis (0%) desde su aprobación y después pasan al ${standardRateLabel()} + IVA; el costo de la pasarela Flow se mantiene en ambos casos.`],
       ['¿Cuándo se cobra la tarifa de servicio?', plan ? conPlan('La tarifa de servicio se cobra solo cuando una venta se concreta, y se descuenta de esa misma venta. Aparte, el plan de la tienda se paga con cargo automático a su tarjeta: implementación de {implementacion} una vez y mensualidad de {mensualidad}. No hay costo por recibir cotizaciones.', plan) : 'Solo cuando una venta se concreta, y se descuenta de esa misma venta. No hay suscripción, ni cobro por publicar, ni costo por recibir cotizaciones: si no vendes, no pagas nada.'],
-      ['¿Qué son las Monedas RepuesTop?', 'Son el saldo interno de la plataforma y son totalmente opcionales. Cada Moneda equivale a $50 CLP y sirven para impulsar un repuesto al posicionamiento Top Ventas. Tus 2 primeros repuestos Top no cuestan Monedas.'],
+      ['¿Qué son las Monedas RepuesTop?', 'Son el saldo interno de la plataforma y son totalmente opcionales. Cada Moneda equivale a $50 CLP y sirven para impulsar un repuesto al primer lugar de las búsquedas. Tus 2 primeros repuestos promocionados no cuestan Monedas.'],
       ['¿Qué formas de pago están disponibles?', 'Pagas con tarjeta de crédito, débito o Redcompra a través de Flow, con la opción de simular cuotas antes de confirmar. Los datos de tu tarjeta se ingresan solo en la pasarela, nunca en RepuesTop.'],
     ],
   },
@@ -329,8 +329,8 @@ function pricingCards(plan: PlanPublico = null): { Icon: LucideIcon; tag: string
     Icon: Coins,
     tag: 'Opcional',
     title: 'Monedas RepuesTop',
-    text: 'Solo si quieres más visibilidad: impulsar un repuesto a Top Ventas.',
-    points: ['Se compran cuando las necesitas', 'Nunca son obligatorias', 'Tus 2 primeros repuestos Top no cuestan Monedas'],
+    text: 'Solo si quieres más visibilidad: promocionar un repuesto en las búsquedas.',
+    points: ['Se compran cuando las necesitas', 'Nunca son obligatorias', 'Tus 2 primeros repuestos promocionados no cuestan Monedas'],
   },
   ];
 }
