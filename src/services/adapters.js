@@ -315,6 +315,8 @@ export function adaptProduct(dto) {
     requiereChasis: Boolean(dto.requiereChasis),
     esUniversal: Boolean(dto.esUniversal),
     isTop: Boolean(dto.destacado),
+    // «MAS_VENDIDO» o «MEJOR_VALORADO»: se gana por ventas u opiniones, no se compra.
+    etiquetaGanada: dto.etiquetaGanada || null,
     topStartsAt: dto.topDesde || dto.topStartsAt || null,
     topExpiresAt: dto.topHasta || dto.topExpiresAt || null,
     topIsFree: Boolean(dto.topGratuito ?? dto.topIsFree),
@@ -582,6 +584,7 @@ export function adaptCompatibleOffer(spare, offer) {
     requiereChasis: Boolean(offer.requiereChasis),
     // Insignia Top ventas vigente, ya calculada por el backend (destacado y top_hasta futuro).
     isTop: Boolean(offer.destacado),
+    etiquetaGanada: offer.etiquetaGanada || null,
     topExpiresAt: offer.topHasta || null,
     // Registrado como compatible con el auto (no solo universal): define su grupo en el orden.
     compatibleRegistrado: Boolean(spare?.nivelConfianza) && spare.nivelConfianza !== 'UNIVERSAL',

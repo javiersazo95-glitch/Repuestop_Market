@@ -39,3 +39,11 @@
 .pcond-yesno button { flex: 1 1 140px; min-height: 44px; padding: 8px 14px; border: 1px solid #d3dee9; border-radius: 12px; background: #fff; color: #334155; font: inherit; font-size: var(--l-mini); font-weight: 700; cursor: pointer; }
 .pcond-yesno button[aria-checked='true'] { border-color: #0056bf; background: #eaf2ff; color: #00459a; }
 .pcond-yesno button:focus-visible { outline: 2px solid #0056bf; outline-offset: 2px; }
+
+/* Lo que el repuesto se ganó (ventas u opiniones): abajo a la izquierda de la foto, para no chocar con lo pagado ni con la oferta. */
+.sello-ganado, .hb-part-media > .sello-ganado { position: absolute; z-index: 3; top: auto; bottom: 4px; left: 4px; }
+.product-top-badge.sello-ganado { width: 58px; height: 58px; }
+.sello-valorado { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; margin: 3px; padding: 0 10px; border: 2px solid #fff; border-radius: 999px; background: #0d1d3c; color: #ffd76a; box-shadow: 0 3px 9px rgba(8, 20, 45, .28); font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+@media (max-width: 640px) { .sello-valorado { min-height: 24px; padding: 0 8px; font-size: 11px; } .product-top-badge.sello-ganado { width: 52px; height: 52px; } }
+.sello-valorado:focus-visible { outline: 3px solid #ff922b; outline-offset: 2px; }
+.pdd-badges .sello-ganado { position: static; margin: 0; } .pdm-hero > .sello-ganado { bottom: 12px; left: 12px; }

@@ -4,32 +4,33 @@
 // Cada oferta: { id, categoria, titulo, gancho, precio, antes?, periodo, perfiles, escena, zona, sello?, popular?, incluye? }
 // - `escena`: qué vista previa se arma (ver Escenas.jsx).
 // - `zona`: dónde aparece, en palabras del cliente.
-// - `sello`: la cinta de la tarjeta («Más vendido», «Nuevo»…).
-// - `popular`: orden en «Lo más comprado» (1 = el primero). Sin él no sale ahí.
+// - `sello`: la cinta de la tarjeta («Recomendado», «Nuevo»…).
+// - `popular`: orden en «Recomendados» (1 = el primero). Sin él no sale ahí.
 // - `incluye`: en los packs, los ids que trae.
+// - `cuantos` y `de`: la misma pieza varias veces, cada una en algo distinto (3 repuestos en búsquedas).
 
 const COMERCIOS = ['seller', 'workshop', 'dealer'];
 const NEGOCIOS = ['seller', 'workshop'];
 
 export const OFERTAS = [
   // Destacar perfil
-  { id: 'perfil-home', categoria: 'perfil', titulo: 'Portada del inicio', gancho: 'Lo primero que ve quien entra a RepuesTop.', precio: 19990, periodo: '30 días', perfiles: COMERCIOS, escena: 'home-perfil', zona: 'Inicio · vitrina destacada', sello: 'La más vista', popular: 1, tono: '#ff8a1f' },
+  { id: 'perfil-home', categoria: 'perfil', titulo: 'Portada del inicio', gancho: 'Lo primero que ve quien entra a RepuesTop.', precio: 19990, periodo: '30 días', perfiles: COMERCIOS, escena: 'home-perfil', zona: 'Inicio · vitrina destacada', sello: 'Recomendado', popular: 1, tono: '#ff8a1f' },
   { id: 'perfil-comunidad', categoria: 'perfil', titulo: 'Bordes de la Comunidad', gancho: 'Acceso rápido a tu perfil mientras la gente conversa de autos.', precio: 9990, periodo: '30 días', perfiles: COMERCIOS, escena: 'comunidad', zona: 'Comunidad · columna lateral', popular: 4, tono: '#7c3aed' },
   { id: 'perfil-personas', categoria: 'perfil', titulo: 'Sugerido en «Personas»', gancho: 'Te recomendamos a quien busca gente en la Comunidad.', precio: 7990, periodo: '30 días', perfiles: NEGOCIOS, escena: 'personas', zona: 'Comunidad · búsqueda de personas', tono: '#0ea5e9' },
-  { id: 'perfil-directorio', categoria: 'perfil', titulo: 'Primero en el directorio', gancho: 'Arriba de la lista, con sello de destacado.', precio: 4990, periodo: '30 días', perfiles: NEGOCIOS, escena: 'directorio', zona: 'Listado de tu rubro', sello: 'Precio de entrada', popular: 3, tono: '#0e8a52' },
+  { id: 'perfil-directorio', categoria: 'perfil', titulo: 'Primero en el directorio', gancho: 'Arriba de la lista, con sello de promocionado.', precio: 4990, periodo: '30 días', perfiles: NEGOCIOS, escena: 'directorio', zona: 'Listado de tu rubro', sello: 'Precio de entrada', popular: 3, tono: '#0e8a52' },
   { id: 'taller-compra', categoria: 'perfil', titulo: 'Taller sugerido al comprar', gancho: 'Cuando alguien de tu zona paga un repuesto que instalas, tu taller aparece primero.', precio: 12990, periodo: '30 días', perfiles: ['workshop'], escena: 'taller-compra', zona: 'Compra lista · ¿Quién te lo instala?', sello: 'Clientes listos', popular: 2, tono: '#0b6b44' },
 
   // Destacar repuesto
-  { id: 'repuesto-home', categoria: 'repuesto', titulo: 'Promociona en el inicio', gancho: 'Tu producto en «Las mejores ofertas» del inicio.', precio: 14990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-home', zona: 'Inicio · mejores ofertas', sello: 'La más vista', popular: 2, tono: '#ff8a1f' },
-  { id: 'repuesto-top', categoria: 'repuesto', titulo: 'Promociona en búsquedas', gancho: 'Tu repuesto sale primero cuando alguien busca.', precio: 7990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-top', zona: 'Catálogo y ficha del repuesto', sello: 'Más vendido', popular: 1, tono: '#f2a000' },
-  { id: 'repuesto-perfil', categoria: 'repuesto', titulo: 'Vitrina de tu tienda', gancho: 'Lo primero que se ve al entrar a tu perfil.', precio: 3990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-perfil', zona: 'Tu perfil · destacados', tono: '#0F4EC2' },
+  { id: 'repuesto-home', categoria: 'repuesto', titulo: 'Promociona en el inicio', gancho: 'Tu producto en «Las mejores ofertas» del inicio.', precio: 14990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-home', zona: 'Inicio · mejores ofertas', sello: 'Recomendado', popular: 2, tono: '#ff8a1f' },
+  { id: 'repuesto-top', categoria: 'repuesto', titulo: 'Promociona en búsquedas', gancho: 'Tu repuesto sale primero cuando alguien busca.', precio: 7990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-top', zona: 'Catálogo y ficha del repuesto', sello: 'Recomendado', popular: 1, tono: '#f2a000' },
+  { id: 'repuesto-top-3', categoria: 'repuesto', titulo: 'Promociona 3 repuestos', gancho: 'Los tres salen primero en las búsquedas y pagas menos por cada uno.', precio: 19990, periodo: '30 días por repuesto', perfiles: ['seller'], escena: 'repuesto-top', zona: 'Catálogo y ficha del repuesto', cuantos: 3, de: 'repuesto-top', sello: 'Conviene', popular: 3, tono: '#f2a000' },
 
   // Reels
   { id: 'reel', categoria: 'reels', titulo: 'Reel publicitario', gancho: 'Te armamos un video vertical de 15 s y lo mostramos en tu perfil.', precio: 14990, periodo: 'por reel', perfiles: COMERCIOS, escena: 'reel-perfil', zona: 'Tu perfil público', popular: 5, tono: '#e11d74' },
   { id: 'reel-home', categoria: 'reels', titulo: 'Reel en el inicio', gancho: 'Tu reel en la franja de videos de la portada, 30 días.', precio: 24990, periodo: '30 días', perfiles: COMERCIOS, escena: 'reel-home', zona: 'Inicio · reels', sello: 'Nuevo', tono: '#e11d74' },
 
   // Comprador: priorizar consultas
-  { id: 'encargo', categoria: 'prioridad', titulo: 'Encargo prioritario', gancho: 'Tu encargo arriba de la lista que revisan las tiendas.', precio: 2990, periodo: 'por encargo', perfiles: ['buyer'], escena: 'encargo', zona: 'Encargos · lo que ven las tiendas', sello: 'Más vendido', popular: 1, tono: '#ff8a1f' },
+  { id: 'encargo', categoria: 'prioridad', titulo: 'Encargo prioritario', gancho: 'Tu encargo arriba de la lista que revisan las tiendas.', precio: 2990, periodo: 'por encargo', perfiles: ['buyer'], escena: 'encargo', zona: 'Encargos · lo que ven las tiendas', sello: 'Recomendado', popular: 1, tono: '#ff8a1f' },
   { id: 'falla', categoria: 'prioridad', titulo: 'Falla prioritaria', gancho: 'Tu consulta primero para que los talleres la respondan antes.', precio: 2990, periodo: 'por consulta', perfiles: ['buyer'], escena: 'falla', zona: 'Fallas automotrices', popular: 2, tono: '#c8141b' },
 
   // Extras de plan (el «agrandado»)
@@ -44,11 +45,11 @@ export const OFERTAS = [
   { id: 'conversaciones', categoria: 'extras', titulo: '+50 consultas a Repuestín', gancho: 'Se usan después de las de tu plan y no vencen.', precio: 1990, periodo: 'por 50 consultas', perfiles: ['buyer'], escena: 'extra', zona: 'Repuestín', medida: ['Consultas', 5, 55], tono: '#0ea5e9' },
 
   // Packs (resumen)
-  { id: 'pack-vitrina', categoria: 'resumen', titulo: 'Pack Vitrina Top', gancho: 'Tu tienda y tus repuestos en la portada, con sello dorado.', precio: 34990, periodo: '30 días', perfiles: ['seller'], escena: 'pack', incluye: ['perfil-home', 'repuesto-home', 'repuesto-top'], sello: 'Más vendido', tono: '#ff8a1f' },
+  { id: 'pack-vitrina', categoria: 'resumen', titulo: 'Pack Vitrina Top', gancho: 'Tu tienda y tus repuestos en la portada, con sello dorado.', precio: 34990, periodo: '30 días', perfiles: ['seller'], escena: 'pack', incluye: ['perfil-home', 'repuesto-home', 'repuesto-top'], sello: 'Recomendado', tono: '#ff8a1f' },
   { id: 'pack-despega', categoria: 'resumen', titulo: 'Pack Despega', gancho: 'Para que te descubran en todos lados por menos.', precio: 24990, periodo: '30 días', perfiles: NEGOCIOS, escena: 'pack', incluye: ['perfil-home', 'perfil-comunidad', 'perfil-directorio'], tono: '#0F4EC2' },
-  { id: 'pack-taller', categoria: 'resumen', titulo: 'Pack Taller Primero', gancho: 'Sales primero cuando alguien necesita instalar.', precio: 29990, periodo: '30 días', perfiles: ['workshop'], escena: 'pack', incluye: ['perfil-home', 'taller-compra', 'perfil-directorio'], sello: 'Más vendido', tono: '#0b6b44' },
+  { id: 'pack-taller', categoria: 'resumen', titulo: 'Pack Taller Primero', gancho: 'Sales primero cuando alguien necesita instalar.', precio: 29990, periodo: '30 días', perfiles: ['workshop'], escena: 'pack', incluye: ['perfil-home', 'taller-compra', 'perfil-directorio'], sello: 'Recomendado', tono: '#0b6b44' },
   { id: 'pack-estrella', categoria: 'resumen', titulo: 'Pack Estrella', gancho: 'Portada, Comunidad y tu reel. Todo junto.', precio: 44990, periodo: '30 días', perfiles: COMERCIOS, escena: 'pack', incluye: ['perfil-home', 'perfil-comunidad', 'reel-home'], sello: 'Todo incluido', tono: '#e11d74' },
-  { id: 'pack-automotora', categoria: 'resumen', titulo: 'Pack Automotora Visible', gancho: 'Tu automotora en la portada y en la Comunidad.', precio: 24990, periodo: '30 días', perfiles: ['dealer'], escena: 'pack', incluye: ['perfil-home', 'perfil-comunidad'], sello: 'Más vendido', tono: '#8f1d35' },
+  { id: 'pack-automotora', categoria: 'resumen', titulo: 'Pack Automotora Visible', gancho: 'Tu automotora en la portada y en la Comunidad.', precio: 24990, periodo: '30 días', perfiles: ['dealer'], escena: 'pack', incluye: ['perfil-home', 'perfil-comunidad'], sello: 'Recomendado', tono: '#8f1d35' },
   { id: 'pack-urgente', categoria: 'resumen', titulo: 'Pack Lo Necesito Ya', gancho: 'Tu encargo y tu falla primero en la fila.', precio: 4990, periodo: 'una vez', perfiles: ['buyer'], escena: 'pack', incluye: ['encargo', 'falla'], tono: '#c8141b' },
 ];
 
@@ -56,7 +57,7 @@ export const porId = (id) => OFERTAS.find((o) => o.id === id);
 
 const INFORMES = ['informe', 'pack-informes', 'informe-dealer'];
 export const esInforme = (id) => INFORMES.includes(id);
-const POR_USO = { 'repuesto-home': 'REPUESTO', 'repuesto-top': 'REPUESTO', 'repuesto-perfil': 'REPUESTO', encargo: 'ENCARGO', falla: 'FALLA' };
+const POR_USO = { 'repuesto-home': 'REPUESTO', 'repuesto-top': 'REPUESTO', 'repuesto-top-3': 'REPUESTO', encargo: 'ENCARGO', falla: 'FALLA' };
 /** Lo que hay que elegir antes de pagar una oferta: el repuesto, el encargo o la falla. Un pack puede pedir dos. */
 export const eligeDe = (oferta) => [...new Set(piezas(oferta).map((id) => POR_USO[id]).filter(Boolean))];
 
@@ -69,18 +70,19 @@ export const seGasta = (id) => id === 'viajes' || id === 'conversaciones';
  */
 export function ofertasDe(servidor) {
   const reales = new Map((Array.isArray(servidor) ? servidor : []).map((o) => [o.id, Number(o.precio)]));
+  const gratis = new Map((Array.isArray(servidor) ? servidor : []).map((o) => [o.id, Number(o.gratis) || 0]));
   const precio = (id) => (reales.get(id) > 0 ? reales.get(id) : porId(id)?.precio || 0);
   return OFERTAS.filter((o) => !(esInforme(o.id) || seGasta(o.id)) || reales.get(o.id) > 0)
-    .map((o) => ({ ...o, precio: precio(o.id), suelto: o.incluye ? o.incluye.reduce((total, id) => total + precio(id), 0) : null }));
+    .map((o) => ({ ...o, precio: precio(o.id), gratis: gratis.get(o.id) || 0, suelto: o.incluye ? o.incluye.reduce((total, id) => total + precio(id), 0) : o.cuantos ? o.cuantos * precio(o.de) : null }));
 }
 
 /** Nombre de cada menú, según el perfil. */
 export const categoriasDe = (perfil) => {
   const quien = { seller: 'mi tienda', workshop: 'mi taller', dealer: 'mi automotora' }[perfil];
   return [
-    { id: 'resumen', nombre: 'Lo más comprado', bajada: 'Packs y favoritos' },
-    quien && { id: 'perfil', nombre: `Destacar ${quien}`, bajada: 'Zonas estratégicas' },
-    perfil === 'seller' && { id: 'repuesto', nombre: 'Destacar repuestos', bajada: 'Portada y sello Top' },
+    { id: 'resumen', nombre: 'Recomendados', bajada: 'Packs y favoritos' },
+    quien && { id: 'perfil', nombre: `Promocionar ${quien}`, bajada: 'Zonas estratégicas' },
+    perfil === 'seller' && { id: 'repuesto', nombre: 'Promocionar repuestos', bajada: 'Búsquedas e inicio' },
     perfil !== 'buyer' && { id: 'reels', nombre: 'Reels', bajada: 'Videos publicitarios' },
     perfil === 'buyer' && { id: 'prioridad', nombre: 'Pasar primero', bajada: 'Encargos y fallas' },
     { id: 'extras', nombre: 'Agranda tu plan', bajada: 'Extras sin cambiar de plan' },

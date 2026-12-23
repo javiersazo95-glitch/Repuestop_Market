@@ -294,7 +294,7 @@ export default function StorePublicProfileView({
 
       <TiendaIdentidad
         logo={logo}
-        destacada={esDestacada ? 'Destacada' : null}
+        destacada={esDestacada ? 'Promocionada' : null}
         nombre={currentStore.nombre}
         verificada={isVerified}
         rating={rating}

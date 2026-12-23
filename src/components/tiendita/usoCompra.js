@@ -12,6 +12,7 @@ export const ORDENES = [['', 'Con stock'], ['precio', 'Mayor precio'], ['recient
 
 const PARA_QUE = {
   'repuesto-top': 'Saldrá primero en las búsquedas por 30 días.',
+  'repuesto-top-3': 'Los 3 saldrán primero en las búsquedas por 30 días.',
   'repuesto-home': 'Saldrá en «Las mejores ofertas» del inicio por 30 días.',
   'pack-vitrina': 'Saldrá primero en las búsquedas y en el inicio por 30 días.',
 };
@@ -21,5 +22,5 @@ export const paraQue = (oferta, tipo) => ({
   FALLA: 'Los talleres la verán primero mientras siga abierta.',
 }[tipo] || PARA_QUE[oferta] || 'Se usará en el repuesto que elijas.');
 
-/** Los pasos de la bolsa antes de pagar: uno por cada cosa que hay que elegir. `eligeDe` dice qué pide cada oferta. */
-export const pasosDe = (bolsa, eligeDe) => bolsa.flatMap((o) => eligeDe(o).map((tipo) => ({ clave: `${o.id}:${tipo}`, oferta: o, tipo })));
+/** Los pasos de la bolsa antes de pagar: uno por cada cosa que hay que elegir, con `cuantos` de esa cosa. `eligeDe` dice qué pide cada oferta. */
+export const pasosDe = (bolsa, eligeDe) => bolsa.flatMap((o) => eligeDe(o).map((tipo) => ({ clave: `${o.id}:${tipo}`, oferta: o, tipo, cuantos: o.cuantos || 1 })));

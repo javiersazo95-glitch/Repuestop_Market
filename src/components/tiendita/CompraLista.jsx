@@ -199,7 +199,7 @@ function Elegir({ compra, pide, onIr }) {
         <div className="eu-fondo" onClick={(e) => { if (e.target === e.currentTarget) setAbierto(false); }}>
           <section className="eu-ventana" role="dialog" aria-modal="true" aria-labelledby="eu-titulo">
             <button type="button" className="eu-cerrar" onClick={() => setAbierto(false)} aria-label="Cerrar"><X size={20} /></button>
-            <ElegirUso oferta={compra.oferta} tipo={compra.porUso} valor={elegido} onElegir={(v) => { setError(''); setElegido(v); }} idTitulo="eu-titulo"
+            <ElegirUso oferta={compra.oferta} tipo={compra.porUso} valores={elegido ? [elegido] : []} onElegir={([v]) => { setError(''); setElegido(v); }} idTitulo="eu-titulo"
               vacio={<>{pide.vacio} <button type="button" onClick={() => onIr(pide.ir)}>{pide.boton}</button> y vuelve: tu compra te espera.</>}>
               {error && <p className="eu-nota is-error" role="alert">{error}</p>}
               <button type="button" className="eu-seguir" onClick={guardar} disabled={!elegido || guardando}>{guardando ? 'Guardando…' : 'Usarlo aquí'}</button>

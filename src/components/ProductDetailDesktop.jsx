@@ -6,7 +6,7 @@ import {
 
 import ProductPhoto from './ProductPhoto';
 import ProductBrandMark from './ProductBrandMark';
-import ProductTopBadge from './ProductTopBadge';
+import ProductTopBadge, { SelloGanado } from './ProductTopBadge';
 import ShareLinkButton from './ShareLinkButton';
 import StoreLogoBadge from './StoreLogoBadge';
 import ContextualReportButton from './ContextualReportButton';
@@ -49,7 +49,6 @@ export default function ProductDetailDesktop({
   favorite,
   onToggleFavorite,
   isTopProduct,
-  isBestSeller,
   condition,
   category,
   brandName,
@@ -147,7 +146,7 @@ export default function ProductDetailDesktop({
               {/* La condición va siempre sobre la foto, para que se vea antes de comprar. */}
               <ConditionBadge condition={product.condicion} />
               {isTopProduct && <ProductTopBadge className="pdd-top-badge" />}
-              {isBestSeller && <span className="pdd-ranking">Más vendido</span>}
+              <SelloGanado etiqueta={product.etiquetaGanada} />
             </div>
             <div className="pdd-gallery-actions">
               <button

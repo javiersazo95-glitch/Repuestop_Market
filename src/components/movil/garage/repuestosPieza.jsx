@@ -166,7 +166,7 @@ export function FilaTalleres({ talleres, onElegir }) {
       {talleres.map((t) => (
         <Tocable key={t.id} className="af-taller" to={onElegir ? undefined : workshopPath(t.id)} onClick={onElegir && (() => onElegir(t))} aria-label={`${onElegir && t.puedeAgendar ? 'Agendar con' : 'Ver perfil de'} ${t.nombre}`}>
           <Foto src={t.logoUrl} alt=""><Ico n="storefront-outline" s={20} c="var(--p)" /></Foto>
-          {t.destacado && <Txt v="overline" c="primary" centro>Destacado</Txt>}
+          {t.destacado && <Txt v="overline" c="primary" centro>Promocionado</Txt>}
           <Txt v="label" w={700} centro>{t.nombre}</Txt>
           <Nota nota={t.calificacion} opiniones={t.opiniones} />
           <Txt v="label" c="muted" centro>{[t.comuna, distancia(t.distanciaKm)].filter(Boolean).join(' · ')}</Txt>

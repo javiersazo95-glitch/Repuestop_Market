@@ -6,7 +6,7 @@ import {
 
 import ProductBrandMark from './ProductBrandMark';
 import ProductPhoto from './ProductPhoto';
-import ProductTopBadge from './ProductTopBadge';
+import ProductTopBadge, { SelloGanado } from './ProductTopBadge';
 import ShareLinkButton from './ShareLinkButton';
 import StoreLogoBadge from './StoreLogoBadge';
 import ContextualReportButton from './ContextualReportButton';
@@ -50,7 +50,6 @@ export default function ProductDetailMobile({
   favorite,
   onToggleFavorite,
   isTopProduct,
-  isBestSeller,
   condition,
   category,
   brandName,
@@ -103,7 +102,7 @@ export default function ProductDetailMobile({
           <ConditionBadge condition={product.condicion} />
           {isTopProduct && <ProductTopBadge className="pdm-top-badge" />}
         </div>
-        {isBestSeller && <span className="pdm-ranking">Más vendido</span>}
+        <SelloGanado etiqueta={product.etiquetaGanada} />
         <div className="pdm-hero-actions">
           <button
             type="button"

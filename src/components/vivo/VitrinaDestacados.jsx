@@ -61,14 +61,14 @@ function deTaller(t) {
 
 const TEXTOS = {
   tiendas: {
-    titulo: 'Tiendas', fuerte: 'destacadas', sello: 'Destacadas',
-    bajada: 'Casas de repuestos verificadas, con el surtido más grande y atención rápida.',
-    rotulo: 'Destacada', cupo: '¿Tienes una casa de repuestos? Destácala aquí', a: ROUTES.benefitsStores,
+    titulo: 'Tiendas', fuerte: 'promocionadas', sello: 'Promocionadas',
+    bajada: 'Pagan por aparecer primero. Todas están verificadas por RepuesTop.',
+    rotulo: 'Promocionada', cupo: '¿Tienes una casa de repuestos? Promociónala aquí', a: ROUTES.benefitsStores,
   },
   talleres: {
-    titulo: 'Talleres', fuerte: 'destacados', sello: 'Destacados',
-    bajada: 'Talleres verificados que agendan en línea y responden rápido.',
-    rotulo: 'Destacado', cupo: '¿Tienes un taller? Destácalo aquí', a: ROUTES.benefitsWorkshops,
+    titulo: 'Talleres', fuerte: 'promocionados', sello: 'Promocionados',
+    bajada: 'Pagan por aparecer primero. Todos están verificados por RepuesTop.',
+    rotulo: 'Promocionado', cupo: '¿Tienes un taller? Promociónalo aquí', a: ROUTES.benefitsWorkshops,
   },
 };
 

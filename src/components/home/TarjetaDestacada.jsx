@@ -18,7 +18,7 @@ export default function TarjetaDestacada({
     <article className="hb-store-card" style={color ? { '--marca': color } : undefined} {...inclinar}>
       <div className="hb-store-portada">
         {portada && rota !== portada && <img src={portada} alt="" loading="lazy" referrerPolicy="no-referrer" style={encuadre ? { objectPosition: encuadre } : undefined} onError={() => setRota(portada)} />}
-        {rotulo && <span className="hb-store-tag">{rotulo}</span>}
+        {rotulo && <span className="hb-store-tag" title="Paga por salir primero">{rotulo}</span>}
       </div>
       <div className="hb-store-top">
         <span className="hb-store-avatar">

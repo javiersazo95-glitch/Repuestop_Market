@@ -28,7 +28,7 @@ export default function MiTiendaDestacados({ sellerId, elegidos, maximo, detalle
     <>
       <p className="te-nota">
         <strong>{elegidos.length} de {maximo}</strong>
-        {elegidos.length > 1 ? ' · Arrástralos o usa las flechas para ordenarlos.' : ' · Es distinto del Producto TOP, que te destaca en las búsquedas de RepuesTop.'}
+        {elegidos.length > 1 ? ' · Arrástralos o usa las flechas para ordenarlos.' : ' · Es distinto de promocionar un repuesto, que lo pone primero en las búsquedas de RepuesTop.'}
       </p>
       <ol className="te-destacados">
         {elegidos.map((id, posicion) => {

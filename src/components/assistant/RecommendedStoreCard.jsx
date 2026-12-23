@@ -32,7 +32,7 @@ export default function RecommendedStoreCard({ name, logoUrl, comuna, rank, affi
     since ? `Desde ${since}` : null,
   ].filter(Boolean).join(' · ');
   const medal = rank && rank <= 3 ? MEDAL[rank] : 'var(--ak-primary, #0066ff)';
-  const label = `${rank ? `Puesto ${rank}: ` : ''}${name}${comuna ? `, ${comuna}` : ''}.${featured ? ' Destacada.' : ''} ${tone.label}. ${reasons.slice(0, 2).join('. ')}`;
+  const label = `${rank ? `Puesto ${rank}: ` : ''}${name}${comuna ? `, ${comuna}` : ''}.${featured ? ' Promocionada.' : ''} ${tone.label}. ${reasons.slice(0, 2).join('. ')}`;
 
   const Wrapper = selectable ? 'div' : 'article';
   const wrapperProps = selectable
@@ -66,7 +66,7 @@ export default function RecommendedStoreCard({ name, logoUrl, comuna, rank, affi
           )}
           {featured || ficha?.tiendaNueva || ficha?.fundadora ? (
             <div className="ra-store-badges">
-              {featured && <span className="ra-badge is-featured">Destacada</span>}
+              {featured && <span className="ra-badge is-featured" title="Paga por salir primero">Promocionada</span>}
               {ficha?.fundadora && <span className="ra-badge is-gold"><Star size={10} /> Tienda fundadora</span>}
               {ficha?.tiendaNueva && <span className="ra-badge is-blue"><Sparkles size={10} /> Nueva en RepuesTop</span>}
             </div>

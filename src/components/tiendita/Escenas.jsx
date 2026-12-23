@@ -97,7 +97,7 @@ function Tarjetas({ perfil, yo, n = 3 }) {
     <>
       <div className="tm-tuyo">
         <Tu />
-        <TarjetaDestacada rotulo="Destacada" portada={yo.portada} foto={yo.foto} iniciales={yo.iniciales} nombre={yo.nombre} verificada calificacion={4.9}
+        <TarjetaDestacada rotulo="Promocionada" portada={yo.portada} foto={yo.foto} iniciales={yo.iniciales} nombre={yo.nombre} verificada calificacion={4.9}
           opiniones={128} comuna={yo.comuna} horario="Lun a Vie 09:00 a 18:00" etiquetas={etiquetas} dato="Responde en minutos" accion={accion(texto)} />
       </div>
       {OTROS[perfil].slice(0, n).map(([nombre, comuna, color], i) => (
@@ -152,7 +152,7 @@ function CajaLado({ perfil, yo, titulo }) {
     <section className="tm-caja">
       <h3><Store size={18} /> {titulo}</h3>
       <ul>
-        <li className="tm-tuyo-fila"><Tu texto="Tú" /><Cara nombre={yo.nombre} foto={yo.foto} color="#0F4EC2" /><span><b>{yo.nombre}</b><small>{tipo} · {yo.comuna}</small></span><em>Destacado</em></li>
+        <li className="tm-tuyo-fila"><Tu texto="Tú" /><Cara nombre={yo.nombre} foto={yo.foto} color="#0F4EC2" /><span><b>{yo.nombre}</b><small>{tipo} · {yo.comuna}</small></span><em>Promocionado</em></li>
         {OTROS[perfil].slice(0, 3).map(([n, c, color]) => <li key={n}><Cara nombre={n} color={color} /><span><b>{n}</b><small>{tipo} · {c}</small></span><UserPlus size={18} /></li>)}
       </ul>
     </section>
@@ -203,7 +203,7 @@ function Directorio({ perfil, yo }) {
         <div className="tm-dir">
           <aside className="tm-caja tm-filtros"><h3>Filtros</h3>{['Región', 'Comuna', 'Marcas', 'Envío'].map((f) => <span key={f}>{f}</span>)}</aside>
           <div className="tm-dir-lista">
-            <article className="tm-dir-item is-tuyo"><Tu /><div style={{ backgroundImage: `url(${yo.portada})` }}><em>★ Destacado</em></div><Cara nombre={yo.nombre} foto={yo.foto} tamano={52} /><b>{yo.nombre}</b><small><MapPin size={13} /> {yo.comuna}</small><small><Star size={13} fill="#f2a000" color="#f2a000" /> 4,9 · 128 opiniones</small><span>Ver perfil <ArrowRight size={14} /></span></article>
+            <article className="tm-dir-item is-tuyo"><Tu /><div style={{ backgroundImage: `url(${yo.portada})` }}><em>★ Promocionado</em></div><Cara nombre={yo.nombre} foto={yo.foto} tamano={52} /><b>{yo.nombre}</b><small><MapPin size={13} /> {yo.comuna}</small><small><Star size={13} fill="#f2a000" color="#f2a000" /> 4,9 · 128 opiniones</small><span>Ver perfil <ArrowRight size={14} /></span></article>
             {OTROS[perfil === 'workshop' ? 'workshop' : 'seller'].map(([n, c, color], i) => (
               <article key={n} className="tm-dir-item"><div style={{ backgroundImage: `url(${PORTADAS[(i + 1) % PORTADAS.length]})` }} /><Cara nombre={n} color={color} tamano={52} /><b>{n}</b><small><MapPin size={13} /> {c}</small><small><Star size={13} /> 4,{6 - i} · {80 - i * 15} opiniones</small><span>Ver perfil <ArrowRight size={14} /></span></article>
             ))}
@@ -293,7 +293,7 @@ function RepuestoHome({ yo }) {
           </div>
           <div className="hb-offers-grid">
             <Repuesto yo={yo} datos={REPUESTOS[0]} badge={['Promocionado', 'paid']} tuyo />
-            {REPUESTOS.slice(1, 3).map((r, i) => <Repuesto key={r[0]} yo={yo} datos={r} badge={i === 0 ? ['-15%', 'discount'] : ['Más vendido', 'best']} />)}
+            {REPUESTOS.slice(1, 3).map((r, i) => <Repuesto key={r[0]} yo={yo} datos={r} badge={i === 0 ? ['-15%', 'discount'] : ['Nuevo', 'offer']} />)}
           </div>
         </section>
       </div>
@@ -328,22 +328,6 @@ function PerfilCabeza({ yo, perfil }) {
       </section>
       <nav className="tm-pestanas"><span className="is-activa">Inicio</span><span>{perfil === 'seller' ? 'Repuestos' : perfil === 'dealer' ? 'Autos' : 'Servicios'}</span><span>Opiniones</span><span>Sobre</span></nav>
     </>
-  );
-}
-
-function RepuestoPerfil({ yo, perfil }) {
-  return (
-    <Pantalla ruta={`/tiendas/${yo.slug}`}>
-      <Cabecera activa="Casas de repuestos" />
-      <div className="tm-pagina">
-        <PerfilCabeza yo={yo} perfil={perfil} />
-        <h2 className="tm-titulo"><Star size={20} fill="#f2a000" color="#f2a000" /> Destacados de la tienda</h2>
-        <div className="tm-catalogo">
-          <Repuesto yo={yo} datos={REPUESTOS[0]} badge={['Promocionado', 'paid']} tuyo />
-          {REPUESTOS.slice(1, 4).map((r) => <Repuesto key={r[0]} yo={{ ...yo, nombre: yo.nombre }} datos={r} />)}
-        </div>
-      </div>
-    </Pantalla>
   );
 }
 
@@ -443,7 +427,7 @@ function Extra({ oferta }) {
 
 const ESCENAS = {
   'home-perfil': HomePerfil, comunidad: Comunidad, personas: Personas, directorio: Directorio, 'taller-compra': TallerCompra,
-  'repuesto-home': RepuestoHome, 'repuesto-top': RepuestoTop, 'repuesto-perfil': RepuestoPerfil, 'reel-perfil': ReelPerfil, 'reel-home': ReelHome,
+  'repuesto-home': RepuestoHome, 'repuesto-top': RepuestoTop, 'reel-perfil': ReelPerfil, 'reel-home': ReelHome,
   encargo: (p) => <Consultas tipo="encargo" {...p} />, falla: (p) => <Consultas tipo="falla" {...p} />,
 };
 

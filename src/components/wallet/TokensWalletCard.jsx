@@ -26,7 +26,7 @@ import { useParametro } from '../../remoteConfig/hooks';
  */
 
 const BENEFITS = [
-  { Icon: Gift, label: 'Primeros 2 Top', detail: 'gratis', color: '#6ee7b7' },
+  { Icon: Gift, label: 'Con tu primer plan', detail: '2 de regalo', color: '#6ee7b7' },
   { Icon: Trophy, label: 'Del 3.º al 10.º', color: '#fbbf24' }
 ];
 // Al taller las monedas le sirven para el servicio de agendamiento, no para promocionar repuestos.
@@ -45,7 +45,7 @@ export default function TokensWalletCard({
   // Con el plan de talleres encendido las monedas no tienen uso para un taller (mas adelante tendran uno): no se le
   // ofrece recargar ni se le explica un uso que ya no existe.
   const planTaller = useParametro('taller.plan.activo', false);
-  const costoTop = Number(useParametro('inventario.top.costo', 200)) || 200;
+  const costoTop = Number(useParametro('inventario.top.costo', 160)) || 160;
   const sinUso = isWorkshop && planTaller;
 
   return (

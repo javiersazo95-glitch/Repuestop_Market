@@ -26,7 +26,7 @@ const ICONOS = { resumen: Gift, perfil: Rocket, repuesto: Star, reels: Clapperbo
 /** El ícono de cada oferta; sin el suyo, el de su menú. */
 const ICONO_OFERTA = {
   'perfil-home': Home, 'perfil-comunidad': MessagesSquare, 'perfil-personas': Users, 'perfil-directorio': ListOrdered, 'taller-compra': Wrench,
-  'repuesto-home': LayoutGrid, 'repuesto-top': Award, 'repuesto-perfil': Store, reel: Clapperboard, 'reel-home': Play, encargo: Package, falla: Siren,
+  'repuesto-home': LayoutGrid, 'repuesto-top': Award, 'repuesto-top-3': Award, reel: Clapperboard, 'reel-home': Play, encargo: Package, falla: Siren,
   productos: PackagePlus, citas: CalendarPlus, autos: CarFront, 'informe-dealer': FileText, vehiculo: CarFront, informe: FileSearch, 'pack-informes': Files, viajes: Route, conversaciones: MessageCircle,
 };
 const TONOS = { resumen: '#e11d74', perfil: '#ff8a1f', repuesto: '#f2a000', reels: '#7c3aed', prioridad: '#c8141b', extras: '#0e8a52' };
@@ -34,9 +34,9 @@ const PORTADA = { seller: '/repuestos_warehouse_bg.jpg', workshop: '/workshop-he
 
 /** Lo que Repuestín dice arriba de cada menú. */
 const DICE = {
-  resumen: (p) => (p === 'buyer' ? '¡Bienvenido! Estos combos son los que más se llevan los conductores.' : '¡Bienvenido a mi tiendita! Los packs salen más baratos que comprar cada cosa por separado.'),
+  resumen: (p) => (p === 'buyer' ? '¡Bienvenido! Estos combos salen más baratos que comprar cada cosa por separado.' : '¡Bienvenido a mi tiendita! Los packs salen más baratos que comprar cada cosa por separado.'),
   perfil: () => 'Elige dónde quieres que te vean. Toca una opción y te muestro cómo quedaría tu perfil ahí.',
-  repuesto: () => 'Los repuestos destacados venden más. Promocionar en búsquedas es lo que más eligen las tiendas.',
+  repuesto: () => 'Elige qué repuesto sale primero. Te muestro cómo lo verán los compradores antes de pagar.',
   reels: () => 'Me mandas fotos o un video corto y te armamos un reel vertical de 15 segundos. ¡Mira cómo se ve!',
   prioridad: () => 'Si estás apurado, tu caso pasa primero y te responden antes.',
   extras: () => '¿Tu plan te queda corto? Agrándalo como un combo: sumas solo lo que te falta, sin cambiar de plan.',
@@ -80,6 +80,7 @@ function Producto({ oferta, elegido, enBolsa, choca, onVer, onLlevar, i }) {
         ) : (
           <span className="tt-zona"><MapPin size={13} aria-hidden="true" /> {oferta.zona}</span>
         )}
+        {oferta.gratis > 0 && <span className="tt-gratis">Tienes {oferta.gratis} sin usar: promociona gratis desde tus repuestos</span>}
         <span className="tt-producto-mirar"><Eye size={15} aria-hidden="true" /> {elegido ? 'Mirando' : 'Ver cómo se ve'}</span>
       </button>
       <footer>
@@ -350,7 +351,7 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
 
             {favoritos.length > 0 && (
               <>
-                <h3 className="tt-subtitulo"><Flame size={20} aria-hidden="true" /> Lo más comprado</h3>
+                <h3 className="tt-subtitulo"><Flame size={20} aria-hidden="true" /> Recomendados</h3>
                 <div className="tt-productos">{favoritos.map((o, i) => tarjeta(o, i + lista.length))}</div>
               </>
             )}

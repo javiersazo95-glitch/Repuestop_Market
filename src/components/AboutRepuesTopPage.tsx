@@ -793,7 +793,7 @@ export default function AboutRepuesTopPage({
               <ShieldCheck aria-hidden="true" />
               <p>
                 Las Monedas RepuesTop
-                sirven para destacar un repuesto o publicar en el Mural, y se compran solo cuando
+                sirven para promocionar un repuesto o publicar en el Mural, y se compran solo cuando
                 decides usarlas.
               </p>
             </Reveal>

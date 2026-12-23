@@ -1,7 +1,7 @@
 import React from 'react';
 import { History, Heart, MapPin, PackageCheck, ShieldCheck, ShoppingBag, Sparkles, Star, Store, Tag } from 'lucide-react';
 import CategoryIconTile from './CategoryIconTile';
-import ProductTopBadge from './ProductTopBadge';
+import ProductTopBadge, { SelloGanado } from './ProductTopBadge';
 import { getPartImage, useCategories } from '../data/categories';
 import { isProductTopActive } from '../utils/productTop';
 import { compatibilidadLinea } from '../services/adapters';
@@ -105,6 +105,7 @@ export default function MarketplaceProductCard({ product, onView, fallbackCity, 
         {isTop && <ProductTopBadge compact className="market-product-top-badge" />}
         {isPreOwned(product.condicion) && <ConditionBadge condition={product.condicion} compact className="market-product-condition" />}
         {badgeLabel && <span className="market-product-badge offer">{badgeLabel}</span>}
+        <SelloGanado etiqueta={product.etiquetaGanada} />
         <button
           className={`market-product-favorite ${favoriteActive ? 'is-active' : ''}`}
           type="button"

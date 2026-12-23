@@ -14,8 +14,8 @@ const DEFAULT_SUMMARY = {
   activos: 0,
   gratuitosDisponibles: 0,
   maximo: 10,
-  cuposGratuitos: 2,
-  costoMonedas: 200,
+  cuposGratuitos: 0,
+  costoMonedas: 160,
   duracionDias: 30,
   saldoMonedas: 0,
   incluidosMes: 0,
@@ -31,10 +31,9 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
   const status = useMemo(() => getProductTopStatus(product), [product]);
   const active = status.state === 'active';
   const expired = status.state === 'expired';
-  const wasTopBefore = status.state !== 'none' || Boolean(product?.topExpiresAt ?? product?.topHasta);
   const fromPlan = Number(summary.incluidosDisponibles) > 0;
-  const isFree = fromPlan || (!wasTopBefore && Number(summary.gratuitosDisponibles) > 0);
-  const cost = isFree ? 0 : Number(summary.costoMonedas || 200);
+  const isFree = fromPlan || Number(summary.gratuitosDisponibles) > 0;
+  const cost = isFree ? 0 : Number(summary.costoMonedas || 160);
   const missingCoins = Math.max(0, cost - Number(summary.saldoMonedas || 0));
   const atLimit = !active && Number(summary.activos || 0) >= Number(summary.maximo || 10);
 
@@ -45,7 +44,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
     try {
       setSummary({ ...DEFAULT_SUMMARY, ...(await getSellerProductTopSummaryApi(sellerId)) });
     } catch (requestError) {
-      setError(requestError?.message || 'No pudimos revisar tus destacados.');
+      setError(requestError?.message || 'No pudimos revisar tus promociones.');
       const balance = await fetchTokensBalance().catch(() => 0);
       setSummary((current) => ({ ...current, saldoMonedas: balance }));
     } finally {
@@ -75,10 +74,10 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
 
   const precio = fromPlan ? 'incluido en tu plan' : isFree ? 'gratis' : `${cost.toLocaleString('es-CL')} monedas`;
   const actionLabel = atLimit
-    ? `Ya tienes ${summary.maximo} destacados`
+    ? `Ya tienes ${summary.maximo} promocionados`
     : missingCoins > 0
       ? `Te faltan ${missingCoins.toLocaleString('es-CL')} monedas`
-      : `${active ? `Sumar ${summary.duracionDias} días` : expired ? 'Destacar otra vez' : 'Destacar'} · ${precio}`;
+      : `${active ? `Sumar ${summary.duracionDias} días` : expired ? 'Promocionar otra vez' : 'Promocionar'} · ${precio}`;
   const vence = topExpiryDateLabel(status);
   const nombre = product?.nombrePublicado || product?.repuestoNombre || product?.nombre;
 
@@ -87,7 +86,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
 
   return (
     <HojaVista
-      titulo={active ? 'Tu repuesto está destacado' : expired ? 'Tu repuesto dejó de estar destacado' : 'Destacar este repuesto'}
+      titulo={active ? 'Tu repuesto está promocionado' : status.state === 'sin-precio' ? 'Ponle precio para que salga primero' : expired ? 'Tu repuesto dejó de estar promocionado' : 'Promocionar este repuesto'}
       bajada={nombre}
       icono={<span className="vr-hoja-icono"><Trophy size={22} aria-hidden="true" /></span>}
       fijo={saving}
@@ -101,8 +100,8 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
     >
       <div className="vr-destacar">
         <ProductTopBadge compact />
-        <strong>{active ? (status.daysLeft ? `${status.daysLeft === 1 ? 'Queda 1 día' : `Quedan ${status.daysLeft} días`}` : 'Destacado') : `${summary.duracionDias} días`}</strong>
-        <span>{vence ? `${active ? 'Hasta' : 'Terminó'} el ${vence}` : 'Sale primero en las búsquedas y con la etiqueta «Promocionado».'}</span>
+        <strong>{active ? (status.daysLeft ? `${status.daysLeft === 1 ? 'Queda 1 día' : `Quedan ${status.daysLeft} días`}` : 'Promocionado') : status.state === 'sin-precio' ? `Quedan ${status.daysLeft} días` : `${summary.duracionDias} días`}</strong>
+        <span>{vence ? `${active || status.state === 'sin-precio' ? 'Hasta' : 'Terminó'} el ${vence}` : 'Sale primero en las búsquedas y con la etiqueta «Promocionado».'}</span>
       </div>
       {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
       <div className="vr-saldo">
@@ -110,10 +109,10 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
         <span>Tienes <b>{Number(summary.saldoMonedas || 0).toLocaleString('es-CL')} monedas</b></span>
         <button type="button" className={`vp-boton ${missingCoins > 0 && !loading ? '' : 'is-suave'}`} onClick={irATiendita}>Ir a la Tiendita</button>
       </div>
-      <h4>{loading ? 'Cómo funciona' : `Llevas ${summary.activos} de ${summary.maximo} destacados`}</h4>
+      <h4>{loading ? 'Cómo funciona' : `Llevas ${summary.activos} de ${summary.maximo} promocionados`}</h4>
       <ul className="vr-reglas">
         {Number(summary.incluidosMes) > 0 && <li>Tu plan trae {summary.incluidosMes} al mes y te quedan {summary.incluidosDisponibles}. No se acumulan.</li>}
-        {Number(summary.cuposGratuitos) > 0 && <li>Los primeros {summary.cuposGratuitos} repuestos que destacas son gratis la primera vez.</li>}
+        {Number(summary.gratuitosDisponibles) > 0 && <li>Te {Number(summary.gratuitosDisponibles) === 1 ? 'queda 1' : `quedan ${summary.gratuitosDisponibles}`} de regalo. No vencen.</li>}
         <li>Después, y cada vez que renuevas, cuesta {summary.costoMonedas} monedas ({coinsToPesos(summary.costoMonedas)} CLP).</li>
         <li>Dura {summary.duracionDias} días y termina solo. Si renuevas antes, los días se suman.</li>
       </ul>

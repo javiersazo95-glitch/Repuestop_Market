@@ -54,7 +54,7 @@ export default function HomeFeaturedWorkshops({ enInicio = false }) {
     <TarjetaDestacada
       key={taller.id}
       color="#0e7a4b"
-      rotulo={taller.conPlan ? 'Destacado' : null}
+      rotulo={taller.conPlan ? 'Promocionado' : null}
       portada={taller.banner || taller.cover}
       encuadre={tallerCoverPosition(taller.banner || taller.cover)}
       foto={taller.logo}
@@ -83,7 +83,7 @@ export default function HomeFeaturedWorkshops({ enInicio = false }) {
   return (
     <section className="hb-stores" aria-labelledby="talleres-destacados-title">
       <div className="hb-stores-head">
-        <h2 id="talleres-destacados-title" className="hb-titulo">Talleres <em>destacados</em></h2>
+        <h2 id="talleres-destacados-title" className="hb-titulo">Talleres <em>que cuidan tu auto</em></h2>
       </div>
       <CarruselDestacados>{tarjetas}</CarruselDestacados>
     </section>

@@ -82,14 +82,14 @@ export default function CatalogCard({
       {top.state !== 'none' && (
         <p className="vr-top">
           {esTop ? <ProductTopBadge compact /> : <Trophy size={17} aria-hidden="true" />}
-          {esTop ? `Destacado${top.daysLeft ? ` · ${top.daysLeft === 1 ? 'queda 1 día' : `quedan ${top.daysLeft} días`}` : ''}` : `Dejó de estar destacado${topExpiryDateLabel(top) ? ` el ${topExpiryDateLabel(top)}` : ''}`}
+          {esTop ? `Promocionado${top.daysLeft ? ` · ${top.daysLeft === 1 ? 'queda 1 día' : `quedan ${top.daysLeft} días`}` : ''}` : top.state === 'sin-precio' ? 'Sin precio no sale primero. Ponle precio y sigue promocionado' : `Dejó de estar promocionado${topExpiryDateLabel(top) ? ` el ${topExpiryDateLabel(top)}` : ''}`}
         </p>
       )}
       {abierta && (
         <div className="vr-opciones">
           {(falta || pausado) && <button type="button" className="vp-enlace" onClick={() => onSelectProduct?.(product)}><Edit3 size={16} aria-hidden="true" /> Editar todo</button>}
-          <button type="button" className="vp-enlace" disabled={isUpdatingTop || pausado} onClick={() => onToggleTop?.(product)} title={pausado ? 'Vuelve a venderlo para poder destacarlo' : undefined}>
-            {isUpdatingTop ? <Loader2 size={16} className="spin-icon" /> : <Trophy size={16} aria-hidden="true" />} {esTop ? 'Sumar días destacado' : top.state === 'expired' ? 'Destacar otra vez' : 'Destacar'}
+          <button type="button" className="vp-enlace" disabled={isUpdatingTop || pausado} onClick={() => onToggleTop?.(product)} title={pausado ? 'Vuelve a venderlo para poder promocionarlo' : undefined}>
+            {isUpdatingTop ? <Loader2 size={16} className="spin-icon" /> : <Trophy size={16} aria-hidden="true" />} {esTop ? 'Sumar días promocionado' : top.state === 'expired' ? 'Promocionar otra vez' : 'Promocionar'}
           </button>
           {onTogglePause && !pausado && (
             <button type="button" className="vp-enlace" disabled={isUpdatingPause} onClick={() => onTogglePause(product, true)}>

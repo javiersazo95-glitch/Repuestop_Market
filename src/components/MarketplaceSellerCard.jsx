@@ -42,7 +42,7 @@ export default function MarketplaceSellerCard({ store, destacada = false, avatar
 
   return (
     <article className={`market-seller-card${destacada ? ' vd-marca' : ''}`}>
-      {destacada && <span className="vd-marca-rotulo"><Crown size={12} aria-hidden="true" /> Destacada</span>}
+      {destacada && <span className="vd-marca-rotulo" title="Paga por salir primero"><Crown size={12} aria-hidden="true" /> Promocionada</span>}
       {onToggleFavorite && (
         <button
           className={`market-seller-favorite ${isFavorite ? 'is-active' : ''}`}

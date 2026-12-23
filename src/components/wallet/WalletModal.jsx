@@ -55,7 +55,7 @@ export default function WalletModal({
   onClose,
 }) {
   const planTaller = useParametro('taller.plan.activo', false);
-  const costoTop = Number(useParametro('inventario.top.costo', 200)) || 200;
+  const costoTop = Number(useParametro('inventario.top.costo', 160)) || 160;
   const sinUso = isWorkshop && planTaller;
   const [isRechargeOpen, setIsRechargeOpen] = useState(false);
   // La lluvia solo corre si se llego aca volviendo de un pago, y nunca para quien pidio
@@ -108,14 +108,14 @@ export default function WalletModal({
 
         {isSeller && (
           <div className="wallet-modal-guide is-top-sales">
-            <h4><ProductTopBadge compact className="wallet-top-sales-badge" /> Destaca uno de tus repuestos</h4>
+            <h4><ProductTopBadge compact className="wallet-top-sales-badge" /> Promociona uno de tus repuestos</h4>
             <p className="wallet-modal-guide-lead">
               La etiqueta <strong>Promocionado</strong> posiciona el repuesto primero en las búsquedas
               y filtros de tu tienda y de la portada.
             </p>
             <div className="wallet-modal-value-banner">
-              <strong>Tus 2 primeros repuestos promocionados son gratis</strong>
-              <span>Del 3.º al 10.º: {costoTop} Monedas ({coinsToPesos(costoTop)} CLP) por cada período de 30 días.</span>
+              <strong>Primero se usan las de tu plan y las de regalo</strong>
+              <span>Después, {costoTop} Monedas ({coinsToPesos(costoTop)} CLP) por cada 30 días.</span>
             </div>
             <StepList steps={TOP_SALES_STEPS} />
             <a className="wallet-modal-cta" href={profilePath('productos')}>

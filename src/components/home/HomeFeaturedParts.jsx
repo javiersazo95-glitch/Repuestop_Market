@@ -11,7 +11,7 @@ import { productPath } from '../../routes/paths';
 import { ofertasInicio } from '../../utils/ofertasInicio';
 import { isModifiedClick } from '../../utils/linkClick';
 import { ConditionBadge } from '../ProductCondition';
-import ProductTopBadge from '../ProductTopBadge';
+import ProductTopBadge, { SelloGanado } from '../ProductTopBadge';
 import { isPreOwned } from '../../data/productConditions';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import '../../styles/home-comunidad.css';
@@ -20,12 +20,11 @@ const FEATURED_COUNT = 4;
 const FETCH_COUNT = 12;
 const nf = new Intl.NumberFormat('es-CL');
 
-/** Etiqueta de la esquina. Los que pagaron llevan el sello «Promocionado»; los demas, su descuento, lo mas vendido o que es nuevo. */
+/** Etiqueta de la esquina. Los que pagaron llevan el sello «Promocionado»; los demas, su descuento o que es nuevo. Lo ganado va abajo. */
 function badgeOf(product) {
   const discount = Math.round(Number(product.descuento || 0));
   if (discount > 0) return { label: `-${discount}%`, kind: 'discount' };
-  if (Number(product.ventas || 0) > 0) return { label: 'Más vendido', kind: 'best' };
-  return { label: 'Nuevo', kind: 'offer' };
+  return product.etiquetaGanada || Number(product.ventas || 0) > 0 ? null : { label: 'Nuevo', kind: 'offer' };
 }
 
 /** Foto del repuesto; si no carga prueba la referencial de la pieza y, al final, un icono neutro. */
@@ -78,7 +77,8 @@ function FeaturedCard({ product, onView, onMirar, isFavorite, onToggleFavorite }
   return (
     <article className={`hb-part ${product.pagado ? 'is-pagado' : ''}`} onMouseEnter={onMirar} onFocus={onMirar}>
       <div className="hb-part-media" onClick={() => onView?.(product)}>
-        {product.pagado ? <ProductTopBadge compact /> : <span className={`hb-part-badge is-${badge.kind}`}>{badge.label}</span>}
+        {product.pagado ? <ProductTopBadge compact /> : badge && <span className={`hb-part-badge is-${badge.kind}`}>{badge.label}</span>}
+        <SelloGanado etiqueta={product.etiquetaGanada} />
         {isPreOwned(product.condicion) && <ConditionBadge condition={product.condicion} compact className="hb-part-condition" />}
         <button
           type="button"

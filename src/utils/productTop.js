@@ -24,7 +24,12 @@ export function getProductTopStatus(product, now = new Date()) {
       : { state: 'none', daysLeft: 0, expiresAt: null };
   }
 
-  if (!isTop || expiresAt.getTime() <= now.getTime()) {
+  // Le quedan dias pero el backend no lo muestra: se quedo sin precio. Vuelve solo al ponerselo.
+  if (!isTop && expiresAt.getTime() > now.getTime()) {
+    return { state: 'sin-precio', daysLeft: Math.ceil((expiresAt.getTime() - now.getTime()) / 86_400_000), expiresAt };
+  }
+
+  if (expiresAt.getTime() <= now.getTime()) {
     return { state: 'expired', daysLeft: 0, expiresAt };
   }
 

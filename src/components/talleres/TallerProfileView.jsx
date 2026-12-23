@@ -188,7 +188,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
           </div>
         )}
         nombre={taller.name}
-        destacada={esDestacado ? 'Destacado' : null}
+        destacada={esDestacado ? 'Promocionado' : null}
         verificada
         lema="Taller verificado en RepuesTop"
         rating={taller.rating}

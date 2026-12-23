@@ -12,7 +12,7 @@ export function TiendaPortada({ nombre, verificada, imagen, especialidad, rubro 
     <div className="tp-portada">
       <img className="tp-portada-foto" src={imagen} alt="" />
       <span className="tp-portada-franja" aria-hidden="true" />
-      {destacada && <span className="tp-sello-destacada"><Crown size={16} aria-hidden="true" /> {destacada}</span>}
+      {destacada && <span className="tp-sello-destacada" title="Paga por salir primero"><Crown size={16} aria-hidden="true" /> {destacada}</span>}
       <div className="container tp-portada-texto">
         {children}
         {/* El nombre ya va en el <h1> de abajo: aqui es parte del diseño. */}

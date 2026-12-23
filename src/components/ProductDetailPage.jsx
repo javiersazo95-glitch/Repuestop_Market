@@ -250,8 +250,6 @@ export default function ProductDetailPage({ product, user, activeVehicle, onBack
     setSelectedShippingMethod(method);
     setShippingFocused(false);
   };
-  // El distintivo "Más vendido" solo aparece cuando el producto registra ventas.
-  const isBestSeller = Number(product.vendidos || 0) > 0;
   const isTopProduct = isProductTopActive(product);
   const [descriptionExpanded, setDescriptionExpanded] = useState(false);
   const descriptionText = product.descripcion
@@ -707,7 +705,6 @@ export default function ProductDetailPage({ product, user, activeVehicle, onBack
             favorite={favorite}
             onToggleFavorite={handleToggleFavorite}
             isTopProduct={isTopProduct}
-            isBestSeller={isBestSeller}
             condition={condition}
             category={category}
             brandName={brandName}
@@ -799,7 +796,6 @@ export default function ProductDetailPage({ product, user, activeVehicle, onBack
             favorite={favorite}
             onToggleFavorite={handleToggleFavorite}
             isTopProduct={isTopProduct}
-            isBestSeller={isBestSeller}
             condition={condition}
             category={category}
             brandName={brandName}

@@ -32,19 +32,6 @@
     z-index: 3;
   }
 
-  .pdm-ranking {
-    position: absolute;
-    bottom: 14px;
-    left: 14px;
-    z-index: 3;
-    background: #0d1b33;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 4px 10px;
-    border-radius: 999px;
-  }
-
   .pdm-hero-actions {
     position: absolute;
     top: 14px;

@@ -136,7 +136,7 @@ export default function TallerCard({
 
   return (
     <article className={`taller-card ${isOwnCard ? 'is-own' : ''} ${compact ? 'is-compact' : ''} ${destacado ? 'vd-marca' : ''}`} id={`taller-${taller.id}`}>
-      {destacado && <span className="vd-marca-rotulo"><Crown size={12} aria-hidden="true" /> Destacado</span>}
+      {destacado && <span className="vd-marca-rotulo" title="Paga por salir primero"><Crown size={12} aria-hidden="true" /> Promocionado</span>}
       {compact && (
         <div className="taller-card__compact">
           <button

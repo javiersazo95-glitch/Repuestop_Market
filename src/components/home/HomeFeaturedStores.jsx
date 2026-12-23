@@ -45,7 +45,7 @@ export default function HomeFeaturedStores({ onSelectStore }) {
         {shown.map((store) => (
           <TarjetaDestacada
             key={store.id}
-            rotulo={store.destacada ? 'Destacada' : null}
+            rotulo={store.destacada ? 'Promocionada' : null}
             portada={store.coverUrl}
             foto={store.logoUrl || store.userProfileUrl || store.imagenUrl}
             color={store.bgColor}

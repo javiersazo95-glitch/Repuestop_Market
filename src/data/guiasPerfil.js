@@ -24,7 +24,7 @@ export const PALABRAS = {
   neto: ['Lo que recibes', 'El total de la venta menos la tarifa de RepuesTop y el costo del pago con tarjeta.'],
   porLiberar: ['Se libera pronto', 'Dinero de ventas ya entregadas. La ley le da 10 días al comprador para arrepentirse; después pasa solo a «Puedes retirar».'],
   boleta: ['Boleta de venta', 'El documento tributario que entregas por cada venta. Se sube antes de preparar el pedido.'],
-  monedas: ['Monedas', 'El saldo que cargas en RepuesTop para pagar servicios, como destacar un repuesto.'],
+  monedas: ['Monedas', 'El saldo que cargas en RepuesTop para pagar servicios, como promocionar un repuesto.'],
   pin: ['Código de retiro', 'Los 6 números que el comprador te dicta al retirar. Prueban que el repuesto llegó a la persona correcta.'],
   seguimiento: ['Número de seguimiento', 'El código que te da la empresa de envíos para saber por dónde va el paquete.'],
   diagnostico: ['Diagnóstico', 'Tu opinión de qué le pasa al auto, según lo que cuenta el dueño. No obliga a ninguno de los dos.'],

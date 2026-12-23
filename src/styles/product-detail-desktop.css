@@ -33,7 +33,6 @@
   .pdd-badges { position: absolute; z-index: 3; top: 12px; left: 12px; display: flex; align-items: center; gap: 8px; pointer-events: none; }
   .pdd-badges > * { pointer-events: auto; }
   .pdd-top-badge { width: 58px; height: 58px; }
-  .pdd-ranking { display: inline-flex; align-items: center; min-height: 26px; padding: 0 11px; border-radius: 999px; color: #fff; background: #0066ff; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
   .pdd-gallery-actions { position: absolute; z-index: 3; top: 12px; right: 12px; display: flex; gap: 8px; }
   .pdd-icon-btn { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 1px solid #e1e7ef; border-radius: 50%; color: #42516a; background: #fff; box-shadow: 0 4px 12px rgba(13, 27, 51, .12); cursor: pointer; transition: color .15s ease, border-color .15s ease, transform .15s ease; }
   .pdd-icon-btn:hover { color: #0066ff; border-color: #bfd6f7; transform: translateY(-1px); }
