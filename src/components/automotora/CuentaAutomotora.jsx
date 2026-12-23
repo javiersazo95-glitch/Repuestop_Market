@@ -135,7 +135,7 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
         {/* Lo comprado en la Tiendita: Repuestín dice dónde quedó y lleva directo a usarlo. */}
         {activa === 'resumen' && !isBlocked && (
           <CompraLista perfil="dealer" onIr={(destino) => {
-            const rutas = { inicio: ROUTES.home, comunidad: ROUTES.community, directorio: ROUTES.vehicles, perfil: personPath(usuarioId) };
+            const rutas = { inicio: ROUTES.home, comunidad: ROUTES.community, directorio: ROUTES.vehicles, informes: ROUTES.garageReports, perfil: personPath(usuarioId) };
             if (rutas[destino]) navigate(rutas[destino]);
             else onTabChange('flota');
           }} />

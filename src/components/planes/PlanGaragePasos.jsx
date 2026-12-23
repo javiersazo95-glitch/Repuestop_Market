@@ -15,7 +15,7 @@ export function ElegirPlanGarage({ planes, elegido, actual, periodicidad, onEleg
     <>
       <div className="pg-periodo" role="group" aria-label="Cómo pagar">
         <button type="button" aria-pressed={periodicidad === 'MENSUAL'} onClick={() => onPeriodo('MENSUAL')}>Mensual</button>
-        <button type="button" aria-pressed={periodicidad === 'ANUAL'} onClick={() => onPeriodo('ANUAL')}>Anual <em>2 meses gratis</em></button>
+        <button type="button" aria-pressed={periodicidad === 'ANUAL'} onClick={() => onPeriodo('ANUAL')}>Anual <em>1 mes gratis</em></button>
       </div>
       <fieldset className="pg-planes">
         <legend className="vp-solo-lector">Elige tu plan</legend>

@@ -146,7 +146,7 @@ export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = fa
       {planes.some((p) => p.anual) && (
         <div className="pl-periodo" role="group" aria-label="Cómo pagar">
           <button type="button" aria-pressed={!anual} onClick={() => setAnual(false)}>Mensual</button>
-          <button type="button" aria-pressed={anual} onClick={() => setAnual(true)}>Anual <em>2 meses gratis</em></button>
+          <button type="button" aria-pressed={anual} onClick={() => setAnual(true)}>Anual <em>1 mes gratis</em></button>
         </div>
       )}
       <div className={`pl-tarjetas son-${planes.length}`}>

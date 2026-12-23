@@ -5,6 +5,7 @@ import { obtenerDocumentacion } from '../../../services/garageApi';
 import { armarPuntos, consultadoEl, FILAS, PUNTOS, resumirPuntos } from '../../../utils/garage/documentacion';
 import { K, useAccion, useAuto } from '../../garage/comun';
 import { descargarInforme } from '../../garage/informePdf';
+import TambienRevisamos from '../../informes/TambienRevisamos';
 import { Boton, Cargando, Fallo, Ico, PantallaApp, Txt } from '../ui';
 import { AutoDocumentos, HistorialDocumentos, HojaPunto, MisDocumentos, ResumenLegal, TarjetaPunto } from './documentosPiezas';
 import '../../../styles/movil-garage-funciones.css';
@@ -45,6 +46,7 @@ function Papeles({ id, auto }) {
       {pestana === 'estado' && (
         <>
           <div className="af-puntos">{FILAS.flat().map((p) => <TarjetaPunto key={p} punto={puntos[p]} onClick={() => setAbierto(p)} />)}</div>
+          <TambienRevisamos id={id} />
           <ResumenLegal resumen={resumen} />
           {consulta && <Txt v="caption" c="muted" as="p" centro>Multas y antecedentes consultados el {consulta}.</Txt>}
           <Boton tipo="borde" ancho icono="download-outline" cargando={bajar.ocupado} onClick={() => bajar.correr(() => descargarInforme(auto, data))}>Descargar informe (PDF)</Boton>

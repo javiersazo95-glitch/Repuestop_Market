@@ -3,9 +3,10 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCheck, ExternalLink, Eye, FileDown, Gauge, HelpCircle, KeyRound, LayoutDashboard, ListChecks, Scale, ScanSearch, ShieldAlert, TriangleAlert, Users } from 'lucide-react';
 import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
+import { useInformeLegal } from '../../hooks/useInformeLegal';
 import { obtenerAnalisisGarage } from '../../services/garageApi';
 import { formatCLP } from '../../utils/garage/base';
-import { antesDeComprar, indicadoresMecanica, juzgarPrecio, leerMonto, PASOS_COMPRA_SEGURA, puntajeRepuestop, rangoDePrecio, revisionEnTerreno, veredicto, vistaAntecedente } from '../../utils/garage/compra';
+import { antesDeComprar, conLegalPagado, indicadoresMecanica, juzgarPrecio, leerMonto, PASOS_COMPRA_SEGURA, puntajeRepuestop, rangoDePrecio, revisionEnTerreno, veredicto, vistaAntecedente } from '../../utils/garage/compra';
 import { hayDeclaracion } from '../../utils/garage/declaracion';
 import { AUTO_SEGURO_URL, PUNTOS } from '../../utils/garage/documentacion';
 import { cuandoLabel, fechaLarga } from '../../utils/garage/fechas';
@@ -13,6 +14,8 @@ import { formatKm, nombreVehiculo, ordenarPorUrgencia, viaLabel } from '../../ut
 import { estadoGeneral } from '../../utils/garage/invitado';
 import { colorPorVida, piezaDe, zonasDelVehiculo } from '../../utils/garage/piezas';
 import { Anillo, Aviso, Cargando, CifraViva, Estado, Vacio, VistaPerfil } from '../vista';
+import AccesoInforme from '../informes/AccesoInforme';
+import LegalPagado from '../informes/LegalPagado';
 import { conPuntos, Pestanas, Placa, plural } from './comun';
 import { LoDeclarado } from './Declaracion';
 import FotoAuto from './FotoAuto';
@@ -135,7 +138,11 @@ const funcionesDe = (ficha, sinLegal) => [
  * El Garage de un auto ajeno: lo mismo que ve su dueño, pero de visita. Se mira todo y no se cambia nada.
  * `volver` es { texto, alTocar }; `informe`, si lo vende una automotora; `sinLegal`, si se llegó desde un aviso de venta.
  */
-export default function FichaInvitado({ ficha, volver, informe = false, sinLegal = false, children }) {
+export default function FichaInvitado({ ficha: original, volver, informe = false, sinLegal: deAviso = false, children }) {
+  // Quien ya pagó su informe ve el Garage con esos datos legales: el veredicto nunca contradice lo que el informe encontró.
+  const pagado = useInformeLegal({ patente: original.patente, ventaId: original.ventaId });
+  const ficha = useMemo(() => (pagado ? conLegalPagado(original, pagado.filas) : original), [original, pagado]);
+  const sinLegal = deAviso && !pagado;
   const [parametros, setParametros] = useSearchParams();
   const { state } = useLocation();
   const [informePdf, setInformePdf] = useState(false);
@@ -200,7 +207,7 @@ export default function FichaInvitado({ ficha, volver, informe = false, sinLegal
           {actual.id === 'historial' && (ficha.registros.length ? <section className="ga-historia"><ol className="ga-una">{ficha.registros.map((r) => <Registro key={r.id} registro={r} nombres={nombres} invitado />)}</ol></section> : <Vacio titulo="Sin registros todavía">Su dueño aún no anota arreglos ni mantenciones.</Vacio>)}
           {actual.id === 'papeles' && (
             <>
-              <Papeles compra={ficha.compra} sinLegal={sinLegal} />
+              {pagado ? <LegalPagado informe={pagado} /> : <><AccesoInforme auto={{ patente: ficha.patente }} /><Papeles compra={ficha.compra} sinLegal={sinLegal} /></>}
               <section className="vp-caja">
                 <h3>¿Tiene encargo por robo?</h3>
                 <p className="ga-apoyo">Revísalo en el sitio oficial con la patente {ficha.patente}.</p>

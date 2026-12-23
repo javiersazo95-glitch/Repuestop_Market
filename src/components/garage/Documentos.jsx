@@ -7,6 +7,7 @@ import { armarPuntos, ARCHIVOS, CAV_TRAMITE, consultadoEl, FILAS, fechaCorta, PU
 import { cuandoLabel, fechaLarga } from '../../utils/garage/fechas';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import ConfirmDialog from '../ConfirmDialog';
+import TambienRevisamos from '../informes/TambienRevisamos';
 import { Anillo, Aviso, Cargando, ErrorVista, HojaVista } from '../vista';
 import { K, MarcoAuto, mensajeDe, useAccion, useRefrescar } from './comun';
 import { ICONO_PUNTO } from './iconos';
@@ -135,6 +136,7 @@ function Papeles({ id, vehiculo }) {
           </div>
         </section>
       ))}
+      <TambienRevisamos id={id} />
       <section className="vp-caja"><h3>Tus PDF guardados</h3><div className="ga-archivos">{ARCHIVOS.map((a) => <div key={a.tipo}><h4>{a.nombre}</h4><Archivo id={id} tipo={a.tipo} archivo={data.archivos.find((x) => x.tipo === a.tipo)} onCambio={() => refetch()} /></div>)}</div></section>
       {consulta && <p className="ga-apoyo">Antecedentes consultados el {consulta}. Es información de referencia: no reemplaza a los certificados oficiales.</p>}
       {abierto && <HojaPunto id={id} punto={puntos[abierto]} datos={data} onCambio={async () => { await refetch(); refrescar(id); }} onCerrar={() => setAbierto(null)} />}

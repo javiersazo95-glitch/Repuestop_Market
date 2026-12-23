@@ -14,6 +14,7 @@ import { estadoHistorialLabel, grupoHistorial } from '../../utils/garage/histori
 import { borrarRecientes } from '../../utils/garage/recientes';
 import { Anillo, Aviso, Cargando, CifraViva, Contadores, ErrorVista, Estado, Vacio, VistaPerfil, sinMovimiento, useInclinar, usePerfil } from '../vista';
 import { AYUDA_CONSULTAR } from '../../utils/garage/ayudas';
+import AccesoInforme from '../informes/AccesoInforme';
 import LectorQr from './LectorQr';
 import { Ayuda, mensajeDe, Pestanas, Placa, plural, soloDigitos, useAccion, Volver } from './comun';
 import FichaInvitado from './FichaInvitado';
@@ -48,6 +49,7 @@ function Cerrado({ objetivo, onAbierto, onCambio }) {
           </>
         )}
         {error && <Aviso tono="rojo">{error}</Aviso>}
+        {auto.patente && <AccesoInforme auto={{ patente: auto.patente }} forma="fila" titulo="¿Lo vas a comprar? Pide su informe" />}
       </div>
     </section>
   );
@@ -209,7 +211,7 @@ export default function Consultar() {
   const historial = useHistorialConsultas();
   useEffect(() => { if (ficha) window.scrollTo({ top: 0 }); else if (objetivo) abajo.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [ficha, objetivo]);
 
-  const alPerfil = directo?.desde && { texto: 'Volver al perfil', alTocar: () => ir(directo.desde) };
+  const alPerfil = directo?.desde && { texto: directo.volver || 'Volver al perfil', alTocar: () => ir(directo.desde) };
   if (directo && !ficha && !objetivo && !error) return <div className="vp"><Cargando texto="Abriendo el Garage…" /></div>;
   if (ficha) return <FichaInvitado ficha={ficha} volver={alPerfil || { texto: 'Consultar otro', alTocar: () => { setFicha(null); setObjetivo(null); ir(ROUTES.garageConsult, { replace: true }); } }} />;
   const autos = historial.data?.autos || [];
@@ -221,7 +223,7 @@ export default function Consultar() {
     : { texto: PARA_QUE[perfil] || PARA_QUE.buyer };
   return (
     <VistaPerfil vista="garage_consultar" perfil="buyer" icono={Search} titulo="Mirar el Garage de otro auto" bajada="Su estado y su historia, si su dueño te deja verlos." className="ga gc" consejo={consejo}
-      accion={<span className="ga-accion-ayuda">{directo?.desde ? <Volver a={directo.desde}>Volver al perfil</Volver> : <Volver a={profilePath(esAutomotora ? 'flota' : tieneGarage ? 'garage' : 'resumen')}>{esAutomotora ? 'Mi flota' : tieneGarage ? 'Mi Garage' : 'Mi cuenta'}</Volver>}<Ayuda seccion="consultar" titulo="Consultar otro Garage" parrafos={AYUDA_CONSULTAR} /></span>}>
+      accion={<span className="ga-accion-ayuda">{directo?.desde ? <Volver a={directo.desde}>{directo.volver || 'Volver al perfil'}</Volver> : <Volver a={profilePath(esAutomotora ? 'flota' : tieneGarage ? 'garage' : 'resumen')}>{esAutomotora ? 'Mi flota' : tieneGarage ? 'Mi Garage' : 'Mi cuenta'}</Volver>}<Ayuda seccion="consultar" titulo="Consultar otro Garage" parrafos={AYUDA_CONSULTAR} /></span>}>
       <div className="gc-visor" ref={visor}>
         <section className="gc-buscar" aria-label="Buscar un auto">
           <Pestanas etiqueta="Cómo buscarlo" activa={modo} onElegir={(m) => { setModo(m); setObjetivo(null); setError(''); }} items={[{ id: 'patente', texto: 'Por patente' }, { id: 'persona', texto: 'Por persona' }, { id: 'codigo', texto: 'Con código' }]} />

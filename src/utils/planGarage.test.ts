@@ -23,7 +23,7 @@ describe('plan del Garage', () => {
       const { filas } = avisoDeLimite(clave);
       expect(plan.beneficios(filas), clave).toHaveLength(filas.length);
     });
-    expect(plan.beneficios(['Avisos de multas y robo'])).toEqual([]);
+    expect(plan.beneficios(['Avisos de multas, cada 15 días'])).toEqual([]);
   });
 
   it('muestra lo usado y calcula el próximo cobro como el servidor', () => {

@@ -18,6 +18,7 @@ export const VISTAS_GARAGE = {
   [ROUTES.garageConsult]: lazy(() => import('./Consultar')),
   [ROUTES.garageTips]: lazy(() => import('./Consejos')),
   [ROUTES.garageReceive]: lazy(() => import('./Recibir')),
+  [ROUTES.garageReports]: lazy(() => import('./Informes')),
   [ROUTES.garageDiagnosis]: lazy(() => import('./Diagnostico')),
   [ROUTES.garageShared]: lazy(() => import('./Compartido')),
 };

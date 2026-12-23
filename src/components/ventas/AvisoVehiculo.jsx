@@ -15,6 +15,7 @@ import { fechaCorta } from '../../utils/garage/documentacion';
 import { enPrecio, kmTexto, precioAvisoTexto, precioTexto } from '../../utils/ventas';
 import { FUENTE_KM, saludTexto, usoDeclarado } from '../../utils/ventaValor';
 import FotoAuto from '../garage/FotoAuto';
+import AccesoInforme from '../informes/AccesoInforme';
 import { Anillo, Aviso, Cargando, CifraViva, Contadores, ErrorVista, Estado, VistaPerfil } from '../vista';
 import { HojaChat } from './Chats';
 import { COLOR_TONO, FichaRecibida, MiOferta, useDecidir } from './Ofertas';
@@ -258,6 +259,7 @@ export default function AvisoVehiculo({ id }) {
             )}
           </section>
 
+          {contactable && <AccesoInforme auto={{ ventaId: r.id }} precio={v.informeLegal?.precio} />}
           {!r.propio && (
             <button type="button" className={`ve-vendedor ${automotora ? 'is-automotora' : ''}`} onClick={() => navigate(personPath(r.vendedor.usuarioId))}>
               <Cara autor={{ ...r.vendedor, nombre: vendedor, fotoUrl: v.vendedorInfo?.logoUrl || r.vendedor.fotoUrl }} tamano={54} />
@@ -278,7 +280,7 @@ export default function AvisoVehiculo({ id }) {
           )}
           <div id="ve-preguntas" className="ve-ancla"><Preguntas ventaId={r.id} esDueno={r.propio} deAutomotora={automotora} /></div>
           {v.informeLegal?.estado === 'PROXIMAMENTE' && (
-            <details className="vp-caja ve-legal"><summary><ShieldCheck size={21} aria-hidden="true" /><span><b>Informe legal</b><small>Multas, robos, dueños y remates</small></span><Estado tono="morado">Muy pronto</Estado></summary><ul>{v.informeLegal.incluye.map((x) => <li key={x}>{x}</li>)}</ul><p className="ve-nota">Mientras tanto, pide el certificado de anotaciones vigentes en el Registro Civil.</p></details>
+            <details className="vp-caja ve-legal"><summary><ShieldCheck size={21} aria-hidden="true" /><span><b>Situación legal</b><small>Multas, robos, dueños y remates</small></span><Estado tono="morado">Muy pronto</Estado></summary><ul>{v.informeLegal.incluye.map((x) => <li key={x}>{x}</li>)}</ul><p className="ve-nota">Mientras tanto, pide el certificado de anotaciones vigentes en el Registro Civil.</p></details>
           )}
         </div>
       </div>

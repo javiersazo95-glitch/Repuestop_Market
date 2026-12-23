@@ -40,6 +40,8 @@ export type PlanGarage = {
   usos: UsoPlanGarage[];
   /** Ids de los autos que no caben en el plan. */
   enPausa: number[];
+  /** Ids de los autos marcados «Vendido» que aún no se traspasan: no ocupan cupo. */
+  vendidos?: number[];
   cobros: CobroPlanGarage[];
 };
 

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import {
-  Award, CalendarPlus, CarFront, Check, Clapperboard, Expand, Eye, FileSearch, FileText, Flame, Gift, Home, Info, LayoutGrid, ListOrdered, Lock, MapPin, MessageCircle,
+  Award, CalendarPlus, CarFront, Check, Clapperboard, Expand, Eye, Files, FileSearch, FileText, Flame, Gift, Home, Info, LayoutGrid, ListOrdered, Lock, MapPin, MessageCircle,
   MessagesSquare, Package, PackagePlus, Play, Rocket, Route, ShoppingBag, Siren, Sparkles, Star, Store, Tag, Users, Wrench, X, Zap,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -11,8 +11,9 @@ import { perfilDeCuenta } from '../../data/guiasPerfil';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import Escena from './Escenas';
 import TienditaDibujo from './TienditaDibujo';
-import { OFERTAS, categoriasDe, choques, diaMes, dinero, porId, precioSuelto } from './catalogo';
+import { categoriasDe, choques, diaMes, dinero, porId } from './catalogo';
 import CajaTiendita from './CajaTiendita';
+import useOfertas from './useOfertas';
 import './tiendita.css';
 
 /** Abre la Tiendita desde cualquier parte: `abrirTiendita('reels')`. Falso si esta vista no la tiene (el Garage en el celular). */
@@ -26,7 +27,7 @@ const ICONOS = { resumen: Gift, perfil: Rocket, repuesto: Star, reels: Clapperbo
 const ICONO_OFERTA = {
   'perfil-home': Home, 'perfil-comunidad': MessagesSquare, 'perfil-personas': Users, 'perfil-directorio': ListOrdered, 'taller-compra': Wrench,
   'repuesto-home': LayoutGrid, 'repuesto-top': Award, 'repuesto-perfil': Store, reel: Clapperboard, 'reel-home': Play, encargo: Package, falla: Siren,
-  productos: PackagePlus, citas: CalendarPlus, autos: CarFront, 'informe-dealer': FileText, vehiculo: CarFront, informe: FileSearch, viajes: Route, conversaciones: MessageCircle,
+  productos: PackagePlus, citas: CalendarPlus, autos: CarFront, 'informe-dealer': FileText, vehiculo: CarFront, informe: FileSearch, 'pack-informes': Files, viajes: Route, conversaciones: MessageCircle,
 };
 const TONOS = { resumen: '#e11d74', perfil: '#ff8a1f', repuesto: '#f2a000', reels: '#7c3aed', prioridad: '#c8141b', extras: '#0e8a52' };
 const PORTADA = { seller: '/repuestos_warehouse_bg.jpg', workshop: '/workshop-hero-mechanic.webp', dealer: '/automotora/portada-panel.webp', buyer: '/garage/banner-garage.webp' };
@@ -56,7 +57,7 @@ function useYo(perfil, user) {
 }
 
 function Precio({ oferta, grande = false }) {
-  const suelto = precioSuelto(oferta);
+  const { suelto } = oferta;
   return (
     <div className={`tt-precio ${grande ? 'is-grande' : ''}`}>
       {suelto && <span className="tt-precio-antes"><s>{dinero(suelto)}</s> <em>Ahorras {dinero(suelto - oferta.precio)}</em></span>}
@@ -191,12 +192,14 @@ function Choque({ choque, onCambiar, onCerrar }) {
 }
 
 export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
-  const disponibles = useMemo(() => OFERTAS.filter((o) => o.perfiles.includes(perfil)), [perfil]);
+  const ofertas = useOfertas();
+  const disponibles = useMemo(() => ofertas.filter((o) => o.perfiles.includes(perfil)), [ofertas, perfil]);
   const categorias = useMemo(() => categoriasDe(perfil).filter((c) => disponibles.some((o) => o.categoria === c.id)), [perfil, disponibles]);
   const inicial = categorias.some((c) => c.id === categoriaInicial) ? categoriaInicial : 'resumen';
   const [categoria, setCategoria] = useState(inicial);
   const primera = (id) => disponibles.find((o) => o.categoria === id);
-  const [elegida, setElegida] = useState(() => primera(inicial));
+  const [elegidaId, setElegidaId] = useState(() => primera(inicial)?.id);
+  const elegida = disponibles.find((o) => o.id === elegidaId) || primera(categoria);
   const [bolsa, setBolsa] = useState([]);
   const [salto, setSalto] = useState(0);
   const yo = useYo(perfil, user);
@@ -223,9 +226,9 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
     return () => { document.removeEventListener('keydown', tecla); document.body.style.overflow = overflow; antes?.focus?.(); };
   }, [onClose]);
 
-  const irA = (id) => { setCategoria(id); setElegida(primera(id)); contenido.current?.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const irA = (id) => { setCategoria(id); setElegidaId(primera(id)?.id); contenido.current?.scrollTo({ top: 0, behavior: 'smooth' }); };
   const ver = (o) => {
-    setElegida(o);
+    setElegidaId(o.id);
     if (window.innerWidth <= 980) requestAnimationFrame(() => caja.current?.querySelector('.tt-vista')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
   // Lo que la cuenta ya tiene activo (pieza -> hasta cuándo): no se vende dos veces el mismo lugar.
@@ -287,9 +290,9 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
     });
   };
 
-  const enBolsa = bolsa.map(porId);
+  const enBolsa = bolsa.map((id) => disponibles.find((o) => o.id === id)).filter(Boolean);
   const total = enBolsa.reduce((s, o) => s + o.precio, 0);
-  const ahorro = enBolsa.reduce((s, o) => s + ((precioSuelto(o) || o.precio) - o.precio), 0);
+  const ahorro = enBolsa.reduce((s, o) => s + ((o.suelto || o.precio) - o.precio), 0);
   const lista = disponibles.filter((o) => o.categoria === categoria);
   const favoritos = categoria === 'resumen' ? disponibles.filter((o) => o.popular).sort((a, b) => a.popular - b.popular).slice(0, 4) : [];
   const actual = categorias.find((c) => c.id === categoria);
@@ -307,10 +310,10 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
               <h2 id="tt-titulo">Tiendita <em>RepuesTop</em></h2>
               <p>{perfil === 'buyer' ? 'Extras para tu Garage y tus consultas, sin cambiar de plan.' : 'Visibilidad en las mejores vitrinas de RepuesTop y extras para tu plan.'}</p>
             </div>
-            <div className={`tt-bolsa ${bolsa.length ? 'is-llena' : ''}`} key={salto} aria-live="polite">
+            <div className={`tt-bolsa ${enBolsa.length ? 'is-llena' : ''}`} key={salto} aria-live="polite">
               <ShoppingBag size={22} aria-hidden="true" />
-              <b>{bolsa.length}</b>
-              <span>{bolsa.length ? dinero(total) : 'Tu bolsa'}</span>
+              <b>{enBolsa.length}</b>
+              <span>{enBolsa.length ? dinero(total) : 'Tu bolsa'}</span>
             </div>
             <button className="tt-cerrar" type="button" onClick={onClose} aria-label="Cerrar la Tiendita"><X size={22} /></button>
           </div>
@@ -359,14 +362,14 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
 
         {choque && <Choque choque={choque} onCambiar={cambiar} onCerrar={() => setChoque(null)} />}
 
-        {pagoAbierto && bolsa.length > 0 && (
-          <CajaTiendita bolsa={bolsa} perfil={perfil} onVolver={() => setPagoAbierto(false)} onRepetidas={repetidasDelServidor} />
+        {pagoAbierto && enBolsa.length > 0 && (
+          <CajaTiendita bolsa={enBolsa} perfil={perfil} onVolver={() => setPagoAbierto(false)} onRepetidas={repetidasDelServidor} />
         )}
 
-        {bolsa.length > 0 && (
+        {enBolsa.length > 0 && (
           <footer className="tt-caja">
             <span className="tt-caja-items">{enBolsa.map((o) => <span key={o.id} style={{ '--tono': o.tono }}>{o.titulo}<button type="button" onClick={() => llevar(o)} aria-label={`Quitar ${o.titulo}`}><X size={13} /></button></span>)}</span>
-            <span className="tt-caja-total"><small>{bolsa.length} {bolsa.length === 1 ? 'extra' : 'extras'}{ahorro > 0 && <em> · ahorras {dinero(ahorro)}</em>}</small><b>{dinero(total)}</b></span>
+            <span className="tt-caja-total"><small>{enBolsa.length} {enBolsa.length === 1 ? 'extra' : 'extras'}{ahorro > 0 && <em> · ahorras {dinero(ahorro)}</em>}</small><b>{dinero(total)}</b></span>
             <button type="button" className="tt-pagar" onClick={() => { setChoque(null); setPagoAbierto(true); }}><Lock size={16} aria-hidden="true" /> Pagar</button>
           </footer>
         )}

@@ -1,6 +1,6 @@
 import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import {
-  ROUTES, auctionDetailPath, buyerCaseChatPath, contestPath, diagnosisPath, faultDetailPath, garagePath, postPath, productPath, profilePurchasePath, sellerCaseChatPath, vehicleSalePath, workshopJobPath,
+  ROUTES, auctionDetailPath, buyerCaseChatPath, contestPath, diagnosisPath, faultDetailPath, garagePath, informePath, postPath, productPath, profilePurchasePath, sellerCaseChatPath, vehicleSalePath, workshopJobPath,
 } from '../routes/paths';
 
 /**
@@ -156,6 +156,7 @@ function destinoComunidad(route, params = {}) {
   if (diagnostico) return diagnosisPath(diagnostico);
   if (route === '/garage/documentos' && /^\d+$/.test(String(params.vehiculoId ?? ''))) return garagePath(params.vehiculoId, 'documentos');
   if (route === '/garage/mi-plan') return ROUTES.garagePlan;
+  if (route === '/garage/informes') return /^\d+$/.test(String(params.informeId ?? '')) ? informePath(params.informeId) : ROUTES.garageReports;
   if (route === '/garage/solicitudes') return `${PROFILE('garage')}?ver=solicitudes`;
   if (route === '/garage/ver') return params.patente ? `${ROUTES.garageConsult}?patente=${encodeURIComponent(params.patente)}` : ROUTES.garageConsult;
   const [, auto] = /^\/garage\/(\d+)$/.exec(route) || [];

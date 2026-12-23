@@ -52,18 +52,22 @@ export function proximoCobroDesde(hoy: Date, periodicidad: Periodicidad): string
 /** Mientras el servidor no responda no se sabe: ningún auto se muestra en pausa. */
 export const estaEnPausa = (plan: Pick<PlanGarage, 'enPausa'> | null, vehiculoId: number) => plan?.enPausa.includes(vehiculoId) ?? false;
 
+/** En pausa porque ya se vendió: lo que falta es traspasarlo, no cambiar de auto. */
+export const estaVendido = (plan: Pick<PlanGarage, 'enPausa' | 'vendidos'> | null | undefined, vehiculoId: number) =>
+  estaEnPausa(plan ?? null, vehiculoId) && (plan?.vendidos?.includes(vehiculoId) ?? false);
+
 /** Qué decir cuando el servidor frena algo por el plan. La clave viene en el código del error. */
 export function avisoDeLimite(clave: string): { detalle: string; filas: string[]; extra?: 'auto' | 'pausa' } {
   switch (clave) {
     case 'vehiculos.max':
-      return { detalle: 'Para sumar otro auto, elige cómo seguir.', filas: ['Vehículos', 'Valor estimado del auto'], extra: 'auto' };
+      return { detalle: '¿Vendiste uno? Márcalo «Vendido» en su aviso y se libera su lugar.', filas: ['Vehículos', 'Valor estimado del auto'], extra: 'auto' };
     case 'vehiculos.pausa':
       return { detalle: 'Puedes ver su historial, comprarle repuestos, venderlo o traspasarlo.', filas: [], extra: 'pausa' };
     case 'viajes.mes':
     case 'viajes.km_mes':
       return { detalle: 'Con un plan mayor sigues viajando con Repuestín.', filas: ['Viajes guiados con costo de combustible, en la app'] };
     case 'venta.avisos':
-      return { detalle: 'Para publicar otro, termina un aviso o elige un plan.', filas: ['Autos en venta'] };
+      return { detalle: 'Para publicar otro, termina un aviso o elige un plan.', filas: ['Vehículos'] };
     case 'valor.estimado':
       return { detalle: 'Mira cuánto vale hoy tu auto.', filas: ['Valor estimado del auto'] };
     case 'repuestin.mes':

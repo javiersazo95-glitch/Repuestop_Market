@@ -4,7 +4,7 @@ import { ApiError, fetchApi } from './api';
  * Puente para los clientes portados de la app (`garageApi`, `comunidadApi`, `ventasApi`, `automotoraApi`): mismo contrato
  * que su `apiRequest`, sobre el `fetchApi` de la web (sesión, renovación del token y errores en palabras).
  */
-const LENTA = /informe-externo|\/tasacion|garage\/vehiculos$|\/fotos$|repuestin\/mensajes|\/archivos\//;
+const LENTA = /informe-externo|garage\/informes|\/tasacion|garage\/vehiculos$|\/fotos$|repuestin\/mensajes|\/archivos\//;
 
 export async function apiRequest(path: string, init?: RequestInit, _opciones?: unknown): Promise<Response> {
   const ruta = `/${path.replace(/^v1\//, '')}`;

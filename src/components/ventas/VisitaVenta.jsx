@@ -28,7 +28,7 @@ export default function VisitaVenta({ id }) {
   if (!consulta.data?.ficha) return <Espera consulta={consulta} volver={volver} />;
   const r = venta?.resumen;
   return (
-    <FichaInvitado ficha={consulta.data.ficha} volver={volver} informe={r?.vendedorTipo === 'AUTOMOTORA'} sinLegal>
+    <FichaInvitado ficha={{ ...consulta.data.ficha, ventaId }} volver={volver} informe={r?.vendedorTipo === 'AUTOMOTORA'} sinLegal>
       {r && <section className="ga-visita-venta"><p><small>{r.estado === 'ACTIVO' ? 'Está a la venta' : 'Aviso no disponible'}</small><strong>{precioAvisoTexto(r.precio)}</strong></p><button type="button" className="vp-boton" onClick={volver.alTocar}><MessagesSquare size={18} aria-hidden="true" /> Ir al aviso para conversar</button></section>}
     </FichaInvitado>
   );

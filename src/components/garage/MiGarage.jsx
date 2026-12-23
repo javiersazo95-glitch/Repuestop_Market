@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Car, KeyRound, Lightbulb, Plus, ScanSearch, Search, Star, Tag } from 'lucide-react';
+import { ArrowRight, Car, FileSearch, KeyRound, Lightbulb, Plus, ScanSearch, Search, Star, Tag } from 'lucide-react';
 import { garagePath, profilePath, ROUTES } from '../../routes/paths';
+import { useInformeDisponible } from '../../hooks/useInformeDisponible';
 import { useAutosEnPausa } from '../../hooks/usePlanGarage';
 import { marcarPrincipal, obtenerPrincipal } from '../../services/garageApi';
 import { TONO } from '../../utils/garage/base';
@@ -72,6 +73,7 @@ export default function MiGarage() {
   const marcar = useAccion();
   const elegido = principal.data?.vehiculoId;
   const pausados = useAutosEnPausa();
+  const conInformes = useInformeDisponible();
   const ordenados = [...(autos || [])].sort((a, b) => (b.id === elegido) - (a.id === elegido));
   const urgente = ordenados.find((a) => ['TOCA', 'VENCIDO'].includes(a.proxima?.estado));
   const consejo = !autos ? undefined : enTaller.length ? consejoEnTaller(enTaller[0]) : trabajos.length ? consejoDelTrabajo(trabajos[0]) : pendientes && ver !== 'autos' ? { texto: 'Abre la solicitud, mira quién es y decide. Puedes quitarle el permiso cuando quieras.' } : pendientes && ver === 'autos' ? { texto: `Tienes ${plural(pendientes, 'solicitud', 'solicitudes')} por responder.`, boton: 'Ver quién es', alTocar: () => setParametros({ ver: 'solicitudes' }) }
@@ -98,6 +100,7 @@ export default function MiGarage() {
             <div className="ga-caminos">
               <Link to={ROUTES.garageReceive}><KeyRound size={26} aria-hidden="true" /><strong>Recibir un auto</strong><span>Con el código que te dio quien te lo vendió.</span></Link>
               <Link to={ROUTES.garageConsult}><Search size={26} aria-hidden="true" /><strong>Mirar otro auto</strong><span>Revisa su historia antes de comprarlo o arreglarlo.</span></Link>
+              {conInformes && <Link to={ROUTES.garageReports}><FileSearch size={26} aria-hidden="true" /><strong>Informes de otros autos</strong><span>Multas, robo y dueños anteriores, antes de comprar.</span></Link>}
               <Link to={profilePath('mis_ventas')}><Tag size={26} aria-hidden="true" /><strong>Mis autos en venta</strong><span>Tus avisos, las ofertas que te hacen y tus conversaciones.</span></Link>
               <Link to={ROUTES.garageTips}><Lightbulb size={26} aria-hidden="true" /><strong>Consejos del mecánico</strong><span>Cuida tu auto y gasta menos.</span></Link>
             </div>

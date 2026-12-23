@@ -9,6 +9,7 @@ import { estadoHistorialLabel, viaHistorialLabel } from '../../../utils/garage/h
 import { estadoDeConsulta } from '../../../utils/garage/recientes';
 import { isValidPlate, normalizePlate } from '../../../utils/vehicleLookup';
 import FotoAuto from '../../garage/FotoAuto';
+import AccesoInforme from '../../informes/AccesoInforme';
 import { mensajeDe, plural, soloDigitos, useAccion } from '../../garage/comun';
 import useConsulta, { useHistorialConsultas } from '../../garage/useConsulta';
 import { sinMovimiento } from '../../vista';
@@ -142,6 +143,7 @@ function Resultado({ objetivo, onEntrar, onAbierto, onPedido }) {
       <div><span className="ai-resultado-foto"><FotoAuto auto={auto} alt="" perezosa={false} /></span><div>{auto.patente && <Placa patente={auto.patente} />}<Txt v="strong" as="h2" l={2}>{tituloAuto(auto)}</Txt>{auto.anio && <Txt v="caption" c="muted">Año {auto.anio}</Txt>}<Estado chico tono={tono} icono={icono}>{etiqueta}</Estado></div></div>
       <Txt v="caption" c="muted" as="p">{texto}</Txt>
       {consulta ? <Boton ancho icono="enter-outline" onClick={onEntrar}>Entrar al garaje</Boton> : <Cerrado objetivo={objetivo} onAbierto={onAbierto} onPedido={onPedido} />}
+      {!consulta && auto.patente && <AccesoInforme auto={{ patente: auto.patente }} forma="fila" titulo="¿Lo vas a comprar? Pide su informe" />}
     </section>
   );
 }
@@ -159,6 +161,7 @@ function AvisoCerrado({ objetivo, onAbierto, onPedido, onCerrar }) {
       <div className="ai-botones">
         {!espera && <Boton ancho cargando={pidiendo} onClick={pedir}>Solicitar acceso</Boton>}
         {requierePin && <form onSubmit={abrir}><CampoPin etiqueta="PIN que te dio el dueño" pin={pin} onPin={setPin} /><Boton type="submit" tipo="borde" ancho cargando={abriendo} disabled={pin.length < 4}>Abrir con PIN</Boton></form>}
+        {auto.patente && <AccesoInforme auto={{ patente: auto.patente }} forma="fila" titulo="¿Lo vas a comprar? Pide su informe" />}
         <Boton tipo={espera ? 'primario' : 'plano'} ancho onClick={onCerrar}>{espera ? 'Entendido' : 'Ahora no'}</Boton>
       </div>
     </Hoja>

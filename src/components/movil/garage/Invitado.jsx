@@ -1,12 +1,17 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useInformeDisponible } from '../../../hooks/useInformeDisponible';
+import { useInformeLegal } from '../../../hooks/useInformeLegal';
 import { ROUTES } from '../../../routes/paths';
 import { obtenerAnalisisGarage } from '../../../services/garageApi';
+import { conLegalPagado } from '../../../utils/garage/compra';
 import { formatKm, nombreVehiculo } from '../../../utils/garage/garage';
 import { estadoGeneral } from '../../../utils/garage/invitado';
 import { RepuestinAvatar } from '../../assistant/AssistantBits';
 import AssistantBubble from '../../assistant/AssistantBubble';
 import FotoAuto from '../../garage/FotoAuto';
+import AccesoInforme from '../../informes/AccesoInforme';
+import LegalPagado from '../../informes/LegalPagado';
 import RepuesTopLogo from '../../RepuesTopLogo';
 import { Boton, Cargando, Ico, PantallaApp, Txt, Vacio } from '../ui';
 import { InvitadoInformeLegal, InvitadoLegal, InvitadoValor } from './InvitadoCompra';
@@ -42,7 +47,7 @@ function EstadoGeneral({ puntaje, conRepuestin, onAbrir }) {
       {abierto && (
         <div>
           <button type="button" onClick={() => elegir('resumen')}><Ico n="m:clipboard-text-outline" s={24} c="var(--marino)" /><Txt v="strong">Resumen</Txt></button>
-          <button type="button" onClick={() => elegir('informe')}><Ico n="m:file-document-outline" s={24} c="var(--marino)" /><Txt v="strong">Informe general</Txt></button>
+          <button type="button" onClick={() => elegir('informe')}><Ico n="m:file-document-outline" s={24} c="var(--marino)" /><Txt v="strong">Informe del auto</Txt></button>
           {conRepuestin && <button type="button" onClick={() => elegir('repuestin')}><RepuestinAvatar size={28} /><Txt v="strong">Repuestín</Txt></button>}
         </div>
       )}
@@ -54,12 +59,17 @@ function EstadoGeneral({ puntaje, conRepuestin, onAbrir }) {
  * El Garage de otro usuario, para quien tiene acceso: portada con sus cuatro pestañas, el vehículo con su estado y la pestaña elegida.
  * `sinLegal`: se abrió desde un aviso de venta (lo legal va en su informe). `venta`: { precio, valor, mecanica, tipo }, para Repuestín. `nota`: al final.
  */
-export function FichaInvitado({ ficha, sinLegal = false, venta, nota }) {
+export function FichaInvitado({ ficha: original, sinLegal: deAviso = false, venta, nota }) {
+  // Quien ya pagó su informe ve el Garage con esos datos legales: el veredicto nunca contradice lo que el informe encontró.
+  const pagado = useInformeLegal({ patente: original.patente, ventaId: venta?.id });
+  const ficha = useMemo(() => (pagado ? conLegalPagado(original, pagado.filas) : original), [original, pagado]);
+  const sinLegal = deAviso && !pagado;
   const [pestana, setPestana] = useState('resumen');
   const [pedido, setPedido] = useState(null);
   const [hoja, setHoja] = useState(null);
   const [sinBurbuja, setSinBurbuja] = useState(false);
   const [lugar, setLugar] = useState(null);
+  const conInforme = useInformeDisponible();
   const { data: analisis } = useQuery({ queryKey: ['garage', 'analisis', ficha.patente], queryFn: () => obtenerAnalisisGarage(ficha.patente), staleTime: 10 * 60_000, retry: false });
   const Abierta = HOJAS[hoja];
   const abrir = (cual) => { if (cual === 'repuestin') setSinBurbuja(false); setHoja(cual); };
@@ -77,7 +87,8 @@ export function FichaInvitado({ ficha, sinLegal = false, venta, nota }) {
         </section>
         {pestana === 'resumen' && <InvitadoResumen ficha={ficha} pedido={pedido} sinLegal={sinLegal} onIr={setPestana} onInforme={() => setHoja('informe')} />}
         {pestana === 'mecanica' && <InvitadoMecanica ficha={ficha} pedido={pedido} sinLegal={sinLegal} />}
-        {pestana === 'legal' && (sinLegal ? <InvitadoInformeLegal patente={ficha.patente} /> : <InvitadoLegal ficha={ficha} />)}
+        {pestana === 'legal' && (pagado ? <LegalPagado informe={pagado} /> : <AccesoInforme auto={{ patente: ficha.patente }} />)}
+        {pestana === 'legal' && !pagado && (!sinLegal ? <InvitadoLegal ficha={ficha} /> : !conInforme && <InvitadoInformeLegal patente={ficha.patente} />)}
         {pestana === 'valor' && <InvitadoValor ficha={ficha} pedido={pedido} onPedido={setPedido} />}
         <p className="ai-aviso"><Ico n="shield-checkmark-outline" s={20} c="var(--gris)" /><Txt v="caption">El dueño sabe que consultaste su vehículo. Nunca verás su nombre completo ni su contacto, ni el VIN o el número de motor.</Txt></p>
         {nota}

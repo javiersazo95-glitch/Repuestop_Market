@@ -141,8 +141,9 @@
 .tt-caja-total small { color: #cbd5e1; font-size: .76rem; }
 .tt-caja-total em { color: #86efac; font-style: normal; font-weight: 800; }
 .tt-caja-total b { font-size: 1.35rem; }
-.tt-pagar { display: grid; justify-items: center; min-height: 48px; padding: .2rem 1.4rem; border: 0; border-radius: 999px; background: #ffd43b; color: #1c1600; font-weight: 800; line-height: 1.1; }
-.tt-pagar:disabled { cursor: not-allowed; opacity: .85; }
+.tt-pagar { display: grid; justify-items: center; min-height: 48px; padding: .2rem 1.4rem; border: 0; border-radius: 999px; background: #0F4EC2; color: #fff; font-weight: 800; line-height: 1.1; }
+.tt-pagar:hover:not(:disabled) { background: #0b3f9f; }
+.tt-pagar:disabled { cursor: not-allowed; opacity: .6; }
 .tt-pagar small { font-size: .68rem; font-weight: 700; }
 
 /* ---------- Maquetas: un navegador a escala con la página real ---------- */
@@ -377,7 +378,7 @@
   .tt-bolsa { padding: .55rem .7rem; }
   .tt-vitrina { padding: 14px; }
   .tt-productos { grid-template-columns: minmax(0, 1fr); }
-  .tt-caja { flex-wrap: wrap; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); } .tt-caja-items { flex-basis: 100%; }
+  .tt-caja { flex-wrap: wrap; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); } .tt-caja-items { flex-basis: 100%; } .tt-caja-total { flex: 1; justify-items: start; }
   .tt-extra { padding: 1.4rem 1.2rem; } .tt-extra-boton { width: 100%; justify-content: center; }
   .tt-extra-franja { flex-wrap: wrap; } .tt-extra-franja b { width: 100%; justify-content: center; }
 }
@@ -421,17 +422,17 @@
 .tt-choque-dejar { min-height: 36px; padding: 0 1rem; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; color: #334155; font-size: .82rem; font-weight: 700; }
 
 /* ---------- La caja: boleta o factura y a Flow ---------- */
-.tt-local .tt-pagar { display: inline-flex; align-items: center; gap: .45rem; }
+.tt-local .tt-pagar { display: inline-flex; align-items: center; gap: .45rem; font-weight: 800; }
 .tt-pago { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; padding: 18px; background: rgba(4, 16, 45, .55); animation: tt-aparecer .2s ease; }
 .tt-pago-caja { display: grid; gap: 14px; width: min(560px, 100%); max-height: 100%; overflow-y: auto; padding: 20px 22px; border-radius: 24px; background: #fff; box-shadow: 0 30px 60px -20px rgba(2, 12, 40, .6); }
 .tt-pago-caja header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .tt-pago-caja h3 { font-size: 1.25rem; font-weight: 800; }
 .tt-pago-volver { display: inline-flex; align-items: center; gap: .3rem; padding: .35rem .7rem; border: 1px solid #e2e8f0; border-radius: 999px; background: #fff; color: #334155; font-size: .82rem; font-weight: 700; }
-.tt-pago-dice { display: flex; align-items: center; gap: .7rem; padding: 10px 12px; border-radius: 16px; background: #eef4ff; }
+.tt-pago-dice { display: flex; align-items: center; gap: .8rem; padding: 14px 16px; border-radius: 16px; background: #eef4ff; }
 .tt-pago-dice > :first-child { flex: none; }
 .tt-pago-dice p { color: #0b1736; font-size: .86rem; font-weight: 600; line-height: 1.45; }
 .tt-pago-lista { display: grid; gap: 8px; }
-.tt-pago-lista li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 10px 12px; border-left: 4px solid var(--tono, #0F4EC2); border-radius: 12px; background: #f8fafc; }
+.tt-pago-lista li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 14px 16px; border-left: 4px solid var(--tono, #0F4EC2); border-radius: 12px; background: #f8fafc; }
 .tt-pago-lista span { display: grid; min-width: 0; }
 .tt-pago-lista span small { overflow: hidden; color: #64748b; font-size: .76rem; text-overflow: ellipsis; white-space: nowrap; }
 .tt-pago-lista strong { display: grid; justify-items: end; font-size: 1rem; white-space: nowrap; }
@@ -439,7 +440,7 @@
 .tt-pago-doc { margin: 0; padding: 0; border: 0; }
 .tt-pago-doc legend { margin-bottom: 8px; font-size: .9rem; font-weight: 800; }
 .tt-pago-tipos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tt-pago-tipos label { display: grid; gap: 2px; padding: 10px 12px; border: 2px solid #e2e8f0; border-radius: 14px; cursor: pointer; }
+.tt-pago-tipos label { display: grid; align-content: start; gap: 4px; padding: 14px 16px; border: 2px solid #e2e8f0; border-radius: 14px; cursor: pointer; }
 .tt-pago-tipos label.is-elegido { border-color: #0F4EC2; background: #f0f5ff; }
 .tt-pago-tipos input { position: absolute; opacity: 0; pointer-events: none; }
 .tt-pago-tipos small { color: #64748b; font-size: .76rem; }
@@ -449,7 +450,7 @@
 .tt-pago-factura input { min-height: 40px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 10px; font: inherit; font-size: .9rem; }
 .tt-pago-factura input[aria-invalid='true'] { border-color: #dc2626; }
 .tt-pago-error { padding: 8px 12px; border-radius: 10px; background: #fef2f2; color: #b91c1c; font-size: .84rem; font-weight: 600; white-space: pre-line; }
-.tt-pago-caja footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 6px; border-top: 1px solid #eef2f7; }
+.tt-pago-caja footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 14px; border-top: 1px solid #eef2f7; }
 .tt-pago-caja footer span { display: grid; }
 .tt-pago-caja footer small { color: #64748b; font-size: .76rem; }
 .tt-pago-caja footer b { font-size: 1.4rem; }
@@ -459,3 +460,7 @@
   .tt-choque > div { flex-direction: row; width: 100%; }
   .tt-pago-factura { grid-template-columns: 1fr; }
 }
+
+/* La caja dentro de otra ventana (el informe de un auto): sin local, fondo ni tarjeta propios. */
+.tt-local.es-suelta { display: block; width: auto; height: auto; overflow: visible; border-radius: 0; background: none; box-shadow: none; animation: none; }
+.es-suelta .tt-pago-caja { width: auto; max-height: none; overflow: visible; padding: 0; border-radius: 0; box-shadow: none; }

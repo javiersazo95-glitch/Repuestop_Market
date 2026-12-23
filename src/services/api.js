@@ -2534,6 +2534,11 @@ export async function iniciarRecargaFichasApi(payload) {
 
 // ------------------------------------------------------------- Tiendita RepuesTop
 
+/** Lo que la Tiendita le vende a esta cuenta, con su precio de verdad. */
+export async function getCatalogoTienditaApi({ signal } = {}) {
+  return fetchApi('/tiendita/catalogo', { method: 'GET', signal });
+}
+
 /** Arranca el pago de la bolsa: `{ url, token }` de Flow. Si repite algo responde 409 con `repetidas`. */
 export async function iniciarCompraTienditaApi(payload) {
   return fetchApi('/tiendita/compras', { method: 'POST', body: JSON.stringify(payload) });

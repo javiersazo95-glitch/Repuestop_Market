@@ -20,7 +20,7 @@ Te avisamos y tienes unos días para pagar. Si no pagas, vuelves al plan gratis 
 Al volver al plan gratis no se borra nada. Los autos que no caben quedan en pausa: ves su historial y sus papeles, les compras repuestos, los vendes o los traspasas, pero no les agregas registros nuevos.
 
 7. CUPOS
-Los cupos del mes se renuevan el día 1 y no se acumulan. Un viaje guiado que ya empezó llega hasta el final.
+Los cupos del mes se renuevan el día 1 y no se acumulan. Un auto en venta ocupa cupo como cualquier otro; cuando lo marcas «Vendido» se libera, aunque falte traspasarlo. Cada mes empezamos a revisar hasta 2 autos nuevos en el plan Medio y 3 en el Avanzado; un auto en pausa no se revisa. Un viaje guiado que ya empezó llega hasta el final.
 
 8. TU TARJETA
 La guarda Flow, no RepuesTop. Puedes cambiarla cuando quieras desde «Mi plan».

@@ -17,7 +17,7 @@ export default function Visita({ id }) {
   const alAviso = () => ir(vehicleSalePath(ventaId), { replace: true });
   return (
     <Invitado consulta={consulta} nombre="Garage del vehículo" sinLegal onVolver={() => (hayAntes() ? ir(-1) : alAviso())} otro={{ texto: 'Volver al aviso', alTocar: alAviso }}
-      venta={venta && { precio: venta.resumen.precio, valor: venta.valor, mecanica: venta.mecanica, tipo: venta.resumen.vendedorTipo }}
+      venta={venta && { id: ventaId, precio: venta.resumen.precio, valor: venta.valor, mecanica: venta.mecanica, tipo: venta.resumen.vendedorTipo }}
       cerrado={<Vacio icono="lock-closed-outline" titulo="Ya no tienes acceso a este Garage" accion={<Boton onClick={alAviso}>Volver al aviso</Boton>}>El acceso pudo vencer o el dueño lo quitó. Puedes pedirlo de nuevo en el aviso.</Vacio>} />
   );
 }

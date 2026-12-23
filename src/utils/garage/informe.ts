@@ -1,3 +1,4 @@
+import type { InformeOtro } from '../../services/informesApi';
 import type { FichaGarage, GarageMantencion, GarageRegistro, LecturaKm } from '../../services/garageApi';
 import { faltanteLabel, formatKm, nombreVehiculo } from './garage';
 import { formatCLP } from './base';
@@ -7,6 +8,10 @@ import {
   kmPorAnio,
   KM_ANUAL_REFERENCIA,
   rangoDePrecio,
+  alertasPagadas,
+  conLegalPagado,
+  costosLegales,
+  semaforoLegal,
   veredicto,
   type Semaforo,
   antecedente,
@@ -95,7 +100,8 @@ function conclusion(ficha: FichaGarage, pedido: number | null, sinLegal = false)
   const alDia = m.filter((x) => x.estado === 'OK' || x.estado === 'PRONTO').length;
   const verificados = ficha.registros.filter((r) => r.verificado).length;
   if (ficha.saludPuntaje == null) {
-    return 'El dueño aún no registra mantenciones, por lo que no es posible evaluar el estado general del vehículo. Se recomienda pedir respaldos y una revisión en taller.';
+    return 'El dueño aún no registra mantenciones, por lo que no es posible evaluar el estado general del vehículo. Se recomienda pedir respaldos y una revisión en taller.'
+      + (alertasPagadas(ficha)?.length ? ` Evaluación para la compra: ${veredicto(ficha, pedido, sinLegal).titulo.toLowerCase()}.` : '');
   }
   const partes = [
     e.label === 'Bueno'
@@ -276,7 +282,7 @@ function graficoKmHtml(lecturas: LecturaKm[]): string {
  * La segunda hoja: el veredicto con su semáforo por área, lo legal (documentos y lo que aún no se puede consultar), el
  * valor de mercado, el kilometraje y lo que conviene revisar antes de pagar. Solo datos reales: lo que no se sabe se dice.
  */
-function evaluacionCompra(ficha: FichaGarage, pedido: number | null, hoy: Date, sinLegal = false): string {
+function evaluacionCompra(ficha: FichaGarage, pedido: number | null, hoy: Date, sinLegal = false, legal: LegalPagado | null = null): string {
   const v = veredicto(ficha, pedido, sinLegal);
   const tono = COLOR_SEMAFORO[v.estado];
   const documentos = ficha.compra?.documentos ?? [];
@@ -346,8 +352,9 @@ function evaluacionCompra(ficha: FichaGarage, pedido: number | null, hoy: Date, 
       <div class="areas">${areas}</div>
     </div>
 
+    ${legal ? tablaLegal(legal) : ''}
     <div class="dos nobreak">
-      ${sinLegal ? informeLegalProximamente() : `      <div class="seccion">
+      ${legal ? '' : sinLegal ? informeLegalAparte() : `      <div class="seccion">
         <div class="seccion-cab">${ic(I.documento, 22, '#ffffff')} Documentos y situación legal</div>
         <table class="tabla"><tbody>
           ${filaDoc('REVISION_TECNICA', 'Revisión técnica')}
@@ -423,11 +430,40 @@ function declaracionDueno(ficha: FichaGarage): string {
 }
 
 
-/** Desde un aviso de venta: en vez de documentos y multas, qué traerá el informe legal (se vende aparte). */
-function informeLegalProximamente(): string {
+/** El informe legal que la persona ya obtuvo de este auto: completa la parte legal del informe general. */
+export type LegalPagado = Pick<InformeOtro, 'id' | 'titulo' | 'patente' | 'listoAt' | 'simulado' | 'filas'>;
+
+const alertasDe = (legal: LegalPagado) => legal.filas.filter((f) => f.tono === 'ALERTA').length;
+const fechaDatos = (legal: LegalPagado) => (legal.listoAt ? fechaLarga(new Date(legal.listoAt)) : 'fecha no disponible');
+
+/** Lo primero que se lee: con alertas legales, ningún puntaje mecánico debe hacer pensar que todo está bien. */
+function avisoLegal(legal: LegalPagado): string {
+  const n = alertasDe(legal);
+  const t = COLOR_SEMAFORO[n ? 'riesgo' : 'bien'];
+  return `<div class="veredicto nobreak" style="background:${t.fondo};border-color:${t.borde};margin:12px 0">
+      <div class="k" style="color:${t.color}">SITUACIÓN LEGAL · INFORME N.º ${esc(legal.id)} · DATOS DEL ${esc(fechaDatos(legal).toUpperCase())}</div>
+      <h2 style="color:${t.color};margin:4px 0 0">${n ? `${n === 1 ? '1 cosa' : `${n} cosas`} por revisar antes de pagar` : 'Sin alertas legales'}</h2>
+      ${legal.simulado ? '<p class="sub" style="margin:4px 0 0">Datos de ejemplo: no son de este vehículo.</p>' : ''}
+    </div>`;
+}
+
+/** Cada dato legal con su semáforo y su detalle: cada multa, cada revisión, cada período de dueño. */
+function tablaLegal(legal: LegalPagado): string {
   return `<div class="seccion">
-        <div class="seccion-cab">${ic(I.documento, 22, '#ffffff')} Informe legal · Próximamente</div>
-        <p class="sub" style="padding:8px 10px 0;margin:0">Multas, encargo por robo, permiso, SOAP, revisiones técnicas, dueños anteriores, remates y recalls van en el informe legal, que se obtiene aparte. Mientras, pide el certificado de anotaciones vigentes del Registro Civil.</p>
+        <div class="seccion-cab">${ic(I.documento, 22, '#ffffff')} Documentos y situación legal</div>
+        <table class="tabla"><tbody>${legal.filas
+          .map((f) => `<tr><td class="doc"><b>${esc(f.titulo)}</b><div>${semaforo(semaforoLegal(f))}</div></td><td>${f.detalle ? esc(f.detalle) : ''}${f.items
+            .map((i) => `<div class="sub">• ${esc(i)}</div>`)
+            .join('')}${f.consultadoAt ? `<div class="sub">Consultado el ${esc(fechaLarga(new Date(f.consultadoAt)))}</div>` : ''}</td></tr>`)
+          .join('')}</tbody></table>
+      </div>`;
+}
+
+/** Desde un aviso de venta: en vez de documentos y multas, qué trae el informe legal (se obtiene aparte). */
+function informeLegalAparte(): string {
+  return `<div class="seccion">
+        <div class="seccion-cab">${ic(I.documento, 22, '#ffffff')} Situación legal · No incluida</div>
+        <p class="sub" style="padding:8px 10px 0;margin:0">Multas, encargo por robo, pasadas sin TAG, revisiones técnicas, SOAP, remates y dueños anteriores se agregan a este informe al pagarlo. Mientras, pide el certificado de anotaciones vigentes del Registro Civil.</p>
       </div>`;
 }
 
@@ -475,6 +511,8 @@ function decisionCompra(ficha: FichaGarage, pedido: number | null, hoy: Date, si
   for (const d of ficha.compra?.documentos ?? []) if (d.estado === 'VENCIDO') costos.push(`${esc(d.nombre)} vencido`);
   const nFallas = ficha.registros.filter((r) => r.tipo === 'FALLA').length;
   if (nFallas) costos.push(`${nFallas === 1 ? 'Una falla registrada' : `${nFallas} fallas registradas`}: confirma si se reparó`);
+
+  costos.push(...costosLegales(ficha).map(esc));
 
   return `<div class="decision nobreak">
     <div class="dec-cab">
@@ -553,14 +591,19 @@ type Opciones = {
   imagen?: string | null;
   /** Abierto desde un aviso de venta: sin documentos ni antecedentes (van en el informe legal de pago). */
   sinLegal?: boolean;
+  /** El informe legal que ya obtuvo de este auto: va completo en vez de lo anterior. */
+  legal?: LegalPagado | null;
 };
 
 /**
  * El informe general del vehículo en HTML, listo para imprimir o guardar como PDF (A4). Todo el contenido variable va
  * escapado.
  */
-export function construirInformeHtml(ficha: FichaGarage, opciones: Opciones | Date = {}): string {
-  const { hoy = new Date(), imagen = null, pedido = null, sinLegal = false } = opciones instanceof Date ? { hoy: opciones } : opciones;
+export function construirInformeHtml(original: FichaGarage, opciones: Opciones | Date = {}): string {
+  const { hoy = new Date(), imagen = null, pedido = null, legal = null, ...resto } = opciones instanceof Date ? { hoy: opciones } as Opciones : opciones;
+  // Lo pagado manda: todo el informe se arma con esos datos legales, no con los del Garage.
+  const ficha = legal ? conLegalPagado(original, legal.filas) : original;
+  const sinLegal = !legal && !!resto.sinLegal;
   const estado = estadoGeneral(ficha.saludPuntaje);
   const det = deterioro(ficha.saludPuntaje);
   const proxima = proximaRecomendacion(ficha.mantenciones);
@@ -584,7 +627,7 @@ export function construirInformeHtml(ficha: FichaGarage, opciones: Opciones | Da
   return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Informe de Estado del Vehículo ${esc(ficha.patente)}</title>
+<title>Informe del Vehículo ${esc(ficha.patente)}</title>
 <style>
   @page { size: A4; margin: 9mm 8mm; }
   @media print { body { margin: 0; background: #fff; } }
@@ -769,9 +812,10 @@ export function construirInformeHtml(ficha: FichaGarage, opciones: Opciones | Da
     <div class="barra-diag"></div>
     <div class="banda">
       ${ic(I.portapapeles, 44, '#ffffff')}
-      <div><h1>Informe de Estado del Vehículo</h1><p>Evaluación para la compra · Estado de Repuestos · Documentos · Valor de mercado · Historial</p></div>
+      <div><h1>Informe del Vehículo</h1><p>Evaluación para la compra · Estado de Repuestos · Documentos · Valor de mercado · Historial</p></div>
     </div>
   </div>
+  ${legal ? avisoLegal(legal) : ''}
 
   <div class="fila nobreak">
     <div class="tarjeta ident">
@@ -835,7 +879,7 @@ export function construirInformeHtml(ficha: FichaGarage, opciones: Opciones | Da
   </div>
 
   <div class="html2pdf__page-break"></div>
-  ${evaluacionCompra(ficha, pedido, hoy, sinLegal)}
+  ${evaluacionCompra(ficha, pedido, hoy, sinLegal, legal)}
 
   <div class="seccion historial">
     <div class="seccion-cab">${ic(I.herramientas, 24, '#ffffff')} Historial de Reparaciones y Mantenciones</div>
@@ -874,5 +918,43 @@ export function construirInformeHtml(ficha: FichaGarage, opciones: Opciones | Da
   <div class="html2pdf__page-break"></div>
   ${colillaRevision(ficha, hoy)}
 
+</div></div></body></html>`;
+}
+
+/**
+ * El mismo informe cuando el dueño no comparte su Garage: va la situación legal, y del estado y el valor se dice que no los
+ * comparte.
+ */
+export function construirInformeSinFichaHtml(legal: LegalPagado, { imagen = null, hoy = new Date() }: { imagen?: string | null; hoy?: Date } = {}): string {
+  const base = construirInformeHtml({ patente: legal.patente ?? '', mantenciones: [], registros: [], nivel: 'FICHA' } as unknown as FichaGarage, hoy);
+  const estilo = (base.match(/<style>[\s\S]*?<\/style>/) ?? [''])[0];
+  return `<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Informe del Vehículo N.º ${esc(legal.id)}</title>
+${estilo}</head>
+<body><div class="informe"><div class="hoja">
+  <div class="cab">
+    <div class="marca"><img src="/repuestop_icon.png" alt=""/><div class="nombre">Repues<span>Top</span></div></div>
+    <div class="barra-diag"></div>
+    <div class="banda">${ic(I.portapapeles, 44, '#ffffff')}
+      <div><h1>Informe del Vehículo</h1><p>N.º ${esc(legal.id)} · Datos del ${esc(fechaDatos(legal))}</p></div>
+    </div>
+  </div>
+  <div class="nobreak" style="display:flex;align-items:center;gap:18px;margin:14px 0">
+    <div style="width:200px;text-align:center">${imagen ? `<img src="${esc(imagen)}" alt="" style="max-width:200px;max-height:120px"/>` : SILUETA}</div>
+    <div><h2 style="margin:0;font-size:22px;color:#0b2a5b">${esc(legal.titulo)}</h2>
+      <p class="sub" style="margin:4px 0 0">${legal.patente ? `Patente ${esc(legal.patente)}` : 'Pedido desde un aviso de venta: la patente no se muestra.'}</p></div>
+  </div>
+  <div class="compra">${avisoLegal(legal)}${tablaLegal(legal)}
+    <div class="seccion nobreak" style="margin-top:12px">
+      <div class="seccion-cab">${ic(I.herramientas, 22, '#ffffff')} Estado y valor · No incluido</div>
+      <p class="sub" style="padding:8px 10px;margin:0">Este informe no trae las mantenciones, el estado de las piezas ni el valor. Pídele al dueño que abra su Garage en RepuesTop o llévalo a un mecánico antes de comprar.</p>
+    </div></div>
+  <div class="pie nobreak">
+    <span>${ic(I.auto, 26, '#0b2a5b')} Informe generado por <b>Repues<span style="color:#1460d0">Top</span></b></span>
+    <span class="sep"></span>
+    <span>${ic(I.calendario, 22, '#0b2a5b')} Fecha de generación: ${esc(fechaLarga(hoy))}</span>
+  </div>
+  <p class="aviso">Datos de fuentes externas a la fecha indicada en cada uno; pueden haber cambiado. No incluye prendas ni otras anotaciones: antes de pagar, pide el certificado de anotaciones vigentes del Registro Civil.</p>
 </div></div></body></html>`;
 }

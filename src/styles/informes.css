@@ -1,0 +1,69 @@
+/* El informe de otro auto: la invitación, la hoja para pedirlo, la lista y el detalle. La base es la de vista-perfil.css. */
+.inf-auto { display: grid; flex: 0 0 auto; width: 112px; padding: .25rem; border-radius: 14px; background: #eaf2ff; }
+.inf-auto .foto-auto { border-radius: 10px; background: none; }
+.inf-auto .foto-auto img { object-fit: contain; }
+.inf-auto.is-grande { width: min(100%, 300px); padding: .6rem; }
+.vp-ficha-foto .inf-auto { width: 100%; }
+
+.inf-tarjeta { display: grid; gap: .85rem; padding: 1.1rem 1.2rem; border: 1.5px solid #f4d58a; border-radius: 18px; background: #fff; }
+.inf-tarjeta header { display: flex; align-items: center; gap: .8rem; }
+.inf-tarjeta i { display: grid; flex: 0 0 auto; place-items: center; width: 46px; height: 46px; border-radius: 13px; background: #fff4d6; color: #8a5200; }
+.inf-tarjeta h3 { font-size: var(--l-ficha); font-weight: 800; line-height: 1.3; }
+.inf-tarjeta p { color: var(--gris); font-size: var(--l-apoyo); line-height: 1.4; }
+.inf .inf-linea { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 48px; padding: .5rem 1rem; border: 1px solid #f4d58a; border-radius: 14px; background: #fff4d6; color: var(--tinta); font: inherit; font-size: var(--l-apoyo); font-weight: 750; line-height: 1.35; text-align: left; cursor: pointer; }
+.inf .inf-linea:hover { border-color: #d9a514; }
+.inf-linea span { flex: 1; min-width: 0; }
+.inf-linea svg { flex: 0 0 auto; color: #8a5200; }
+
+.inf-chat:empty { display: none; }
+.ve-chat-lista .inf-chat { width: min(100%, 420px); margin: 0 auto 1rem; }
+
+.inf-ver { display: grid; place-items: center; min-height: 48px; margin-top: .6rem; padding: .5rem 1rem; border: 1.5px solid #c9d9f2; border-radius: 12px; background: #fff; color: #0b4bb3; font-weight: 800; text-decoration: none; }
+.inf-ver:hover { background: #f2f7ff; }
+.inf-ver:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+
+/* Los mismos tonos de vista-perfil.css, también dentro del Garage del celular, que no usa esa base. */
+.inf-fila.is-rojo { --t: #b3261e; } .inf-fila.is-verde { --t: #0b6b44; } .inf-fila.is-gris { --t: #475569; }
+.inf-filas { display: grid; margin: 0; padding: 0; list-style: none; }
+.inf-fila + .inf-fila { border-top: 1px solid var(--borde); }
+.inf-fila > div, .inf-fila summary { display: flex; align-items: flex-start; gap: .7rem; min-height: 44px; padding: .7rem 0; }
+.inf-fila summary { list-style: none; cursor: pointer; }
+.inf-fila summary::-webkit-details-marker { display: none; }
+.inf-fila svg { flex: 0 0 auto; color: var(--t); }
+.inf-fila summary > svg:last-child { margin-top: .15rem; color: var(--gris); transition: transform .18s; }
+.inf-fila details[open] > summary > svg:last-child { transform: rotate(180deg); }
+.inf-fila span { display: grid; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.inf-fila strong { font-weight: 750; line-height: 1.4; }
+.inf-fila small { color: var(--gris); font-size: var(--l-apoyo); line-height: 1.4; }
+.inf .inf-fila details > ul, .inf-hoja .inf-fila details > ul { display: grid; gap: .3rem; margin: 0; padding: 0 0 .5rem 3rem; list-style: disc; font-size: var(--l-apoyo); line-height: 1.4; }
+.inf-fila details > small { display: block; padding: 0 0 .7rem 1.85rem; font-size: var(--l-mini); }
+
+.inf-hoja .vp-hoja-cuerpo > .vp-enlace { justify-self: center; align-self: center; }
+.inf-cabeza { display: flex; align-items: center; gap: .9rem; }
+.inf-cabeza > div { display: grid; min-width: 0; }
+.inf-cabeza strong { overflow-wrap: anywhere; font-size: var(--l-ficha); font-weight: 800; line-height: 1.3; }
+.inf-cabeza small { color: var(--gris); font-size: var(--l-apoyo); }
+.inf-incluye { padding: .9rem 1rem; border-radius: 14px; background: #f3f6fb; }
+.vp-hoja-cuerpo .inf-incluye h4 { margin: 0 0 .5rem; font-size: var(--l-apoyo); }
+.inf-incluye ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem .8rem; margin: 0; padding: 0; list-style: none; }
+.inf-incluye li { display: flex; align-items: flex-start; gap: .4rem; color: #334155; font-size: var(--l-mini); line-height: 1.35; }
+.inf-incluye svg { flex: 0 0 auto; margin-top: .1rem; color: #0d7a4d; }
+.inf-nota { color: var(--gris); font-size: var(--l-apoyo); line-height: 1.45; }
+.inf-hoja .inf-nota { text-align: center; }
+.inf-ejemplo { color: #8a5200; font-size: var(--l-apoyo); font-weight: 650; }
+.inf-saldo { color: #0b6b44; font-weight: 700; }
+
+.inf-detalle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; width: 100%; max-width: 760px; }
+.inf-portada { justify-items: center; text-align: center; }
+.inf-portada h3 { font-size: var(--l-seccion); font-weight: 800; }
+.inf-portada p { color: var(--gris); }
+.inf .inf-alertas { border-color: #f5c2bd; background: #fffafa; }
+.inf-alertas > h3 { display: flex; align-items: center; gap: .5rem; color: #b3261e; }
+.inf-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: .9rem; }
+.inf-lista .vp-ficha-foto { width: 104px; height: 78px; background: none; }
+
+/* Dentro de una pantalla de celular (`.ap`) los botones pierden su forma: aquí la recuperan. */
+.ap .inf .vp-boton { padding: .5rem 1.1rem; border: 1.5px solid var(--azul); background: var(--azul); color: #fff; font-weight: 750; text-align: center; }
+.ap .inf .vp-boton.is-suave { border-color: var(--borde); background: #fff; color: var(--azul); }
+.ap .inf .pg-boton { padding: .6rem 1.4rem; background: var(--azul); color: #fff; font-weight: 800; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .inf-fila summary > svg:last-child { transition: none; } }

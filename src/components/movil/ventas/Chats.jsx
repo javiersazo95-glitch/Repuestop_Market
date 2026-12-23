@@ -7,6 +7,7 @@ import { ofrecerVehiculoEnChat } from '../../../services/ventasApi';
 import { fichaCortaFlota } from '../../../utils/automotora';
 import { haceCuanto } from '../../../utils/comunidad';
 import { kmTexto, precioAvisoTexto, precioTexto } from '../../../utils/ventas';
+import InformeEnChat from '../../informes/InformeEnChat';
 import { useDecidir } from '../../ventas/Ofertas';
 import useConversacion from '../../ventas/useConversacion';
 import { Cargando, Contador, Estado, Fallo, Hoja, Ico, PantallaApp, Tocable, Txt, Vacio } from '../ui';
@@ -127,6 +128,7 @@ export default function PantallaChat({ onVolver, ...cual }) {
           <>
             {c.estadoAviso === 'ELIMINADO' ? <div className="av-chat-aviso">{aviso}</div> : <Tocable to={vehicleSalePath(c.ventaId)} className="av-chat-aviso" aria-label={`Ver aviso de ${c.titulo}`}>{aviso}<Ico n="chevron-forward" s={20} c="var(--gris)" /></Tocable>}
             <div className="av-chat-lista" ref={lista} tabIndex={0} role="log" aria-label="Mensajes">
+              <InformeEnChat chat={c} oferta={d.oferta} />
               {d.oferta && <OfertaEnChat oferta={d.oferta} chat={c} ocupado={ocupado === d.oferta.id} onDecidir={d.puedeEscribir ? (decision) => pedir({ oferta: d.oferta, titulo: c.titulo }, decision) : undefined} />}
               {cuantos === 0 ? <div className="av-chat-vacio"><Ico n="chatbubble-ellipses-outline" s={32} c="var(--gris)" /><Txt v="strong" centro>{c.lado === 'INTERESADO' ? `Escríbele a ${c.contraparte.nombre}` : 'Aún no hay mensajes'}</Txt><Txt v="caption" c="muted" centro>Pregunta por el vehículo, coordina una visita o una prueba de manejo.</Txt></div>
                 : <ul>{d.mensajes.map((m) => <Mensaje key={m.id} m={m} otro={c.contraparte.nombre} />)}</ul>}

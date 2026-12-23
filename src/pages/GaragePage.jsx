@@ -16,6 +16,7 @@ const APARTE = [
   [ROUTES.garageConsult, 'Consultar un Garage', lazy(() => import('../components/garage/Consultar'))],
   [ROUTES.garageTips, 'Consejos del mecánico', lazy(() => import('../components/garage/Consejos'))],
   [ROUTES.garageReceive, 'Recibir un auto', lazy(() => import('../components/garage/Recibir'))],
+  [ROUTES.garageReports, 'Informes de otros autos', lazy(() => import('../components/garage/Informes'))],
   [ROUTES.garageDiagnosis, 'Diagnóstico del taller', lazy(() => import('../components/garage/Diagnostico'))],
   [ROUTES.garageShared, 'Garage compartido', lazy(() => import('../components/garage/Compartido'))],
 ];
@@ -39,7 +40,7 @@ export default function GaragePage() {
   useNoIndex();
 
   // La tienda y el taller no tienen Garage propio: solo miran el de otro.
-  if (!tieneGarage && (!aparte || [ROUTES.garageReceive, ROUTES.garageTips].includes(aparte[0]))) return <Navigate to={ROUTES.garageConsult} replace />;
+  if (!tieneGarage && (!aparte || [ROUTES.garageReceive, ROUTES.garageTips, ROUTES.garageReports].includes(aparte[0]))) return <Navigate to={ROUTES.garageConsult} replace />;
   if (!aparte && !/^\d+$/.test(id)) return <Navigate to={profilePath('garage')} replace />;
   if (!aparte && funcion && !Funcion) return <Navigate to={`/garage/${id}`} replace />;
   const Vista = aparte?.[2] || Funcion?.Vista || Ficha;

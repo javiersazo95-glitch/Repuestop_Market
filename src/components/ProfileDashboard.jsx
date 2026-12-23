@@ -722,7 +722,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   );
   // Lo comprado en la Tiendita va primero: Repuestín muestra dónde quedó y el acceso directo para usarlo.
   const irDesdeCompra = (destino) => {
-    const rutas = { inicio: ROUTES.home, directorio: isWorkshop ? ROUTES.talleres : ROUTES.stores, comunidad: ROUTES.community };
+    const rutas = { inicio: ROUTES.home, directorio: isWorkshop ? ROUTES.talleres : ROUTES.stores, comunidad: ROUTES.community, informes: ROUTES.garageReports };
     if (rutas[destino]) navigate(rutas[destino]);
     else if (destino === 'perfil') { if (isSeller) abrirEstudio('portada'); else setActiveTab(isWorkshop ? 'mi_taller' : 'resumen'); }
     else if (destino === 'citas') setActiveTab('citas_taller');

@@ -8,6 +8,7 @@ import { obtenerTemasMasComentados } from '../../../services/comunidadApi';
 import { marcarPrincipal, obtenerPrincipal } from '../../../services/garageApi';
 import { recomendacionesDelGarage, soloProxima } from '../../../utils/garage/consejos';
 import { estadoVehiculo, faltanteLabel, proximaCorta, vehiculoTitulo } from '../../../utils/garage/garage';
+import { useInformeDisponible } from '../../../hooks/useInformeDisponible';
 import { useAutosEnPausa } from '../../../hooks/usePlanGarage';
 import { MAX_VEHICULOS_GARAGE } from '../../../utils/garage/limites';
 import { K, mensajeDe, plural, useAccion, useGarage } from '../../garage/comun';
@@ -122,6 +123,7 @@ export default function Inicio() {
   const garage = useGarage();
   const principal = useQuery({ queryKey: K.principal, queryFn: obtenerPrincipal });
   const pausados = useAutosEnPausa();
+  const conInformes = useInformeDisponible();
   useEntradaDirecta(garage.data, principal.data?.vehiculoId, principal.isFetched || principal.isError);
   const { pendientes } = useSolicitudes();
   const { comprador } = usePermisos();
@@ -159,6 +161,7 @@ export default function Inicio() {
               <div className={autos.length === 1 || todos ? 'ap-lista' : 'ap-fila ag-carrusel'}>{autos.map((a) => <TarjetaAuto key={a.id} auto={a} enPausa={pausados.includes(a.id)} principal={a.id === elegido} onKm={() => setHoja(a)} onPrincipal={() => a.id !== elegido && marcar.correr(async () => { cache.setQueryData(K.principal, await marcarPrincipal(a.id)); })} />)}</div>
             )}
           </section>
+          {conInformes && <Link to={ROUTES.garageReports} className="ap-carta ag-pendiente"><i className="ap-redondo es-blue"><Ico n="document-text-outline" s={20} /></i><span><Txt v="strong">Informes de otros autos</Txt><Txt v="caption" c="muted">Revisa un auto antes de comprarlo.</Txt></span><Ico n="chevron-forward" s={20} c="var(--p)" /></Link>}
           <Novedades autos={autos} />
         </>
       )}

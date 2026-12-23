@@ -63,7 +63,7 @@ export function InvitadoLegal({ ficha }) {
 
 /** Desde un aviso de venta lo legal va en un informe aparte: aquí solo se dice qué traerá. */
 export const InvitadoInformeLegal = ({ patente }) => (
-  <Tarjeta icono="m:file-lock-outline" color="#8A6112" titulo="Informe legal del vehículo" bajada="Antes de cerrar el trato, revisa que esté limpio." accion={<Estado chico icono="time-outline">Próximamente</Estado>}>
+  <Tarjeta icono="m:file-lock-outline" color="#8A6112" titulo="Situación legal del vehículo" bajada="Antes de cerrar el trato, revisa que esté limpio." accion={<Estado chico icono="time-outline">Próximamente</Estado>}>
     <ul className="ai-incluye">{INFORME_LEGAL_PROXIMAMENTE.incluye.map((i) => <li key={i}><Ico n="m:lock-outline" s={16} c="var(--gris)" /><Txt v="caption">{i}</Txt></li>)}</ul>
     <Boton tipo="tonal" ancho disabled icono="m:file-lock-outline">Disponible muy pronto</Boton>
     <EnlaceAutoSeguro patente={patente} />

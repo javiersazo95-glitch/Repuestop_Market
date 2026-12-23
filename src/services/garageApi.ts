@@ -1,5 +1,6 @@
 import { apiRequest } from './appApi';
 import type { Declaracion } from '../utils/garage/declaracion';
+import type { FilaInforme } from './informesApi';
 
 /** Garage del dueño del vehículo (backend `/v1/garage/vehiculos`). */
 
@@ -915,6 +916,13 @@ export type SeccionInformeExterno = {
   consultadoAt: string | null;
   datos: unknown;
 };
+
+export type MiInforme = { plan: string; secciones: SeccionInformeExterno[]; filas: FilaInforme[] };
+
+/** Lo ya consultado del auto propio, redactado. No consulta a ningún proveedor. */
+export function obtenerMiInforme(id: number): Promise<MiInforme> {
+  return call(`${BASE}/${id}/informe-externo`, undefined, 'No pudimos cargar el informe del vehículo.');
+}
 
 /**
  * Pide una sección del informe externo. Si está vencida o nunca se pidió, el servidor la consulta al proveedor y la

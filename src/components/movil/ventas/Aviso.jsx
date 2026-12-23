@@ -8,6 +8,7 @@ import { diasPublicadoTexto } from '../../../utils/automotora';
 import { fechaCorta } from '../../../utils/garage/documentacion';
 import { enPrecio, kmTexto, precioAvisoTexto, precioTexto } from '../../../utils/ventas';
 import FotoAuto from '../../garage/FotoAuto';
+import AccesoInforme from '../../informes/AccesoInforme';
 import PublicarVehiculo from '../../ventas/PublicarVehiculo';
 import { useAccionesAviso } from '../../ventas/acciones';
 import { Reportar, mayuscula, useFavorito, useRefrescarVentas } from '../../ventas/comun';
@@ -99,7 +100,7 @@ function GarageEInforme({ venta: v }) {
   return (
     <div className="av-accesos">
       <Acceso icono={garage[0]} tono={garage[1]} titulo={garage[2]} texto={garage[3]} to={garage[4]} onClick={alTocar} />
-      <Acceso icono="m:file-document-outline" tono={informe[0]} titulo="Informe general" texto={informe[1]} to={informe[2]} onClick={alTocar} />
+      <Acceso icono="m:file-document-outline" tono={informe[0]} titulo="Informe del auto" texto={informe[1]} to={informe[2]} onClick={alTocar} />
       {preguntar && <Confirmar icono="key-outline" titulo="¿Pedir acceso al Garage?" texto="Le avisamos al dueño en la app y por correo. Si acepta, verás su historial completo." confirmar="Pedir acceso" ocupado={pedir.isPending} error={pedir.error?.message} onCerrar={() => setPreguntar(false)} onConfirmar={() => pedir.mutate()} />}
     </div>
   );
@@ -209,6 +210,7 @@ export default function Aviso({ id }) {
         {r.propio && !vendido ? <button type="button" className="av-pildora" onClick={() => setVentana('editar')}><Ico n="m:pencil-outline" s={20} /> Editar precio <Ico n="chevron-forward" s={16} /></button> : conOfertas && activo && <button type="button" className="av-pildora es-rosa" onClick={() => irA('ofertas')}><Ico n="m:tag-outline" s={20} /> Recibe ofertas <Ico n="chevron-forward" s={16} /></button>}
       </section>
 
+      {!r.propio && activo && <AccesoInforme auto={{ ventaId: r.id }} precio={v.informeLegal?.precio} />}
       {r.propio && m && <Rendimiento m={m} automotora={automotora} vendido={vendido} irA={irA} />}
       {rapidos.length > 0 && <ul className="ap-carta av-rapidos">{rapidos.map(([icono, nombre, valor, tono]) => <li key={nombre} className={`av-${tono}`}><i><Ico n={icono} s={20} /></i><Txt v="caption" w={700} l={1}>{valor}</Txt><Txt v="overline" c="muted" l={1}>{nombre}</Txt></li>)}</ul>}
       <GarageEInforme venta={v} />

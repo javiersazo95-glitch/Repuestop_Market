@@ -1,17 +1,21 @@
 import React, { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
 import { getDatosDocumentoRecargaApi, iniciarCompraTienditaApi } from '../../services/api';
 import { apiErrorMessage } from '../../services/walletStorage';
 import { formatRut, isValidRut } from '../../services/adapters';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
-import { PERFIL_API, dinero, porId } from './catalogo';
+import { PERFIL_API, dinero, esInforme, porId } from './catalogo';
+import { CLAVE_CATALOGO } from './useOfertas';
+import './tiendita.css';
 
 /**
  * El último paso de la Tiendita: lo que se paga, boleta o factura, y a Flow. La boleta o factura se pregunta antes de cobrar,
  * igual que en la recarga: una factura mal pedida después obliga a devolver la plata. Lo que se cobra lo calcula el backend.
+ * `bolsa`: las ofertas con su precio. `enHoja`: ya va dentro de una ventana, sin fondo ni título propios. `onPagando`: justo antes de ir a Flow.
  */
-export default function CajaTiendita({ bolsa, perfil, onVolver, onRepetidas }) {
-  const items = bolsa.map(porId).filter(Boolean);
+export default function CajaTiendita({ bolsa: items, perfil, onVolver, onRepetidas, onPagando, enHoja = false }) {
+  const cache = useQueryClient();
   const total = items.reduce((suma, o) => suma + o.precio, 0);
   const [documento, setDocumento] = useState({ tipo: 'BOLETA', rut: '', razonSocial: '', giro: '' });
   const [rutTocado, setRutTocado] = useState(false);
@@ -39,8 +43,10 @@ export default function CajaTiendita({ bolsa, perfil, onVolver, onRepetidas }) {
     setError('');
     try {
       const { url } = await iniciarCompraTienditaApi({
-        ofertas: bolsa,
+        ofertas: items.map((o) => o.id),
         perfil: PERFIL_API[perfil],
+        // El informe cuesta distinto según el plan: si el precio cambió, el servidor no cobra y avisa.
+        ...(items.some((o) => esInforme(o.id)) && { total }),
         tipoDocumento: documento.tipo,
         facturaRut: factura ? documento.rut : null,
         facturaRazonSocial: factura ? documento.razonSocial : null,
@@ -48,6 +54,7 @@ export default function CajaTiendita({ bolsa, perfil, onVolver, onRepetidas }) {
       });
       if (!url) throw new Error('La pasarela no devolvió una URL de pago.');
       // La misma pestaña va a Flow y vuelve a tu perfil, donde Repuestín te muestra lo comprado.
+      onPagando?.();
       window.location.href = url;
     } catch (e) {
       setPagando(false);
@@ -55,17 +62,19 @@ export default function CajaTiendita({ bolsa, perfil, onVolver, onRepetidas }) {
         onRepetidas(e.data.repetidas);
         return;
       }
+      cache.invalidateQueries({ queryKey: CLAVE_CATALOGO });
       setError(apiErrorMessage(e, 'No pudimos iniciar el pago. Intenta nuevamente.'));
     }
   };
 
-  return (
-    <div className="tt-pago" role="dialog" aria-modal="true" aria-labelledby="tt-pago-titulo">
+  const caja = (
       <form className="tt-pago-caja" onSubmit={pagar}>
-        <header>
-          <button type="button" className="tt-pago-volver" onClick={onVolver} disabled={pagando}><ArrowLeft size={16} aria-hidden="true" /> Seguir mirando</button>
-          <h3 id="tt-pago-titulo">Tu compra</h3>
-        </header>
+        {!enHoja && (
+          <header>
+            <button type="button" className="tt-pago-volver" onClick={onVolver} disabled={pagando}><ArrowLeft size={16} aria-hidden="true" /> Seguir mirando</button>
+            <h3 id="tt-pago-titulo">Tu compra</h3>
+          </header>
+        )}
         <div className="tt-pago-dice">
           <RepuestinAvatar size={44} />
           <p>Pagas seguro con Flow. Apenas se confirme el pago, lo comprado se activa y en tu perfil te muestro dónde quedó y cómo usarlo.</p>
@@ -114,6 +123,7 @@ export default function CajaTiendita({ bolsa, perfil, onVolver, onRepetidas }) {
         </footer>
         <p className="tt-pago-seguro"><ShieldCheck size={14} aria-hidden="true" /> No guardamos los datos de tu tarjeta: los ingresas en Flow.</p>
       </form>
-    </div>
   );
+  if (enHoja) return <div className="tt-local es-suelta">{caja}</div>;
+  return <div className="tt-pago" role="dialog" aria-modal="true" aria-labelledby="tt-pago-titulo">{caja}</div>;
 }

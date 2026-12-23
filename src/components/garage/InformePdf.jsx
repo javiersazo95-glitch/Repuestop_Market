@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FileDown } from 'lucide-react';
+import { useInformeLegal } from '../../hooks/useInformeLegal';
 import { resolveMediaUrl } from '../../services/api';
 import { construirInformeHtml } from '../../utils/garage/informe';
 import { HojaVista } from '../vista';
 
 /** El informe en papel: solo existe mientras se imprime (o se guarda en PDF). Igual que en el celular. */
-function Impreso({ html, patente, onListo }) {
+export function Impreso({ html, patente, onListo }) {
   const fin = useRef(onListo);
   fin.current = onListo;
   useEffect(() => {
@@ -32,10 +33,11 @@ const HOJA = 794;
 export default function InformePdf({ ficha, pedido, sinLegal, onCerrar }) {
   const [imprimir, setImprimir] = useState(false);
   const [alto, setAlto] = useState(1123);
-  const html = construirInformeHtml(ficha, { imagen: resolveMediaUrl(ficha.imagenUrl) || null, pedido, sinLegal });
+  const legal = useInformeLegal({ patente: ficha.patente, ventaId: ficha.ventaId });
+  const html = construirInformeHtml(ficha, { legal, imagen: resolveMediaUrl(ficha.imagenUrl) || null, pedido, sinLegal });
   return (
     <>
-      <HojaVista titulo="Informe general" bajada={`Estado del auto ${ficha.patente}, con puntaje`} icono={FileDown} ancha onCerrar={onCerrar}
+      <HojaVista titulo="Informe del auto" bajada={`Estado del auto ${ficha.patente}, con puntaje`} icono={FileDown} ancha onCerrar={onCerrar}
         pie={<button type="button" className="vp-boton" disabled={imprimir} onClick={() => setImprimir(true)}><FileDown size={18} aria-hidden="true" /> {imprimir ? 'Preparando…' : 'Descargar PDF'}</button>}>
         <p className="ga-apoyo">Decisión de compra con el precio frente al mercado, vida útil de las piezas, documentos, historial y, al final, una colilla con qué revisar en la visita. Al descargar, elige «Guardar como PDF».</p>
         <div className="ga-informe-hoja">

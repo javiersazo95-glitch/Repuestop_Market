@@ -5,7 +5,7 @@ import {
 import TarjetaDestacada from '../home/TarjetaDestacada';
 import ProductTopBadge from '../ProductTopBadge';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
-import { porId } from './catalogo';
+import { esInforme, porId } from './catalogo';
 import '../../styles/home-sections.css';
 import '../../styles/vivo.css';
 import '../../styles/compra-vivo.css';
@@ -436,7 +436,7 @@ function Extra({ oferta }) {
         <div className="tm-extra-barra"><i style={{ width: `${(antes / despues) * 100}%` }} /><i className={`is-extra ${lleno ? 'is-lleno' : ''}`} style={{ left: `${(antes / despues) * 100}%`, width: lleno ? `${100 - (antes / despues) * 100}%` : 0 }} /></div>
         <div className="tm-extra-cifras"><span>Tu plan: <b>{nf(antes)}</b></span><strong className={lleno ? 'is-lleno' : ''}>{nf(despues)}</strong></div>
       </div>
-      <ul className="tm-extra-pasos"><li><b>1</b> Lo agregas aquí</li><li><b>2</b> Se suma a tu cuenta al instante</li><li><b>3</b> Se renueva con tu plan, o lo quitas cuando quieras</li></ul>
+      <ul className="tm-extra-pasos"><li><b>1</b> Lo agregas aquí</li><li><b>2</b> Se suma a tu cuenta al instante</li><li><b>3</b> {esInforme(oferta.id) ? 'Lo usas en el auto que quieras revisar' : 'Se renueva con tu plan, o lo quitas cuando quieras'}</li></ul>
     </div>
   );
 }

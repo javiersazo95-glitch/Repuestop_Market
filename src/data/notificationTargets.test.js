@@ -34,6 +34,12 @@ describe('avisos de la Comunidad y el Garage', () => {
     expect(ir('/garage/ver', { patente: 'ABCD12' })).toBe('/garage/consultar?patente=ABCD12');
   });
 
+  it('el informe de otro auto abre ese informe; sin id, la lista', () => {
+    expect(ir('/garage/informes', { informeId: '12' })).toBe('/garage/informes?informe=12');
+    expect(ir('/garage/informes')).toBe('/garage/informes');
+    expect(ir('/garage/informes', { informeId: 'x' })).toBe('/garage/informes');
+  });
+
   it('publicación, concurso y solicitud de automotora', () => {
     expect(ir('/comunidad/publicacion/5')).toBe('/comunidad/publicacion/5');
     expect(ir('/comunidad/concurso/2')).toBe('/comunidad/concursos/2');

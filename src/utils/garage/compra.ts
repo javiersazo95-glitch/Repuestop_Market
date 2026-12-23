@@ -79,6 +79,35 @@ export function kilometrajeBajo(lecturas: LecturaKm[]): boolean {
 
 // ------------------------------------------------------------------ áreas
 
+/** Un dato del informe pagado (multas, robo, TAG, SOAP…). */
+export type DatoLegal = { seccion: string; tono: 'ALERTA' | 'OK' | 'SIN_DATO'; titulo: string; detalle: string | null };
+type FichaConLegal = FichaGarage & { legalPagado?: DatoLegal[] };
+
+/**
+ * La ficha con el informe pagado como única fuente de lo legal: reemplaza los documentos y antecedentes del Garage, para que
+ * el puntaje, el veredicto, las señales y los costos nunca digan «al día» de algo que el informe trae con problemas.
+ */
+export function conLegalPagado(ficha: FichaGarage, datos: DatoLegal[]): FichaGarage {
+  const compra = ficha.compra && { ...ficha.compra, documentos: [], antecedentes: [] };
+  return { ...ficha, compra, legalPagado: datos } as FichaConLegal;
+}
+
+/** Lo que trae problemas en el informe pagado; null si esta persona no lo tiene. */
+export function alertasPagadas(ficha: FichaGarage): DatoLegal[] | null {
+  return (ficha as FichaConLegal).legalPagado?.filter((d) => d.tono === 'ALERTA') ?? null;
+}
+
+const conDetalle = (d: DatoLegal) => (d.detalle ? `${d.titulo}: ${d.detalle}` : d.titulo);
+const tieneRobo = (ficha: FichaGarage) => !!alertasPagadas(ficha)?.some((d) => d.seccion === 'encargo-robo');
+/** El llamado del fabricante se repara gratis: es para revisarlo, no un riesgo. */
+export const semaforoLegal = (d: DatoLegal): Semaforo =>
+  d.tono === 'OK' ? 'bien' : d.tono === 'SIN_DATO' ? 'sinInfo' : d.seccion === 'recall' ? 'ojo' : 'riesgo';
+
+/** Lo que alguien tendría que pagar para dejarlo en regla. */
+const CON_COSTO = ['multas', 'pasadas-sin-tag', 'permiso', 'soap', 'revisiones', 'ultima-revision'];
+export const costosLegales = (ficha: FichaGarage): string[] =>
+  (alertasPagadas(ficha) ?? []).filter((d) => CON_COSTO.includes(d.seccion)).map(conDetalle);
+
 export function evaluarMecanica(ficha: FichaGarage): Area {
   const conDato = ficha.mantenciones.filter((m) => m.estado !== 'SIN_DATO');
   const urgentes = piezasPorCambiar(ficha.mantenciones);
@@ -118,6 +147,17 @@ export function evaluarMecanica(ficha: FichaGarage): Area {
 
 export function evaluarLegal(ficha: FichaGarage): Area {
   const base = { id: 'legal' as const, titulo: 'Legal' };
+  const alertas = alertasPagadas(ficha);
+  if (alertas) {
+    const datos = (ficha as FichaConLegal).legalPagado ?? [];
+    if (alertas.length) {
+      const estado = alertas.some((d) => semaforoLegal(d) === 'riesgo') ? 'riesgo' : 'ojo';
+      return { ...base, estado, resumen: alertas.map((d) => d.titulo).join(' · '), corto: alertas.slice(0, 2).map((d) => d.titulo).join('\n') };
+    }
+    return datos.some((d) => d.tono === 'OK')
+      ? { ...base, estado: 'bien', resumen: 'Sin alertas en lo consultado', corto: 'Sin alertas' }
+      : { ...base, estado: 'sinInfo', resumen: 'No pudimos consultar lo legal', corto: 'Sin datos' };
+  }
   const permiso = documento(ficha, 'PERMISO_CIRCULACION');
   const soap = documento(ficha, 'SOAP');
   const conocidos = [permiso, soap].filter((d): d is DocumentoVehiculo => !!d && d.estado !== 'SIN_DATO');
@@ -232,6 +272,14 @@ export function veredicto(ficha: FichaGarage, pedido: number | null, sinLegal = 
     ? [evaluarMecanica(ficha), evaluarValor(ficha, pedido)]
     : [evaluarMecanica(ficha), evaluarLegal(ficha), evaluarValor(ficha, pedido)];
   const estados = areas.map((a) => a.estado);
+  if (tieneRobo(ficha)) {
+    return {
+      estado: 'riesgo',
+      titulo: 'No lo compres sin aclarar el robo',
+      texto: 'Tiene un encargo por robo. No pagues ni firmes nada hasta confirmar con Carabineros que está resuelto.',
+      areas,
+    };
+  }
   if (estados.includes('riesgo')) {
     return {
       estado: 'riesgo',
@@ -273,7 +321,7 @@ export function veredicto(ficha: FichaGarage, pedido: number | null, sinLegal = 
 
 /** Lo que conviene revisar o preguntar antes de pagar, de lo más grave a lo menos. */
 export function antesDeComprar(ficha: FichaGarage, pedido: number | null, hoy: Date = new Date()): Pendiente[] {
-  const lista: Pendiente[] = [];
+  const lista: Pendiente[] = (alertasPagadas(ficha) ?? []).map((d) => ({ nivel: semaforoLegal(d) === 'riesgo' ? 'riesgo' : 'ojo', texto: conDetalle(d) }));
   const urgentes = piezasPorCambiar(ficha.mantenciones);
   for (const m of urgentes) lista.push({ nivel: 'riesgo', texto: `Toca cambiar ${m.nombre.toLowerCase()} (${faltanteLabel(m).toLowerCase()}): considéralo en el precio.` });
 
@@ -311,7 +359,7 @@ export function antesDeComprar(ficha: FichaGarage, pedido: number | null, hoy: D
     lista.push({ nivel: 'ojo', texto: `Recorre unos ${formatKm(anual)} al año, más que un auto promedio (${formatKm(KM_ANUAL_REFERENCIA)}).` });
   }
 
-  const sinConsultar = !(['ENCARGO_ROBO', 'MULTAS_IMPAGAS'] as const).every((t) => consultado(antecedente(ficha, t)));
+  const sinConsultar = !alertasPagadas(ficha) && !(['ENCARGO_ROBO', 'MULTAS_IMPAGAS'] as const).every((t) => consultado(antecedente(ficha, t)));
   lista.push({
     nivel: 'info',
     texto: sinConsultar
@@ -349,7 +397,9 @@ export function puntajeRepuestop(ficha: FichaGarage, pedido: number | null, sinL
     if (p != null) partes.push(p);
   }
   if (partes.length === 0) return null;
-  const valor = Math.round(partes.reduce((s, p) => s + p, 0) / partes.length);
+  const promedio = Math.round(partes.reduce((s, p) => s + p, 0) / partes.length);
+  // Con encargo por robo, una buena mecánica no sube el puntaje.
+  const valor = tieneRobo(ficha) ? Math.min(promedio, 25) : promedio;
   if (valor >= 75) return { valor, etiqueta: 'Bueno', estado: 'bien' };
   if (valor >= 50) return { valor, etiqueta: 'Regular', estado: 'ojo' };
   return { valor, etiqueta: 'Atención', estado: 'riesgo' };
@@ -362,8 +412,11 @@ export function indicadoresResumen(ficha: FichaGarage, pedido: number | null, si
   const docs = (['REVISION_TECNICA', 'PERMISO_CIRCULACION', 'SOAP'] as const)
     .map((t) => documento(ficha, t))
     .filter((d): d is DocumentoVehiculo => !!d && d.estado !== 'SIN_DATO');
-  const documentos: Indicador = sinLegal
-    ? { id: 'documentos', estado: 'sinInfo', texto: 'Informe legal: pronto', ir: 'legal' }
+  const alertas = alertasPagadas(ficha);
+  const documentos: Indicador = alertas
+    ? { id: 'documentos', estado: evaluarLegal(ficha).estado, texto: alertas.length ? `Legal: ${alertas.length} por revisar` : evaluarLegal(ficha).estado === 'bien' ? 'Legal: sin alertas' : 'Legal: sin datos', ir: 'legal' }
+    : sinLegal
+    ? { id: 'documentos', estado: 'sinInfo', texto: 'Revisa la situación legal', ir: 'legal' }
     : docs.length === 0
     ? { id: 'documentos', estado: 'sinInfo', texto: 'Documentos sin datos', ir: 'legal' }
     : docs.some((d) => d.estado === 'VENCIDO')
@@ -432,8 +485,8 @@ export function indicadoresMecanica(ficha: FichaGarage, hoy: Date = new Date(), 
       ? { id: 'km', estado: 'sinInfo', rotulo: 'Kilometraje', valor: 'Sin datos' }
       : { id: 'km', estado: anual > KM_ANUAL_REFERENCIA * 1.4 ? 'ojo' : 'bien', rotulo: 'Kilometraje', valor: `${formatKm(anual)}/año` };
 
-  // Desde un aviso la revisión técnica va en el informe legal.
-  return sinLegal ? [piezas, fallas, km] : [piezas, fallas, revision, km];
+  // Desde un aviso, o con el informe pagado, la revisión técnica va en la situación legal.
+  return sinLegal || alertasPagadas(ficha) ? [piezas, fallas, km] : [piezas, fallas, revision, km];
 }
 
 // ------------------------------------------------------------------ compra segura y revisión en terreno
@@ -454,7 +507,7 @@ export type GrupoRevision = { titulo: string; items: string[] };
  * van los puntos propios de ESTE vehículo según sus datos (piezas por cambiar, fallas, recall, kilometraje, documentos).
  */
 export function revisionEnTerreno(ficha: FichaGarage, hoy: Date = new Date()): GrupoRevision[] {
-  const propios: string[] = [];
+  const propios: string[] = (alertasPagadas(ficha) ?? []).map((d) => `${d.titulo}: pregunta por qué y pide el comprobante si ya se resolvió.`);
   for (const m of piezasPorCambiar(ficha.mantenciones)) {
     propios.push(`${m.nombre}: toca cambiarla. Pide la boleta si ya se hizo o descuéntalo del precio.`);
   }

@@ -9,6 +9,7 @@ import { chatsDeVenta, ofrecerVehiculoEnChat } from '../../services/ventasApi';
 import { haceCuanto } from '../../utils/comunidad';
 import { lineaDatos, precioAvisoTexto, precioTexto } from '../../utils/ventas';
 import FotoAuto from '../garage/FotoAuto';
+import InformeEnChat from '../informes/InformeEnChat';
 import { Aviso, Cargando, ErrorVista, HojaVista, Vacio } from '../vista';
 import { AceptarNormas, AutoAdjunto, Cara, EstadoAviso } from './comun';
 import { EstadoOferta, useDecidir } from './Ofertas';
@@ -85,6 +86,7 @@ export function Conversacion({ id: idInicial, ventaId, onVolver }) {
       </header>
 
       <div className="ve-chat-lista" ref={lista} tabIndex={0} role="log" aria-label="Mensajes">
+        <InformeEnChat chat={c} oferta={oferta} />
         {oferta && (
           <article className="ve-chat-oferta">
             <small>{c.lado === 'INTERESADO' ? 'Ofreciste' : `${c.contraparte.nombre} ofreció`}</small>

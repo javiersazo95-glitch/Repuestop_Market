@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Car, Check, PauseCircle, X } from 'lucide-react';
-import { useAutosEnPausa } from '../../hooks/usePlanGarage';
+import { usePlanGarage } from '../../hooks/usePlanGarage';
 import { ROUTES } from '../../routes/paths';
 import { activarAutoEnPausa } from '../../services/garagePlanApi';
 import { vehiculoTitulo } from '../../utils/garage/garage';
+import { estaEnPausa, estaVendido } from '../../utils/planGarage';
 import ConfirmDialog from '../ConfirmDialog';
 import { Aviso, Estado } from '../vista';
 import { useAccion, useGarage } from './comun';
@@ -18,12 +19,14 @@ const CON_PAUSA = [
 
 /** En la ficha de un auto que no cabe en el plan: dice qué pasa y lleva a elegir. */
 export function AvisoAutoEnPausa({ id }) {
-  if (!useAutosEnPausa().includes(Number(id))) return null;
+  const { plan } = usePlanGarage();
+  if (!estaEnPausa(plan ?? null, Number(id))) return null;
+  const vendido = estaVendido(plan, Number(id));
   // En el celular la ficha usa los estilos de la app: el aviso trae los suyos.
   return (
     <div className="vp">
-      <Aviso tono="ambar" icono={PauseCircle} titulo="Este auto está en pausa" accion={<Link className="vp-boton is-suave" to={ROUTES.garagePlan}>Cambiar el auto activo</Link>}>
-        No cabe en tu plan. Puedes verlo, comprarle repuestos, venderlo o traspasarlo.
+      <Aviso tono="ambar" icono={PauseCircle} titulo={vendido ? 'Ya vendiste este auto' : 'Este auto está en pausa'} accion={<Link className="vp-boton is-suave" to={ROUTES.garagePlan}>Cambiar el auto activo</Link>}>
+        {vendido ? 'No ocupa cupo de tu plan. Falta traspasarlo a quien lo compró.' : 'No cabe en tu plan. Puedes verlo, comprarle repuestos, venderlo o traspasarlo.'}
       </Aviso>
     </div>
   );
@@ -49,7 +52,7 @@ export function AutosDelPlan({ plan, onCambio }) {
           return (
             <li key={a.id}>
               <span><strong>{vehiculoTitulo(a)}</strong><small>{a.patente}</small></span>
-              <Estado tono={pausado ? 'ambar' : 'verde'}>{pausado ? 'En pausa' : 'Activo'}</Estado>
+              <Estado tono={pausado ? 'ambar' : 'verde'}>{estaVendido(plan, a.id) ? 'Vendido, no ocupa cupo' : pausado ? 'En pausa' : 'Activo'}</Estado>
               {pausado && <button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => setElegido(a)} aria-label={`Activar ${vehiculoTitulo(a)}`}>Activar</button>}
             </li>
           );

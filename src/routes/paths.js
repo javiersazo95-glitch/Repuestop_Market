@@ -83,6 +83,8 @@ export const ROUTES = {
   garageTips: '/garage/consejos',
   garageReceive: '/garage/recibir',
   garageShared: '/garage/compartido/:token',
+  // Los informes de autos ajenos que pedí; con `?informe=ID`, uno de ellos.
+  garageReports: '/garage/informes',
   // Lo que dejó el taller tras una visita: el id es el del diagnóstico, no el del auto.
   garageDiagnosis: '/garage/diagnostico/:id',
   garageVehicle: '/garage/:id/:funcion?',
@@ -102,6 +104,8 @@ export const vehicleSalePath = (id, parametros) => {
 export const pagarPlanGaragePath = (codigo, anual) => `${ROUTES.garagePlan}?plan=${encodeURIComponent(codigo)}${anual ? '&periodo=ANUAL' : ''}`;
 export const vehicleGaragePath = (id) => `${vehicleSalePath(id)}/garage`;
 export const offerGaragePath = (id) => `/comunidad/ofertas/${encodeURIComponent(String(id ?? ''))}/garage`;
+/** `/garage/informes?informe=5`: un informe de otro auto. */
+export const informePath = (id) => `${ROUTES.garageReports}?informe=${encodeURIComponent(String(id ?? ''))}`;
 export const diagnosisPath = (id) => `/garage/diagnostico/${encodeURIComponent(String(id ?? ''))}`;
 export const postPath = (id) => `/comunidad/publicacion/${encodeURIComponent(String(id ?? ''))}`;
 export const contestPath = (id) => `${ROUTES.contests}/${encodeURIComponent(String(id ?? ''))}`;

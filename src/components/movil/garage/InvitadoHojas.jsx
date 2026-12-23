@@ -5,6 +5,7 @@ import { usePartAssistant } from '../../../context/PartAssistantContext';
 import { garagePath, workshopPath } from '../../../routes/paths';
 import { resolveMediaUrl } from '../../../services/api';
 import { faltanteLabel, formatKm, nombreVehiculo } from '../../../utils/garage/garage';
+import { useInformeLegal } from '../../../hooks/useInformeLegal';
 import { construirInformeHtml, deterioro, fechaCorta, recomendaciones } from '../../../utils/garage/informe';
 import { esArreglo, estadoGeneral, proximaRecomendacion, repuestosUsados, talleresQueAtendieron, ultimaMantencion } from '../../../utils/garage/invitado';
 import { RepuestinAvatar } from '../../assistant/AssistantBits';
@@ -81,14 +82,15 @@ function Visor({ html, patente, onVolver, onCerrar, onDescargar }) {
 }
 
 /** El informe general en PDF: verlo antes o guardarlo. */
-export function HojaInforme({ ficha, pedido, sinLegal, onCerrar }) {
+export function HojaInforme({ ficha, venta, pedido, sinLegal, onCerrar }) {
   const [ver, setVer] = useState(false);
   const [imprimir, setImprimir] = useState(false);
-  const html = construirInformeHtml(ficha, { imagen: resolveMediaUrl(ficha.imagenUrl) || null, pedido, sinLegal });
+  const legal = useInformeLegal({ patente: ficha.patente, ventaId: venta?.id });
+  const html = construirInformeHtml(ficha, { legal, imagen: resolveMediaUrl(ficha.imagenUrl) || null, pedido, sinLegal });
   return (
     <>
       {ver ? <Visor html={html} patente={ficha.patente} onVolver={() => setVer(false)} onCerrar={onCerrar} onDescargar={() => setImprimir(true)} /> : (
-        <Hoja titulo="Informe general" bajada={`Estado del vehículo ${ficha.patente}, con puntaje`} onCerrar={onCerrar} className="ai-hoja">
+        <Hoja titulo="Informe del auto" bajada={`Estado del vehículo ${ficha.patente}, con puntaje`} onCerrar={onCerrar} className="ai-hoja">
           <Txt c="muted" as="p">Decisión de compra con el precio frente al mercado, vida útil de las piezas, documentos, historial y, al final, una colilla con qué revisar en la visita. Míralo antes o guárdalo en PDF.</Txt>
           <div className="ai-botones"><Boton tipo="borde" ancho icono="eye-outline" onClick={() => setVer(true)}>Previsualizar</Boton><Boton ancho icono="download-outline" cargando={imprimir} onClick={() => setImprimir(true)}>Descargar PDF</Boton></div>
         </Hoja>

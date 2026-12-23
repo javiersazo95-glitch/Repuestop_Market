@@ -1,6 +1,6 @@
 /* El plan del Garage: elegirlo, pagarlo y ver lo usado. La base (cajas, botones, avisos) es la de vista-perfil.css. */
-.pg-boton { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 50px; padding: .6rem 1.4rem; border: 0; border-radius: 12px; background: #ffd43b; color: #06307A; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
-.pg-boton:hover:not(:disabled) { background: #ffca0a; }
+.pg-boton { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 50px; padding: .6rem 1.4rem; border: 0; border-radius: 12px; background: var(--azul, #0F4EC2); color: #fff; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.pg-boton:hover:not(:disabled) { background: #0b3f9f; }
 .pg-boton:disabled { background: #e2e8f0; color: #64748b; cursor: not-allowed; }
 .pg-boton:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
 

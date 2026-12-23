@@ -117,7 +117,7 @@ export default function AppRoutes() {
               {COMUNIDAD_ACTIVA && [ROUTES.community, ROUTES.communityPost, ROUTES.contests, ROUTES.contest, ROUTES.vehicles, ROUTES.vehicleSale, ROUTES.vehicleGarage, ROUTES.offerGarage, ROUTES.people, ROUTES.person].map((path) => (
                 <Route key={path} path={path} element={<ComunidadPage />} />
               ))}
-              {COMUNIDAD_ACTIVA && [ROUTES.garageConsult, ROUTES.garageTips, ROUTES.garageReceive, ROUTES.garageShared, ROUTES.garageDiagnosis, ROUTES.garageVehicle].map((path) => (
+              {COMUNIDAD_ACTIVA && [ROUTES.garageConsult, ROUTES.garageTips, ROUTES.garageReceive, ROUTES.garageShared, ROUTES.garageReports, ROUTES.garageDiagnosis, ROUTES.garageVehicle].map((path) => (
                 <Route key={path} path={path} element={<RequireAuth><GaragePage /></RequireAuth>} />
               ))}
               {COMUNIDAD_ACTIVA && <Route path={ROUTES.garagePlan} element={<RequireAuth><PlanGaragePage /></RequireAuth>} />}
