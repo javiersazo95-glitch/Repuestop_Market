@@ -16,6 +16,12 @@ describe('ofertas de la Tiendita', () => {
     });
   });
 
+  it('los viajes y consultas extra solo se ofrecen a quien el servidor dice que le sirven', () => {
+    ['viajes', 'conversaciones'].forEach((id) => expect(de(undefined, id), id).toBeUndefined());
+    expect(de([{ id: 'viajes', precio: 1990 }], 'viajes').gancho).toContain('250 km');
+    expect(porId('pack-garage')).toBeUndefined();
+  });
+
   it('lo demás se sigue vendiendo si no se pudo leer el catálogo', () => {
     expect(de(undefined, 'vehiculo').precio).toBe(porId('vehiculo').precio);
   });

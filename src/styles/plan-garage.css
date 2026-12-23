@@ -40,6 +40,7 @@
 .pg-usos li { display: grid; grid-template-columns: 1fr auto; gap: .3rem .8rem; }
 .pg-usos b { font-variant-numeric: tabular-nums; }
 .pg-usos li > i { grid-column: 1 / -1; height: 8px; overflow: hidden; border-radius: 99px; background: #dfe7f2; }
+.pg-usos small { grid-column: 1 / -1; color: #0F4EC2; font-size: var(--l-apoyo); font-weight: 700; }
 .pg-usos li > i > i { display: block; height: 100%; border-radius: inherit; background: #0F4EC2; }
 .pg-tarjeta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
 .pg-tarjeta > svg { flex: 0 0 auto; color: #0F4EC2; }

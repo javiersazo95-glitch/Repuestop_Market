@@ -5,8 +5,8 @@ export type Periodicidad = 'MENSUAL' | 'ANUAL';
 
 export type OpcionPlanGarage = { codigo: string; nombre: string; mensual: number; anual: number };
 
-/** Un cupo: `total` null = sin tope; `unaVez` = no se renueva cada mes. */
-export type UsoPlanGarage = { clave: string; usado: number; total: number | null; unaVez: boolean };
+/** Un cupo: `total` null = sin tope; `unaVez` = no se renueva cada mes; `comprado`: lo que le queda de la Tiendita, ya redactado. */
+export type UsoPlanGarage = { clave: string; usado: number; total: number | null; unaVez: boolean; comprado?: string | null };
 
 export type CobroPlanGarage = {
   id: number;

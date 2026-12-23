@@ -37,6 +37,7 @@ export function barraDeUso(uso: UsoPlanGarage) {
     nombre: NOMBRES_USO[uso.clave] ?? uso.clave,
     texto: uso.total == null ? usado : `${usado} de ${uso.total.toLocaleString('es-CL')}`,
     avance: !uso.total ? 0 : Math.min(1, uso.usado / uso.total),
+    comprado: uso.comprado ?? null,
   };
 }
 
@@ -57,7 +58,7 @@ export const estaVendido = (plan: Pick<PlanGarage, 'enPausa' | 'vendidos'> | nul
   estaEnPausa(plan ?? null, vehiculoId) && (plan?.vendidos?.includes(vehiculoId) ?? false);
 
 /** Qué decir cuando el servidor frena algo por el plan. La clave viene en el código del error. */
-export function avisoDeLimite(clave: string): { detalle: string; filas: string[]; extra?: 'auto' | 'pausa' } {
+export function avisoDeLimite(clave: string): { detalle: string; filas: string[]; extra?: 'auto' | 'pausa' | 'viajes' | 'consultas' } {
   switch (clave) {
     case 'vehiculos.max':
       return { detalle: '¿Vendiste uno? Márcalo «Vendido» en su aviso y se libera su lugar.', filas: ['Vehículos', 'Valor estimado del auto'], extra: 'auto' };
@@ -65,13 +66,13 @@ export function avisoDeLimite(clave: string): { detalle: string; filas: string[]
       return { detalle: 'Puedes ver su historial, comprarle repuestos, venderlo o traspasarlo.', filas: [], extra: 'pausa' };
     case 'viajes.mes':
     case 'viajes.km_mes':
-      return { detalle: 'Con un plan mayor sigues viajando con Repuestín.', filas: ['Viajes guiados con costo de combustible, en la app'] };
+      return { detalle: 'Así sigues viajando con Repuestín.', filas: ['Viajes guiados con costo de combustible, en la app'], extra: 'viajes' };
     case 'venta.avisos':
       return { detalle: 'Para publicar otro, termina un aviso o elige un plan.', filas: ['Vehículos'] };
     case 'valor.estimado':
       return { detalle: 'Mira cuánto vale hoy tu auto.', filas: ['Valor estimado del auto'] };
     case 'repuestin.mes':
-      return { detalle: 'Repuestín te sigue respondiendo lo básico y tu Garage sigue gratis.', filas: ['Consultas a Repuestín al mes', 'Valor estimado del auto'] };
+      return { detalle: 'Repuestín te sigue respondiendo lo básico y tu Garage sigue gratis.', filas: ['Consultas a Repuestín al mes', 'Valor estimado del auto'], extra: 'consultas' };
     default:
       return { detalle: 'Elige un plan para seguir.', filas: [] };
   }

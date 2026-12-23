@@ -9,11 +9,11 @@ const CONCEPTOS = { ACTIVACION: 'Plan contratado', RENOVACION: 'Renovación', DI
 const ESTADOS = { PAGADO: 'Pagado', PENDIENTE: 'En proceso', RECHAZADO: 'Sin pagar', ANULADO: 'Anulado' };
 const nombreTarjeta = (tipo) => (tipo === 'AmericanExpress' ? 'Amex' : tipo || 'Tarjeta');
 
-function UsosDelPlan({ usos }) {
+export function UsosDelPlan({ usos }) {
   return (
     <ul className="pg-usos">
       {usos.map(barraDeUso).map((u) => (
-        <li key={u.clave}><span>{u.nombre}</span><b>{u.texto}</b><i aria-hidden="true"><i style={{ width: `${Math.round(u.avance * 100)}%` }} /></i></li>
+        <li key={u.clave}><span>{u.nombre}</span><b>{u.texto}</b><i aria-hidden="true"><i style={{ width: `${Math.round(u.avance * 100)}%` }} /></i>{u.comprado && <small>{u.comprado}</small>}</li>
       ))}
     </ul>
   );

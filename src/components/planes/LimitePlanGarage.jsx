@@ -5,13 +5,14 @@ import { profilePath, ROUTES } from '../../routes/paths';
 import { usePlanGarage } from '../../hooks/usePlanGarage';
 import { montoCLP } from '../../utils/activacionTienda';
 import { alLlegarAlLimite } from '../../utils/limitePlan';
-import { avisoDeLimite, planQueSigue } from '../../utils/planGarage';
+import { avisoDeLimite, PLAN_GRATIS, planQueSigue } from '../../utils/planGarage';
 import { abrirTiendita } from '../tiendita/Tiendita';
 import { HojaVista } from '../vista';
 import '../../styles/plan-garage.css';
 
 const CONSULTAS = 'repuestin.mes';
 const YA_AVISADO = 'rt-plan-consultas';
+const SUMAR = { auto: 'Solo sumar un auto', viajes: 'Sumar 5 viajes', consultas: 'Sumar 50 consultas' };
 
 /** Quedarse sin consultas se avisa una vez al día: Repuestín sigue respondiendo lo básico. */
 function tocaAvisarConsultas() {
@@ -36,6 +37,8 @@ export default function LimitePlanGarage() {
 
   const aviso = avisoDeLimite(limite.clave);
   const sigue = planQueSigue(plan?.planCodigo);
+  // Los viajes sueltos son para quien ya paga un plan.
+  const puedeSumar = aviso.extra !== 'viajes' || (plan && plan.planCodigo !== PLAN_GRATIS);
   const cerrar = () => setLimite(null);
   const llevar = (ruta) => { cerrar(); ir(ruta); };
   return (
@@ -47,7 +50,7 @@ export default function LimitePlanGarage() {
           <button type="button" className="pg-boton" onClick={() => llevar(profilePath('planes'))}>Ver los planes <ArrowRight size={18} aria-hidden="true" /></button>
         </>
       )}
-      {aviso.extra === 'auto' && <button type="button" className="vp-boton is-suave" onClick={() => { cerrar(); if (!abrirTiendita('extras')) ir(profilePath('planes')); }}>Solo sumar un auto</button>}
+      {SUMAR[aviso.extra] && puedeSumar && <button type="button" className="vp-boton is-suave" onClick={() => { cerrar(); if (!abrirTiendita('extras')) ir(profilePath('planes')); }}>{SUMAR[aviso.extra]}</button>}
       {aviso.extra === 'pausa' && <button type="button" className="vp-boton is-suave" onClick={() => llevar(ROUTES.garagePlan)}>Cambiar el auto activo</button>}
       <button type="button" className="vp-enlace" onClick={cerrar}>Ahora no</button>
     </HojaVista>

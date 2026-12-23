@@ -37,11 +37,11 @@ export const OFERTAS = [
   { id: 'citas', categoria: 'extras', titulo: '+10 citas', gancho: 'Más horas para recibir autos en tu agenda.', precio: 5000, periodo: 'al mes', perfiles: ['workshop'], escena: 'extra', zona: 'Tu agenda', medida: ['Citas del mes', 20, 30], tono: '#0b6b44' },
   { id: 'autos', categoria: 'extras', titulo: '+5 autos en venta', gancho: 'Amplía tu flota publicada.', precio: 9990, periodo: 'al mes', perfiles: ['dealer'], escena: 'extra', zona: 'Tu flota', medida: ['Autos publicados', 10, 15], tono: '#8f1d35' },
   { id: 'informe-dealer', categoria: 'extras', titulo: 'Informe de vehículo', gancho: 'Uno más, para el auto que estás por comprar.', precio: 2990, periodo: 'por informe', perfiles: ['dealer'], escena: 'extra', zona: 'Informes', medida: ['Informes por usar', 0, 1], tono: '#8f1d35' },
-  { id: 'vehiculo', categoria: 'extras', titulo: 'Otro auto en tu Garage', gancho: 'Cuida un vehículo más con recordatorios y bitácora.', precio: 2990, periodo: 'al mes', perfiles: ['buyer'], escena: 'extra', zona: 'Mi Garage', medida: ['Vehículos', 1, 2], popular: 3, tono: '#0F4EC2' },
+  { id: 'vehiculo', categoria: 'extras', titulo: 'Otro auto en tu Garage', gancho: 'Cuida un vehículo más con recordatorios y bitácora.', precio: 5000, periodo: 'al mes', perfiles: ['buyer'], escena: 'extra', zona: 'Mi Garage', medida: ['Vehículos', 1, 2], popular: 3, tono: '#0F4EC2' },
   { id: 'informe', categoria: 'extras', titulo: 'Informe de otro auto', gancho: 'Revisa un auto antes de comprarlo.', precio: 3990, periodo: 'por informe', perfiles: ['buyer'], escena: 'extra', zona: 'Informes', medida: ['Informes por usar', 0, 1], tono: '#0e8a52' },
   { id: 'pack-informes', categoria: 'extras', titulo: 'Pack de 3 informes', gancho: 'Compara varios autos antes de decidir.', precio: 9990, periodo: '3 informes', perfiles: ['buyer'], escena: 'extra', zona: 'Informes', medida: ['Informes por usar', 0, 3], popular: 4, tono: '#0e8a52' },
-  { id: 'viajes', categoria: 'extras', titulo: '+5 viajes guiados', gancho: 'Más rutas con Repuestín al volante, en la app.', precio: 1990, periodo: 'por 5 viajes', perfiles: ['buyer'], escena: 'extra', zona: 'Viajes', medida: ['Viajes', 5, 10], tono: '#7c3aed' },
-  { id: 'conversaciones', categoria: 'extras', titulo: '+50 consultas a Repuestín', gancho: 'Sigue conversando cuando se te acaban.', precio: 1990, periodo: 'por 50 consultas', perfiles: ['buyer'], escena: 'extra', zona: 'Repuestín', medida: ['Consultas', 50, 100], tono: '#0ea5e9' },
+  { id: 'viajes', categoria: 'extras', titulo: '+5 viajes guiados', gancho: 'En la app, hasta 250 km en total. Se usan después de los de tu plan y no vencen.', precio: 1990, periodo: 'por 5 viajes', perfiles: ['buyer'], escena: 'extra', zona: 'Viajes', medida: ['Viajes', 10, 15], tono: '#7c3aed' },
+  { id: 'conversaciones', categoria: 'extras', titulo: '+50 consultas a Repuestín', gancho: 'Se usan después de las de tu plan y no vencen.', precio: 1990, periodo: 'por 50 consultas', perfiles: ['buyer'], escena: 'extra', zona: 'Repuestín', medida: ['Consultas', 5, 55], tono: '#0ea5e9' },
 
   // Packs (resumen)
   { id: 'pack-vitrina', categoria: 'resumen', titulo: 'Pack Vitrina Top', gancho: 'Tu tienda y tus repuestos en la portada, con sello dorado.', precio: 34990, periodo: '30 días', perfiles: ['seller'], escena: 'pack', incluye: ['perfil-home', 'repuesto-home', 'repuesto-top'], sello: 'Más vendido', tono: '#ff8a1f' },
@@ -49,7 +49,6 @@ export const OFERTAS = [
   { id: 'pack-taller', categoria: 'resumen', titulo: 'Pack Taller Primero', gancho: 'Sales primero cuando alguien necesita instalar.', precio: 29990, periodo: '30 días', perfiles: ['workshop'], escena: 'pack', incluye: ['perfil-home', 'taller-compra', 'perfil-directorio'], sello: 'Más vendido', tono: '#0b6b44' },
   { id: 'pack-estrella', categoria: 'resumen', titulo: 'Pack Estrella', gancho: 'Portada, Comunidad y tu reel. Todo junto.', precio: 44990, periodo: '30 días', perfiles: COMERCIOS, escena: 'pack', incluye: ['perfil-home', 'perfil-comunidad', 'reel-home'], sello: 'Todo incluido', tono: '#e11d74' },
   { id: 'pack-automotora', categoria: 'resumen', titulo: 'Pack Automotora Visible', gancho: 'Tu automotora en la portada y en la Comunidad.', precio: 24990, periodo: '30 días', perfiles: ['dealer'], escena: 'pack', incluye: ['perfil-home', 'perfil-comunidad'], sello: 'Más vendido', tono: '#8f1d35' },
-  { id: 'pack-garage', categoria: 'resumen', titulo: 'Pack Garage Plus', gancho: 'Más autos, más viajes en la app y más Repuestín.', precio: 6990, periodo: '30 días', perfiles: ['buyer'], escena: 'pack', incluye: ['vehiculo', 'viajes', 'conversaciones'], sello: 'Más vendido', tono: '#0F4EC2' },
   { id: 'pack-urgente', categoria: 'resumen', titulo: 'Pack Lo Necesito Ya', gancho: 'Tu encargo y tu falla primero en la fila.', precio: 4990, periodo: 'una vez', perfiles: ['buyer'], escena: 'pack', incluye: ['encargo', 'falla'], tono: '#c8141b' },
 ];
 
@@ -57,15 +56,17 @@ export const porId = (id) => OFERTAS.find((o) => o.id === id);
 
 const INFORMES = ['informe', 'pack-informes', 'informe-dealer'];
 export const esInforme = (id) => INFORMES.includes(id);
+/** Se gastan al usarlos y no vencen. */
+export const seGasta = (id) => id === 'viajes' || id === 'conversaciones';
 
 /**
  * Las ofertas con el precio que manda el servidor (`GET /tiendita/catalogo`). El informe de un auto cuesta distinto según el
- * plan de cada cuenta: solo se ofrece si viene en la respuesta. `suelto`: lo que cuesta un pack comprando cada cosa por separado.
+ * plan de cada cuenta, y los viajes y consultas no le sirven a todas: solo se ofrecen si vienen en la respuesta. `suelto`: lo que cuesta un pack comprando cada cosa por separado.
  */
 export function ofertasDe(servidor) {
   const reales = new Map((Array.isArray(servidor) ? servidor : []).map((o) => [o.id, Number(o.precio)]));
   const precio = (id) => (reales.get(id) > 0 ? reales.get(id) : porId(id)?.precio || 0);
-  return OFERTAS.filter((o) => !esInforme(o.id) || reales.get(o.id) > 0)
+  return OFERTAS.filter((o) => !(esInforme(o.id) || seGasta(o.id)) || reales.get(o.id) > 0)
     .map((o) => ({ ...o, precio: precio(o.id), suelto: o.incluye ? o.incluye.reduce((total, id) => total + precio(id), 0) : null }));
 }
 

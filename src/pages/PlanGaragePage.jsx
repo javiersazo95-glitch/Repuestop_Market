@@ -4,7 +4,7 @@ import { Crown } from 'lucide-react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { AutosDelPlan } from '../components/garage/AutosEnPausa';
 import { Volver } from '../components/garage/comun';
-import { CancelarPlanGarage, CobrosPlanGarage, PlanGarageActivo } from '../components/planes/PlanGarageActivo';
+import { CancelarPlanGarage, CobrosPlanGarage, PlanGarageActivo, UsosDelPlan } from '../components/planes/PlanGarageActivo';
 import { ConfirmarPlanGarage, ElegirPlanGarage } from '../components/planes/PlanGaragePasos';
 import { Aviso, Cargando, ErrorVista, VistaPerfil } from '../components/vista';
 import { useAlVolver } from '../hooks/useAlVolver';
@@ -82,6 +82,8 @@ export default function PlanGaragePage() {
   const dejarConfirmacion = () => { setConfirmando(false); setCambio(null); setAcepta(false); setError(''); };
 
   const contratado = datos?.periodicidad != null;
+  // Con el plan gratis no se ve la tarjeta del plan: aquí mira lo que compró suelto.
+  const comprados = !contratado && datos ? datos.usos.filter((u) => u.comprado) : [];
   const eligiendo = datos != null && (!contratado || cambiando);
   const opcion = datos?.planes.find((p) => p.codigo === elegido);
   const aviso = AVISOS[params.get('resultado')];
@@ -128,6 +130,7 @@ export default function PlanGaragePage() {
           <ElegirPlanGarage planes={contratado ? datos.planes.filter((p) => p.codigo !== PLAN_GRATIS) : datos.planes} elegido={elegido} actual={datos.planCodigo} periodicidad={periodicidad}
             onElegir={setElegido} onPeriodo={setPeriodicidad} onSeguir={seguir} ocupado={ocupado} onVolver={contratado ? () => { setCambiando(false); setError(''); } : undefined} />
         )}
+        {comprados.length > 0 && <section className="vp-caja" aria-label="Lo que compraste"><h3>Lo que compraste</h3><UsosDelPlan usos={comprados} /></section>}
         <AutosDelPlan plan={datos} onCambio={recibir} />
         <CobrosPlanGarage cobros={datos.cobros} onDocumento={verDocumento} />
         {contratado && !eligiendo && !datos.terminaEl && <CancelarPlanGarage datos={datos} ocupado={ocupado} onCancelar={cancelar} />}
