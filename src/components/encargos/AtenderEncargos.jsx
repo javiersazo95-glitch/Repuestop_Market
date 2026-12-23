@@ -15,12 +15,14 @@ import { countBy } from '../ListFilters';
 import ListPager from '../ListPager';
 import Casillas from './Casillas';
 import { BarraBuscar, Cargando, Contadores, Elegir, ErrorVista, Estado, Ficha, FiltroOpciones, SinResultados, Vacio, VistaPerfil } from '../vista';
+import ChapaPrioridad from '../ChapaPrioridad';
+import { recientesConPrioridad } from '../../utils/prioridad';
 import '../../styles/vista-repuestos.css';
 
 const HORA = 3_600_000;
 const ORDENES = [{ id: 'recientes', texto: 'Los más nuevos' }, { id: 'porCerrar', texto: 'Los que cierran antes' }, { id: 'masOfertas', texto: 'Los con más ofertas' }];
 const ordenar = {
-  recientes: (a, b) => new Date(b.encargo.createdAt) - new Date(a.encargo.createdAt),
+  recientes: recientesConPrioridad((fila) => fila.encargo),
   porCerrar: (a, b) => new Date(a.encargo.fechaLimite) - new Date(b.encargo.fechaLimite),
   masOfertas: (a, b) => (b.encargo.totalCotizaciones || 0) - (a.encargo.totalCotizaciones || 0),
 };
@@ -157,7 +159,7 @@ export default function AtenderEncargos() {
                           [plural(encargo.cantidad || 1, 'unidad', 'unidades'), [encargo.comuna, encargo.region].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
                           ofertas > 0 ? `${plural(ofertas, 'tienda ofertó', 'tiendas ofertaron')}` : abierto && 'Aún nadie ha ofertado',
                         ]}
-                        estado={<>{oferte && <Estado tono="verde" icono={Send}>Ya ofertaste</Estado>}<Estado tono={estado.tono} icono={abierto ? Clock : undefined}>{abierto ? `Quedan ${cuantoQueda(queda)}` : encargo.estado === 'CANCELADA' ? 'Cancelado' : 'Cerrado'}</Estado></>}
+                        estado={<>{encargo.prioritario && <ChapaPrioridad />}{oferte && <Estado tono="verde" icono={Send}>Ya ofertaste</Estado>}<Estado tono={estado.tono} icono={abierto ? Clock : undefined}>{abierto ? `Quedan ${cuantoQueda(queda)}` : encargo.estado === 'CANCELADA' ? 'Cancelado' : 'Cerrado'}</Estado></>}
                         precio={encargo.presupuestoMaximo ? `Hasta ${dinero(encargo.presupuestoMaximo)}` : undefined}
                         precioNota={encargo.presupuestoMaximo ? 'Quiere pagar' : 'Sin tope de precio'}
                         onAbrir={() => navigate(camino)}

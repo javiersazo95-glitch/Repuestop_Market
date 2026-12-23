@@ -3,6 +3,7 @@ import {
   ArrowUpDown, CalendarDays, Car, Check, ChevronRight, Clock, Cog, CreditCard, Eye, Gavel, MapPin, Package, Plus, Search,
   SlidersHorizontal, Store, Tag, Telescope, Wallet, X,
 } from 'lucide-react';
+import ChapaPrioridad from './ChapaPrioridad';
 import SectionHero, { HeroChip } from './ui/SectionHero';
 import { RepuestinTip } from './vivo/PortadaVista';
 import { dichoEncargos } from '../data/repuestinMarket';
@@ -70,6 +71,7 @@ function AuctionCardMobile({ auction, status, now, onOpen, pendingQuestions = nu
               <Eye size={13} /> {toPay > 0 ? 'Ver ofertas y pagar' : 'Ver encargo'} <ChevronRight size={13} />
             </button>
           </div>
+          {auction.prioritario && <ChapaPrioridad />}
           <h3 className="am-card-title">{auction.repuestoSolicitado}</h3>
           {/* Preview de lo que espera al comprador, como la app: pastilla ámbar con punto bajo el título. */}
           {pendingQuestions != null && pendingSummary(offers, pendingQuestions) && (

@@ -740,6 +740,8 @@ export function adaptTaller(dto) {
     priceFrom: toNumber(dto.precioDesde) ?? null,
     rating: toNumber(dto.calificacion) ?? 0,
     reviewsCount: toNumber(dto.opiniones) ?? 0,
+    // Compró en la Tiendita salir primero al sugerir dónde instalar una compra.
+    suggestedOnPurchase: dto.sugeridoAlComprar === true,
     metrics: dto.metricas
       ? {
         services: toNumber(dto.metricas.serviciosRegistrados) ?? 0,

@@ -20,3 +20,4 @@
 .ts-nota { display: inline-flex; align-items: center; gap: .2rem; }
 .ts-nota svg { color: #f5a623; }
 .ts-todos { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; border-radius: 999px; background: #0066ff; color: #fff; font-weight: 800; text-decoration: none; }
+.ts-tarjeta .ts-destacado { padding: .1rem .5rem; border-radius: 99px; background: #e9f1ff; color: #0F4EC2; font-weight: 800; }

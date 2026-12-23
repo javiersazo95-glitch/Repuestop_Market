@@ -22,7 +22,7 @@ const USO = {
   'perfil-directorio': { dice: 'Ya vas primero en el directorio', ir: 'directorio', boton: 'Ver el directorio' },
   'perfil-comunidad': { dice: 'Registrado: te destacamos en los bordes de la Comunidad', ir: 'comunidad', boton: 'Ir a la Comunidad' },
   'perfil-personas': { dice: 'Registrado: te sugerimos en «Personas» de la Comunidad', ir: 'comunidad', boton: 'Ir a la Comunidad' },
-  'taller-compra': { dice: 'Registrado: te sugerimos a quien compra un repuesto', ir: 'perfil', boton: 'Ver mi perfil' },
+  'taller-compra': { dice: 'Ya sales primero cuando alguien de tu zona compra un repuesto que instalas', ir: 'perfil', boton: 'Ver mi perfil' },
   'reel-home': { dice: 'Tu reel saldrá en la franja de videos del inicio', ir: 'inicio', boton: 'Ver el inicio' },
   'informe-dealer': { dice: 'Tienes un informe por usar', ir: 'informes', boton: 'Revisar un auto' },
   informe: { dice: 'Tienes un informe por usar', ir: 'informes', boton: 'Revisar un auto' },
@@ -158,7 +158,7 @@ function Compra({ compra, perfil, sellerId, onIr }) {
           {hasta && <span className="cl-hasta"><Clock size={11} aria-hidden="true" /> {hasta}</span>}
           {compra.traeReel && compra.reelPedido && <> · Reel: {etiquetaReel(compra.reelEstado)}</>}
         </small>
-        {elegir && <Elegir compra={compra} pide={elegir} sellerId={sellerId} onIr={onIr} />}
+        {elegir && <Elegir key={compra.porUso} compra={compra} pide={elegir} sellerId={sellerId} onIr={onIr} />}
         {reel && <PedirReel compra={compra} perfil={perfil} />}
       </span>
       {!elegir && !reel && (uso || compra.usadoEn) && (

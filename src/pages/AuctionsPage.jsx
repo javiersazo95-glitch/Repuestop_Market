@@ -5,6 +5,8 @@ import {
   FileText, Gavel, LayoutGrid, List, Lock, MapPin, MessageCircle, Package, Plus, RotateCcw, Search,
   SlidersHorizontal, X, Tag, BadgeCheck,
 } from 'lucide-react';
+import ChapaPrioridad from '../components/ChapaPrioridad';
+import { recientesConPrioridad } from '../utils/prioridad';
 import PortadaVista from '../components/vivo/PortadaVista';
 import { dichoEncargos } from '../data/repuestinMarket';
 import '../styles/encargos-vivo.css';
@@ -149,6 +151,7 @@ function AuctionRow({ auction, status, now, onOpen, pendingQuestions = null, sho
       </div>
 
       <div className="aw-card-main">
+        {auction.prioritario && <ChapaPrioridad />}
         <h3 className="aw-card-title">{auction.repuestoSolicitado}</h3>
         {detail && <p className="aw-card-vehicle">{detail}</p>}
         <div className="aw-card-meta">
@@ -382,7 +385,7 @@ export default function AuctionsPage() {
     });
 
     const sorters = {
-      RECIENTES: (a, b) => new Date(b.auction.createdAt) - new Date(a.auction.createdAt),
+      RECIENTES: recientesConPrioridad((fila) => fila.auction),
       POR_FINALIZAR: (a, b) => new Date(a.auction.fechaLimite) - new Date(b.auction.fechaLimite),
       MAS_OFERTAS: (a, b) => (b.auction.totalCotizaciones || 0) - (a.auction.totalCotizaciones || 0),
     };

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle, ArrowUpDown, ChevronDown, LayoutGrid, List, Loader2, MapPin, RotateCcw, Search, SlidersHorizontal, Wrench, X,
 } from 'lucide-react';
+import { recientesConPrioridad } from '../../utils/prioridad';
 import { SERVICE_CATEGORIES } from '../../data/talleresData';
 import usePagedList from '../../hooks/usePagedList';
 import ListPager from '../ListPager';
@@ -105,7 +106,7 @@ export default function FaultsMural({ lists, view, setView, loading, error, onRe
 
   const items = useMemo(() => tabMatches
     .filter((fault) => scope === 'TODAS' || (scope === 'SIN_DIAG' ? diagnosisCountOf(fault) === 0 : diagnosisCountOf(fault) > 0))
-    .sort((a, b) => (sortBy === 'oldest' ? new Date(a.createdAt) - new Date(b.createdAt) : new Date(b.createdAt) - new Date(a.createdAt))),
+    .sort((a, b) => (sortBy === 'oldest' ? new Date(a.createdAt) - new Date(b.createdAt) : recientesConPrioridad()(a, b))),
   [tabMatches, scope, sortBy]);
 
   const { pageItems, pagerProps } = usePagedList(

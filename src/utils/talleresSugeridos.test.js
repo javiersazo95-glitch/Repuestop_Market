@@ -45,6 +45,19 @@ const pastillas = {
 const frenos = [servicio('Frenos', ['Cambio de pastillas de freno'])];
 
 describe('sugerirTalleres', () => {
+  it('el que lo compró en la Tiendita va primero en su zona, sin pasar sobre los más cercanos', () => {
+    const lista = sugerirTalleres(
+      [
+        taller('1', { services: frenos, specialistBrands: ['Toyota'] }),
+        taller('2', { services: frenos, suggestedOnPurchase: true }),
+        taller('3', { services: frenos, commune: 'Arica', region: 'Arica y Parinacota', suggestedOnPurchase: true }),
+        taller('4', { services: [servicio('Lavado exterior')], suggestedOnPurchase: true }),
+      ],
+      { items: [pastillas], comuna: 'Ñuñoa', region: 'Metropolitana' },
+    );
+    expect(lista.map((s) => s.taller.id)).toEqual(['2', '1', '3']);
+  });
+
   it('entra por servicio o por marca, y deja fuera al que no calza', () => {
     const lista = sugerirTalleres(
       [

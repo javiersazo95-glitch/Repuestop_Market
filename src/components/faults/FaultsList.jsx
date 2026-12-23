@@ -4,6 +4,8 @@ import {
   AlertCircle, Bookmark, CalendarDays, Camera, Car, ChevronRight, FileText, Filter, Loader2,
   ArrowUpDown, CalendarCheck, MapPin, MessageCircle, RotateCcw, Search, Settings, SlidersHorizontal, Truck, Wrench, X,
 } from 'lucide-react';
+import ChapaPrioridad from '../ChapaPrioridad';
+import { recientesConPrioridad } from '../../utils/prioridad';
 import { useAuth } from '../../context/AuthContext';
 import { getCommentedFaults, getMyFaults, getOpenFaults, timeSince } from '../../services/faultApi';
 import { faultDetailPath } from '../../routes/paths';
@@ -57,6 +59,7 @@ function FaultCardMobile({ fault, showStatus, showClient, fromMural, isSaved, on
           </span>
           <div className="ftm-vehicle-body">
             <div className="ftm-chips">
+              {fault.prioritaria && <ChapaPrioridad texto="Prioritaria" />}
               {fault.propia && <span className="ftm-chip is-primary">Mi falla</span>}
               {citaInfo && <span className={`ftm-chip ${citaInfo.confirmed ? 'is-ok' : 'is-warn'}`}><CalendarCheck size={12} aria-hidden="true" /> {citaInfo.status}</span>}
               {showStatus && <span className={`ftm-chip ${fault.vigente ? 'is-ok' : ''}`}>{fault.vigente ? 'Abierta' : 'Cerrada'}</span>}
@@ -154,6 +157,7 @@ export function FaultCard({ fault, showStatus, showClient, fromMural, isSaved = 
 
       <div className="ft-fault-summary">
         <div className="ft-card-badges">
+          {fault.prioritaria && <ChapaPrioridad texto="Prioritaria" />}
           {fault.propia && <span className="ft-badge is-mine">Mi falla</span>}
           {citaInfo && <span className={`ft-badge is-cita ${citaInfo.confirmed ? 'is-ok' : ''}`}><CalendarCheck size={13} aria-hidden="true" /> {citaInfo.status}</span>}
           {fault.requiereRecogida && (fault.modalidadAtencion === 'DOMICILIO'
@@ -308,7 +312,7 @@ export default function FaultsList({ onMetricsChange }) {
       && (!onlyMyComuna || !myComuna || normalizeComuna(fault.comuna) === normalizeComuna(myComuna)))
       .sort((a, b) => sort === 'oldest'
         ? new Date(a.createdAt) - new Date(b.createdAt)
-        : new Date(b.createdAt) - new Date(a.createdAt));
+        : recientesConPrioridad()(a, b));
   }, [source, query, brand, model, yearFrom, yearTo, locationMode, place, selectedTypes, sort, userComuna, userRegion, onlyMyComuna, myComuna]);
 
   // El mural público va de a 12 (como las búsquedas de repuestos); mis fallas y las comentadas, de a 10.
