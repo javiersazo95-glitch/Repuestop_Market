@@ -111,6 +111,9 @@ export type AutomotoraPublica = {
   desde: string | null;
 };
 export type Conductor = { autor: Autor; publicaciones: number };
+/** Un negocio que paga por salir en la Comunidad y le toca ahora: se turnan cada 5 minutos. */
+export type Promocionado = { autor: Autor; portadaUrl: string | null; comuna: string | null; lema: string | null };
+export type LugarPromocionado = 'PUBLICACIONES' | 'PERSONAS';
 
 export type NuevaPublicacion = {
   perfil: PerfilComunidad;
@@ -267,6 +270,9 @@ export const obtenerConcurso = (id: number) => pedir<Concurso>(`${BASE}/concurso
 
 export const listarConductores = (busqueda = '') =>
   pedir<Conductor[]>(`${BASE}/conductores?q=${encodeURIComponent(busqueda)}`, undefined, 'No pudimos cargar los conductores.');
+
+export const listarPromocionados = (lugar: LugarPromocionado) =>
+  pedir<Promocionado[]>(`${BASE}/promocionados?lugar=${lugar}`, undefined, 'No pudimos cargar los negocios promocionados.');
 
 /** La foto se achica y se vuelve a guardar en el navegador (sin ubicación) antes de subirla. Devuelve su dirección. */
 export async function subirFotoComunidad(archivo: File): Promise<string> {

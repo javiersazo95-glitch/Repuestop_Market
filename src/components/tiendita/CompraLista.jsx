@@ -21,8 +21,8 @@ const CLAVE = ['tiendita', 'mis-compras'];
 const USO = {
   'perfil-home': { dice: 'Ya sales en la portada del inicio', ir: 'inicio', boton: 'Verme en el inicio' },
   'perfil-directorio': { dice: 'Ya vas primero en el directorio', ir: 'directorio', boton: 'Ver el directorio' },
-  'perfil-comunidad': { dice: 'Registrado: te destacamos en los bordes de la Comunidad', ir: 'comunidad', boton: 'Ir a la Comunidad' },
-  'perfil-personas': { dice: 'Registrado: te sugerimos en «Personas» de la Comunidad', ir: 'comunidad', boton: 'Ir a la Comunidad' },
+  'perfil-comunidad': { dice: 'Ya sales entre las publicaciones de la Comunidad, por turnos', ir: 'comunidad', boton: 'Ir a la Comunidad' },
+  'perfil-personas': { dice: 'Ya sales primero en «Personas» de la Comunidad, por turnos', ir: 'comunidad', boton: 'Ir a la Comunidad' },
   'taller-compra': { dice: 'Ya sales primero cuando alguien de tu zona compra un repuesto que instalas', ir: 'perfil', boton: 'Ver mi perfil' },
   'reel-home': { dice: 'Tu reel saldrá en la franja de videos del inicio', ir: 'inicio', boton: 'Ver el inicio' },
   'informe-dealer': { dice: 'Tienes un informe por usar', ir: 'informes', boton: 'Revisar un auto' },

@@ -8,7 +8,7 @@ import './tiendita.css';
 const OFRECE = {
   seller: [[Rocket, 'Tu tienda en la portada', 'perfil'], [Star, 'Promociona un repuesto', 'repuesto'], [Clapperboard, 'Reels publicitarios', 'reels'], [PackagePlus, '+500 repuestos', 'extras']],
   workshop: [[Rocket, 'Tu taller en la portada', 'perfil'], [Flame, 'Primero al comprar un repuesto', 'perfil'], [Clapperboard, 'Reels publicitarios', 'reels'], [PackagePlus, '+10 citas', 'extras']],
-  dealer: [[Rocket, 'Tu automotora en la portada', 'perfil'], [Sparkles, 'Bordes de la Comunidad', 'perfil'], [Clapperboard, 'Reels publicitarios', 'reels'], [PackagePlus, '+5 autos', 'extras']],
+  dealer: [[Rocket, 'Tu automotora en la portada', 'perfil'], [Sparkles, 'Tu negocio en la Comunidad', 'perfil'], [Clapperboard, 'Reels publicitarios', 'reels'], [PackagePlus, '+5 autos', 'extras']],
   buyer: [[Flame, 'Tu encargo primero', 'prioridad'], [Sparkles, 'Tu falla primero', 'prioridad'], [PackagePlus, 'Otro auto en tu Garage', 'extras'], [Star, 'Pack Lo Necesito Ya', 'resumen']],
 };
 

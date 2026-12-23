@@ -169,7 +169,7 @@ function Comunidad({ perfil, yo }) {
           <Publicacion nombre="Camila R." color="#7c3aed" texto="Mi Yaris 2017 hace un ruido al frenar. ¿Pastillas o discos?" foto={`${P}/brakes-subcategories/discos.png`} />
           <Publicacion nombre="Pedro M." color="#0e8a52" texto="¿Alguien sabe dónde encontrar el filtro de cabina del Tucson?" />
         </div>
-        <aside><CajaLado perfil={perfil} yo={yo} titulo="Acceso rápido" /><section className="tm-caja"><h3>Más comentados</h3><p className="tm-gris" /><p className="tm-gris" /></section></aside>
+        <aside><CajaLado perfil={perfil} yo={yo} titulo={perfil === 'workshop' ? 'Promocionado' : 'Promocionada'} /><section className="tm-caja"><h3>Más comentados</h3><p className="tm-gris" /><p className="tm-gris" /></section></aside>
       </div>
     </Pantalla>
   );
@@ -184,7 +184,7 @@ function Personas({ perfil, yo }) {
         <section className="tm-heroe-personas"><h2>Encuentra a quien tiene un auto como el tuyo</h2><span className="tm-campo"><Search size={18} /> Toyota Yaris</span></section>
         <div className="tm-dos">
           <div className="tm-personas">{gente.map(([n, c]) => <article key={n}><Cara nombre={n} color={c} tamano={64} /><b>{n}</b><small>12 publicaciones</small><span>Seguir</span></article>)}</div>
-          <aside><CajaLado perfil={perfil} yo={yo} titulo="Te puede servir" /></aside>
+          <aside><CajaLado perfil={perfil} yo={yo} titulo={perfil === 'workshop' ? 'Promocionado' : 'Promocionada'} /></aside>
         </div>
       </div>
     </Pantalla>

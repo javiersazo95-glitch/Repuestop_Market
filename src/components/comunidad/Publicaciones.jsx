@@ -15,6 +15,7 @@ import HojaPublicar, { TIPOS } from './HojaPublicar';
 import Muro from './Muro';
 import { AvisoSuspendido, HojaNormas, useNormas } from './Normas';
 import { Cara, FotoPremio, useDecir } from './Piezas';
+import { NegocioPromocionado, usePromocionados } from './Promocionados';
 import { useCuentaId } from './usarComunidad';
 
 const LISTAS = [
@@ -106,6 +107,11 @@ export default function Publicaciones() {
   const temas = useQuery({ queryKey: ['comunidad', cuenta, 'temas'], queryFn: obtenerTemasMasComentados, staleTime: 60_000 });
   const preguntas = useQuery({ queryKey: ['comunidad', cuenta, 'sin-responder'], queryFn: () => listarPublicaciones({ tipo: 'CONSULTA' }), staleTime: 60_000 });
 
+  // Los que pagan: uno a cada lado en escritorio, los dos a la derecha si no hay índice, y entre las publicaciones en el celular.
+  const promocionados = usePromocionados('PUBLICACIONES').map((n) => <NegocioPromocionado key={n.autor.usuarioId} negocio={n} />);
+  const conLado = useAnchoMinimo(1001);
+  const conIndice = useAnchoMinimo(1180);
+
   const concurso = concursos.data?.filter((c) => c.estado === 'VIGENTE').sort((a, b) => a.terminaEn.localeCompare(b.terminaEn))[0];
   const sinRespuesta = preguntas.data?.items.find((p) => !p.propia && p.comentarios === 0);
   const perfil = yo && perfilPorDefecto(yo.perfiles);
@@ -139,6 +145,7 @@ export default function Publicaciones() {
           <ul>{LISTAS.map(({ id, texto: nombre, icono: Icono }) => <li key={id}><button type="button" aria-pressed={lista === id} onClick={() => setLista(id)}><Icono size={20} aria-hidden="true" /> {nombre}</button></li>)}</ul>
           <h3>Temas</h3>
           <ul>{[['', 'Todos'], ...Object.entries(ETIQUETA_TEMA)].map(([id, nombre]) => <li key={id}><button type="button" className="es-tema" aria-pressed={tema === id} onClick={() => setTema(id)}>{nombre}</button></li>)}</ul>
+          {conIndice && promocionados[1]}
         </nav>
         <div className="co-columna">
           {yo && !yo.suspendido && (
@@ -161,11 +168,12 @@ export default function Publicaciones() {
             )}
           />
           <Muro
-            key={lista} clave={lista} filtro={filtro} buscar={buscar} decir={decir} onLimpiar={activos || texto ? limpiar : undefined}
+            key={lista} clave={lista} intercalar={conLado || lista === 'mias' || lista === 'guardadas' ? [] : promocionados} filtro={filtro} buscar={buscar} decir={decir} onLimpiar={activos || texto ? limpiar : undefined}
             vacio={<Vacio icono={IconoVacio} titulo={tituloVacio} accion={['recientes', 'mias'].includes(lista) && yo && !yo.suspendido && <button type="button" className="vp-boton" onClick={() => publicar('CONSULTA')}>Publicar</button>}>{textoVacio}</Vacio>}
           />
         </div>
         <aside className="co-lado">
+          {conLado && (conIndice ? promocionados[0] : promocionados)}
           {concurso && <ConcursoAlLado concurso={concurso} puede={puedeParticipar} />}
           <MasComentados temas={temas.data} />
           <AutosAlLado />

@@ -9,6 +9,7 @@ import { RepuestinAvatar } from '../assistant/AssistantBits';
 import { Cargando, CifraViva, ErrorVista, SinResultados, Vacio } from '../vista';
 import { TarjetaPublicacion } from './Muro';
 import { Cara, EtiquetaPerfil, useDecir } from './Piezas';
+import { EtiquetaPromocionado, portadaDe, usePromocionados } from './Promocionados';
 import { Portada, Sugeridos, TarjetaPersona, TIPOS_PERSONA, useGente } from './Social';
 import { useMarcar, useMiComunidad, useSeguir } from './usarComunidad';
 
@@ -71,7 +72,14 @@ export default function Personas() {
   const origen = enSeguidos ? seguidos : personas;
   const palabras = normalizar(q).split(/\s+/).filter(Boolean);
   const base = (origen.data || []).filter((c) => !enSeguidos || palabras.every((x) => normalizar(c.autor.nombre).includes(x)));
-  const visibles = tipo === 'TODOS' ? base : base.filter((c) => c.autor.perfil === tipo);
+  // Los que pagan van primero al descubrir, sin repetirse más abajo. Al buscar un nombre manda la búsqueda.
+  const pagan = usePromocionados('PERSONAS');
+  const promocionados = enSeguidos || palabras.length ? [] : pagan.filter((p) => tipo === 'TODOS' || p.autor.perfil === tipo);
+  const deTipo = tipo === 'TODOS' ? base : base.filter((c) => c.autor.perfil === tipo);
+  const visibles = [
+    ...promocionados.map((p) => ({ autor: p.autor, publicaciones: base.find((c) => c.autor.usuarioId === p.autor.usuarioId)?.publicaciones ?? 0, promocion: p })),
+    ...deTipo.filter((c) => !promocionados.some((p) => p.autor.usuarioId === c.autor.usuarioId)),
+  ];
   const sigo = seguidos.data || [];
   const caras = (todos.data || []).filter((c) => c.autor.usuarioId !== cuenta).sort((a, b) => Boolean(b.autor.vehiculoImagenUrl || b.autor.fotoUrl) - Boolean(a.autor.vehiculoImagenUrl || a.autor.fotoUrl)).slice(0, 5);
   const limpiar = () => { setTexto(''); setTipo('TODOS'); };
@@ -116,7 +124,7 @@ export default function Personas() {
             <h2>{enSeguidos ? <UserRoundCheck size={22} aria-hidden="true" /> : <Compass size={22} aria-hidden="true" />} {q ? `Resultados de «${q}»` : enSeguidos ? 'Cuentas que sigues' : 'Gente de la Comunidad'}</h2>
             {origen.isPending ? <Cargando /> : origen.isError ? <ErrorVista onReintentar={origen.refetch} /> : visibles.length ? (
               <div className={`cs-personas ${personas.isPlaceholderData && !enSeguidos ? 'is-buscando' : ''}`}>
-                {visibles.map((c) => <TarjetaPersona key={`${c.autor.usuarioId}-${c.autor.perfil}`} autor={c.autor} publicaciones={c.publicaciones} siguiendo={ids.has(c.autor.usuarioId)} propio={c.autor.usuarioId === cuenta} onSeguir={() => seguir.mutate({ ...c, seguir: !ids.has(c.autor.usuarioId) })} onAbrir={() => abrir(c.autor)} />)}
+                {visibles.map((c) => <TarjetaPersona key={`${c.autor.usuarioId}-${c.autor.perfil}`} etiqueta={c.promocion && <EtiquetaPromocionado perfil={c.autor.perfil} />} portada={c.promocion && portadaDe(c.promocion)} autor={c.autor} publicaciones={c.publicaciones} siguiendo={ids.has(c.autor.usuarioId)} propio={c.autor.usuarioId === cuenta} onSeguir={() => seguir.mutate({ ...c, seguir: !ids.has(c.autor.usuarioId) })} onAbrir={() => abrir(c.autor)} />)}
               </div>
             ) : enSeguidos && !sigo.length ? (
               <Vacio icono={UserPlus} titulo="Aún no sigues a nadie" accion={<button type="button" className="vp-boton" onClick={() => setLista('descubrir')}>Descubrir gente <ArrowRight size={18} aria-hidden="true" /></button>}>Sigue a quien publique cosas que te sirvan y quedará aquí.</Vacio>

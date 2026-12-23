@@ -39,11 +39,12 @@ export function BotonSeguir({ siguiendo, onClick, nombre, disabled }) {
 
 const cuantas = (n) => (n === 0 ? 'Aún no publica' : `${n} ${n === 1 ? 'publicación' : 'publicaciones'}`);
 
-export function TarjetaPersona({ autor, publicaciones, siguiendo, propio, onSeguir, onAbrir }) {
+export function TarjetaPersona({ autor, publicaciones, siguiendo, propio, onSeguir, onAbrir, etiqueta, portada }) {
   const inclinar = useInclinar(3);
   return (
-    <article className={`cs-persona es-${autor.perfil.toLowerCase()}`} {...inclinar}>
-      <Portada perfil={autor.perfil} src={autor.perfil === 'COMPRADOR' && autor.usuarioId % 2 ? '/garage/agregar-auto.webp' : undefined} />
+    <article className={`cs-persona es-${autor.perfil.toLowerCase()} ${etiqueta ? 'is-promocionada' : ''}`} {...inclinar}>
+      {etiqueta}
+      <Portada perfil={autor.perfil} src={portada || (autor.perfil === 'COMPRADOR' && autor.usuarioId % 2) ? portada || '/garage/agregar-auto.webp' : undefined} />
       <Cara autor={autor} tamano={88} />
       <Link to={personPath(autor.usuarioId)} onClick={onAbrir}>{autor.nombre}</Link>
       <EtiquetaPerfil perfil={autor.perfil} />

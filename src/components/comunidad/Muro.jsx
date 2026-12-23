@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, CarFront, Heart, MessageCircle, Sparkles, Trophy } from 'lucide-react';
 import { postPath } from '../../routes/paths';
@@ -63,9 +63,12 @@ export function TarjetaPublicacion({ publicacion: p, marcar, onListo }) {
 
 /**
  * Lista de publicaciones que se va cargando. `clave` distingue la lista y `filtro` es lo que se pide al servidor; `buscar` filtra
- * lo cargado (el servidor no busca por texto) y trae más páginas solo mientras no haya suficientes.
+ * lo cargado (el servidor no busca por texto) y trae más páginas solo mientras no haya suficientes. `intercalar`: lo que va entre las
+ * publicaciones, uno cada 6; con menos publicaciones, el primero queda al final.
  */
-export default function Muro({ clave = 'todas', filtro = {}, buscar = '', vacio, decir, onLimpiar }) {
+const CADA = 6;
+
+export default function Muro({ clave = 'todas', filtro = {}, buscar = '', vacio, decir, onLimpiar, intercalar = [] }) {
   const marcar = useMarcar(decir);
   const { lista, palabras, buscandoMas, isPending, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = usePublicaciones({ clave, filtro, buscar });
 
@@ -74,7 +77,10 @@ export default function Muro({ clave = 'todas', filtro = {}, buscar = '', vacio,
   if (!lista.length) return buscandoMas ? <Cargando texto="Buscando…" /> : palabras.length || onLimpiar ? <SinResultados que="publicaciones" onLimpiar={onLimpiar} /> : vacio || <Vacio titulo="Todavía no hay publicaciones" />;
   return (
     <>
-      <ul className="vp-lista">{lista.map((p) => <li key={p.id}><TarjetaPublicacion publicacion={p} marcar={marcar} onListo={decir} /></li>)}</ul>
+      <ul className="vp-lista">{lista.map((p, i) => {
+        const extra = (i + 1) % CADA === 0 ? intercalar[(i + 1) / CADA - 1] : i === lista.length - 1 && lista.length < CADA ? intercalar[0] : null;
+        return <Fragment key={p.id}><li><TarjetaPublicacion publicacion={p} marcar={marcar} onListo={decir} /></li>{extra && <li>{extra}</li>}</Fragment>;
+      })}</ul>
       {hasNextPage && <button type="button" className="vp-boton is-suave co-mas" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>{isFetchingNextPage ? 'Cargando…' : 'Ver más'}</button>}
     </>
   );
