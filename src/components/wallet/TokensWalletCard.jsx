@@ -38,7 +38,7 @@ const WORKSHOP_BENEFITS = [
 export default function TokensWalletCard({
   tokensBalance,
   isWorkshop = false,
-  onOpenRechargeModal,
+  onOpenTiendita,
   onOpenHistoryModal
 }) {
   const [isInfoOpen, setIsInfoOpen] = useState(false);
@@ -130,9 +130,9 @@ export default function TokensWalletCard({
               venia de cuando la moneda era dorada y sobre el azul era el unico
               elemento fuera de la paleta. En plata sigue siendo lo mas claro de la
               tarjeta, asi que no pierde fuerza como accion. */}
-          {!sinUso && <button type="button" className="btn-recharge-tokens" onClick={onOpenRechargeModal}>
+          {!sinUso && <button type="button" className="btn-recharge-tokens" onClick={onOpenTiendita}>
             <RepuestopCoin size={30} face="front" />
-            <span>Recargar monedas</span>
+            <span>Ir a la Tiendita</span>
             <ChevronRight size={18} className="btn-recharge-chevron" />
           </button>}
         </div>

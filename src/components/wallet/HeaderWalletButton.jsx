@@ -28,7 +28,7 @@ export default function HeaderWalletButton({ variant = 'header' }) {
   const [isOpen, setIsOpen] = useState(false);
   const balance = useTokensBalance(isLoggedIn);
   const [celebrar, setCelebrar] = useState(false);
-  // Con el plan de talleres encendido las Monedas no tienen uso para un taller: no se le muestran (más adelante tendrán uno).
+  // Con el plan de talleres encendido las Monedas no tienen uso para un taller: no se le muestran.
   const planTaller = useParametro('taller.plan.activo', false);
 
   // Al volver de la pasarela, la pagina puente del backend aterriza en
@@ -58,6 +58,8 @@ export default function HeaderWalletButton({ variant = 'header' }) {
   // agendamiento). El comprador no las usa, así que no ve el indicador.
   const isWorkshop = String(user?.role || role || '').toUpperCase() === 'WORKSHOP';
   if (!isLoggedIn || (!isSeller && !isWorkshop) || (isWorkshop && planTaller)) return null;
+  // Las Monedas se retiraron: solo las ve quien todavía tiene saldo (o vuelve de una recarga que seguía en curso).
+  if (!(balance > 0) && !isOpen) return null;
 
   return (
     <>

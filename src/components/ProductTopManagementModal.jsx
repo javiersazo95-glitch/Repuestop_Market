@@ -35,6 +35,9 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
   const isFree = fromPlan || Number(summary.gratuitosDisponibles) > 0;
   const cost = isFree ? 0 : Number(summary.costoMonedas || 160);
   const missingCoins = Math.max(0, cost - Number(summary.saldoMonedas || 0));
+  // Las Monedas se retiraron: solo las ve quien todavía tiene saldo. Al resto se le ofrece la Tiendita.
+  const conMonedas = Number(summary.saldoMonedas || 0) > 0;
+  const soloTiendita = !loading && missingCoins > 0 && !conMonedas;
   const atLimit = !active && Number(summary.activos || 0) >= Number(summary.maximo || 10);
 
   const loadSummary = async () => {
@@ -75,6 +78,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
   const precio = fromPlan ? 'incluido en tu plan' : isFree ? 'gratis' : `${cost.toLocaleString('es-CL')} monedas`;
   const actionLabel = atLimit
     ? `Ya tienes ${summary.maximo} promocionados`
+    : soloTiendita ? 'Promocionar en la Tiendita'
     : missingCoins > 0
       ? `Te faltan ${missingCoins.toLocaleString('es-CL')} monedas`
       : `${active ? `Sumar ${summary.duracionDias} días` : expired ? 'Promocionar otra vez' : 'Promocionar'} · ${precio}`;
@@ -92,7 +96,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
       fijo={saving}
       onCerrar={onClose}
       pie={(
-        <button type="button" className="vp-boton" disabled={saving || loading || atLimit || missingCoins > 0} onClick={activate}>
+        <button type="button" className="vp-boton" disabled={saving || loading || atLimit || (missingCoins > 0 && !soloTiendita)} onClick={soloTiendita ? irATiendita : activate}>
           {saving || loading ? <Loader2 size={18} className="spin-icon" /> : <Trophy size={18} aria-hidden="true" />}
           {loading ? 'Revisando…' : saving ? 'Guardando…' : actionLabel}
         </button>
@@ -104,16 +108,16 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
         <span>{vence ? `${active || status.state === 'sin-precio' ? 'Hasta' : 'Terminó'} el ${vence}` : 'Sale primero en las búsquedas y con la etiqueta «Promocionado».'}</span>
       </div>
       {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
-      <div className="vr-saldo">
+      {conMonedas && <div className="vr-saldo">
         <RepuestopCoin size={28} face="front" />
         <span>Tienes <b>{Number(summary.saldoMonedas || 0).toLocaleString('es-CL')} monedas</b></span>
         <button type="button" className={`vp-boton ${missingCoins > 0 && !loading ? '' : 'is-suave'}`} onClick={irATiendita}>Ir a la Tiendita</button>
-      </div>
+      </div>}
       <h4>{loading ? 'Cómo funciona' : `Llevas ${summary.activos} de ${summary.maximo} promocionados`}</h4>
       <ul className="vr-reglas">
         {Number(summary.incluidosMes) > 0 && <li>Tu plan trae {summary.incluidosMes} al mes y te quedan {summary.incluidosDisponibles}. No se acumulan.</li>}
         {Number(summary.gratuitosDisponibles) > 0 && <li>Te {Number(summary.gratuitosDisponibles) === 1 ? 'queda 1' : `quedan ${summary.gratuitosDisponibles}`} de regalo. No vencen.</li>}
-        <li>Después, y cada vez que renuevas, cuesta {summary.costoMonedas} monedas ({coinsToPesos(summary.costoMonedas)} CLP).</li>
+        <li>{conMonedas ? `Después, y cada vez que renuevas, cuesta ${summary.costoMonedas} monedas (${coinsToPesos(summary.costoMonedas)}).` : 'Después se lleva en la Tiendita: «Promociona en búsquedas», por 30 días.'}</li>
         <li>Dura {summary.duracionDias} días y termina solo. Si renuevas antes, los días se suman.</li>
       </ul>
     </HojaVista>

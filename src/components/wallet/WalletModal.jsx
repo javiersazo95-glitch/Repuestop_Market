@@ -5,7 +5,7 @@ import RepuestopCoin from './RepuestopCoin';
 import TokensWalletCard from './TokensWalletCard';
 import { useParametro } from '../../remoteConfig/hooks';
 import { coinsToPesos } from '../../services/workshopApi';
-import RechargeTokensModal from './RechargeTokensModal';
+import { abrirTiendita } from '../tiendita/Tiendita';
 import TokensHistoryModal from './TokensHistoryModal';
 import CoinDropAnimation from './CoinDropAnimation';
 import { profilePath } from '../../routes/paths';
@@ -57,7 +57,6 @@ export default function WalletModal({
   const planTaller = useParametro('taller.plan.activo', false);
   const costoTop = Number(useParametro('inventario.top.costo', 160)) || 160;
   const sinUso = isWorkshop && planTaller;
-  const [isRechargeOpen, setIsRechargeOpen] = useState(false);
   // La lluvia solo corre si se llego aca volviendo de un pago, y nunca para quien pidio
   // menos movimiento: a ese se le muestra el saldo ya actualizado y nada mas.
   const [lloviendo, setLloviendo] = useState(celebrar && !prefiereMenosMovimiento());
@@ -74,7 +73,7 @@ export default function WalletModal({
         <div className="booking-modal-header">
           <div>
             <h3><RepuestopCoin size={24} face="front" /> Monedas RepuesTop</h3>
-            <p>{sinUso ? 'Revisa tus compras y canjes.' : 'Recarga Monedas y revisa tus compras y canjes.'}</p>
+            <p>{sinUso ? 'Revisa tus compras y canjes.' : 'Usa tu saldo y revisa tus compras y canjes.'}</p>
           </div>
           <button
             type="button"
@@ -89,7 +88,7 @@ export default function WalletModal({
         <TokensWalletCard
           tokensBalance={balance}
           isWorkshop={isWorkshop}
-          onOpenRechargeModal={() => setIsRechargeOpen(true)}
+          onOpenTiendita={() => { onClose?.(); abrirTiendita(isWorkshop ? undefined : 'repuesto'); }}
           onOpenHistoryModal={() => setIsHistoryOpen(true)}
         />
 
@@ -98,7 +97,7 @@ export default function WalletModal({
           <p>
             <strong>¿Para qué sirven tus Monedas?</strong><br />
             Cada Moneda vale $50 CLP. {sinUso
-              ? 'Pronto tendrán un uso para tu taller; hoy tu agendamiento va incluido en el plan'
+              ? 'Tu agendamiento va incluido en el plan, así que hoy no las necesitas'
               : isWorkshop
                 ? 'Se usan para activar tu servicio de agendamiento y recibir citas en línea'
                 : 'Se usan para dar más visibilidad a tus repuestos con la etiqueta Promocionado'}
@@ -126,10 +125,6 @@ export default function WalletModal({
         )}
       </div>
 
-      <RechargeTokensModal
-        isOpen={isRechargeOpen}
-        onClose={() => setIsRechargeOpen(false)}
-      />
       <TokensHistoryModal
         isOpen={isHistoryOpen}
         onClose={() => setIsHistoryOpen(false)}

@@ -166,7 +166,7 @@ export default function ProfileCatalogPanel({
           Súbelos o cámbialos todos juntos en el Panel de inventario.
         </Aviso>
         <Aviso tono="ambar" icono={Trophy} titulo="Destaca los que más vendes">
-          Aparecen primero durante 30 días. Los 2 primeros son gratis y puedes tener hasta 10; después se pagan con monedas. Está en «Más opciones» de cada repuesto.
+          Aparecen primero durante 30 días. Los 2 primeros son gratis y puedes tener hasta 10; después se llevan en la Tiendita. Está en «Más opciones» de cada repuesto.
         </Aviso>
       </div>
 
