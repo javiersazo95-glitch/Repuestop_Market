@@ -62,6 +62,24 @@ export function proximoCobroDesde(hoy: Date, periodicidad: Periodicidad): string
 export const avisoSinCupo = (n: number | undefined) =>
   !n ? '' : n === 1 ? '1 auto quedó en pausa porque no cabe en tu plan.' : `${n} autos quedaron en pausa porque no caben en tu plan.`;
 
+const isoDe = (fecha: Date) => `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`;
+const sumarDias = (iso: string, dias: number) => {
+  const [anio, mes, dia] = iso.slice(0, 10).split('-').map(Number);
+  return isoDe(new Date(anio, mes - 1, dia + dias));
+};
+
+/** El último día que alcanza a usar el plan: el servidor entrega el día en que ya no lo tiene. */
+export const ultimoDia = (terminaEl: string) => sumarDias(terminaEl, -1);
+
+/**
+ * En los días gratis de una automotora el tope es el mismo con cualquier plan: subir de plan no suma autos todavía. Entrega
+ * desde cuándo rige su plan completo; vacío fuera de los días gratis o si ya lo canceló.
+ */
+export function planCompletoDesde(plan: Pick<PlanGarage, 'planCodigo' | 'automotora' | 'terminaEl'> | null | undefined, hoy = new Date()): string {
+  const hasta = plan?.automotora?.pruebaHasta;
+  return !plan?.planCodigo || !hasta || plan.terminaEl || hasta < isoDe(hoy) ? '' : sumarDias(hasta, 1);
+}
+
 /** Un día después de N días gratis: cuándo cobra por primera vez a quien contrata hoy. */
 export function primerCobroTras(hoy: Date, dias: number): string {
   const fecha = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + dias);

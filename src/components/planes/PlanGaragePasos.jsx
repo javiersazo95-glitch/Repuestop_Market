@@ -46,7 +46,7 @@ export function ElegirPlanGarage({ planes, elegido, actual, periodicidad, oferta
 }
 
 /** Segundo paso: cuánto paga hoy, cuándo es el próximo cobro y aceptar. `cambio`: lo que calculó el servidor si ya tenía un plan. */
-export function ConfirmarPlanGarage({ opcion, periodicidad, cambio, oferta, acepta, onAcepta, onPagar, onVolver, ocupado, children }) {
+export function ConfirmarPlanGarage({ opcion, periodicidad, cambio, oferta, enPrueba, acepta, onAcepta, onPagar, onVolver, ocupado, children }) {
   const prueba = !cambio && oferta?.pruebaDias > 0;
   const hoy = cambio ? cambio.cargoHoy : prueba ? 0 : monto(opcion, periodicidad);
   const proximo = fechaLarga(cambio?.proximoCobro || (prueba ? primerCobroTras(new Date(), oferta.pruebaDias) : proximoCobroDesde(new Date(), periodicidad)));
@@ -67,6 +67,7 @@ export function ConfirmarPlanGarage({ opcion, periodicidad, cambio, oferta, acep
             <div className="es-hoy"><dt>Pagas hoy</dt><dd>{montoCLP(hoy)}</dd></div>
             {cambio && !cambio.alMomento && <div><dt>Empieza</dt><dd>{fechaLarga(cambio.desde)}</dd></div>}
             {prueba && <div><dt>Gratis</dt><dd>{oferta.pruebaDias} días, hasta {oferta.pruebaAutos} autos y {oferta.pruebaInformes === 1 ? '1 informe' : `${oferta.pruebaInformes} informes`}</dd></div>}
+            {cambio && enPrueba && <div><dt>Hasta el próximo cobro</dt><dd>{oferta.pruebaAutos} autos y {oferta.pruebaInformes === 1 ? '1 informe' : `${oferta.pruebaInformes} informes`}</dd></div>}
             <div><dt>{prueba ? 'Primer cobro' : 'Próximo cobro'}</dt><dd>{proximo}</dd></div>
             {prueba && <div><dt>{conMitad ? `Los primeros ${oferta.mitadMeses} cobros` : 'Pagas'}</dt><dd>{montoCLP(primero)} al mes</dd></div>}
             {conMitad && <div><dt>Después</dt><dd>{montoCLP(opcion.mensual)} al mes</dd></div>}

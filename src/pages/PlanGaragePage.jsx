@@ -17,7 +17,7 @@ import {
   cambiarPlanGarage, cambiarTarjetaPlanGarage, cancelarPlanGarage, contratarPlanGarage, obtenerPlanGarage, urlDocumentoPlanGarage, verCambioPlanGarage,
 } from '../services/garagePlanApi';
 import { fechaLarga } from '../utils/activacionTienda';
-import { PLAN_GRATIS } from '../utils/planGarage';
+import { PLAN_GRATIS, planCompletoDesde } from '../utils/planGarage';
 import '../styles/zona-comunidad.css';
 import '../styles/vista-agenda.css';
 import '../styles/plan-garage.css';
@@ -120,7 +120,7 @@ export default function PlanGaragePage() {
   if (!datos) contenido = error ? <ErrorVista titulo="No pudimos cargar tu plan" onReintentar={cargar}>{error}</ErrorVista> : <Cargando filas={2} />;
   else if (confirmando && opcion) {
     contenido = (
-      <ConfirmarPlanGarage opcion={opcion} periodicidad={periodicidad} cambio={cambio} oferta={datos.automotora} acepta={acepta} onAcepta={setAcepta} ocupado={ocupado} onVolver={dejarConfirmacion}
+      <ConfirmarPlanGarage opcion={opcion} periodicidad={periodicidad} cambio={cambio} oferta={datos.automotora} enPrueba={Boolean(planCompletoDesde(datos))} acepta={acepta} onAcepta={setAcepta} ocupado={ocupado} onVolver={dejarConfirmacion}
         onPagar={() => (cambio ? aplicar(elegido, periodicidad, cambio.cargoHoy) : pagar())}>{alerta}</ConfirmarPlanGarage>
     );
   } else if (sinAprobar) {

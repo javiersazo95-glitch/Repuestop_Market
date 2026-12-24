@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, CreditCard, Crown, Loader2, ReceiptText } from 'lucide-react';
 import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
-import { avisoSinCupo, barraDeUso, nombrePlanGarage } from '../../utils/planGarage';
+import { avisoSinCupo, barraDeUso, nombrePlanGarage, planCompletoDesde, ultimoDia } from '../../utils/planGarage';
 import ConfirmDialog from '../ConfirmDialog';
 import { Estado } from '../vista';
 
@@ -33,7 +33,7 @@ function Situacion({ datos, onMantener, ocupado }) {
       </>
     );
   }
-  if (datos.terminaEl) return <><p>Cancelaste tu plan. Lo usas completo hasta el {fechaLarga(datos.terminaEl)}.</p>{mantener('Seguir con mi plan')}</>;
+  if (datos.terminaEl) return <><p>Cancelaste tu plan. Lo usas completo hasta el {fechaLarga(ultimoDia(datos.terminaEl))}.</p>{mantener('Seguir con mi plan')}</>;
   if (datos.pendiente) {
     return (
       <>
@@ -55,6 +55,7 @@ function Situacion({ datos, onMantener, ocupado }) {
 /** El plan contratado: en qué está, cuánto lleva usado, la tarjeta y cómo cambiarlo. */
 export function PlanGarageActivo({ datos, ocupado, onMantener, onTarjeta, onCambiar }) {
   const impaga = datos.estado === 'IMPAGA';
+  const completoDesde = planCompletoDesde(datos);
   return (
     <div className="vg-dos">
       <section className="vp-caja" aria-label="Tu plan">
@@ -65,7 +66,7 @@ export function PlanGarageActivo({ datos, ocupado, onMantener, onTarjeta, onCamb
       <section className="vp-caja" aria-label="Lo que llevas usado">
         <h3>Lo que llevas usado</h3>
         <UsosDelPlan usos={datos.usos} />
-        {datos.automotora?.autosEnPausa > 0 && <p>{avisoSinCupo(datos.automotora.autosEnPausa)}</p>}
+        {datos.automotora?.autosEnPausa > 0 && <p>{completoDesde ? `${avisoSinCupo(datos.automotora.autosEnPausa).replace('tu plan', 'tus días gratis')} Desde el ${fechaLarga(completoDesde)} vuelven los que caben en tu plan.` : avisoSinCupo(datos.automotora.autosEnPausa)}</p>}
         {datos.tarjetaUltimos4 && (
           <p className="pg-tarjeta"><CreditCard size={20} aria-hidden="true" /> <span>{nombreTarjeta(datos.tarjetaTipo)} •••• {datos.tarjetaUltimos4}</span>
             <button type="button" className="vp-enlace" onClick={onTarjeta} disabled={ocupado}>Cambiar tarjeta</button></p>
@@ -96,8 +97,8 @@ export function CancelarPlanGarage({ datos, ocupado, onCancelar }) {
   const [abierto, setAbierto] = useState(false);
   const hoy = datos.estado === 'IMPAGA' || !datos.proximoCobro;
   const mensaje = datos.perfil === 'AUTOMOTORA'
-    ? (hoy ? 'Tu plan termina hoy, sin deuda. Tus autos se pausan y no se borra nada.' : `Tus autos siguen a la vista hasta el ${fechaLarga(datos.proximoCobro)}. Después se pausan y no se borra nada.`)
-    : hoy ? 'Vuelves hoy al plan gratis, sin deuda. No se borra nada.' : `Lo usas completo hasta el ${fechaLarga(datos.proximoCobro)}. Después vuelves al plan gratis y no se borra nada.`;
+    ? (hoy ? 'Tu plan termina hoy, sin deuda. Tus autos se pausan y no se borra nada.' : `Tus autos siguen a la vista hasta el ${fechaLarga(ultimoDia(datos.proximoCobro))}. Después se pausan y no se borra nada.`)
+    : hoy ? 'Vuelves hoy al plan gratis, sin deuda. No se borra nada.' : `Lo usas completo hasta el ${fechaLarga(ultimoDia(datos.proximoCobro))}. Después vuelves al plan gratis y no se borra nada.`;
   return (
     <>
       <button type="button" className="vp-enlace pg-cancelar" onClick={() => setAbierto(true)} disabled={ocupado}>Cancelar mi plan</button>

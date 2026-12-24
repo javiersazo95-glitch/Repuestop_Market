@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { alLlegarAlLimite, avisarSiEsLimite } from './limitePlan';
-import { avisoDeLimite, barraDeUso, beneficiosPlanGarage, estaEnPausa, planQueSigue, primerCobroTras, proximoCobroDesde } from './planGarage';
+import { avisoDeLimite, barraDeUso, beneficiosPlanGarage, estaEnPausa, planCompletoDesde, planQueSigue, primerCobroTras, proximoCobroDesde, ultimoDia } from './planGarage';
 
 describe('plan del Garage', () => {
   it('promete solo lo que existe', () => {
@@ -49,6 +49,17 @@ describe('plan de automotora', () => {
     expect(planQueSigue(null, true)?.nombre).toBe('Básico');
     expect(planQueSigue('AUTOMOTORA_BASICO', true)?.beneficios(filas)).toEqual(['40 autos publicados', '20 informes de vehículos al mes']);
     expect(planQueSigue('AUTOMOTORA_AVANZADO', true)).toBeNull();
+  });
+
+  it('en los días gratis dice desde cuándo rige el plan completo; el término es el día anterior al que entrega el servidor', () => {
+    const plan = (mas = {}) => ({ planCodigo: 'AUTOMOTORA_MEDIO', terminaEl: null, automotora: { pruebaHasta: '2027-01-07' }, ...mas }) as never;
+    const hoy = new Date(2026, 11, 24);
+    expect(planCompletoDesde(plan(), hoy)).toBe('2027-01-08');
+    expect(planCompletoDesde(plan(), new Date(2027, 0, 7))).toBe('2027-01-08');
+    expect(planCompletoDesde(plan(), new Date(2027, 0, 8))).toBe('');
+    expect(planCompletoDesde(plan({ terminaEl: '2027-01-08' }), hoy)).toBe('');
+    expect(planCompletoDesde(plan({ automotora: null }), hoy)).toBe('');
+    expect(ultimoDia('2027-01-01')).toBe('2026-12-31');
   });
 
   it('cobra el día siguiente a los días gratis', () => {
