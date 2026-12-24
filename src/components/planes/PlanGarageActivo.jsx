@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, CreditCard, Crown, Loader2, ReceiptText } from 'lucide-react';
 import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
-import { barraDeUso, nombrePlanGarage } from '../../utils/planGarage';
+import { avisoSinCupo, barraDeUso, nombrePlanGarage } from '../../utils/planGarage';
 import ConfirmDialog from '../ConfirmDialog';
 import { Estado } from '../vista';
 
@@ -42,7 +42,14 @@ function Situacion({ datos, onMantener, ocupado }) {
       </>
     );
   }
-  return <p>{datos.proximoCobro ? `Se cobran ${monto} el ${fechaLarga(datos.proximoCobro)}.` : 'Estamos procesando tu renovación.'}</p>;
+  const { pruebaHasta, mitadMeses, montoNormal } = datos.automotora || {};
+  const gratis = pruebaHasta && datos.proximoCobro && !datos.cobros.some((c) => c.estado === 'PAGADO');
+  return (
+    <>
+      <p>{gratis && `Gratis hasta el ${fechaLarga(pruebaHasta)}. `}{datos.proximoCobro ? `Se cobran ${monto} el ${fechaLarga(datos.proximoCobro)}.` : 'Estamos procesando tu renovación.'}</p>
+      {mitadMeses > 0 && <p>{mitadMeses === 1 ? 'Te queda 1 cobro' : `Te quedan ${mitadMeses} cobros`} a mitad de precio. Después pagas {montoCLP(montoNormal)} al mes.</p>}
+    </>
+  );
 }
 
 /** El plan contratado: en qué está, cuánto lleva usado, la tarjeta y cómo cambiarlo. */
@@ -58,6 +65,7 @@ export function PlanGarageActivo({ datos, ocupado, onMantener, onTarjeta, onCamb
       <section className="vp-caja" aria-label="Lo que llevas usado">
         <h3>Lo que llevas usado</h3>
         <UsosDelPlan usos={datos.usos} />
+        {datos.automotora?.autosEnPausa > 0 && <p>{avisoSinCupo(datos.automotora.autosEnPausa)}</p>}
         {datos.tarjetaUltimos4 && (
           <p className="pg-tarjeta"><CreditCard size={20} aria-hidden="true" /> <span>{nombreTarjeta(datos.tarjetaTipo)} •••• {datos.tarjetaUltimos4}</span>
             <button type="button" className="vp-enlace" onClick={onTarjeta} disabled={ocupado}>Cambiar tarjeta</button></p>
@@ -76,7 +84,7 @@ export function CobrosPlanGarage({ cobros, onDocumento }) {
         {cobros.map((c) => (
           <li key={c.id}>
             <span><strong>{CONCEPTOS[c.concepto]} · {montoCLP(c.monto)}</strong><small>{[ESTADOS[c.estado], fechaLarga(c.pagadoAt || c.desde)].filter(Boolean).join(' · ')}</small></span>
-            {c.documentoFolio && <button type="button" className="vp-enlace" onClick={() => onDocumento(c.id)}>Ver boleta</button>}
+            {c.documentoFolio && <button type="button" className="vp-enlace" onClick={() => onDocumento(c.id)}>Ver {c.documentoTipo === 'FACTURA' ? 'factura' : 'boleta'}</button>}
           </li>
         ))}
       </ul>
@@ -87,13 +95,16 @@ export function CobrosPlanGarage({ cobros, onDocumento }) {
 export function CancelarPlanGarage({ datos, ocupado, onCancelar }) {
   const [abierto, setAbierto] = useState(false);
   const hoy = datos.estado === 'IMPAGA' || !datos.proximoCobro;
+  const mensaje = datos.perfil === 'AUTOMOTORA'
+    ? (hoy ? 'Tu plan termina hoy, sin deuda. Tus autos se pausan y no se borra nada.' : `Tus autos siguen a la vista hasta el ${fechaLarga(datos.proximoCobro)}. Después se pausan y no se borra nada.`)
+    : hoy ? 'Vuelves hoy al plan gratis, sin deuda. No se borra nada.' : `Lo usas completo hasta el ${fechaLarga(datos.proximoCobro)}. Después vuelves al plan gratis y no se borra nada.`;
   return (
     <>
       <button type="button" className="vp-enlace pg-cancelar" onClick={() => setAbierto(true)} disabled={ocupado}>Cancelar mi plan</button>
       <ConfirmDialog
         isOpen={abierto}
         title="¿Cancelar tu plan?"
-        message={hoy ? 'Vuelves hoy al plan gratis, sin deuda. No se borra nada.' : `Lo usas completo hasta el ${fechaLarga(datos.proximoCobro)}. Después vuelves al plan gratis y no se borra nada.`}
+        message={mensaje}
         confirmLabel="Sí, cancelar"
         onConfirm={() => { setAbierto(false); onCancelar(); }}
         onCancel={() => setAbierto(false)}

@@ -5,7 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { PLANES_DE_CUENTA } from '../../data/planes';
 import { useCuentaConPlan } from '../../hooks/useCuentaConPlan';
 import { usePerfilPlanes } from '../../hooks/usePerfilPlanes';
-import { usePlanGarage } from '../../hooks/usePlanGarage';
+import { useAutomotora } from '../../hooks/useAutomotora';
+import { usePlanAutomotora, usePlanGarage } from '../../hooks/usePlanGarage';
 import { pagarPlanGaragePath, pagarPlanTallerPath, profilePath, ROUTES } from '../../routes/paths';
 import { VistaPerfil, usePerfil } from '../vista';
 import PremiosTaller from '../workshop/PremiosTaller';
@@ -21,18 +22,24 @@ export default function PlanesCuenta() {
   const perfilCuenta = usePerfil();
   const cuenta = useCuentaConPlan();
   const perfil = usePerfilPlanes(PLANES_DE_CUENTA[perfilCuenta]);
-  const garage = usePlanGarage();
+  const delGarage = usePlanGarage();
+  const deAutomotora = usePlanAutomotora();
+  const { aprobada } = useAutomotora();
+  const esAutomotora = perfil.clave === 'automotora';
+  const garage = esAutomotora ? deAutomotora : delGarage;
   const garagePagado = garage.plan?.periodicidad != null;
   const esGarage = perfil.clave === 'garage';
   const esTaller = perfil.clave === 'talleres';
   const sinPlan = Boolean(esTaller && cuenta?.sinPlan);
   // Mientras no haya planes a la venta, quien usa el Garage está en el Gratis.
-  const actual = esGarage ? garage.plan?.planCodigo || 'GARAGE_BASICO' : cuenta?.plan;
+  const actual = esGarage ? garage.plan?.planCodigo || 'GARAGE_BASICO' : esAutomotora ? garage.plan?.planCodigo : cuenta?.plan;
   const nombreActual = perfil.planes.find((p) => p.codigo === actual)?.nombre;
-  const irMiPlan = () => navigate(esGarage ? ROUTES.garagePlan : cuenta.ruta);
+  const irMiPlan = () => navigate(esGarage || esAutomotora ? ROUTES.garagePlan : cuenta.ruta);
 
   const accionDe = (plan, servidor, _fallo, anual) => {
-    if (esGarage) {
+    // Elige su plan cuando su solicitud está aprobada.
+    if (esAutomotora && !aprobada) return false;
+    if (esGarage || esAutomotora) {
       if (!plan.precio) return { texto: 'Ir a mi Garage', alTocar: () => navigate(garageDirecto(profilePath('garage'))) };
       if (garagePagado && plan.codigo === actual) return { texto: 'Ver mi plan', alTocar: irMiPlan };
       if (!servidor?.disponible) return null;
@@ -57,7 +64,7 @@ export default function PlanesCuenta() {
       <div className="pl es-cuenta">
         {/* El mes gratis se ofrece solo si el servidor confirma que al activar hoy no se paga nada. */}
         <CatalogoPlanes perfil={perfil} actual={actual} tarjetasPrimero={esTaller} accionDe={accionDe}
-          esCuenta={['tiendas', 'talleres'].includes(perfil.clave) && !cuenta?.mesGratis} />
+          esCuenta={esAutomotora ? garage.plan != null && !garage.plan.automotora?.pruebaDias : ['tiendas', 'talleres'].includes(perfil.clave) && !cuenta?.mesGratis} />
       </div>
       {sinPlan && <PremiosTaller conDias />}
       <ExtraPlanes compacta={!esTaller} />

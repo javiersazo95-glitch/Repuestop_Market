@@ -1,22 +1,25 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Check, CreditCard, Loader2, Lock, Wallet } from 'lucide-react';
+import { CONDICIONES_PLAN_AUTOMOTORA } from '../../data/condicionesPlanAutomotora';
 import { CONDICIONES_PLAN_GARAGE } from '../../data/condicionesPlanGarage';
 import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
-import { beneficiosPlanGarage, PLAN_GRATIS, proximoCobroDesde } from '../../utils/planGarage';
+import { beneficiosPlanGarage, esPlanAutomotora, PLAN_GRATIS, primerCobroTras, proximoCobroDesde } from '../../utils/planGarage';
 import { HojaVista } from '../vista';
 
 const cada = (periodicidad) => (periodicidad === 'ANUAL' ? 'cada año' : 'cada mes');
 const monto = (plan, periodicidad) => (periodicidad === 'ANUAL' ? plan.anual : plan.mensual);
 
 /** Primer paso: los planes, con el marcado abierto, y si se paga al mes o al año. */
-export function ElegirPlanGarage({ planes, elegido, actual, periodicidad, onElegir, onPeriodo, onSeguir, onVolver, ocupado }) {
+export function ElegirPlanGarage({ planes, elegido, actual, periodicidad, oferta, onElegir, onPeriodo, onSeguir, onVolver, ocupado }) {
   const opcion = planes.find((p) => p.codigo === elegido);
   return (
     <>
-      <div className="pg-periodo" role="group" aria-label="Cómo pagar">
-        <button type="button" aria-pressed={periodicidad === 'MENSUAL'} onClick={() => onPeriodo('MENSUAL')}>Mensual</button>
-        <button type="button" aria-pressed={periodicidad === 'ANUAL'} onClick={() => onPeriodo('ANUAL')}>Anual <em>1 mes gratis</em></button>
-      </div>
+      {planes.some((p) => p.anual != null) && (
+        <div className="pg-periodo" role="group" aria-label="Cómo pagar">
+          <button type="button" aria-pressed={periodicidad === 'MENSUAL'} onClick={() => onPeriodo('MENSUAL')}>Mensual</button>
+          <button type="button" aria-pressed={periodicidad === 'ANUAL'} onClick={() => onPeriodo('ANUAL')}>Anual <em>1 mes gratis</em></button>
+        </div>
+      )}
       <fieldset className="pg-planes">
         <legend className="vp-solo-lector">Elige tu plan</legend>
         {planes.map((p) => {
@@ -28,6 +31,7 @@ export function ElegirPlanGarage({ planes, elegido, actual, periodicidad, onEleg
                 <strong>{gratis ? 'Gratis' : p.nombre}</strong>
                 <span><b>{montoCLP(monto(p, periodicidad))}</b><small>{p.codigo === actual ? 'tu plan hoy' : gratis ? 'siempre' : periodicidad === 'ANUAL' ? 'al año' : 'al mes'}</small></span>
               </span>
+              {oferta?.pruebaDias > 0 && <p className="pg-oferta">{oferta.pruebaDias} días gratis{p.lanzamiento != null && ` y después ${montoCLP(p.lanzamiento)} los primeros ${oferta.mitadMeses} cobros`}</p>}
               <ul className="pg-puntos">{beneficiosPlanGarage(p.codigo).map((b) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" />{b}</li>)}</ul>
             </label>
           );
@@ -42,12 +46,18 @@ export function ElegirPlanGarage({ planes, elegido, actual, periodicidad, onEleg
 }
 
 /** Segundo paso: cuánto paga hoy, cuándo es el próximo cobro y aceptar. `cambio`: lo que calculó el servidor si ya tenía un plan. */
-export function ConfirmarPlanGarage({ opcion, periodicidad, cambio, acepta, onAcepta, onPagar, onVolver, ocupado, children }) {
-  const hoy = cambio ? cambio.cargoHoy : monto(opcion, periodicidad);
-  const proximo = fechaLarga(cambio?.proximoCobro || proximoCobroDesde(new Date(), periodicidad));
+export function ConfirmarPlanGarage({ opcion, periodicidad, cambio, oferta, acepta, onAcepta, onPagar, onVolver, ocupado, children }) {
+  const prueba = !cambio && oferta?.pruebaDias > 0;
+  const hoy = cambio ? cambio.cargoHoy : prueba ? 0 : monto(opcion, periodicidad);
+  const proximo = fechaLarga(cambio?.proximoCobro || (prueba ? primerCobroTras(new Date(), oferta.pruebaDias) : proximoCobroDesde(new Date(), periodicidad)));
+  const primero = opcion.lanzamiento ?? opcion.mensual;
+  const conMitad = prueba && opcion.lanzamiento != null;
+  // Cambia de plan con cobros a mitad de precio por delante: también ve lo que pagará cuando terminen.
+  const despues = cambio && oferta?.mitadMeses > 0 && cambio.proximoMonto < opcion.mensual;
   const texto = cambio
-    ? `Acepto las condiciones: ${cambio.cargoHoy > 0 ? `${montoCLP(cambio.cargoHoy)} hoy y ` : ''}${montoCLP(cambio.proximoMonto)} ${cada(periodicidad)} desde el ${proximo}, con cobro automático.`
-    : `Acepto las condiciones: ${montoCLP(hoy)} hoy y ${cada(periodicidad)}, con cobro automático. Cancelo cuando quiera.`;
+    ? `Acepto las condiciones: ${cambio.cargoHoy > 0 ? `${montoCLP(cambio.cargoHoy)} hoy y ` : ''}${montoCLP(cambio.proximoMonto)} ${cada(periodicidad)} desde el ${proximo}${despues ? ` y ${montoCLP(opcion.mensual)} después de ${oferta.mitadMeses} cobros` : ''}, con cobro automático.`
+    : prueba ? `Acepto las condiciones: ${montoCLP(primero)} cada mes desde el ${proximo}${conMitad ? ` y ${montoCLP(opcion.mensual)} después de ${oferta.mitadMeses} cobros` : ''}, con cobro automático. Cancelo cuando quiera.`
+      : `Acepto las condiciones: ${montoCLP(hoy)} hoy y ${cada(periodicidad)}, con cobro automático. Cancelo cuando quiera.`;
   return (
     <>
       <div className="vg-dos">
@@ -56,18 +66,22 @@ export function ConfirmarPlanGarage({ opcion, periodicidad, cambio, acepta, onAc
           <dl className="pg-datos">
             <div className="es-hoy"><dt>Pagas hoy</dt><dd>{montoCLP(hoy)}</dd></div>
             {cambio && !cambio.alMomento && <div><dt>Empieza</dt><dd>{fechaLarga(cambio.desde)}</dd></div>}
-            <div><dt>Próximo cobro</dt><dd>{proximo}</dd></div>
+            {prueba && <div><dt>Gratis</dt><dd>{oferta.pruebaDias} días, hasta {oferta.pruebaAutos} autos y {oferta.pruebaInformes === 1 ? '1 informe' : `${oferta.pruebaInformes} informes`}</dd></div>}
+            <div><dt>{prueba ? 'Primer cobro' : 'Próximo cobro'}</dt><dd>{proximo}</dd></div>
+            {prueba && <div><dt>{conMitad ? `Los primeros ${oferta.mitadMeses} cobros` : 'Pagas'}</dt><dd>{montoCLP(primero)} al mes</dd></div>}
+            {conMitad && <div><dt>Después</dt><dd>{montoCLP(opcion.mensual)} al mes</dd></div>}
             {cambio && <div><dt>Desde ese día pagas</dt><dd>{montoCLP(cambio.proximoMonto)} {cada(periodicidad)}</dd></div>}
+            {despues && <div><dt>Después de {oferta.mitadMeses} cobros</dt><dd>{montoCLP(opcion.mensual)} al mes</dd></div>}
             <div><dt>Incluye IVA</dt><dd>Sí</dd></div>
           </dl>
         </section>
         <section className="vp-caja" aria-label="Aceptar y pagar">
           <h3><CreditCard size={20} aria-hidden="true" /> {hoy > 0 ? 'Aceptar y pagar' : 'Aceptar'}</h3>
           <label className="vg-acepto"><input type="checkbox" checked={acepta} onChange={(e) => onAcepta(e.target.checked)} disabled={ocupado} /><span>{texto}</span></label>
-          <CondicionesPlanGarage />
+          <CondicionesPlanGarage texto={esPlanAutomotora(opcion.codigo) ? CONDICIONES_PLAN_AUTOMOTORA : CONDICIONES_PLAN_GARAGE} />
           {children}
           <button type="button" className="pg-boton" onClick={onPagar} disabled={!acepta || ocupado}>
-            {ocupado && <Loader2 size={18} className="spin-icon" aria-hidden="true" />}{!cambio ? 'Inscribir tarjeta y pagar' : hoy > 0 ? 'Pagar y cambiar' : 'Confirmar el cambio'}
+            {ocupado && <Loader2 size={18} className="spin-icon" aria-hidden="true" />}{prueba ? 'Inscribir tarjeta y empezar gratis' : !cambio ? 'Inscribir tarjeta y pagar' : hoy > 0 ? 'Pagar y cambiar' : 'Confirmar el cambio'}
           </button>
           <p className="vg-linea vg-nota-pie"><Lock size={16} aria-hidden="true" /> Tu tarjeta se guarda en Flow. RepuesTop no la ve.</p>
         </section>
@@ -78,12 +92,12 @@ export function ConfirmarPlanGarage({ opcion, periodicidad, cambio, acepta, onAc
 }
 
 /** Las condiciones completas, en una ventana. */
-function CondicionesPlanGarage() {
+function CondicionesPlanGarage({ texto }) {
   const [ver, setVer] = useState(false);
   return (
     <>
       <button type="button" className="vp-enlace" onClick={() => setVer(true)}>Ver las condiciones</button>
-      {ver && <HojaVista titulo="Condiciones del plan" onCerrar={() => setVer(false)}><p className="pg-condiciones">{CONDICIONES_PLAN_GARAGE}</p></HojaVista>}
+      {ver && <HojaVista titulo="Condiciones del plan" onCerrar={() => setVer(false)}><p className="pg-condiciones">{texto}</p></HojaVista>}
     </>
   );
 }

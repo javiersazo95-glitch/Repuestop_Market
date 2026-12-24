@@ -17,7 +17,6 @@ const redes = (...pares) => [
   { nombre: 'Publicaciones en nuestras redes al mes', valores: pares.map(([p]) => p), clave: 'marketing.publicaciones_mes', en: cuantos('publicación al mes en nuestras redes', 'publicaciones al mes en nuestras redes') },
   { nombre: 'Reels en nuestras redes al mes', valores: pares.map(([, r]) => r || null), clave: 'marketing.reels_mes', en: cuantos('reel al mes', 'reels al mes') },
 ];
-const REDES_PRONTO = (...pares) => redes(...pares).map(({ clave: _, ...f }) => ({ ...f, pronto: true }));
 
 const PLANES = {
   tiendas: {
@@ -92,28 +91,29 @@ const PLANES = {
   },
   automotora: {
     tituloPlanes: 'Vende más autos, a tu ritmo',
-    medida: { pregunta: '¿Cuántos autos quieres publicar?', uno: 'auto', varios: 'autos', detalle: 'publicados a la vez', pasos: [5, 10, 15, 20, 30, 40, 60, 80, 100], inicial: 4 },
-    extra: { por: 5, precio: 10000 },
+    medida: { pregunta: '¿Cuántos autos quieres publicar?', uno: 'auto', varios: 'autos', detalle: 'publicados a la vez', clave: 'autos.max', pasos: [5, 10, 15, 20, 30, 40, 60, 80, 100], inicial: 4 },
+    extra: { por: 5, precio: 9990 },
     planes: [
-      { codigo: 'AUTOMOTORA_BASICO', nombre: 'Básico', lema: 'Para una flota chica', precio: 49990, tope: 15, pronto: true },
-      { codigo: 'AUTOMOTORA_MEDIO', nombre: 'Medio', lema: 'Más autos y más visibilidad', precio: 99990, tope: 40, pronto: true, recomendado: true },
-      { codigo: 'AUTOMOTORA_AVANZADO', nombre: 'Avanzado', lema: 'Para una flota grande', precio: 249990, tope: 100, pronto: true },
+      { codigo: 'AUTOMOTORA_BASICO', nombre: 'Básico', lema: 'Para una flota chica', precio: 49990, tope: 15 },
+      { codigo: 'AUTOMOTORA_MEDIO', nombre: 'Medio', lema: 'Más autos y más visibilidad', precio: 99990, tope: 40, recomendado: true },
+      { codigo: 'AUTOMOTORA_AVANZADO', nombre: 'Avanzado', lema: 'Para una flota grande', precio: 249990, tope: 100 },
     ],
-    lanzamiento: { titulo: '15 días gratis', texto: 'y mitad de precio los 3 meses siguientes', quienes: 'Primeras 20 automotoras', pronto: true },
+    lanzamiento: { titulo: '15 días gratis', texto: 'y mitad de precio los 3 meses siguientes', quienes: 'Primeras 20 automotoras' },
     filas: [
-      { nombre: 'Informes de vehículos al mes', valores: [5, 30, 'Sin tope en tu flota + 100 de otros autos'], pronto: true, en: (v) => (typeof v === 'number' ? `${v} informes de vehículos al mes` : 'Informes de toda tu flota y 100 de otros autos al mes') },
-      ...REDES_PRONTO([1, 0], [1, 1], [4, 4]),
-      { nombre: 'Automotora destacada', valores: [null, 'Sí', 'Primero'], pronto: true, en: (v) => (v === 'Primero' ? 'Primero entre las destacadas' : 'Automotora destacada') },
-      { nombre: 'Publicidad pagada', valores: [null, null, true], pronto: true, en: () => 'Publicidad pagada' },
+      { nombre: 'Informes de vehículos al mes', valores: [8, 20, 50], clave: 'informes.mes', en: cuantos('informe de vehículo al mes', 'informes de vehículos al mes') },
+      ...redes([1, 0], [1, 1], [4, 4]),
+      { nombre: 'Automotora destacada en el inicio', valores: [null, 'Sí', 'Primero'], en: (v) => (v === 'Primero' ? 'Primero entre las automotoras del inicio' : 'Destacada entre las automotoras del inicio') },
+      { nombre: 'Publicidad pagada', valores: [null, null, true], clave: 'publicidad.pagada', en: () => 'Publicidad pagada' },
     ],
     enTodos: ['Panel de flota', 'Estadísticas de cada aviso', 'Perfil público con seguidores', 'Chat con compradores', 'Ofertas en línea', 'Compra a otras automotoras'].map((texto) => ({ texto })),
     adicionales: [
-      { titulo: '5 autos más', precio: '$10.000 al mes', texto: 'Agrega espacio sin cambiar de plan.', pronto: true },
-      { titulo: 'Informe de un vehículo', precio: '$2.990', texto: 'Cuando necesitas uno más.', pronto: true },
+      { titulo: '5 autos más', precio: '$9.990 al mes', texto: 'Agrega espacio sin cambiar de plan.' },
+      { titulo: 'Informe de un vehículo', precio: '$2.990', texto: 'Cuando necesitas uno más.' },
+      { titulo: '10 informes de vehículos', precio: '$27.990', texto: 'Sale $2.799 cada uno.' },
     ],
     notas: [
       ['La prueba pide tu tarjeta desde el inicio.', 'Incluye hasta 10 autos y 1 informe, y te avisamos 3 días antes del primer cobro.'],
-      ['En el Avanzado, durante la mitad de precio,', 'son 50 informes al mes en total.'],
+      ['Si dejas de pagar, no se borra nada.', 'Tus autos se pausan y vuelven al elegir un plan.'],
     ],
   },
   garage: {

@@ -12,11 +12,11 @@ export function costoPara(plan: Plan, cantidad: number, extra?: Extra): { total:
   return { total: plan.precio + adicional, adicional };
 }
 
-/** El plan más barato para esa cantidad; si dos cuestan lo mismo, el mayor. */
+/** El plan más barato para esa cantidad; si dos cuestan casi lo mismo (1 %), el mayor, que trae más. */
 export function planConveniente<T extends Plan>(planes: T[], cantidad: number, extra?: Extra): { plan: T; total: number; adicional: number } | null {
   return planes.reduce<{ plan: T; total: number; adicional: number } | null>((mejor, plan) => {
     const costo = costoPara(plan, cantidad, extra);
-    return costo && (!mejor || costo.total <= mejor.total) ? { plan, ...costo } : mejor;
+    return costo && (!mejor || costo.total <= mejor.total * 1.01) ? { plan, ...costo } : mejor;
   }, null);
 }
 

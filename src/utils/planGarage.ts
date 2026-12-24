@@ -5,20 +5,26 @@ export const PLAN_GRATIS = 'GARAGE_BASICO';
 
 type Fila = { nombre: string; valores: unknown[]; pronto?: boolean; confirmar?: boolean; en: (valor: unknown) => string };
 type PlanDelGarage = { codigo: string; nombre: string; precio: number; tope: number };
-const GARAGE = PLANES_PERFIL.garage as unknown as { planes: PlanDelGarage[]; filas: Fila[] };
+type Tabla = { planes: PlanDelGarage[]; filas: Fila[] };
+const GARAGE = PLANES_PERFIL.garage as unknown as Tabla;
+const AUTOMOTORA = PLANES_PERFIL.automotora as unknown as Tabla;
+
+export const esPlanAutomotora = (codigo: string | null | undefined) => Boolean(codigo?.startsWith('AUTOMOTORA_'));
+const tablaDe = (codigo: string | null | undefined) => (esPlanAutomotora(codigo) ? AUTOMOTORA : GARAGE);
 
 export const nombrePlanGarage = (codigo: string | null | undefined) =>
-  GARAGE.planes.find((p) => p.codigo === codigo)?.nombre ?? 'Gratis';
+  tablaDe(codigo).planes.find((p) => p.codigo === codigo)?.nombre ?? 'Gratis';
 
-const cuantosAutos = (n: number) => `${n} ${n === 1 ? 'vehículo' : 'vehículos'}`;
+const cuantosAutos = (n: number, tabla: Tabla = GARAGE) => (tabla === AUTOMOTORA ? `${n} autos publicados` : `${n} ${n === 1 ? 'vehículo' : 'vehículos'}`);
 
 /** Lo que trae un plan, de la misma tabla de «Planes y precios». Lo que todavía no existe no se promete al pagar. */
 export function beneficiosPlanGarage(codigo: string): string[] {
-  const indice = GARAGE.planes.findIndex((p) => p.codigo === codigo);
+  const tabla = tablaDe(codigo);
+  const indice = tabla.planes.findIndex((p) => p.codigo === codigo);
   if (indice < 0) return [];
   return [
-    cuantosAutos(GARAGE.planes[indice].tope),
-    ...GARAGE.filas.filter((f) => !f.pronto && !f.confirmar && f.valores[indice] != null).map((f) => f.en(f.valores[indice])),
+    cuantosAutos(tabla.planes[indice].tope, tabla),
+    ...tabla.filas.filter((f) => !f.pronto && !f.confirmar && f.valores[indice] != null).map((f) => f.en(f.valores[indice])),
   ];
 }
 
@@ -27,6 +33,8 @@ const NOMBRES_USO: Record<string, string> = {
   'repuestin.mes': 'Consultas a Repuestín',
   'viajes.mes': 'Viajes guiados',
   'viajes.km_mes': 'Kilómetros de viajes',
+  'autos.max': 'Autos publicados',
+  'informes.mes': 'Informes de vehículos',
 };
 
 /** Una barra de «Mi plan»: nombre, «3 de 10» y cuánto se llenó (0 a 1). */
@@ -50,6 +58,17 @@ export function proximoCobroDesde(hoy: Date, periodicidad: Periodicidad): string
   return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
 }
 
+/** Los autos que el plan pausó porque no caben; vacío si caben todos. */
+export const avisoSinCupo = (n: number | undefined) =>
+  !n ? '' : n === 1 ? '1 auto quedó en pausa porque no cabe en tu plan.' : `${n} autos quedaron en pausa porque no caben en tu plan.`;
+
+/** Un día después de N días gratis: cuándo cobra por primera vez a quien contrata hoy. */
+export function primerCobroTras(hoy: Date, dias: number): string {
+  const fecha = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + dias);
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
+}
+
 /** Mientras el servidor no responda no se sabe: ningún auto se muestra en pausa. */
 export const estaEnPausa = (plan: Pick<PlanGarage, 'enPausa'> | null, vehiculoId: number) => plan?.enPausa.includes(vehiculoId) ?? false;
 
@@ -58,10 +77,14 @@ export const estaVendido = (plan: Pick<PlanGarage, 'enPausa' | 'vendidos'> | nul
   estaEnPausa(plan ?? null, vehiculoId) && (plan?.vendidos?.includes(vehiculoId) ?? false);
 
 /** Qué decir cuando el servidor frena algo por el plan. La clave viene en el código del error. */
-export function avisoDeLimite(clave: string): { detalle: string; filas: string[]; extra?: 'auto' | 'pausa' | 'viajes' | 'consultas' } {
+export function avisoDeLimite(clave: string): { detalle: string; filas: string[]; extra?: 'auto' | 'pausa' | 'viajes' | 'consultas' | 'autos' } {
   switch (clave) {
     case 'vehiculos.max':
       return { detalle: '¿Vendiste uno? Márcalo «Vendido» en su aviso y se libera su lugar.', filas: ['Vehículos', 'Valor estimado del auto'], extra: 'auto' };
+    case 'autos.max':
+      return { detalle: 'Los que pausas o vendes no ocupan espacio.', filas: ['Vehículos', 'Informes de vehículos al mes'], extra: 'autos' };
+    case 'informes.mes':
+      return { detalle: 'Se renuevan el 1 de cada mes.', filas: ['Informes de vehículos al mes'] };
     case 'vehiculos.pausa':
       return { detalle: 'Puedes ver su historial, comprarle repuestos, venderlo o traspasarlo.', filas: [], extra: 'pausa' };
     case 'viajes.mes':
@@ -78,16 +101,17 @@ export function avisoDeLimite(clave: string): { detalle: string; filas: string[]
   }
 }
 
-/** El plan que se ofrece al llegar a un límite: el recomendado, o el que sigue a quien ya paga uno. Con el mayor, ninguno. */
-export function planQueSigue(actual: string | null | undefined): { codigo: string; nombre: string; precio: number; beneficios: (filas: string[]) => string[] } | null {
-  const tiene = GARAGE.planes.findIndex((p) => p.codigo === actual && p.precio > 0);
-  const i = tiene >= 0 ? tiene + 1 : 1;
-  const plan = GARAGE.planes[i];
+/** El plan que se ofrece al llegar a un límite: el recomendado, o el que sigue a quien ya paga uno. Con el mayor, ninguno. A una automotora sin plan, el primero. */
+export function planQueSigue(actual: string | null | undefined, automotora = false): { codigo: string; nombre: string; precio: number; beneficios: (filas: string[]) => string[] } | null {
+  const tabla = automotora ? AUTOMOTORA : GARAGE;
+  const tiene = tabla.planes.findIndex((p) => p.codigo === actual && p.precio > 0);
+  const i = tiene >= 0 ? tiene + 1 : automotora ? 0 : 1;
+  const plan = tabla.planes[i];
   if (!plan) return null;
   // Lo que todavía no existe no se ofrece a cambio de un pago.
   const beneficios = (filas: string[]) => filas.flatMap((nombre) => {
-    if (nombre === 'Vehículos') return [cuantosAutos(plan.tope)];
-    const fila = GARAGE.filas.find((f) => f.nombre === nombre);
+    if (nombre === 'Vehículos') return [cuantosAutos(plan.tope, tabla)];
+    const fila = tabla.filas.find((f) => f.nombre === nombre);
     return !fila || fila.pronto || fila.confirmar || fila.valores[i] == null ? [] : [fila.en(fila.valores[i])];
   });
   return { codigo: plan.codigo, nombre: plan.nombre, precio: plan.precio, beneficios };

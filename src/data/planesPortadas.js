@@ -23,7 +23,7 @@ export const MARCA_PERFIL = {
     ],
   },
   automotora: {
-    clave: 'automotora', etiqueta: 'Automotoras', detalle: 'Vendo vehículos', ruta: ROUTES.benefitsDealers,
+    clave: 'automotora', perfilServidor: 'AUTOMOTORA', etiqueta: 'Automotoras', detalle: 'Vendo vehículos', ruta: ROUTES.benefitsDealers,
     titulo: 'Tu flota publicada.', tituloFuerte: 'Compradores que preguntan.',
     subtitulo: 'Publica tus autos, responde ofertas y vende con tu marca a la vista.',
     foto: '/automotora/portada-panel.webp', fotoAlt: 'Autos frente a una automotora de noche',

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { alLlegarAlLimite, avisarSiEsLimite } from './limitePlan';
-import { avisoDeLimite, barraDeUso, beneficiosPlanGarage, estaEnPausa, planQueSigue, proximoCobroDesde } from './planGarage';
+import { avisoDeLimite, barraDeUso, beneficiosPlanGarage, estaEnPausa, planQueSigue, primerCobroTras, proximoCobroDesde } from './planGarage';
 
 describe('plan del Garage', () => {
   it('promete solo lo que existe', () => {
@@ -32,6 +32,27 @@ describe('plan del Garage', () => {
     expect(proximoCobroDesde(new Date(2027, 0, 31), 'MENSUAL')).toBe('2027-02-28');
     expect(proximoCobroDesde(new Date(2028, 1, 29), 'ANUAL')).toBe('2029-02-28');
     expect(estaEnPausa(null, 1)).toBe(false);
+  });
+});
+
+describe('plan de automotora', () => {
+  it('muestra sus autos e informes, sin prometer lo que falta', () => {
+    const medio = beneficiosPlanGarage('AUTOMOTORA_MEDIO');
+    expect(medio.slice(0, 2)).toEqual(['40 autos publicados', '20 informes de vehículos al mes']);
+    expect(medio).toContain('Destacada entre las automotoras del inicio');
+    expect(medio.join(' ')).not.toMatch(/Publicidad pagada/);
+    expect(barraDeUso({ clave: 'autos.max', usado: 3, total: 10, unaVez: true })).toMatchObject({ nombre: 'Autos publicados', texto: '3 de 10' });
+  });
+
+  it('sin plan ofrece el primero y con plan, el que sigue', () => {
+    const { filas } = avisoDeLimite('autos.max');
+    expect(planQueSigue(null, true)?.nombre).toBe('Básico');
+    expect(planQueSigue('AUTOMOTORA_BASICO', true)?.beneficios(filas)).toEqual(['40 autos publicados', '20 informes de vehículos al mes']);
+    expect(planQueSigue('AUTOMOTORA_AVANZADO', true)).toBeNull();
+  });
+
+  it('cobra el día siguiente a los días gratis', () => {
+    expect(primerCobroTras(new Date(2026, 11, 24), 15)).toBe('2027-01-08');
   });
 });
 

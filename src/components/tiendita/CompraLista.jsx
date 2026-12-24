@@ -27,6 +27,7 @@ const USO = {
   'reel-home': { dice: 'Tu reel saldrá en el inicio de la web', ir: 'inicio', boton: 'Ver el inicio' },
   'informe-dealer': { dice: 'Tienes un informe por usar', ir: 'informes', boton: 'Revisar un auto' },
   informe: { dice: 'Tienes un informe por usar', ir: 'informes', boton: 'Revisar un auto' },
+  'pack-informes-dealer': { dice: 'Tienes 10 informes por usar', ir: 'informes', boton: 'Revisar un auto' },
   'pack-informes': { dice: 'Tienes 3 informes por usar', ir: 'informes', boton: 'Revisar un auto' },
   productos: { dice: 'Ya tienes 500 repuestos más en tu cupo', ir: 'productos', boton: 'Subir repuestos' },
   autos: { dice: 'Ya puedes publicar 5 autos más', ir: 'autos', boton: 'Publicar un auto' },

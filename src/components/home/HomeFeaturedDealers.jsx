@@ -8,7 +8,7 @@ import { getAutomotorasPortadaApi, resolveMediaUrl } from '../../services/api';
 import TarjetaDestacada from './TarjetaDestacada';
 import VitrinaInicio from './VitrinaInicio';
 
-/** Inicio · Automotoras: todas las aprobadas, primero las que más publican. Sin ninguna queda el panel. Aún no hay plan que las destaque. */
+/** Inicio · Automotoras: todas las aprobadas, primero las promocionadas y las de mejor plan (lo ordena el servidor). Sin ninguna queda el panel. */
 export default function HomeFeaturedDealers() {
   const { data: automotoras = [] } = useQuery({
     queryKey: ['automotoras-portada'],

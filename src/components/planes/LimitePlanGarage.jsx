@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { profilePath, ROUTES } from '../../routes/paths';
-import { usePlanGarage } from '../../hooks/usePlanGarage';
+import { usePlanAutomotora, usePlanGarage } from '../../hooks/usePlanGarage';
 import { montoCLP } from '../../utils/activacionTienda';
 import { alLlegarAlLimite } from '../../utils/limitePlan';
 import { avisoDeLimite, PLAN_GRATIS, planQueSigue } from '../../utils/planGarage';
@@ -12,7 +12,7 @@ import '../../styles/plan-garage.css';
 
 const CONSULTAS = 'repuestin.mes';
 const YA_AVISADO = 'rt-plan-consultas';
-const SUMAR = { auto: 'Solo sumar un auto', viajes: 'Sumar 5 viajes', consultas: 'Sumar 50 consultas' };
+const SUMAR = { auto: 'Solo sumar un auto', viajes: 'Sumar 5 viajes', consultas: 'Sumar 50 consultas', autos: 'Sumar 5 autos' };
 
 /** Quedarse sin consultas se avisa una vez al día: Repuestín sigue respondiendo lo básico. */
 function tocaAvisarConsultas() {
@@ -30,15 +30,17 @@ function tocaAvisarConsultas() {
  */
 export default function LimitePlanGarage() {
   const ir = useNavigate();
-  const { plan, activo } = usePlanGarage();
+  const garage = usePlanGarage();
+  const automotora = usePlanAutomotora();
+  const { plan, activo } = automotora.activo ? automotora : garage;
   const [limite, setLimite] = useState(null);
   useEffect(() => (activo ? alLlegarAlLimite((l) => { if (l.clave !== CONSULTAS || tocaAvisarConsultas()) setLimite(l); }) : undefined), [activo]);
   if (!activo || !limite) return null;
 
   const aviso = avisoDeLimite(limite.clave);
-  const sigue = planQueSigue(plan?.planCodigo);
-  // Los viajes sueltos son para quien ya paga un plan.
-  const puedeSumar = aviso.extra !== 'viajes' || (plan && plan.planCodigo !== PLAN_GRATIS);
+  const sigue = planQueSigue(plan?.planCodigo, automotora.activo);
+  // Los viajes sueltos y los autos de más son para quien ya paga un plan.
+  const puedeSumar = !['viajes', 'autos'].includes(aviso.extra) || (plan?.planCodigo && plan.planCodigo !== PLAN_GRATIS);
   const cerrar = () => setLimite(null);
   const llevar = (ruta) => { cerrar(); ir(ruta); };
   return (

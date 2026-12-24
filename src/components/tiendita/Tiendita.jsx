@@ -27,7 +27,7 @@ const ICONOS = { resumen: Gift, perfil: Rocket, repuesto: Star, reels: Clapperbo
 const ICONO_OFERTA = {
   'perfil-home': Home, 'perfil-comunidad': MessagesSquare, 'perfil-personas': Users, 'perfil-directorio': ListOrdered, 'taller-compra': Wrench,
   'repuesto-home': LayoutGrid, 'repuesto-top': Award, 'repuesto-top-3': Award, reel: Clapperboard, 'reel-home': Play, encargo: Package, falla: Siren,
-  productos: PackagePlus, citas: CalendarPlus, autos: CarFront, 'informe-dealer': FileText, vehiculo: CarFront, informe: FileSearch, 'pack-informes': Files, viajes: Route, conversaciones: MessageCircle,
+  productos: PackagePlus, citas: CalendarPlus, autos: CarFront, 'informe-dealer': FileText, vehiculo: CarFront, informe: FileSearch, 'pack-informes': Files, 'pack-informes-dealer': Files, viajes: Route, conversaciones: MessageCircle,
 };
 const TONOS = { resumen: '#e11d74', perfil: '#ff8a1f', repuesto: '#f2a000', reels: '#7c3aed', prioridad: '#c8141b', extras: '#0e8a52' };
 const PORTADA = { seller: '/repuestos_warehouse_bg.jpg', workshop: '/workshop-hero-mechanic.webp', dealer: '/automotora/portada-panel.webp', buyer: '/garage/banner-garage.webp' };

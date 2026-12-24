@@ -24,6 +24,18 @@ export function usePlanGarage() {
   return { ...consulta, activo, cargando: Boolean(activo && consulta.isPending), plan: activo ? consulta.data : undefined };
 }
 
+/** Si el mantenedor ya encendió la venta de los planes de automotora. */
+export const usePlanAutomotoraEnVenta = () => useParametro('automotora.plan.activo', false) === true;
+
+/** El plan de una automotora aprobada: la misma cuenta y las mismas rutas del plan del Garage. Sin datos si no se vende. */
+export function usePlanAutomotora() {
+  const { user } = useAuth();
+  const { aprobada } = useAutomotora();
+  const activo = usePlanAutomotoraEnVenta() && aprobada;
+  const { data } = useQuery({ queryKey: [...CLAVE_PLAN_GARAGE, user?.userId ?? user?.id], queryFn: obtenerPlanGarage, enabled: Boolean(activo) });
+  return { activo, plan: activo ? data : undefined };
+}
+
 /** Los autos que no caben en el plan. Mientras no se sepa, ninguno. */
 export const useAutosEnPausa = () => usePlanGarage().plan?.enPausa || [];
 

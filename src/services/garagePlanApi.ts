@@ -3,7 +3,14 @@ import { apiRequest } from './appApi';
 /** Plan del Garage de la persona (backend `/v1/garage-plan`). La app usa las mismas rutas. */
 export type Periodicidad = 'MENSUAL' | 'ANUAL';
 
-export type OpcionPlanGarage = { codigo: string; nombre: string; mensual: number; anual: number };
+/** `anual` null: solo se paga al mes. `lanzamiento`: lo que paga al mes mientras le dure el descuento. */
+export type OpcionPlanGarage = { codigo: string; nombre: string; mensual: number; anual: number | null; lanzamiento?: number | null };
+
+/** Lo propio de una automotora: sus días gratis, los cobros con descuento que le tocan o le quedan y su plazo para elegir. */
+export type OfertaAutomotora = {
+  pruebaDias: number; pruebaAutos: number; pruebaInformes: number; mitadMeses: number;
+  pruebaHasta: string | null; montoNormal: number | null; plazoHasta: string | null; autosEnPausa?: number;
+};
 
 /** Un cupo: `total` null = sin tope; `unaVez` = no se renueva cada mes; `comprado`: lo que le queda de la Tiendita, ya redactado. */
 export type UsoPlanGarage = { clave: string; usado: number; total: number | null; unaVez: boolean; comprado?: string | null };
@@ -23,8 +30,8 @@ export type CobroPlanGarage = {
 export type PlanGarage = {
   enVenta: boolean;
   conLimites: boolean;
-  /** El plan que rige hoy, pagado o gratis. */
-  planCodigo: string;
+  /** El plan que rige hoy, pagado o gratis. Una automotora sin plan no tiene ninguno. */
+  planCodigo: string | null;
   estado: 'PENDIENTE' | 'ACTIVA' | 'IMPAGA' | null;
   /** Con valor, la persona tiene un plan contratado. */
   periodicidad: Periodicidad | null;
@@ -43,6 +50,8 @@ export type PlanGarage = {
   /** Ids de los autos marcados «Vendido» que aún no se traspasan: no ocupan cupo. */
   vendidos?: number[];
   cobros: CobroPlanGarage[];
+  perfil?: 'GARAGE' | 'AUTOMOTORA';
+  automotora?: OfertaAutomotora | null;
 };
 
 export type CambioPlanGarage = {

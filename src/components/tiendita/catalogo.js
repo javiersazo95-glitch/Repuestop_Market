@@ -38,6 +38,7 @@ export const OFERTAS = [
   { id: 'citas', categoria: 'extras', titulo: '+10 citas', gancho: 'Más horas para recibir autos en tu agenda.', precio: 5000, periodo: 'al mes', perfiles: ['workshop'], escena: 'extra', zona: 'Tu agenda', medida: ['Citas del mes', 20, 30], tono: '#0b6b44' },
   { id: 'autos', categoria: 'extras', titulo: '+5 autos en venta', gancho: 'Amplía tu flota publicada.', precio: 9990, periodo: 'al mes', perfiles: ['dealer'], escena: 'extra', zona: 'Tu flota', medida: ['Autos publicados', 10, 15], tono: '#8f1d35' },
   { id: 'informe-dealer', categoria: 'extras', titulo: 'Informe de vehículo', gancho: 'Uno más, para el auto que estás por comprar.', precio: 2990, periodo: 'por informe', perfiles: ['dealer'], escena: 'extra', zona: 'Informes', medida: ['Informes por usar', 0, 1], tono: '#8f1d35' },
+  { id: 'pack-informes-dealer', categoria: 'extras', titulo: 'Pack de 10 informes', gancho: 'Revisa los autos que vas a comprar sin pagar uno por uno.', precio: 27990, periodo: '10 informes', perfiles: ['dealer'], escena: 'extra', zona: 'Informes', medida: ['Informes por usar', 0, 10], tono: '#8f1d35' },
   { id: 'vehiculo', categoria: 'extras', titulo: 'Otro auto en tu Garage', gancho: 'Cuida un vehículo más con recordatorios y bitácora.', precio: 5000, periodo: 'al mes', perfiles: ['buyer'], escena: 'extra', zona: 'Mi Garage', medida: ['Vehículos', 1, 2], popular: 3, tono: '#0F4EC2' },
   { id: 'informe', categoria: 'extras', titulo: 'Informe de otro auto', gancho: 'Revisa un auto antes de comprarlo.', precio: 3990, periodo: 'por informe', perfiles: ['buyer'], escena: 'extra', zona: 'Informes', medida: ['Informes por usar', 0, 1], tono: '#0e8a52' },
   { id: 'pack-informes', categoria: 'extras', titulo: 'Pack de 3 informes', gancho: 'Compara varios autos antes de decidir.', precio: 9990, periodo: '3 informes', perfiles: ['buyer'], escena: 'extra', zona: 'Informes', medida: ['Informes por usar', 0, 3], popular: 4, tono: '#0e8a52' },
@@ -55,7 +56,7 @@ export const OFERTAS = [
 
 export const porId = (id) => OFERTAS.find((o) => o.id === id);
 
-const INFORMES = ['informe', 'pack-informes', 'informe-dealer'];
+const INFORMES = ['informe', 'pack-informes', 'informe-dealer', 'pack-informes-dealer'];
 export const esInforme = (id) => INFORMES.includes(id);
 const POR_USO = { 'repuesto-home': 'REPUESTO', 'repuesto-top': 'REPUESTO', 'repuesto-top-3': 'REPUESTO', encargo: 'ENCARGO', falla: 'FALLA' };
 /** Lo que hay que elegir antes de pagar una oferta: el repuesto, el encargo o la falla. Un pack puede pedir dos. */

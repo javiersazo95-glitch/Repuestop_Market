@@ -4,6 +4,7 @@
 .pg-boton:disabled { background: #e2e8f0; color: #64748b; cursor: not-allowed; }
 .pg-boton:focus-visible { outline: 3px solid #7fb0ff; outline-offset: 2px; }
 
+.pg-oferta { margin: 0; color: #0F4EC2; font-size: var(--l-apoyo); font-weight: 700; line-height: 1.4; }
 .pg-puntos { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
 .pg-puntos li { display: flex; align-items: flex-start; gap: .5rem; color: #334155; font-size: var(--l-apoyo); line-height: 1.4; }
 .pg-puntos svg { flex: 0 0 auto; margin-top: .1rem; color: #0d7a4d; }

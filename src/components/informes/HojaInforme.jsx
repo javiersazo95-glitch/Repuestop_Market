@@ -78,7 +78,7 @@ export default function HojaInforme({ auto, onCerrar }) {
     acciones = (
       <>
         <button type="button" className="pg-boton" disabled={ocupado} onClick={() => pagar(esAutomotora ? 'informe-dealer' : 'informe')}>Pagar informe · {dinero(saldo.precio)}</button>
-        {!esAutomotora && saldo.precioPack > 0 && <button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => pagar('pack-informes')}>Pack de 3 · {dinero(saldo.precioPack)}</button>}
+        {saldo.precioPack > 0 && <button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => pagar(esAutomotora ? 'pack-informes-dealer' : 'pack-informes')}>Pack de {esAutomotora ? 10 : 3} · {dinero(saldo.precioPack)}</button>}
         {plan?.conLimites && plan.planCodigo === PLAN_GRATIS && <button type="button" className="vp-enlace" onClick={() => { onCerrar(); ir(profilePath('planes')); }}>Con un plan del Garage cuesta menos</button>}
       </>
     );

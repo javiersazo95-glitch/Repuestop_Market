@@ -10,7 +10,7 @@ describe('ofertas de la Tiendita', () => {
   });
 
   it('sin el informe en la respuesta, no se ofrece ninguno', () => {
-    ['informe', 'pack-informes', 'informe-dealer'].forEach((id) => {
+    ['informe', 'pack-informes', 'informe-dealer', 'pack-informes-dealer'].forEach((id) => {
       expect(de(undefined, id), id).toBeUndefined();
       expect(de([{ id: 'vehiculo', precio: 2990 }], id), id).toBeUndefined();
     });
