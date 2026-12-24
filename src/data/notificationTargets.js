@@ -125,6 +125,8 @@ const TARGETS = {
   '/withdrawals': () => PROFILE('retiros'),
   '/withdrawal-payments': () => PROFILE('retiros'),
   '/(seller)/retiros': () => PROFILE('retiros'),
+  // «Tu plan está activo» de una tienda: en la web, su plan vive en la página de activación.
+  '/(seller)/mi-plan': () => ROUTES.activateStore,
   // Acceso asistido: el backend manda la ruta de la app; en el Market es la pestaña "ayuda_carga".
   '/(seller)/ayuda-carga': () => PROFILE('ayuda_carga'),
   '/seller/retiros': () => PROFILE('retiros'),
@@ -191,7 +193,7 @@ export function notificationTargetPath(notification, context = {}) {
     return /^\d+$/.test(String(diagnosisId ?? '')) ? `${base}?diagnostico=${diagnosisId}` : base;
   }
   // Premio del servicio Diagnostico (app: `/(workshop)/diagnostico`).
-  if (route === '/(workshop)/diagnostico') return PROFILE('diagnostico');
+  if (route === '/(workshop)/diagnostico' || route === '/(workshop)/plan') return PROFILE('diagnostico');
   if (/^\/(comunidad|garage|automotora)(\/|$)/.test(route)) return COMUNIDAD_ACTIVA ? destinoComunidad(route, notification.targetParams || {}) : null;
   const resolver = TARGETS[route];
   if (!resolver) return null;

@@ -40,6 +40,12 @@ describe('avisos de la Comunidad y el Garage', () => {
     expect(ir('/garage/informes', { informeId: 'x' })).toBe('/garage/informes');
   });
 
+  it('la confirmación de un plan abre el plan de cada perfil', () => {
+    expect(notificationTargetPath({ targetRoute: '/(seller)/mi-plan' })).toBe('/activar-tienda');
+    expect(notificationTargetPath({ targetRoute: '/(workshop)/plan' })).toBe('/perfil/diagnostico');
+    expect(notificationTargetPath({ targetRoute: '/garage/mi-plan' })).toBe('/mi-garage/plan');
+  });
+
   it('publicación, concurso y solicitud de automotora', () => {
     expect(ir('/comunidad/publicacion/5')).toBe('/comunidad/publicacion/5');
     expect(ir('/comunidad/concurso/2')).toBe('/comunidad/concursos/2');
