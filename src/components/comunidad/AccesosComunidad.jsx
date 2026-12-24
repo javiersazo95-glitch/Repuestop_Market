@@ -6,6 +6,7 @@ import { profilePath, ROUTES } from '../../routes/paths';
 import '../../styles/accesos-comunidad.css';
 import { useAuth } from '../../context/AuthContext';
 import useTieneGarage from '../../hooks/useTieneGarage';
+import { useMiPlan } from '../../hooks/useMiPlan';
 import { garageDirecto } from '../../hooks/useEntradaDirecta';
 
 /**
@@ -16,7 +17,8 @@ import { garageDirecto } from '../../hooks/useEntradaDirecta';
 export default function AccesosComunidad({ enFila = false, esAutomotora = false, activa }) {
   const consulta = !useTieneGarage() || esAutomotora;
   const { role } = useAuth();
-  const planes = <Link to={profilePath('planes')} className="is-planes" aria-current={activa === 'planes' ? 'page' : undefined}><Crown size={19} aria-hidden="true" /> Planes y precios</Link>;
+  const mio = useMiPlan();
+  const planes = <Link to={mio?.ruta ?? profilePath('planes')} className="is-planes" aria-current={activa === 'planes' ? 'page' : undefined}><Crown size={19} aria-hidden="true" /> {mio ? 'Mi plan' : 'Planes y precios'}</Link>;
   // Sin la Comunidad encendida no hay Garage ni automotoras: solo la tienda y el taller tienen planes.
   if (!COMUNIDAD_ACTIVA) return role === 'SELLER' || role === 'WORKSHOP' ? <nav className={`accesos-portada ${enFila ? 'is-fila' : ''}`} aria-label="Planes">{planes}</nav> : null;
   return (

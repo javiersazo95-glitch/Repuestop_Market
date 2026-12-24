@@ -16,6 +16,7 @@ import SuspensionBanner from '../account-suspension/SuspensionBanner';
 import MisDatosPerfil from '../mis-datos/MisDatosPerfil';
 import ProfileFeedbackPanel from '../ProfileFeedbackPanel';
 import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
+import { menuConMiPlan, useMiPlan } from '../../hooks/useMiPlan';
 import BotonMas from '../BotonMas';
 import MobileAppTabBar from '../MobileAppTabBar';
 import ProfileMoreMenu from '../ProfileMoreMenu';
@@ -57,6 +58,7 @@ const iniciales = (nombre) => String(nombre || 'RT').trim().split(/\s+/).slice(0
 /** La cuenta de una automotora: solo vende y compra vehículos. El mismo armazón de los otros perfiles, en burdeo. */
 export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, ticketId, onClearDeepLink, abrirMas }) {
   const navigate = useNavigate();
+  const mio = useMiPlan();
   const { user, logout } = useAuth();
   const { estado, nombre, logoUrl, pendientes, totalPendientes } = useAutomotora();
   const { isBlocked, blockReason, suspension } = useBuyerBlocked();
@@ -143,7 +145,7 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
       </div>
 
       <div className="profile-body">
-        <ProfileSidebar perfil="dealer" grupos={GRUPOS} activa={activa} conteos={{ bandeja: totalPendientes }} pendientes={{ mi_automotora: ['SIN_SOLICITUD', 'POR_CORREGIR', 'RECHAZADO'].includes(estado) ? 1 : 0 }}
+        <ProfileSidebar perfil="dealer" grupos={menuConMiPlan(GRUPOS, mio)} activa={activa} conteos={{ bandeja: totalPendientes }} pendientes={{ mi_automotora: ['SIN_SOLICITUD', 'POR_CORREGIR', 'RECHAZADO'].includes(estado) ? 1 : 0 }}
           esVisible={() => true} onElegir={elegir} onFeedback={isBlocked ? undefined : () => onTabChange('feedback')} onCerrarCuenta={() => setCerrando(true)} />
         <main className="profile-main">
           {isBlocked && <SuspensionBanner suspension={suspension} onOpen={() => setApelando(true)} />}

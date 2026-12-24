@@ -105,6 +105,7 @@ import TarjetaPlanes from './planes/TarjetaPlanes';
 import AccesoEspacioTrabajo from './taller/AccesoEspacioTrabajo';
 import EspacioTrabajo from './taller/EspacioTrabajo';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
+import { menuConMiPlan, useMiPlan } from '../hooks/useMiPlan';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ROUTES, storePath } from '../routes/paths';
 import { seccionTallerPath } from '../utils/estudioTaller';
@@ -769,6 +770,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   // Con los planes de taller a la venta, se avisa al que aún no activa el suyo.
   const planTallerActivo = useParametro('taller.plan.activo', false);
   const accesoAsistidoHabilitado = readFlag(remoteConfigData, 'global.acceso-asistido', false);
+  const rutaMiPlan = useMiPlan()?.ruta;
+  const mio = useMemo(() => (rutaMiPlan ? { ruta: rutaMiPlan } : null), [rutaMiPlan]);
   const sidebarGroups = useMemo(() => {
     const enabledGroups = baseSidebarGroups
       .filter((group) => !group.flag || readFlag(remoteConfigData, group.flag, true))
@@ -783,14 +786,14 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       : isBuyerBlocked
         ? BUYER_BLOCKED_HIDDEN_TABS
         : null;
-    if (!hiddenTabs) return enabledGroups;
+    if (!hiddenTabs) return menuConMiPlan(enabledGroups, mio);
     return enabledGroups
       .map((group) => ({
         ...group,
         items: group.items.filter((item) => !hiddenTabs.includes(item.id)),
       }))
       .filter((group) => group.items.length > 0);
-  }, [baseSidebarGroups, remoteConfigData, isSellerBlocked, isBuyerBlocked]);
+  }, [baseSidebarGroups, remoteConfigData, isSellerBlocked, isBuyerBlocked, mio]);
 
   // Version movil: items de la barra inferior y titulo de la app bar. Solo derivan de
   // `sidebarGroups` y `activeTab`; no hay estado nuevo.

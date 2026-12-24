@@ -5,7 +5,7 @@ import { Navigate, useSearchParams } from 'react-router-dom';
 import { AutosDelPlan } from '../components/garage/AutosEnPausa';
 import { Volver } from '../components/garage/comun';
 import { CancelarPlanGarage, CobrosPlanGarage, PlanGarageActivo, UsosDelPlan } from '../components/planes/PlanGarageActivo';
-import { ConfirmarPlanGarage, ElegirPlanGarage } from '../components/planes/PlanGaragePasos';
+import { CambiarPlanGarage, ConfirmarPlanGarage, ElegirPlanGarage, IncluyePlanGarage } from '../components/planes/PlanGaragePasos';
 import { Aviso, Cargando, ErrorVista, VistaPerfil } from '../components/vista';
 import { useAlVolver } from '../hooks/useAlVolver';
 import { useAutomotora } from '../hooks/useAutomotora';
@@ -17,7 +17,7 @@ import {
   cambiarPlanGarage, cambiarTarjetaPlanGarage, cancelarPlanGarage, contratarPlanGarage, obtenerPlanGarage, urlDocumentoPlanGarage, verCambioPlanGarage,
 } from '../services/garagePlanApi';
 import { fechaLarga } from '../utils/activacionTienda';
-import { PLAN_GRATIS, planCompletoDesde } from '../utils/planGarage';
+import { planCompletoDesde, planQueSigue } from '../utils/planGarage';
 import '../styles/zona-comunidad.css';
 import '../styles/vista-agenda.css';
 import '../styles/plan-garage.css';
@@ -131,13 +131,18 @@ export default function PlanGaragePage() {
         {alerta}
         {!eligiendo && (
           <PlanGarageActivo datos={datos} ocupado={ocupado} onTarjeta={cambiarTarjeta} onMantener={() => aplicar(datos.planCodigo, datos.periodicidad, 0)}
-            onCambiar={() => { setElegido(datos.planCodigo); setPeriodicidad(datos.periodicidad); setCambiando(true); }} />
+            onCambiar={() => { setElegido(planQueSigue(datos.planCodigo, esAutomotora)?.codigo ?? null); setPeriodicidad(datos.periodicidad); setCambiando(true); }} />
         )}
+        {!eligiendo && <IncluyePlanGarage codigo={datos.planCodigo} />}
         {eligiendo && !datos.enVenta && <Aviso>{esAutomotora ? 'Los planes de automotora aún no están disponibles. Por ahora publicas sin plan.' : 'Los planes del Garage aún no están disponibles. Tu Garage es gratis.'}</Aviso>}
         {eligiendo && plazo && <Aviso>Tus autos siguen a la vista hasta el {fechaLarga(plazo)}. Elige un plan antes para que no se pausen.</Aviso>}
-        {eligiendo && datos.enVenta && (
-          <ElegirPlanGarage planes={contratado ? datos.planes.filter((p) => p.codigo !== PLAN_GRATIS) : datos.planes} elegido={elegido} actual={datos.planCodigo} periodicidad={periodicidad} oferta={contratado ? null : datos.automotora}
-            onElegir={setElegido} onPeriodo={setPeriodicidad} onSeguir={seguir} ocupado={ocupado} onVolver={contratado ? () => { setCambiando(false); setError(''); } : undefined} />
+        {eligiendo && datos.enVenta && contratado && (
+          <CambiarPlanGarage datos={datos} elegido={elegido} periodicidad={periodicidad} onElegir={setElegido} onPeriodo={setPeriodicidad} onSeguir={seguir} ocupado={ocupado}
+            onVolver={() => { setCambiando(false); setError(''); }} />
+        )}
+        {eligiendo && datos.enVenta && !contratado && (
+          <ElegirPlanGarage planes={datos.planes} elegido={elegido} actual={datos.planCodigo} periodicidad={periodicidad} oferta={datos.automotora}
+            onElegir={setElegido} onPeriodo={setPeriodicidad} onSeguir={seguir} ocupado={ocupado} />
         )}
         {comprados.length > 0 && <section className="vp-caja" aria-label="Lo que compraste"><h3>Lo que compraste</h3><UsosDelPlan usos={comprados} /></section>}
         {!esAutomotora && <AutosDelPlan plan={datos} onCambio={recibir} />}
@@ -147,13 +152,13 @@ export default function PlanGaragePage() {
     );
   }
 
-  const titulo = confirmando ? 'Confirma tu plan' : eligiendo ? (esAutomotora ? 'Elige tu plan' : 'Plan de tu Garage') : 'Mi plan';
+  const titulo = confirmando ? 'Confirma tu plan' : eligiendo && contratado ? 'Cambiar de plan' : eligiendo ? (esAutomotora ? 'Elige tu plan' : 'Plan de tu Garage') : 'Mi plan';
   return (
     <main className="zc">
       <div className="zc-ancho zc-vista">
-        <VistaPerfil vista="garage_plan" perfil={esAutomotora ? 'dealer' : 'buyer'} icono={Crown} titulo={titulo} bajada={confirmando ? 'Revisa cuánto pagas y acepta.' : eligiendo ? (esAutomotora ? 'Elige cuántos autos quieres publicar.' : 'Elige cómo quieres cuidar tus autos.') : 'Tu plan, lo que llevas usado y tus cobros.'} className="ga vg pg"
+        <VistaPerfil vista="garage_plan" perfil={esAutomotora ? 'dealer' : 'buyer'} icono={Crown} titulo={titulo} bajada={confirmando ? 'Revisa cuánto pagas y acepta.' : eligiendo && contratado ? 'Elige otro plan y mira cuánto cambia.' : eligiendo ? (esAutomotora ? 'Elige cuántos autos quieres publicar.' : 'Elige cómo quieres cuidar tus autos.') : 'Tu plan, lo que llevas usado y tus cobros.'} className="ga vg pg"
           consejo={{ texto: eligiendo ? (esAutomotora ? 'Elige según cuántos autos publicas. Puedes cambiar o cancelar cuando quieras.' : 'Tu Garage es gratis. Con un plan sumas autos, consultas y viajes.') : 'Aquí ves cuánto llevas usado. Puedes cambiar o cancelar tu plan cuando quieras.' }}>
-          <Volver a={profilePath(esAutomotora ? 'planes' : 'garage')}>{esAutomotora ? 'Planes y precios' : 'Mi Garage'}</Volver>
+          <Volver a={profilePath(!esAutomotora ? 'garage' : contratado ? 'resumen' : 'planes')}>{!esAutomotora ? 'Mi Garage' : contratado ? 'Mi panel' : 'Planes y precios'}</Volver>
           {aviso && <div role="status"><Aviso tono={params.get('resultado') === 'tarjeta_actualizada' ? 'azul' : 'ambar'}>{aviso}</Aviso></div>}
           {contenido}
         </VistaPerfil>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { profilePath, ROUTES } from '../../routes/paths';
+import { pagarPlanGaragePath, profilePath, ROUTES } from '../../routes/paths';
 import { usePlanAutomotora, usePlanGarage } from '../../hooks/usePlanGarage';
 import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
 import { alLlegarAlLimite } from '../../utils/limitePlan';
@@ -52,7 +52,7 @@ export default function LimitePlanGarage() {
         <>
           <ul className="pg-puntos">{sigue.beneficios(aviso.filas).map((b) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" />{b}</li>)}</ul>
           <div className="pg-precio"><span><strong>Plan {sigue.nombre}</strong><small>Se renueva cada mes. Cancelas cuando quieras.</small></span><span><b>{montoCLP(sigue.precio)}</b><small>al mes</small></span></div>
-          <button type="button" className="pg-boton" onClick={() => llevar(profilePath('planes'))}>Ver los planes <ArrowRight size={18} aria-hidden="true" /></button>
+          <button type="button" className="pg-boton" onClick={() => llevar(plan?.periodicidad != null ? pagarPlanGaragePath(sigue.codigo) : profilePath('planes'))}>{plan?.periodicidad != null ? `Cambiar al ${sigue.nombre}` : 'Ver los planes'} <ArrowRight size={18} aria-hidden="true" /></button>
         </>
       )}
       {SUMAR[aviso.extra] && puedeSumar && <button type="button" className="vp-boton is-suave" onClick={() => { cerrar(); if (!abrirTiendita('extras')) ir(profilePath('planes')); }}>{SUMAR[aviso.extra]}</button>}

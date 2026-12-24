@@ -102,6 +102,8 @@ export const vehicleSalePath = (id, parametros) => {
 };
 /** «Mi plan» del Garage con uno elegido en «Planes y precios». */
 export const pagarPlanGaragePath = (codigo, anual) => `${ROUTES.garagePlan}?plan=${encodeURIComponent(codigo)}${anual ? '&periodo=ANUAL' : ''}`;
+/** El catálogo completo para quien ya tiene plan: sin esto, «Planes y precios» lo lleva a «Mi plan». */
+export const compararPlanesPath = () => `${profilePath('planes')}?comparar=1`;
 export const vehicleGaragePath = (id) => `${vehicleSalePath(id)}/garage`;
 export const offerGaragePath = (id) => `/comunidad/ofertas/${encodeURIComponent(String(id ?? ''))}/garage`;
 /** `/garage/informes?informe=5`: un informe de otro auto. */

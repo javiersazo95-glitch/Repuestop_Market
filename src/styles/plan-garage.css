@@ -21,6 +21,11 @@
 .pg-plan:not(.es-gratis):hover { border-color: #9dbff5; }
 .pg-plan:has(input:checked) { border-color: #0F4EC2; background: #f3f8ff; }
 .pg-plan:has(input:focus-visible) { outline: 3px solid #7fb0ff; outline-offset: 2px; }
+.pg-plan.is-mio { border-color: #17845b; background: #f3fbf7; }
+.pg-plan.is-mio > p { margin: 0; color: var(--gris); font-size: var(--l-apoyo); }
+.pg-plan.is-mio em { margin-left: .5rem; padding: .2rem .7rem; border-radius: 999px; background: #dff3e8; color: #0d6243; font-size: var(--l-mini); font-style: normal; vertical-align: middle; }
+.pg-planes legend:not(.vp-solo-lector) { padding: 0 0 .7rem; font-size: var(--l-seccion); font-weight: 800; }
+.pg-acciones > .vp-enlace { margin-right: auto; align-self: center; }
 .pg-plan-cabeza { display: flex; align-items: center; gap: .6rem; }
 .pg-plan-cabeza input { flex: 0 0 auto; width: 22px; height: 22px; margin: 0; accent-color: #0F4EC2; }
 .pg-plan-cabeza > strong { flex: 1; font-size: var(--l-seccion); font-weight: 800; }

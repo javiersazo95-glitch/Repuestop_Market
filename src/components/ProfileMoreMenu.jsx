@@ -10,6 +10,7 @@ import EngineIcon from './EngineIcon';
 import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import { ROUTES } from '../routes/paths';
 import { nombreVista } from '../data/guiasPerfil';
+import { useMiPlan } from '../hooks/useMiPlan';
 import '../styles/inquiry.css';
 
 /**
@@ -168,8 +169,10 @@ export default function ProfileMoreMenu({
 }) {
   // Botón «Mi reclutador» del encabezado del taller (como la app): abre los datos de quien lo captó.
   const [recruiterOpen, setRecruiterOpen] = useState(false);
+  const mio = useMiPlan();
+  const miPlan = mio && t('Mi plan', Crown, '#b26b00', { to: mio.ruta });
   const sections = MENUS[profile]
-    .map(([title, items]) => [title, items.filter((item) => !item.tab || availableTabs.has(item.tab))])
+    .map(([title, items]) => [title, items.map((item) => (item === PLANES && miPlan) || item).filter((item) => !item.tab || availableTabs.has(item.tab))])
     .filter(([, items]) => items.length > 0);
 
   const open = (item) => {

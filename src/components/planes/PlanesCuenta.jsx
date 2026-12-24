@@ -1,7 +1,8 @@
 import React from 'react';
 import { Crown } from 'lucide-react';
 import ExtraPlanes from '../tiendita/ExtraPlanes';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { useMiPlan } from '../../hooks/useMiPlan';
 import { PLANES_DE_CUENTA } from '../../data/planes';
 import { useCuentaConPlan } from '../../hooks/useCuentaConPlan';
 import { usePerfilPlanes } from '../../hooks/usePerfilPlanes';
@@ -14,7 +15,8 @@ import CatalogoPlanes from './CatalogoPlanes';
 import { garageDirecto } from '../../hooks/useEntradaDirecta';
 
 /**
- * «Planes y precios» dentro de la cuenta: los planes de su perfil. Contratar o cambiar se hace en «Mi plan». Para el taller es
+ * «Planes y precios» dentro de la cuenta: los planes de su perfil. Quien ya tiene uno pasa directo a «Mi plan» y llega aquí solo para
+ * compararlos (`?comparar=1`). Contratar o cambiar se hace en «Mi plan». Para el taller es
  * también la entrada de «Mi plan» mientras no tiene uno: los planes van primero y cada uno lleva directo a su pago.
  */
 export default function PlanesCuenta() {
@@ -25,6 +27,8 @@ export default function PlanesCuenta() {
   const delGarage = usePlanGarage();
   const deAutomotora = usePlanAutomotora();
   const { aprobada } = useAutomotora();
+  const mio = useMiPlan();
+  const [params] = useSearchParams();
   const esAutomotora = perfil.clave === 'automotora';
   const garage = esAutomotora ? deAutomotora : delGarage;
   const garagePagado = garage.plan?.periodicidad != null;
@@ -35,6 +39,8 @@ export default function PlanesCuenta() {
   const actual = esGarage ? garage.plan?.planCodigo || 'GARAGE_BASICO' : esAutomotora ? garage.plan?.planCodigo : cuenta?.plan;
   const nombreActual = perfil.planes.find((p) => p.codigo === actual)?.nombre;
   const irMiPlan = () => navigate(esGarage || esAutomotora ? ROUTES.garagePlan : cuenta.ruta);
+
+  if (mio && !params.has('comparar')) return <Navigate to={mio.ruta} replace />;
 
   const accionDe = (plan, servidor, _fallo, anual) => {
     // Elige su plan cuando su solicitud está aprobada.

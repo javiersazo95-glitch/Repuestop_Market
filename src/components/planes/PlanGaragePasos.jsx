@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { compararPlanesPath } from '../../routes/paths';
 import { ArrowLeft, Check, CreditCard, Loader2, Lock, Wallet } from 'lucide-react';
 import { CONDICIONES_PLAN_AUTOMOTORA } from '../../data/condicionesPlanAutomotora';
 import { CONDICIONES_PLAN_GARAGE } from '../../data/condicionesPlanGarage';
@@ -9,17 +11,66 @@ import { HojaVista } from '../vista';
 const cada = (periodicidad) => (periodicidad === 'ANUAL' ? 'cada año' : 'cada mes');
 const monto = (plan, periodicidad) => (periodicidad === 'ANUAL' ? plan.anual : plan.mensual);
 
-/** Primer paso: los planes, con el marcado abierto, y si se paga al mes o al año. */
-export function ElegirPlanGarage({ planes, elegido, actual, periodicidad, oferta, onElegir, onPeriodo, onSeguir, onVolver, ocupado }) {
+const Periodo = ({ periodicidad, onPeriodo }) => (
+  <div className="pg-periodo" role="group" aria-label="Cómo pagar">
+    <button type="button" aria-pressed={periodicidad === 'MENSUAL'} onClick={() => onPeriodo('MENSUAL')}>Mensual</button>
+    <button type="button" aria-pressed={periodicidad === 'ANUAL'} onClick={() => onPeriodo('ANUAL')}>Anual <em>1 mes gratis</em></button>
+  </div>
+);
+const Puntos = ({ codigo }) => <ul className="pg-puntos">{beneficiosPlanGarage(codigo).map((b) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" />{b}</li>)}</ul>;
+const alPeriodo = (periodicidad) => (periodicidad === 'ANUAL' ? 'al año' : 'al mes');
+
+/** «Lo que incluye» el plan que ya tiene. */
+export const IncluyePlanGarage = ({ codigo }) => (
+  <section className="vp-caja" aria-label="Lo que incluye tu plan"><h3><Check size={20} aria-hidden="true" /> Lo que incluye</h3><Puntos codigo={codigo} /></section>
+);
+
+/**
+ * «Cambiar de plan»: arriba el que tiene, marcado «Tu plan», y debajo solo los otros. Con pago anual a la venta, el suyo se puede
+ * pasar de mensual a anual.
+ */
+export function CambiarPlanGarage({ datos, elegido, periodicidad, onElegir, onPeriodo, onSeguir, onVolver, ocupado }) {
+  const suyo = datos.planes.find((p) => p.codigo === datos.planCodigo);
+  const otros = datos.planes.filter((p) => p.codigo !== PLAN_GRATIS && (p.codigo !== datos.planCodigo || periodicidad !== datos.periodicidad));
+  const opcion = otros.find((p) => p.codigo === elegido);
+  return (
+    <>
+      {suyo && (
+        <section className="pg-plan es-gratis is-mio" aria-label="Tu plan">
+          <span className="pg-plan-cabeza"><strong>{suyo.nombre} <em>Tu plan</em></strong><span><b>{montoCLP(monto(suyo, datos.periodicidad))}</b><small>{alPeriodo(datos.periodicidad)}</small></span></span>
+          <p>{beneficiosPlanGarage(suyo.codigo).slice(0, 2).join(' · ')}</p>
+        </section>
+      )}
+      {datos.planes.some((p) => p.anual != null) && <Periodo periodicidad={periodicidad} onPeriodo={onPeriodo} />}
+      <fieldset className="pg-planes">
+        <legend>Puedes cambiar a</legend>
+        {otros.map((p) => (
+          <label key={p.codigo} className="pg-plan">
+            <span className="pg-plan-cabeza">
+              <input type="radio" name="plan-garage" value={p.codigo} checked={p.codigo === elegido} onChange={() => onElegir(p.codigo)} />
+              <strong>{p.nombre}</strong>
+              <span><b>{montoCLP(monto(p, periodicidad))}</b><small>{alPeriodo(periodicidad)}</small></span>
+            </span>
+            <Puntos codigo={p.codigo} />
+          </label>
+        ))}
+      </fieldset>
+      <div className="pg-acciones">
+        <Link className="vp-enlace" to={compararPlanesPath()}>Comparar los planes en detalle</Link>
+        <button type="button" className="vp-boton is-suave" onClick={onVolver}><ArrowLeft size={18} aria-hidden="true" /> Volver a mi plan</button>
+        <button type="button" className="pg-boton" onClick={onSeguir} disabled={!opcion || ocupado}>{ocupado && <Loader2 size={18} className="spin-icon" aria-hidden="true" />}
+          {!opcion ? 'Elige un plan' : opcion.codigo === datos.planCodigo ? `Pasar a pago ${periodicidad === 'ANUAL' ? 'anual' : 'mensual'}` : `Cambiar al ${opcion.nombre}`}</button>
+      </div>
+    </>
+  );
+}
+
+/** Primer paso de quien aún no tiene plan: los planes, con el marcado abierto, y si se paga al mes o al año. */
+export function ElegirPlanGarage({ planes, elegido, actual, periodicidad, oferta, onElegir, onPeriodo, onSeguir, ocupado }) {
   const opcion = planes.find((p) => p.codigo === elegido);
   return (
     <>
-      {planes.some((p) => p.anual != null) && (
-        <div className="pg-periodo" role="group" aria-label="Cómo pagar">
-          <button type="button" aria-pressed={periodicidad === 'MENSUAL'} onClick={() => onPeriodo('MENSUAL')}>Mensual</button>
-          <button type="button" aria-pressed={periodicidad === 'ANUAL'} onClick={() => onPeriodo('ANUAL')}>Anual <em>1 mes gratis</em></button>
-        </div>
-      )}
+      {planes.some((p) => p.anual != null) && <Periodo periodicidad={periodicidad} onPeriodo={onPeriodo} />}
       <fieldset className="pg-planes">
         <legend className="vp-solo-lector">Elige tu plan</legend>
         {planes.map((p) => {
@@ -32,13 +83,12 @@ export function ElegirPlanGarage({ planes, elegido, actual, periodicidad, oferta
                 <span><b>{montoCLP(monto(p, periodicidad))}</b><small>{p.codigo === actual ? 'tu plan hoy' : gratis ? 'siempre' : periodicidad === 'ANUAL' ? 'al año' : 'al mes'}</small></span>
               </span>
               {oferta?.pruebaDias > 0 && <p className="pg-oferta">{oferta.pruebaDias} días gratis{p.lanzamiento != null && ` y después ${montoCLP(p.lanzamiento)} los primeros ${oferta.mitadMeses} cobros`}</p>}
-              <ul className="pg-puntos">{beneficiosPlanGarage(p.codigo).map((b) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" />{b}</li>)}</ul>
+              <Puntos codigo={p.codigo} />
             </label>
           );
         })}
       </fieldset>
       <div className="pg-acciones">
-        {onVolver && <button type="button" className="vp-boton is-suave" onClick={onVolver}><ArrowLeft size={18} aria-hidden="true" /> Volver a mi plan</button>}
         <button type="button" className="pg-boton" onClick={onSeguir} disabled={!opcion || ocupado}>{ocupado && <Loader2 size={18} className="spin-icon" aria-hidden="true" />}Seguir con el {opcion?.nombre || 'plan'}</button>
       </div>
     </>
