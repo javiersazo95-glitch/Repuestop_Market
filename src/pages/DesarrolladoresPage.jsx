@@ -83,12 +83,40 @@ Respuesta:
         Usa los datos del comprador solo para facturar y entregar esa venta.
       </p>
 
+      <h2>Avisos de venta</h2>
+      <p>
+        Registra la dirección de tu sistema en «Mi plan → Conecta tu sistema» y te enviamos cada venta al momento, con un{' '}
+        <code>POST</code>. Hay dos eventos: <code>venta.pagada</code> y <code>venta.cancelada</code>. En la prueba, <code>evento</code> es{' '}
+        <code>prueba</code> y <code>venta</code> viene vacía.
+      </p>
+      {ejemplo(`{
+  "id": "4821",
+  "evento": "venta.pagada",
+  "enviadoAt": "2026-12-24T18:04:10Z",
+  "venta": { "pedido": "RT-000123", "estado": "PAGADO", "productos": [ { "sku": "FIL-001", "cantidad": 1 } ] }
+}`)}
+      <ul>
+        <li><code>venta</code> trae los mismos campos que <code>GET /ventas</code>.</li>
+        <li>Responde con un código 200 a 299 en menos de 8 segundos. No seguimos redirecciones.</li>
+        <li>Si no respondes, lo reintentamos durante casi dos días. La venta sigue siempre en <code>GET /ventas</code>.</li>
+        <li>Un aviso puede llegar dos veces: ignora los <code>id</code> que ya procesaste.</li>
+      </ul>
+      <h3>Comprobar que el aviso es nuestro</h3>
+      <p>
+        Cada aviso trae la cabecera <code>X-RepuesTop-Firma: t=1798135450,v1=…</code>. Calcula el HMAC-SHA256 de{' '}
+        <code>t.cuerpo</code> (el número, un punto y el cuerpo tal como llegó) con tu secreto y compáralo con <code>v1</code>. Rechaza los
+        que tengan más de 5 minutos.
+      </p>
+      {ejemplo(`const [t, v1] = firma.split(',').map((p) => p.split('=')[1]);
+const esperada = crypto.createHmac('sha256', SECRETO).update(t + '.' + cuerpo).digest('hex');
+const valida = crypto.timingSafeEqual(Buffer.from(esperada), Buffer.from(v1));`)}
+
       <h2>Mantener el stock igual en los dos lados</h2>
-      <p>RepuesTop no llama a tu sistema: cuando vendes aquí, descontamos nuestro stock al instante y tú lo lees en <code>/ventas</code>. Para no vender dos veces la misma unidad:</p>
+      <p>Cuando vendes aquí, descontamos nuestro stock al instante. Para no vender dos veces la misma unidad:</p>
       <ol>
-        <li>Cada pocos minutos, lee <code>GET /ventas?desde=…</code> y descuenta esas ventas en tu sistema.</li>
+        <li>Descuenta cada venta al recibir su aviso. Si no usas avisos, lee <code>GET /ventas?desde=…</code> cada pocos minutos.</li>
         <li>Cuando vendas en tu local, envía <code>restar</code> con las unidades vendidas.</li>
-        <li>Envía <code>stock</code> solo para corregir un conteo (por ejemplo, tras un inventario) y después de haber leído las ventas del paso 1.</li>
+        <li>Envía <code>stock</code> solo para corregir un conteo (por ejemplo, tras un inventario) y después de haber procesado las ventas del paso 1.</li>
       </ol>
 
       <h2>Errores y límites</h2>

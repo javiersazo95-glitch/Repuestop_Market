@@ -4,6 +4,7 @@ import { Copy, KeyRound, Loader2, Trash2 } from 'lucide-react';
 import { ROUTES } from '../routes/paths';
 import { crearClaveApiTiendaApi, getClaveApiTiendaApi, revocarClaveApiTiendaApi } from '../services/api';
 import { fechaLarga } from '../utils/activacionTienda';
+import MiPlanAvisoVenta from './MiPlanAvisoVenta';
 import { Aviso, HojaVista } from './vista';
 
 /** Clave de la API de la tienda (plan Avanzado): crearla, verla una sola vez y quitarla. */
@@ -79,6 +80,7 @@ export default function MiPlanIntegracion({ sellerId }) {
         {estado.prefijo && <button type="button" className="vp-enlace is-peligro" onClick={() => setConfirmar('quitar')} disabled={ocupado}><Trash2 size={16} aria-hidden="true" /> Quitar clave</button>}
       </div>
       {mensaje && <div role="status"><Aviso tono="azul">{mensaje}</Aviso></div>}
+      <MiPlanAvisoVenta sellerId={sellerId} />
       {confirmar && (
         <HojaVista
           titulo={confirmar === 'crear' ? '¿Crear una nueva?' : '¿Quitar la clave?'}

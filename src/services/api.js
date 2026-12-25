@@ -1662,6 +1662,21 @@ export async function revocarClaveApiTiendaApi(sellerId) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/integracion/clave`, { method: 'DELETE' });
 }
 
+/** Aviso de cada venta al sistema de la tienda. */
+const rutaAvisoVenta = (sellerId) => `/proveedores/${encodeURIComponent(sellerId)}/integracion/aviso-venta`;
+export async function getAvisoVentaApi(sellerId) {
+  return fetchApi(rutaAvisoVenta(sellerId), { method: 'GET' });
+}
+export async function guardarAvisoVentaApi(sellerId, url) {
+  return fetchApi(rutaAvisoVenta(sellerId), { method: 'PUT', body: JSON.stringify({ url }) });
+}
+export async function probarAvisoVentaApi(sellerId) {
+  return fetchApi(`${rutaAvisoVenta(sellerId)}/prueba`, { method: 'POST' });
+}
+export async function quitarAvisoVentaApi(sellerId) {
+  return fetchApi(rutaAvisoVenta(sellerId), { method: 'DELETE' });
+}
+
 /** Planes que se muestran al publico (precio, lanzamiento y si hoy se venden). */
 export async function getPlanesPublicosApi() {
   return fetchApi('/config/planes', { method: 'GET' });
