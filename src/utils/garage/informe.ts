@@ -955,6 +955,6 @@ ${estilo}</head>
     <span class="sep"></span>
     <span>${ic(I.calendario, 22, '#0b2a5b')} Fecha de generación: ${esc(fechaLarga(hoy))}</span>
   </div>
-  <p class="aviso">Datos de fuentes externas a la fecha indicada en cada uno; pueden haber cambiado. No incluye prendas ni otras anotaciones: antes de pagar, pide el certificado de anotaciones vigentes del Registro Civil.</p>
+  <p class="aviso">Datos de fuentes externas a la fecha indicada en cada uno; pueden haber cambiado. Antes de pagar, pide el certificado de anotaciones vigentes del Registro Civil: es la prueba oficial de prendas y prohibiciones.</p>
 </div></div></body></html>`;
 }
