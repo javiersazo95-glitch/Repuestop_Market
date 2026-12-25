@@ -29,7 +29,7 @@ export default function FaultsPage() {
     let cancelled = false;
     const load = () => getFaultMetrics().then((data) => { if (!cancelled) setDaily(data); }).catch(() => {});
     load();
-    const timer = setInterval(load, 60000);
+    const timer = setInterval(() => { if (!document.hidden) load(); }, 60000);
     return () => { cancelled = true; clearInterval(timer); };
   }, []);
   const formatMetric = (value) => new Intl.NumberFormat('es-CL').format(value);

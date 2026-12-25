@@ -70,7 +70,7 @@ export default function ProfileNotificationsBell({ user }) {
 
   useEffect(() => {
     loadUnread();
-    const interval = window.setInterval(loadUnread, 60000);
+    const interval = window.setInterval(() => { if (!document.hidden) loadUnread(); }, 60000);
     return () => window.clearInterval(interval);
   }, [loadUnread]);
 

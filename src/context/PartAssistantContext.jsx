@@ -27,7 +27,7 @@ const BUBBLE_NUDGE_MS = 45_000;
 /** Navegar a otra vista también suma un aviso, si pasó este rato desde el último. */
 const NAVIGATION_NUDGE_MIN_GAP_MS = 20_000;
 /** Cada cuánto se revisan las novedades mientras la página está a la vista. */
-const NEWS_POLL_MS = 15_000;
+const NEWS_POLL_MS = 60_000;
 /** Pantallas donde la burbuja estorba: registro de tienda o taller. */
 const HIDDEN_PATHS = ['/vender', '/taller/registro'];
 

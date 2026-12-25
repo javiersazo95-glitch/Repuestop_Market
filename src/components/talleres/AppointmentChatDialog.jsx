@@ -34,7 +34,7 @@ export default function AppointmentChatDialog({ appointment, sessionUserId, onCl
   useEffect(() => {
     const controller = new AbortController();
     loadMessages(controller.signal);
-    const timer = setInterval(() => loadMessages(controller.signal, true), 8000);
+    const timer = setInterval(() => { if (!document.hidden) loadMessages(controller.signal, true); }, 8000);
     return () => {
       controller.abort();
       clearInterval(timer);

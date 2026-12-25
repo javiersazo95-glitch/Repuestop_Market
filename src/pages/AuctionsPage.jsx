@@ -284,6 +284,7 @@ export default function AuctionsPage() {
   // "Actualizadas en tiempo real": la lista se refresca sola y los cronómetros avanzan cada minuto.
   useEffect(() => {
     const timer = setInterval(() => {
+      if (document.hidden) return;
       setNow(Date.now());
       loadAuctions({ silent: true });
       loadMetrics();

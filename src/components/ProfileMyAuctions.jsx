@@ -136,7 +136,7 @@ export default function ProfileMyAuctions() {
 
   useEffect(() => { cargar(); }, [cargar]);
   useEffect(() => {
-    const reloj = setInterval(() => { setAhora(Date.now()); cargar(); }, 60 * 1000);
+    const reloj = setInterval(() => { if (document.hidden) return; setAhora(Date.now()); cargar(); }, 60 * 1000);
     return () => clearInterval(reloj);
   }, [cargar]);
 

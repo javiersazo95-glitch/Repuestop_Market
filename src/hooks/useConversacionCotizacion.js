@@ -237,7 +237,7 @@ export default function useConversacionCotizacion({ quote, mode, user, storeInfo
         })
         .catch(() => {});
     };
-    const interval = window.setInterval(refreshQuoteDocument, 8000);
+    const interval = window.setInterval(() => { if (!document.hidden) refreshQuoteDocument(); }, 8000);
     return () => window.clearInterval(interval);
   }, [quote?.id]);
 
