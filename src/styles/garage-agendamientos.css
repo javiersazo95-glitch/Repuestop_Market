@@ -25,3 +25,11 @@
   .ads-wall-page.es-embebido .ads-wall-shell.container { padding-top: 0; }
   .ads-wall-page.es-embebido .ads-layout.container { margin-top: 12px; }
 }
+
+/* Fallas y encargos: el formulario va en la vista, en una tarjeta con las partes de las ventanas (`FormularioVista`). */
+.vp-formulario { overflow: hidden; border: 1px solid var(--borde); border-radius: 18px; background: #fff; }
+.vp-formulario-cuerpo { padding: 1.3rem; }
+@media (max-width: 768px) {
+  .vp-formulario-cuerpo { padding: 1rem; }
+  .vp-formulario .vp-hoja-pie .vp-boton { flex: 1 1 auto; }
+}

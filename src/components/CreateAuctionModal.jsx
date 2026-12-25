@@ -20,7 +20,7 @@ import '../styles/faults.css';
 import { MAX_PRICE, MAX_QUANTITY, onlyDigits } from '../utils/inputLimits';
 import '../styles/auction-vehicle.css';
 import ConfirmDialog from './ConfirmDialog';
-import { Aviso, HojaVista } from './vista';
+import { Aviso, FormularioVista, HojaVista } from './vista';
 import '../styles/vista-repuestos.css';
 import { activeOffersCount, discardOffersMessage, editDiscardsOffers } from '../utils/auctionEditImpact';
 import { useAutosDelComprador } from '../hooks/useAutosDelComprador';
@@ -161,10 +161,13 @@ function itemsFromAuction(auction) {
 
 /**
  * `auction`: editar esa búsqueda. `template`: "Publicar de nuevo" una búsqueda vencida o cancelada; el formulario
- * parte con sus datos (vehiculo, repuestos, fotos, entrega) pero publica una búsqueda nueva.
+ * parte con sus datos (vehiculo, repuestos, fotos, entrega) pero publica una búsqueda nueva. `embebido` (con `enPerfil`): va
+ * dentro de una vista (Encargos del Garage) y no en una ventana.
  */
-function CreateAuctionModalContent({ enPerfil = false, onClose, onSuccess, auction = null, template = null, prefill = null, initialPatente = '' }) {
+function CreateAuctionModalContent({ enPerfil = false, embebido = false, onClose, onSuccess, auction = null, template = null, prefill = null, initialPatente = '' }) {
   const isEditing = Boolean(auction);
+  // Editar abre su ventana con el formulario embebido a medio llenar detrás: cada uno lleva sus id.
+  const sufijo = embebido ? '-nuevo' : '';
   // Con ofertas ya vistas por el comprador, vehículo, repuestos y comuna quedan fijos (el servidor lo valida igual).
   const locked = isEditing && Boolean(auction?.motivoEdicionMayor);
   // `prefill`: lo que ya se le contó a Repuestín (repuestos, vehículo, fotos y entrega) para ajustarlo aquí.
@@ -386,7 +389,7 @@ function CreateAuctionModalContent({ enPerfil = false, onClose, onSuccess, aucti
     try {
       const creada = isEditing ? await updateAuction(auction.id, payload) : await createAuction(payload);
       if (onSuccess) onSuccess(creada);
-      onClose();
+      onClose?.();
     } catch (err) {
       setError(err?.message || (isEditing ? 'No pudimos guardar los cambios de tu encargo.' : 'Hubo un error al publicar el encargo de repuestos.'));
     } finally {
@@ -432,9 +435,9 @@ function CreateAuctionModalContent({ enPerfil = false, onClose, onSuccess, aucti
               </div>
             ) : (
               <div className="acv-plate">
-                <label className="acv-plate-label" htmlFor="auction-plate">Patente del vehículo *</label>
+                <label className="acv-plate-label" htmlFor={`auction-plate${sufijo}`}>Patente del vehículo *</label>
                 <input
-                  id="auction-plate"
+                  id={`auction-plate${sufijo}`}
                   type="text"
                   value={patente}
                   maxLength={8}
@@ -639,9 +642,10 @@ function CreateAuctionModalContent({ enPerfil = false, onClose, onSuccess, aucti
 
   // En la cuenta va en la ventana de las vistas, en todos los tamaños; las páginas públicas conservan la suya.
   if (enPerfil) {
+    const Marco = embebido ? FormularioVista : HojaVista;
     return (
       <>
-        <HojaVista
+        <Marco
           ancha
           titulo={isEditing ? 'Editar encargo' : 'Encargar un repuesto'}
           bajada="Cuéntanos qué buscas y las tiendas te mandan su oferta."
@@ -651,15 +655,15 @@ function CreateAuctionModalContent({ enPerfil = false, onClose, onSuccess, aucti
           pie={(
             <>
               {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
-              <button type="button" className="vp-boton is-suave" onClick={onClose} disabled={loading}>Cancelar</button>
-              <button type="submit" form="vr-encargo" className="vp-boton" disabled={sinPoderGuardar} title={!vehicle ? 'Primero dinos para qué auto es' : !ubicacion ? 'Registra una dirección para publicar' : !hasChanges ? 'Cambia algo para guardar' : undefined}>
+              {!embebido && <button type="button" className="vp-boton is-suave" onClick={onClose} disabled={loading}>Cancelar</button>}
+              <button type="submit" form={`vr-encargo${sufijo}`} className="vp-boton" disabled={sinPoderGuardar} title={!vehicle ? 'Primero dinos para qué auto es' : !ubicacion ? 'Registra una dirección para publicar' : !hasChanges ? 'Cambia algo para guardar' : undefined}>
                 {loading ? (isEditing ? 'Guardando…' : 'Publicando…') : isEditing ? 'Guardar cambios' : `Pedir ${items.length === 1 ? 'el repuesto' : `${items.length} repuestos`}`}
               </button>
             </>
           )}
         >
-          <div className="ft-page vr-encargo"><form id="vr-encargo" className="ft-form" onSubmit={handleSubmit}>{campos}</form></div>
-        </HojaVista>
+          <div className="ft-page vr-encargo"><form id={`vr-encargo${sufijo}`} className="ft-form" onSubmit={handleSubmit}>{campos}</form></div>
+        </Marco>
         {confirmaciones}
       </>
     );

@@ -105,8 +105,11 @@ function FichaEncargo({ encargo, etapa, ahora, novedad, onOfertas, onPreguntas, 
   );
 }
 
-/** «Encargar repuesto» del comprador y del taller: sus encargos, en qué va cada uno y las ofertas que recibió. */
-export default function ProfileMyAuctions() {
+/**
+ * «Encargar repuesto» del comprador y del taller: sus encargos, en qué va cada uno y las ofertas que recibió. `embebida`: dentro de
+ * otra vista que ya tiene título y a Repuestín (Encargos del Garage); ahí `onNuevo` lleva al formulario.
+ */
+export default function ProfileMyAuctions({ embebida = false, onNuevo }) {
   const navigate = useNavigate();
   const perfil = usePerfil();
   const { user } = useAuth();
@@ -154,16 +157,16 @@ export default function ProfileMyAuctions() {
     setOfertasDe(encargo);
   };
   const consejo = useMemo(() => {
-    if (cargando || error) return null;
+    if (cargando || error || embebida) return null;
     const { accion, encargo: id, ...resto } = consejoEncargos(encargos);
     const elegido = encargos.find((e) => e.id === id);
     return { ...resto, alTocar: accion === 'nuevo' ? () => setCreando(true) : () => (resto.boton === 'Responder' ? setPreguntasDe(elegido) : abrirOfertas(elegido)) };
   }, [encargos, cargando, error]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const nuevo = <button type="button" className="vp-boton" onClick={() => setCreando(true)}><Plus size={18} aria-hidden="true" /> Encargar repuesto</button>;
+  const nuevo = <button type="button" className="vp-boton" onClick={onNuevo || (() => setCreando(true))}><Plus size={18} aria-hidden="true" /> Encargar repuesto</button>;
 
-  return (
-    <VistaPerfil className="vr" vista="subastas" icono={PackageSearch} consejo={consejo} accion={encargos.length > 0 ? nuevo : null}>
+  const contenido = (
+    <>
       {cargando ? <Cargando texto="Cargando tus encargos" />
         : error && !encargos.length ? <ErrorVista onReintentar={cargar}>{error}</ErrorVista>
           : !encargos.length ? <Vacio icono={PackageSearch} titulo="Aún no encargas repuestos" accion={nuevo}>Cuéntanos qué buscas y aquí verás las ofertas y preguntas de las tiendas.</Vacio>
@@ -220,6 +223,8 @@ export default function ProfileMyAuctions() {
         onClose={() => setCreando(false)}
         onSuccess={(creado) => { setCreando(false); if (creado?.id) navigate(auctionDetailPath(creado.id)); else cargar(); }}
       />
-    </VistaPerfil>
+    </>
   );
+  if (embebida) return <div className="vr vg-embebida">{contenido}</div>;
+  return <VistaPerfil className="vr" vista="subastas" icono={PackageSearch} consejo={consejo} accion={encargos.length > 0 ? nuevo : null}>{contenido}</VistaPerfil>;
 }

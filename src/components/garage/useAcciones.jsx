@@ -35,6 +35,7 @@ export function useAcciones(vehiculo, { onKm } = {}) {
   const { user } = useAuth();
   const { setActiveVehicle } = useMarketplace();
   const asistente = usePartAssistant();
+  const permisos = usePermisos();
   const [capa, setCapa] = useState(null);
   const cerrar = () => setCapa(null);
 
@@ -44,6 +45,12 @@ export function useAcciones(vehiculo, { onKm } = {}) {
     const { id } = vehiculo;
     const aFuncion = { documentos: 'documentos', historial: 'historial', llave: 'llave', traspaso: 'vender', vender: 'vender', compras: 'compras', repuestin: 'repuestin', mantencion: 'mantencion', viaje: 'viaje', agendamientos: 'agendamientos' }[tipo];
     if (aFuncion) { ir(garagePath(id, aFuncion) + (tipo === 'traspaso' ? '?ver=entregar' : '')); return; }
+    // Fallas y encargos tienen su vista en el auto: parten en lo ya registrado, salvo que vengan de una pieza o de Repuestín con algo dicho.
+    if (id && (tipo === 'falla' || tipo === 'encargar') && permisos.comprador) {
+      const conAlgo = Boolean(accion.titulo || accion.repuesto);
+      ir(garagePath(id, tipo) + (conAlgo ? '?pestana=nuevo' : ''), conAlgo ? { state: { accion } } : undefined);
+      return;
+    }
     if (tipo === 'inspeccionar') {
       const q = new URLSearchParams(Object.entries({ zona: accion.zona, pieza: accion.codigo }).filter(([, v]) => v)).toString();
       ir(garagePath(id, 'inspeccion') + (q ? `?${q}` : ''));

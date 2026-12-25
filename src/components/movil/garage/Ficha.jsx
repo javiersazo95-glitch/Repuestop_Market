@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { useAbiertos } from '../../../hooks/useAbiertos';
 import { useAdmiteBienvenida } from '../../../hooks/usePlanGarage';
 import { diagnosisPath, garagePath, profilePath } from '../../../routes/paths';
 import { listarDiagnosticos, obtenerDocumentos, obtenerTasacion, quitarDelGarage } from '../../../services/garageApi';
@@ -136,6 +137,7 @@ export default function Ficha({ id }) {
   const contado = useQuery({ queryKey: K.de(id, 'contado'), queryFn: () => historialCompleto(id) });
   const diagnosticos = useQuery({ queryKey: K.de(id, 'diagnosticos'), queryFn: () => listarDiagnosticos(auto.patente), enabled: Boolean(auto) && permisos.comprador });
   const gestiones = useGestiones(auto?.patente, Boolean(auto) && permisos.comprador);
+  const { abiertos: encargos } = useAbiertos('encargar', permisos.comprador);
   const { trabajos, ver: verTrabajo } = useTrabajosNuevos(auto ? [auto] : null, permisos.comprador);
   const enTaller = useAutosEnTaller(auto ? [auto] : null, permisos.comprador && !esAutomotora);
   const [hoja, setHoja] = useState(null);
@@ -164,7 +166,7 @@ export default function Ficha({ id }) {
     ]],
     ['Repuestos', [
       permisos.buscar && { imagen: 'buscar', texto: 'Buscar', nombre: 'Buscar repuestos para tu auto', alTocar: a('buscar') },
-      permisos.encargar && { imagen: 'encargar', texto: 'Encargar', nombre: 'Encargar repuesto', alTocar: a('encargar') },
+      permisos.encargar && { imagen: 'encargar', texto: 'Encargar', nombre: 'Encargar repuesto', detalle: encargos ? `${encargos} en curso` : undefined, alTocar: a('encargar') },
       permisos.compras && { imagen: 'compras', texto: 'Mis compras', alTocar: a('compras') },
       !esAutomotora && { imagen: 'repuestin', texto: 'Repuestín', nombre: 'Repuestín, tu mecánico', alTocar: a('repuestin') },
     ]],

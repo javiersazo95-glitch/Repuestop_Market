@@ -6,6 +6,8 @@ export const FUNCIONES = {
   inspeccion: { titulo: 'Inspeccionar mi auto', Vista: lazy(() => import('./Inspeccion')) },
   mantencion: { titulo: 'Piezas y mantenciones', Vista: lazy(() => import('./Mantencion')) },
   agendamientos: { titulo: 'Agendamientos', Vista: lazy(() => import('./Agendamientos')) },
+  falla: { titulo: 'Fallas de mi auto', Vista: lazy(() => import('./FallasYEncargos').then((m) => ({ default: m.Fallas }))) },
+  encargar: { titulo: 'Encargos', Vista: lazy(() => import('./FallasYEncargos').then((m) => ({ default: m.Encargos }))) },
   documentos: { titulo: 'Documentos del auto', Vista: lazy(() => import('./Documentos')) },
   historial: { titulo: 'Historial del auto', Vista: lazy(() => import('./Historial')) },
   llave: { titulo: 'Llave digital', Vista: lazy(() => import('./Llave')) },

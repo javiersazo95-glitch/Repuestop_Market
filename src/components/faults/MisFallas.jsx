@@ -115,8 +115,11 @@ function FichaFalla({ falla, esTaller, cita, sinRespuesta, visto, onAbrir, onCam
   );
 }
 
-/** «Fallas de mi auto» del comprador y «Mis diagnósticos» del taller. El mural de todas las fallas está en la página pública. */
-export default function MisFallas() {
+/**
+ * «Fallas de mi auto» del comprador y «Mis diagnósticos» del taller. El mural de todas las fallas está en la página pública. `embebida`:
+ * dentro de otra vista que ya tiene título y a Repuestín (Fallas del Garage); ahí `onNueva` lleva al formulario.
+ */
+export default function MisFallas({ embebida = false, onNueva }) {
   const navigate = useNavigate();
   const { role, user } = useAuth();
   const esTaller = role === 'WORKSHOP';
@@ -188,11 +191,11 @@ export default function MisFallas() {
   };
   const consejo = fallas && consejoFallas({ total: todas.length, respuestas: todas.reduce((n, f) => n + diagnosisCountOf(f), 0) }, esTaller);
   const verFallas = () => navigate(ROUTES.faults);
-  const accion = puedeContar ? <button type="button" className="vp-boton" onClick={() => setCreando(true)}><Plus size={18} aria-hidden="true" /> Contar una falla</button>
+  const accion = puedeContar ? <button type="button" className="vp-boton" onClick={onNueva || (() => setCreando(true))}><Plus size={18} aria-hidden="true" /> Contar una falla</button>
     : esTaller ? <button type="button" className="vp-boton" onClick={verFallas}><Wrench size={17} aria-hidden="true" /> Ver fallas por responder</button> : null;
 
-  return (
-    <VistaPerfil className="vr" vista={esTaller ? 'fallas_taller' : 'mis_fallas'} icono={Wrench} consejo={consejo && { ...consejo, alTocar: consejo.accion === 'nuevo' ? () => setCreando(true) : verFallas }} accion={todas.length ? accion : null}>
+  const contenido = (
+    <>
       {!fallas ? (error ? <ErrorVista onReintentar={cargar}>{error}</ErrorVista> : <Cargando texto="Cargando fallas" />)
         : !todas.length ? <Vacio icono={Wrench} titulo={esTaller ? 'Aún no respondes fallas' : 'Aún no cuentas ninguna falla'} accion={accion}>{esTaller ? 'Responde una falla abierta para que el cliente conozca tu taller.' : 'Cuéntanos qué le pasó a tu auto y los talleres te dirán qué puede ser.'}</Vacio>
           : (
@@ -227,6 +230,8 @@ export default function MisFallas() {
         ? <MiDiagnostico falla={viendo.falla} auto={autoDe(viendo.falla)} usuarioId={miId} onCerrar={() => setViendo(null)} />
         : <RespuestasFalla falla={viendo.falla} auto={autoDe(viendo.falla)} puedeActuar={abierta(viendo.falla) && viendo.falla.edicion !== 'BLOQUEADA'} nuevos={viendo.nuevos} vistaInicial={viendo.vista} onCambio={cargar} onCerrar={() => setViendo(null)} />)}
       {puedeContar && <CreateFaultModal isOpen={creando} onClose={() => setCreando(false)} onCreated={(falla) => { setCreando(false); navigate(faultDetailPath(falla)); }} />}
-    </VistaPerfil>
+    </>
   );
+  if (embebida) return <div className="vr vg-embebida">{contenido}</div>;
+  return <VistaPerfil className="vr" vista={esTaller ? 'fallas_taller' : 'mis_fallas'} icono={Wrench} consejo={consejo && { ...consejo, alTocar: consejo.accion === 'nuevo' ? () => setCreando(true) : verFallas }} accion={todas.length ? accion : null}>{contenido}</VistaPerfil>;
 }

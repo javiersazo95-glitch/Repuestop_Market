@@ -16,7 +16,7 @@ import { MAX_MILEAGE, MIN_VEHICLE_YEAR, maxVehicleYear } from '../../utils/input
 import CharCount from './CharCount';
 import { PlateBenefitHint, RecommendedBadge } from '../PlateRecommended';
 import { maskPlate } from '../../utils/usePlateLookup';
-import { Aviso, HojaVista } from '../vista';
+import { Aviso, FormularioVista, HojaVista } from '../vista';
 import { useAutosDelComprador } from '../../hooks/useAutosDelComprador';
 import '../../styles/faults.css';
 import '../../styles/vista-repuestos.css';
@@ -66,8 +66,11 @@ const sameRegion = (a, b) => {
 };
 const sameComuna = (a, b) => Boolean(a && b) && normalizarNombreGeografico(a) === normalizarNombreGeografico(b);
 
-/** Registro de una falla automotriz: el vehiculo, lo que paso y donde esta. Los talleres acreditados la diagnostican. */
-export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated, fault = null }) {
+/**
+ * Registro de una falla automotriz: el vehiculo, lo que paso y donde esta. Los talleres acreditados la diagnostican.
+ * `embebido`: va dentro de una vista (Fallas del Garage) y no en una ventana.
+ */
+export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated, fault = null, embebido = false }) {
   const { user, role } = useAuth();
   const isEditing = Boolean(fault?.id);
   // Con diagnósticos recibidos no se cambia sobre lo que los talleres diagnostican (el servidor también lo exige).
@@ -457,8 +460,12 @@ export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated
     }
   };
 
+  const Marco = embebido ? FormularioVista : HojaVista;
+  // Editar abre su ventana con este formulario a medio llenar detrás: cada uno lleva su id.
+  const idFormulario = embebido ? 'vr-falla-nueva' : 'vr-falla';
+
   return (
-    <HojaVista
+    <Marco
       ancha titulo={isEditing ? 'Editar la falla' : 'Cuéntanos qué le pasa a tu auto'}
       bajada={isEditing ? 'Corrige lo que haga falta para que los talleres tengan los datos al día.' : 'Los talleres te mandan su diagnóstico y tú eliges con cuál agendar.'}
       icono={<span className="vr-hoja-icono"><Wrench size={22} aria-hidden="true" /></span>}
@@ -466,13 +473,13 @@ export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated
       pie={(
         <>
           {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
-          <button type="button" className="vp-boton is-suave" onClick={onClose} disabled={saving}>Cancelar</button>
-          <button type="submit" form="vr-falla" className="vp-boton" disabled={saving || uploading}>{saving ? (isEditing ? 'Guardando…' : 'Publicando…') : isEditing ? 'Guardar cambios' : 'Pedir diagnóstico'}</button>
+          {!embebido && <button type="button" className="vp-boton is-suave" onClick={onClose} disabled={saving}>Cancelar</button>}
+          <button type="submit" form={idFormulario} className="vp-boton" disabled={saving || uploading}>{saving ? (isEditing ? 'Guardando…' : 'Publicando…') : isEditing ? 'Guardar cambios' : 'Pedir diagnóstico'}</button>
         </>
       )}
     >
       <div className="ft-page vr-encargo">
-      <form id="vr-falla" className="ft-form" onSubmit={submit} noValidate>
+      <form id={idFormulario} className="ft-form" onSubmit={submit} noValidate>
         {majorLocked && <Aviso tono="ambar" icono={Lock}>{fault.motivoEdicion}</Aviso>}
 
         <FormSection number={1} locked={majorLocked} title="¿Qué auto es?" hint={resolved ? 'Revisa que los datos estén bien.' : 'Con la patente completamos los datos por ti.'}>
@@ -779,6 +786,6 @@ export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated
         )}
       </form>
       </div>
-    </HojaVista>
+    </Marco>
   );
 }

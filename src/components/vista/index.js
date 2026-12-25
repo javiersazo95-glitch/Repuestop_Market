@@ -1,6 +1,7 @@
 // Las piezas con que se arman las vistas de la cuenta (`styles/vista-perfil.css`, prefijo `vp-`).
 export { default as VistaPerfil, usePerfil } from './VistaPerfil';
 export { default as HojaVista } from './HojaVista';
+export { default as FormularioVista } from './FormularioVista';
 export { default as Contadores } from './Contadores';
 export { default as BarraBuscar, Elegir, FiltroOpciones } from './BarraBuscar';
 export { default as Etapas } from './Etapas';

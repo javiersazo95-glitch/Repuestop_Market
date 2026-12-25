@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
 import {
   Award, CalendarPlus, CarFront, Check, Clapperboard, Expand, Eye, Files, FileSearch, FileText, Flame, Gift, Home, Info, LayoutGrid, ListOrdered, Lock, MapPin, MessageCircle,
-  MessagesSquare, Package, PackagePlus, Play, Rocket, Route, ShoppingBag, Siren, Sparkles, Star, Store, Tag, Users, Wrench, X, Zap,
+  MessagesSquare, Package, PackagePlus, Play, Rocket, Route, ShoppingBag, Siren, Sparkles, Star, Tag, Users, Wrench, X, Zap,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { getMisComprasTienditaApi } from '../../services/api';
