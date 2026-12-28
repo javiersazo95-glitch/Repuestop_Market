@@ -8,6 +8,7 @@ import { ETIQUETA_TEMA, ETIQUETA_TIPO, haceCuanto } from '../../utils/comunidad'
 import { Cargando, ErrorVista, SinResultados, Vacio } from '../vista';
 import Conversa, { Fotos } from './Conversa';
 import MenuContenido from './MenuContenido';
+import { trasPublicacion } from './Promocionados';
 import { Firma } from './Piezas';
 import { TIPOS } from './HojaPublicar';
 import { useMarcar, usePublicaciones } from './usarComunidad';
@@ -66,8 +67,6 @@ export function TarjetaPublicacion({ publicacion: p, marcar, onListo }) {
  * lo cargado (el servidor no busca por texto) y trae más páginas solo mientras no haya suficientes. `intercalar`: lo que va entre las
  * publicaciones, uno cada 6; con menos publicaciones, el primero queda al final.
  */
-const CADA = 6;
-
 export default function Muro({ clave = 'todas', filtro = {}, buscar = '', vacio, decir, onLimpiar, intercalar = [] }) {
   const marcar = useMarcar(decir);
   const { lista, palabras, buscandoMas, isPending, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = usePublicaciones({ clave, filtro, buscar });
@@ -78,7 +77,7 @@ export default function Muro({ clave = 'todas', filtro = {}, buscar = '', vacio,
   return (
     <>
       <ul className="vp-lista">{lista.map((p, i) => {
-        const extra = (i + 1) % CADA === 0 ? intercalar[(i + 1) / CADA - 1] : i === lista.length - 1 && lista.length < CADA ? intercalar[0] : null;
+        const extra = trasPublicacion(intercalar, i, lista.length);
         return <Fragment key={p.id}><li><TarjetaPublicacion publicacion={p} marcar={marcar} onListo={decir} /></li>{extra && <li>{extra}</li>}</Fragment>;
       })}</ul>
       {hasNextPage && <button type="button" className="vp-boton is-suave co-mas" disabled={isFetchingNextPage} onClick={() => fetchNextPage()}>{isFetchingNextPage ? 'Cargando…' : 'Ver más'}</button>}

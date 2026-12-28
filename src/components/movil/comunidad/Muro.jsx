@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { personPath, postPath } from '../../../routes/paths';
 import { resolveMediaUrl } from '../../../services/api';
 import { eliminarPublicacion } from '../../../services/comunidadApi';
 import { ETIQUETA_TIPO, haceCuanto } from '../../../utils/comunidad';
+import { trasPublicacion } from '../../comunidad/Promocionados';
 import { useMarcar, usePublicaciones } from '../../comunidad/usarComunidad';
 import { Boton, Cargando, Fallo, Ico, Txt, Vacio } from '../ui';
 import Conversa from './Conversa';
@@ -47,8 +48,8 @@ export function Tarjeta({ publicacion: p, completa, marcar, decir, onListo = dec
   );
 }
 
-/** Publicaciones de a 20. `vacio`: qué decir si no hay ninguna (un texto, o el dibujo entero). */
-export default function Muro({ clave, filtro, vacio, decir }) {
+/** Publicaciones de a 20. `vacio`: qué decir si no hay ninguna (un texto, o el dibujo entero). `intercalar`: los negocios que pagan por salir entre ellas. */
+export default function Muro({ clave, filtro, vacio, decir, intercalar = [] }) {
   const marcar = useMarcar(decir);
   const { lista, isPending, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = usePublicaciones({ clave, filtro });
   if (isPending) return <Cargando filas={3} alto={150} />;
@@ -56,7 +57,10 @@ export default function Muro({ clave, filtro, vacio, decir }) {
   if (!lista.length) return typeof vacio === 'string' ? <Vacio icono="chatbubbles-outline" titulo={vacio} /> : vacio;
   return (
     <>
-      <ul className="ap-lista">{lista.map((p) => <li key={p.id}><Tarjeta publicacion={p} marcar={marcar} decir={decir} /></li>)}</ul>
+      <ul className="ap-lista">{lista.map((p, i) => {
+        const negocio = trasPublicacion(intercalar, i, lista.length);
+        return <Fragment key={p.id}><li><Tarjeta publicacion={p} marcar={marcar} decir={decir} /></li>{negocio && <li>{negocio}</li>}</Fragment>;
+      })}</ul>
       {hasNextPage && <Boton tipo="plano" alto="sm" cargando={isFetchingNextPage} onClick={() => fetchNextPage()}>Cargar más</Boton>}
     </>
   );

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { personPath, ROUTES } from '../../../routes/paths';
 import { listarConductores } from '../../../services/comunidadApi';
 import { guardarRecientes, leerRecientes, olvidarBusqueda, recordarBusqueda, sugerir } from '../../../utils/comunidad';
+import { EtiquetaPromocionado, usePromocionados } from '../../comunidad/Promocionados';
 import { useGente } from '../../comunidad/Social';
 import { Boton, Buscador, Cargando, Fallo, Ico, PantallaApp, Pestanas, Txt, Vacio } from '../ui';
 import { Cara, Etiqueta } from './piezas';
@@ -19,11 +20,11 @@ function Seccion({ icono, de = 'TODOS', cuantos, buscando, accion, children }) {
 }
 const Anillo = ({ autor, s }) => <span className={`ac-anillo ${tono(autor.perfil)}`}><Cara autor={autor} s={s} /></span>;
 
-function Fila({ autor, publicaciones, onAbrir }) {
+function Fila({ autor, publicaciones, promocionado, onAbrir }) {
   return (
-    <li><Link to={personPath(autor.usuarioId)} className={`ac-perfil ${tono(autor.perfil)}`} onClick={onAbrir}>
+    <li><Link to={personPath(autor.usuarioId)} className={`ac-perfil ${tono(autor.perfil)} ${promocionado ? 'es-promocionado' : ''}`} onClick={onAbrir}>
       <Anillo autor={autor} s={44} />
-      <span><Txt v="strong" w={700} l={2}>{autor.nombre}</Txt><Etiqueta perfil={autor.perfil} />{publicaciones > 0 && <Txt v="label" c="muted" l={1}><Ico n="chatbubbles-outline" s={12} /> {publicaciones} {publicaciones === 1 ? 'publicación' : 'publicaciones'}</Txt>}</span>
+      <span><Txt v="strong" w={700} l={2}>{autor.nombre}</Txt><Etiqueta perfil={autor.perfil} />{promocionado && <EtiquetaPromocionado perfil={autor.perfil} />}{publicaciones > 0 && <Txt v="label" c="muted" l={1}><Ico n="chatbubbles-outline" s={12} /> {publicaciones} {publicaciones === 1 ? 'publicación' : 'publicaciones'}</Txt>}</span>
       <i><Ico n="chevron-forward" s={16} /></i>
     </Link></li>
   );
@@ -46,7 +47,14 @@ export default function Personas() {
   const alDia = escrito === q && !personas.isPending;
   const lista = sugerir((alDia ? personas.data : todos.data) || [], escrito);
   const conteos = contar(lista);
-  const visibles = tipo === 'TODOS' ? lista : lista.filter((c) => c.autor.perfil === tipo);
+  const deTipo = tipo === 'TODOS' ? lista : lista.filter((c) => c.autor.perfil === tipo);
+  // Los que pagan van primero mientras no se busca un nombre, y no se repiten más abajo.
+  const pagan = usePromocionados('PERSONAS');
+  const promocionados = escrito ? [] : pagan.filter((p) => tipo === 'TODOS' || p.autor.perfil === tipo);
+  const visibles = [
+    ...promocionados.map((p) => ({ autor: p.autor, publicaciones: lista.find((c) => c.autor.usuarioId === p.autor.usuarioId)?.publicaciones ?? 0, promocionado: true })),
+    ...deTipo.filter((c) => !promocionados.some((p) => p.autor.usuarioId === c.autor.usuarioId)),
+  ];
   const sigo = seguidos.data || [];
   const deSeguidos = contar(sigo);
   const total = todos.data?.length;

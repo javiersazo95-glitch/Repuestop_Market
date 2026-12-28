@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../routes/paths';
 import { ETIQUETA_TEMA, ETIQUETA_TIPO } from '../../../utils/comunidad';
 import { useDecir } from '../../comunidad/Piezas';
+import { NegocioPromocionado, usePromocionados } from '../../comunidad/Promocionados';
 import { FilaAccesos, Ico, PantallaApp, Portada as Imagen, Txt } from '../ui';
 import BannerConcurso from './BannerConcurso';
 import Muro from './Muro';
@@ -25,6 +26,7 @@ function Guardados() {
 /** Portada, accesos, caja para publicar, filtros y publicaciones. El orden, el tipo y el tema van en la dirección. */
 function Feed({ params, setParams }) {
   const { decir, nodo } = useDecir();
+  const promocionados = usePromocionados('PUBLICACIONES').map((n) => <NegocioPromocionado key={n.autor.usuarioId} negocio={n} />);
   const pedido = params.get('orden');
   const [orden, setOrden] = useState(() => (ORDENES.some(([id]) => id === pedido) ? pedido : 'recientes'));
   const tipo = ETIQUETA_TIPO[params.get('tipo')] ? params.get('tipo') : null;
@@ -55,7 +57,7 @@ function Feed({ params, setParams }) {
         <Link to={`${ROUTES.community}?ver=guardados`} className="ap-enlace"><Ico n="bookmark-outline" s={16} /> Mis guardados</Link>
       </div>
       <BannerConcurso />
-      <Muro key={orden} clave={orden} filtro={{ orden, ...(tipo ? { tipo } : {}), ...(tema ? { tema } : {}) }} vacio={orden === 'destacadas' ? 'Todavía no hay publicaciones destacadas' : 'Todavía no hay publicaciones. ¡Escribe la primera!'} decir={decir} />
+      <Muro key={orden} clave={orden} intercalar={promocionados} filtro={{ orden, ...(tipo ? { tipo } : {}), ...(tema ? { tema } : {}) }} vacio={orden === 'destacadas' ? 'Todavía no hay publicaciones destacadas' : 'Todavía no hay publicaciones. ¡Escribe la primera!'} decir={decir} />
       {nodo}
     </PantallaApp>
   );

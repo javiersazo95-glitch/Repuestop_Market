@@ -23,6 +23,7 @@ const USO = {
   'perfil-directorio': { dice: 'Ya vas primero en el directorio', ir: 'directorio', boton: 'Ver el directorio' },
   'perfil-comunidad': { dice: 'Ya sales entre las publicaciones de la Comunidad, por turnos', ir: 'comunidad', boton: 'Ir a la Comunidad' },
   'perfil-personas': { dice: 'Ya sales primero en «Personas» de la Comunidad, por turnos', ir: 'comunidad', boton: 'Ir a la Comunidad' },
+  'repuesto-home': { dice: 'Ya sale en «Las mejores ofertas» del inicio, por turnos', ir: 'inicio', boton: 'Ver el inicio' },
   'taller-compra': { dice: 'Ya sales primero cuando alguien de tu zona compra un repuesto que instalas', ir: 'perfil', boton: 'Ver mi perfil' },
   'reel-home': { dice: 'Tu reel saldrá en el inicio de la web', ir: 'inicio', boton: 'Ver el inicio' },
   'informe-dealer': { dice: 'Tienes un informe por usar', ir: 'informes', boton: 'Revisar un auto' },

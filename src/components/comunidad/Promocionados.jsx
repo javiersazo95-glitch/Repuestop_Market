@@ -8,6 +8,7 @@ import { listarPromocionados } from '../../services/comunidadApi';
 import { Cara } from './Piezas';
 import { PORTADAS } from './Social';
 import { useCuentaId } from './usarComunidad';
+import '../../styles/vista-perfil.css';
 import '../../styles/comunidad-promocionados.css';
 
 const DE = {
@@ -27,6 +28,14 @@ export function usePromocionados(lugar) {
 export function EtiquetaPromocionado({ perfil }) {
   return <span className="cp-etiqueta" title="Paga por aparecer aquí"><Megaphone size={13} aria-hidden="true" /> {DE[perfil]?.palabra}</span>;
 }
+
+/**
+ * El negocio que va después de la publicación `indice`: uno cada 6; con menos publicaciones, el primero queda al final. `que` es la
+ * lista de tarjetas por intercalar.
+ */
+const CADA = 6;
+export const trasPublicacion = (que, indice, total) =>
+  ((indice + 1) % CADA === 0 ? que[(indice + 1) / CADA - 1] : indice === total - 1 && total < CADA ? que[0] : null) ?? null;
 
 /** La portada del negocio; si no tiene o no carga, la de su tipo. */
 export const portadaDe = (p) => (p.portadaUrl ? resolveMediaUrl(p.portadaUrl) : PORTADAS[p.autor.perfil]);

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BadgeCheck, Heart, Inbox, Loader2, Package, ShoppingCart, Star, Tag, Truck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Heart, Inbox, Loader2, MessageCircle, Package, ShoppingCart, Star, Tag, Truck } from 'lucide-react';
 import { getPartImage, useCategories } from '../../data/categories';
 import { getPublicProductsApi, getRepuestosEnPortadaApi } from '../../services/api';
 import { qk } from '../../services/queryKeys';
@@ -60,6 +60,7 @@ function FeaturedCard({ product, onView, onMirar, isFavorite, onToggleFavorite }
   const { CATEGORY_IMAGE_BY_ID } = useCategories();
   const category = product.categoria || 'motor';
   const price = Number(product.precio || 0);
+  const cotizar = product.soloCotizacion || !price;
   const oldPrice = Number(product.precioOriginal || 0);
   const discount = Math.round(Number(product.descuento || 0));
   const badge = badgeOf(product);
@@ -116,7 +117,7 @@ function FeaturedCard({ product, onView, onMirar, isFavorite, onToggleFavorite }
         )}
         <div className="hb-part-ship"><Truck size={14} aria-hidden="true" /> Envío a todo Chile</div>
         <div className="hb-part-price">
-          <strong>{product.soloCotizacion || !price ? 'A cotizar' : `$${nf.format(price)} CLP`}</strong>
+          <strong>{cotizar ? 'A cotizar' : `$${nf.format(price)} CLP`}</strong>
           {oldPrice > price && price > 0 && (
             <>
               <del>${nf.format(oldPrice)} CLP</del>
@@ -133,7 +134,7 @@ function FeaturedCard({ product, onView, onMirar, isFavorite, onToggleFavorite }
             onView?.(product);
           }}
         >
-          <ShoppingCart size={16} aria-hidden="true" /> Comprar ahora
+          {cotizar ? <><MessageCircle size={16} aria-hidden="true" /> Cotizar</> : <><ShoppingCart size={16} aria-hidden="true" /> Comprar ahora</>}
         </a>
       </div>
     </article>
