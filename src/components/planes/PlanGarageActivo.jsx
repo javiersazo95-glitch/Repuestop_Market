@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, CreditCard, Crown, Loader2, ReceiptText } from 'lucide-react';
 import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
-import { avisoSinCupo, barraDeUso, nombrePlanGarage, planCompletoDesde, ultimoDia } from '../../utils/planGarage';
+import { avisoSinCupo, barraDeUso, enDiasGratis, nombrePlanGarage, planCompletoDesde, ultimoDia } from '../../utils/planGarage';
 import ConfirmDialog from '../ConfirmDialog';
 import { Estado } from '../vista';
 
@@ -33,7 +33,7 @@ function Situacion({ datos, onMantener, ocupado }) {
       </>
     );
   }
-  if (datos.terminaEl) return <><p>Cancelaste tu plan. Lo usas completo hasta el {fechaLarga(ultimoDia(datos.terminaEl))}.</p>{mantener('Seguir con mi plan')}</>;
+  if (datos.terminaEl) return <><p>Cancelaste tu plan. Lo usas {enDiasGratis(datos) ? '' : 'completo '}hasta el {fechaLarga(ultimoDia(datos.terminaEl))}.</p>{mantener('Seguir con mi plan')}</>;
   if (datos.pendiente) {
     return (
       <>
@@ -66,7 +66,7 @@ export function PlanGarageActivo({ datos, ocupado, onMantener, onTarjeta, onCamb
       <section className="vp-caja" aria-label="Lo que llevas usado">
         <h3>Lo que llevas usado</h3>
         <UsosDelPlan usos={datos.usos} />
-        {datos.automotora?.autosEnPausa > 0 && <p>{completoDesde ? `${avisoSinCupo(datos.automotora.autosEnPausa).replace('tu plan', 'tus días gratis')} Desde el ${fechaLarga(completoDesde)} vuelven los que caben en tu plan.` : avisoSinCupo(datos.automotora.autosEnPausa)}</p>}
+        {datos.automotora?.autosEnPausa > 0 && <p>{avisoSinCupo(datos.automotora.autosEnPausa, enDiasGratis(datos))}{completoDesde && ` Desde el ${fechaLarga(completoDesde)} vuelven los que caben en tu plan.`}</p>}
         {datos.tarjetaUltimos4 && (
           <p className="pg-tarjeta"><CreditCard size={20} aria-hidden="true" /> <span>{nombreTarjeta(datos.tarjetaTipo)} •••• {datos.tarjetaUltimos4}</span>
             <button type="button" className="vp-enlace" onClick={onTarjeta} disabled={ocupado}>Cambiar tarjeta</button></p>

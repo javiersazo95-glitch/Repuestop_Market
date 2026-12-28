@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { alLlegarAlLimite, avisarSiEsLimite } from './limitePlan';
-import { avisoDeLimite, barraDeUso, beneficiosPlanGarage, estaEnPausa, planCompletoDesde, planQueSigue, primerCobroTras, proximoCobroDesde, ultimoDia } from './planGarage';
+import { avisoDeLimite, avisoSinCupo, barraDeUso, beneficiosPlanGarage, enDiasGratis, estaEnPausa, planCompletoDesde, planQueSigue, primerCobroTras, proximoCobroDesde, ultimoDia } from './planGarage';
 
 describe('plan del Garage', () => {
   it('promete solo lo que existe', () => {
@@ -59,6 +59,12 @@ describe('plan de automotora', () => {
     expect(planCompletoDesde(plan(), new Date(2027, 0, 8))).toBe('');
     expect(planCompletoDesde(plan({ terminaEl: '2027-01-08' }), hoy)).toBe('');
     expect(planCompletoDesde(plan({ automotora: null }), hoy)).toBe('');
+    // Cancelado, sigue mandando el tope de los días gratis hasta el último.
+    expect(enDiasGratis(plan({ terminaEl: '2027-01-08' }), hoy)).toBe(true);
+    expect(enDiasGratis(plan({ terminaEl: '2027-01-08' }), new Date(2027, 0, 8))).toBe(false);
+    expect(enDiasGratis(plan({ automotora: null }), hoy)).toBe(false);
+    expect(avisoSinCupo(2, true)).toBe('2 autos quedaron en pausa porque no caben en tus días gratis.');
+    expect(avisoSinCupo(1)).toBe('1 auto quedó en pausa porque no cabe en tu plan.');
     expect(ultimoDia('2027-01-01')).toBe('2026-12-31');
   });
 

@@ -58,9 +58,11 @@ export function proximoCobroDesde(hoy: Date, periodicidad: Periodicidad): string
   return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
 }
 
-/** Los autos que el plan pausó porque no caben; vacío si caben todos. */
-export const avisoSinCupo = (n: number | undefined) =>
-  !n ? '' : n === 1 ? '1 auto quedó en pausa porque no cabe en tu plan.' : `${n} autos quedaron en pausa porque no caben en tu plan.`;
+/** Los autos en pausa porque no caben en el plan o, en la prueba de una automotora, en sus días gratis; vacío si caben todos. */
+export const avisoSinCupo = (n: number | undefined, enPrueba = false) => {
+  const donde = enPrueba ? 'tus días gratis' : 'tu plan';
+  return !n ? '' : n === 1 ? `1 auto quedó en pausa porque no cabe en ${donde}.` : `${n} autos quedaron en pausa porque no caben en ${donde}.`;
+};
 
 const isoDe = (fecha: Date) => `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`;
 const sumarDias = (iso: string, dias: number) => {
@@ -71,13 +73,17 @@ const sumarDias = (iso: string, dias: number) => {
 /** El último día que alcanza a usar el plan: el servidor entrega el día en que ya no lo tiene. */
 export const ultimoDia = (terminaEl: string) => sumarDias(terminaEl, -1);
 
+/** La automotora sigue en sus días gratis, aunque ya haya cancelado: manda el tope de la prueba y no el de su plan. */
+export const enDiasGratis = (plan: Pick<PlanGarage, 'planCodigo' | 'automotora'> | null | undefined, hoy = new Date()) =>
+  !!plan?.planCodigo && (plan.automotora?.pruebaHasta ?? '') >= isoDe(hoy);
+
 /**
  * En los días gratis de una automotora el tope es el mismo con cualquier plan: subir de plan no suma autos todavía. Entrega
  * desde cuándo rige su plan completo; vacío fuera de los días gratis o si ya lo canceló.
  */
 export function planCompletoDesde(plan: Pick<PlanGarage, 'planCodigo' | 'automotora' | 'terminaEl'> | null | undefined, hoy = new Date()): string {
   const hasta = plan?.automotora?.pruebaHasta;
-  return !plan?.planCodigo || !hasta || plan.terminaEl || hasta < isoDe(hoy) ? '' : sumarDias(hasta, 1);
+  return !hasta || plan?.terminaEl || !enDiasGratis(plan, hoy) ? '' : sumarDias(hasta, 1);
 }
 
 /** Un día después de N días gratis: cuándo cobra por primera vez a quien contrata hoy. */
