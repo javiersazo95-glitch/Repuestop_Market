@@ -72,7 +72,7 @@
 .tt-aviso { display: flex; align-items: center; gap: .45rem; margin-top: 1.4rem; color: #64748b; font-size: .8rem; }
 
 /* Producto: tarjeta de vitrina con cinta, ícono de color y brillo al pasar. */
-.tt-producto { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 10px 26px -12px rgba(10, 42, 99, .3); transition: transform .25s cubic-bezier(.2, .8, .3, 1), box-shadow .25s; animation: tt-subir .45s ease calc(var(--i, 0) * 60ms) backwards; }
+.tt-producto { position: relative; display: flex; flex-direction: column; overflow: clip; border-radius: 22px; background: #fff; box-shadow: 0 10px 26px -12px rgba(10, 42, 99, .3); transition: transform .25s cubic-bezier(.2, .8, .3, 1), box-shadow .25s; animation: tt-subir .45s ease calc(var(--i, 0) * 60ms) backwards; }
 .tt-producto::before { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: var(--tono); }
 .tt-producto::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .7) 50%, transparent 60%); transform: translateX(-120%); }
 .tt-producto:hover { transform: translateY(-4px); box-shadow: 0 22px 36px -16px rgba(10, 42, 99, .45); }
