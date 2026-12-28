@@ -72,9 +72,11 @@ export const seGasta = (id) => id === 'viajes' || id === 'conversaciones';
 export function ofertasDe(servidor) {
   const reales = new Map((Array.isArray(servidor) ? servidor : []).map((o) => [o.id, Number(o.precio)]));
   const gratis = new Map((Array.isArray(servidor) ? servidor : []).map((o) => [o.id, Number(o.gratis) || 0]));
+  // Por qué hoy no le serviría pagarlo (su negocio no se ve): se muestra igual, sin venderlo.
+  const bloqueos = new Map((Array.isArray(servidor) ? servidor : []).map((o) => [o.id, o.bloqueo]));
   const precio = (id) => (reales.get(id) > 0 ? reales.get(id) : porId(id)?.precio || 0);
   return OFERTAS.filter((o) => !(esInforme(o.id) || seGasta(o.id)) || reales.get(o.id) > 0)
-    .map((o) => ({ ...o, precio: precio(o.id), gratis: gratis.get(o.id) || 0, suelto: o.incluye ? o.incluye.reduce((total, id) => total + precio(id), 0) : o.cuantos ? o.cuantos * precio(o.de) : null }));
+    .map((o) => ({ ...o, precio: precio(o.id), gratis: gratis.get(o.id) || 0, bloqueo: bloqueos.get(o.id) || null, suelto: o.incluye ? o.incluye.reduce((total, id) => total + precio(id), 0) : o.cuantos ? o.cuantos * precio(o.de) : null }));
 }
 
 /** Nombre de cada menú, según el perfil. */

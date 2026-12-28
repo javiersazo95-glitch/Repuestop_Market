@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Award, CalendarPlus, CarFront, Check, Clapperboard, Expand, Eye, Files, FileSearch, FileText, Flame, Gift, Home, Info, LayoutGrid, ListOrdered, Lock, MapPin, MessageCircle,
   MessagesSquare, Package, PackagePlus, Play, Rocket, Route, ShoppingBag, Siren, Sparkles, Star, Tag, Users, Wrench, X, Zap,
@@ -8,6 +9,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { getMisComprasTienditaApi } from '../../services/api';
 import { perfilDeCuenta } from '../../data/guiasPerfil';
+import { profilePath, ROUTES } from '../../routes/paths';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import Escena from './Escenas';
 import TienditaDibujo from './TienditaDibujo';
@@ -168,6 +170,27 @@ function Vista({ oferta, perfil, yo, enBolsa, choca, onLlevar }) {
   );
 }
 
+/** Dónde se resuelve que el negocio no se vea, según lo que diga el servidor. */
+const RESOLVER = {
+  PLAN_TIENDA: { texto: 'Ir a mi plan', ruta: ROUTES.activateStore },
+  PLAN_TALLER: { texto: 'Ver los planes', ruta: profilePath('planes') },
+};
+
+/** Tu negocio no se ve: Repuestín dice por qué no vale la pena pagar todavía y lleva a resolverlo. */
+function SinVerse({ bloqueo, onIr, onCerrar }) {
+  const resolver = RESOLVER[bloqueo.accion];
+  return (
+    <div className="tt-choque" role="alertdialog" aria-live="assertive" aria-label={bloqueo.motivo}>
+      <RepuestinAvatar size={48} />
+      <p><b>{bloqueo.motivo}</b>{bloqueo.detalle}</p>
+      <div>
+        {resolver && <button type="button" className="tt-choque-cambiar" onClick={() => onIr(resolver.ruta)}>{resolver.texto}</button>}
+        <button type="button" className="tt-choque-dejar" onClick={onCerrar}>{resolver ? 'Ahora no' : 'Entendido'}</button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Repuestín explica por qué algo no entra a la bolsa: lo que ya viene en otro pack (ofrece cambiarlo) o lo que ya tiene activo
  * (no hace falta pagarlo de nuevo).
@@ -193,6 +216,7 @@ function Choque({ choque, onCambiar, onCerrar }) {
 }
 
 export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
+  const navegar = useNavigate();
   const ofertas = useOfertas();
   const disponibles = useMemo(() => ofertas.filter((o) => o.perfiles.includes(perfil)), [ofertas, perfil]);
   const categorias = useMemo(() => categoriasDe(perfil).filter((c) => disponibles.some((o) => o.categoria === c.id)), [perfil, disponibles]);
@@ -257,6 +281,7 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
   /** Por qué no se agrega, en pocas palabras para el botón; null si se puede. */
   const chocaCon = (o) => {
     if (bolsa.includes(o.id)) return null;
+    if (o.bloqueo) return o.bloqueo.motivo;
     const [primero] = choques(o, bolsa, vigentes);
     if (!primero) return null;
     return primero.hasta ? `Lo tienes hasta el ${diaMes(primero.hasta)}` : `Ya viene en ${primero.con.titulo}`;
@@ -267,6 +292,7 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
       setChoque(null);
       return;
     }
+    if (o.bloqueo) { setChoque({ oferta: o, bloqueo: o.bloqueo }); return; }
     const lista = choques(o, bolsa, vigentes);
     if (lista.length) { setChoque({ oferta: o, lista }); return; }
     setBolsa((b) => [...b, o.id]);
@@ -361,7 +387,8 @@ export function Tiendita({ categoriaInicial, perfil, user, onClose }) {
           {elegida && <Vista key={elegida.id} oferta={elegida} perfil={perfil} yo={yo} enBolsa={bolsa.includes(elegida.id)} choca={chocaCon(elegida)} onLlevar={() => llevar(elegida)} />}
         </div>
 
-        {choque && <Choque choque={choque} onCambiar={cambiar} onCerrar={() => setChoque(null)} />}
+        {choque?.bloqueo && <SinVerse bloqueo={choque.bloqueo} onIr={(ruta) => { onClose(); navegar(ruta); }} onCerrar={() => setChoque(null)} />}
+        {choque && !choque.bloqueo && <Choque choque={choque} onCambiar={cambiar} onCerrar={() => setChoque(null)} />}
 
         {pagoAbierto && enBolsa.length > 0 && (
           <CajaTiendita bolsa={enBolsa} perfil={perfil} onVolver={() => setPagoAbierto(false)} onRepetidas={repetidasDelServidor} />

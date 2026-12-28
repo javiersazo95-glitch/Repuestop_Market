@@ -26,6 +26,13 @@ describe('ofertas de la Tiendita', () => {
     expect(de(undefined, 'vehiculo').precio).toBe(porId('vehiculo').precio);
   });
 
+  it('dice por qué no se vende lo que hoy no le serviría a un negocio que no se ve', () => {
+    const bloqueo = { motivo: 'Activa tu tienda', detalle: 'Tu tienda todavía no se ve.', accion: 'PLAN_TIENDA' };
+    const ofertas = ofertasDe([{ id: 'perfil-home', precio: 19990, bloqueo }, { id: 'productos', precio: 5000 }]);
+    expect(ofertas.find((o) => o.id === 'perfil-home').bloqueo).toEqual(bloqueo);
+    expect(ofertas.find((o) => o.id === 'productos').bloqueo).toBeNull();
+  });
+
   it('el ahorro de un pack se calcula con los precios del servidor', () => {
     expect(de([{ id: 'encargo', precio: 4000 }, { id: 'falla', precio: 3000 }], 'pack-urgente').suelto).toBe(7000);
   });
