@@ -50,6 +50,8 @@ export default function CompraLista({ perfil, onIr, alternativa = null }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const vuelta = new URLSearchParams(location.search).get('tiendita');
+  // Cómo volvió de Flow: la dirección se limpia enseguida, así que el aviso se guarda aquí.
+  const [vino] = useState(vuelta);
   const [cerrada, setCerrada] = useState(false);
   const { data } = useQuery({
     queryKey: CLAVE,
@@ -64,7 +66,7 @@ export default function CompraLista({ perfil, onIr, alternativa = null }) {
   const confirmando = compras.filter((c) => c.estado === 'PENDIENTE');
   const nuevas = pagadas.filter((c) => !c.avisoVisto);
   const porHacer = pagadas.filter(pendiente);
-  const rechazada = vuelta === 'rechazada' && !confirmando.length;
+  const rechazada = vino === 'rechazada' && !confirmando.length;
 
   // La URL de vuelta de Flow se limpia para que recargar no repita el aviso.
   useEffect(() => {
@@ -73,7 +75,6 @@ export default function CompraLista({ perfil, onIr, alternativa = null }) {
     p.delete('tiendita');
     navigate({ pathname: location.pathname, search: p.toString() ? `?${p}` : '' }, { replace: true });
   }, [vuelta]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [vino] = useState(vuelta);
 
   const visibles = nuevas.length ? nuevas.concat(porHacer.filter((c) => !nuevas.includes(c))) : porHacer;
   if (cerrada) return alternativa;
@@ -91,7 +92,7 @@ export default function CompraLista({ perfil, onIr, alternativa = null }) {
   let texto;
   if (rechazada) {
     titulo = 'El pago no se completó';
-    texto = 'No se cobró nada. Tu bolsa te espera en la Tiendita cuando quieras intentarlo de nuevo.';
+    texto = 'No se cobró nada. Puedes intentarlo de nuevo en la Tiendita cuando quieras.';
   } else if (confirmando.length && !visibles.length) {
     titulo = 'Estamos confirmando tu pago';
     texto = 'Flow nos avisa en unos segundos. Apenas llegue, te muestro aquí lo que compraste y cómo usarlo.';
