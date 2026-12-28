@@ -67,7 +67,7 @@ export const seGasta = (id) => id === 'viajes' || id === 'conversaciones';
 
 /**
  * Las ofertas con el precio que manda el servidor (`GET /tiendita/catalogo`). El informe de un auto cuesta distinto según el
- * plan de cada cuenta, y los viajes y consultas no le sirven a todas: solo se ofrecen si vienen en la respuesta. `suelto`: lo que cuesta un pack comprando cada cosa por separado.
+ * plan de cada cuenta, y hay extras que no le sirven a todas o que están apagados: se ofrece solo lo que viene en la respuesta. `suelto`: lo que cuesta un pack comprando cada cosa por separado.
  */
 export function ofertasDe(servidor) {
   const reales = new Map((Array.isArray(servidor) ? servidor : []).map((o) => [o.id, Number(o.precio)]));
@@ -75,7 +75,9 @@ export function ofertasDe(servidor) {
   // Por qué hoy no le serviría pagarlo (su negocio no se ve): se muestra igual, sin venderlo.
   const bloqueos = new Map((Array.isArray(servidor) ? servidor : []).map((o) => [o.id, o.bloqueo]));
   const precio = (id) => (reales.get(id) > 0 ? reales.get(id) : porId(id)?.precio || 0);
-  return OFERTAS.filter((o) => !(esInforme(o.id) || seGasta(o.id)) || reales.get(o.id) > 0)
+  // Con la respuesta del servidor va solo lo que vende hoy a esta cuenta; sin ella, lo que siempre se vende.
+  const leido = reales.size > 0;
+  return OFERTAS.filter((o) => (leido ? reales.get(o.id) > 0 : !(esInforme(o.id) || seGasta(o.id) || o.id === 'citas')))
     .map((o) => ({ ...o, precio: precio(o.id), gratis: gratis.get(o.id) || 0, bloqueo: bloqueos.get(o.id) || null, suelto: o.incluye ? o.incluye.reduce((total, id) => total + precio(id), 0) : o.cuantos ? o.cuantos * precio(o.de) : null }));
 }
 

@@ -22,6 +22,12 @@ describe('ofertas de la Tiendita', () => {
     expect(porId('pack-garage')).toBeUndefined();
   });
 
+  it('un extra apagado en el servidor no se ofrece', () => {
+    expect(de([{ id: 'perfil-home', precio: 19990 }], 'citas')).toBeUndefined();
+    expect(de(undefined, 'citas')).toBeUndefined();
+    expect(de([{ id: 'citas', precio: 5000 }], 'citas').precio).toBe(5000);
+  });
+
   it('lo demás se sigue vendiendo si no se pudo leer el catálogo', () => {
     expect(de(undefined, 'vehiculo').precio).toBe(porId('vehiculo').precio);
   });
@@ -34,6 +40,6 @@ describe('ofertas de la Tiendita', () => {
   });
 
   it('el ahorro de un pack se calcula con los precios del servidor', () => {
-    expect(de([{ id: 'encargo', precio: 4000 }, { id: 'falla', precio: 3000 }], 'pack-urgente').suelto).toBe(7000);
+    expect(de([{ id: 'encargo', precio: 4000 }, { id: 'falla', precio: 3000 }, { id: 'pack-urgente', precio: 4990 }], 'pack-urgente').suelto).toBe(7000);
   });
 });

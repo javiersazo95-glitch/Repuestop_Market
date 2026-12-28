@@ -3,11 +3,12 @@ import { ArrowRight, Clapperboard, Flame, PackagePlus, Rocket, ShoppingBag, Spar
 import { usePerfil } from '../vista/VistaPerfil';
 import { abrirTiendita } from './Tiendita';
 import TienditaDibujo from './TienditaDibujo';
+import useOfertas from './useOfertas';
 import './tiendita.css';
 
 const OFRECE = {
   seller: [[Rocket, 'Tu tienda en la portada', 'perfil'], [Star, 'Promociona un repuesto', 'repuesto'], [Clapperboard, 'Reels publicitarios', 'reels'], [PackagePlus, '+500 repuestos', 'extras']],
-  workshop: [[Rocket, 'Tu taller en la portada', 'perfil'], [Flame, 'Primero al comprar un repuesto', 'perfil'], [Clapperboard, 'Reels publicitarios', 'reels'], [PackagePlus, '+10 citas', 'extras']],
+  workshop: [[Rocket, 'Tu taller en la portada', 'perfil'], [Flame, 'Primero al comprar un repuesto', 'perfil'], [Clapperboard, 'Reels publicitarios', 'reels'], [PackagePlus, '+10 citas', 'extras', 'citas']],
   dealer: [[Rocket, 'Tu automotora en la portada', 'perfil'], [Sparkles, 'Tu negocio en la Comunidad', 'perfil'], [Clapperboard, 'Reels publicitarios', 'reels'], [PackagePlus, '+5 autos', 'extras']],
   buyer: [[Flame, 'Tu encargo primero', 'prioridad'], [Sparkles, 'Tu falla primero', 'prioridad'], [PackagePlus, 'Otro auto en tu Garage', 'extras'], [Star, 'Pack Lo Necesito Ya', 'resumen']],
 };
@@ -17,7 +18,9 @@ const OFRECE = {
  */
 export default function ExtraPlanes({ compacta = false }) {
   const perfil = usePerfil();
-  const ofrece = OFRECE[perfil] || OFRECE.seller;
+  const ofertas = useOfertas();
+  // Lo que hoy no se vende (las citas, con el tope apagado) no se anuncia.
+  const ofrece = (OFRECE[perfil] || OFRECE.seller).filter(([, , , id]) => !id || ofertas.some((o) => o.id === id));
   if (compacta) {
     return (
       <button type="button" className="tt-extra-franja" onClick={() => abrirTiendita('extras')}>
