@@ -10,6 +10,8 @@
 .cp-quien small { display: flex; align-items: center; gap: 3px; color: #475569; font-size: .84rem; }
 .cp > p { margin: 0; padding: 8px 14px 0; color: #334155; font-size: .88rem; line-height: 1.45; }
 .cp > .vp-boton { justify-content: center; margin: 12px 14px 14px; }
+/* En las pantallas de celular la tarjeta va fuera de una vista de perfil: el botón trae sus colores. */
+.ap .cp > .vp-boton { display: flex; align-items: center; min-height: 46px; border-radius: 12px; background: #0F4EC2; color: #fff; font-weight: 750; text-decoration: none; }
 .co-indice > .cp { margin-top: 1rem; } .co-indice .cp-quien { padding-inline: 11px; } .co-indice .cp > .vp-boton { margin-inline: 11px; } .co-indice .cp > p { padding-inline: 11px; }
 
 /* En Personas, la misma tarjeta de siempre con su etiqueta y el borde dorado. */
