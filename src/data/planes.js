@@ -133,7 +133,7 @@ const PLANES = {
       { nombre: 'Revisiones técnicas, SOAP y remates de tu auto', valores: [null, true, true], confirmar: true, en: () => 'Revisiones técnicas, SOAP y remates de tu auto' },
       { nombre: 'Valor estimado del auto', valores: [null, true, true], clave: 'valor.estimado', en: () => 'Valor estimado de tu auto' },
       { nombre: 'Consultas a Repuestín al mes', valores: [5, 100, 300], clave: 'repuestin.mes', en: cuantos('consulta a Repuestín al mes', 'consultas a Repuestín al mes') },
-      { nombre: 'Viajes guiados con costo de combustible, en la app', valores: ['1 de prueba', '10 al mes, hasta 600 km', '15 al mes, hasta 900 km'], en: (v) => `Viajes guiados en la app: ${v}` },
+      { nombre: 'Viajes guiados con costo de combustible, en la app', valores: ['1 de prueba', '10 al mes, hasta 2.500 km', '15 al mes, hasta 5.000 km'], en: (v) => `Viajes guiados en la app: ${v}` },
       { nombre: 'Frases nuevas con la voz de Repuestín al mes', valores: [null, 'Unas 160', 'Unas 200'], en: (v) => `${v} frases nuevas con la voz de Repuestín` },
     ],
     enTodos: ['Mantenciones', 'Avisos de fábrica (recall)', 'Permiso de circulación', 'Revisión técnica', 'Buscar por patente', 'Comprar y cotizar', 'Encargar repuestos', 'Publicar fallas', 'Pedir hora', 'Comunidad'].map((texto) => ({ texto })),
