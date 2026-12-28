@@ -155,7 +155,7 @@ function Compra({ compra, perfil, onIr }) {
       <span>
         <b>{compra.titulo}</b>
         <small>
-          {compra.usadoEn ? `En «${compra.usadoDetalle || 'lo que elegiste'}»` : uso ? uso.dice : compra.traeReel ? 'Lo armamos con lo que nos cuentes' : 'Activo'}
+          {compra.usadoEn ? `En «${compra.usadoDetalle || 'lo que elegiste'}»` : elegir ? 'Te falta un paso para que empiece' : uso ? uso.dice : compra.traeReel ? 'Lo armamos con lo que nos cuentes' : 'Activo'}
           {hasta && <span className="cl-hasta"><Clock size={11} aria-hidden="true" /> {hasta}</span>}
           {compra.traeReel && compra.reelPedido && <> · Reel: {etiquetaReel(compra.reelEstado)}</>}
         </small>
