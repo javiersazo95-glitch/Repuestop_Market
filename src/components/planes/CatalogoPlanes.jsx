@@ -38,7 +38,7 @@ function Calcular({ perfil, cantidad, paso, conveniente, onPaso, children }) {
 
 function Precio({ plan, servidor, lanzamiento, anual }) {
   if (!plan.precio) return <div className="pl-precio"><strong>$0</strong><span>siempre gratis</span></div>;
-  if (anual && plan.anual) return <div className="pl-precio"><strong>{montoCLP(plan.anual)}</strong><span>al año, IVA incluido</span><b>12 meses por el precio de 10</b></div>;
+  if (anual && plan.anual) return <div className="pl-precio"><strong>{montoCLP(plan.anual)}</strong><span>al año, IVA incluido</span><b>12 meses por el precio de 11</b></div>;
   if (lanzamiento?.descuento) {
     return (
       <div className="pl-precio">
