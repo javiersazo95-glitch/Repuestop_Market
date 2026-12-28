@@ -341,11 +341,11 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    if (token) {
-      await logoutApi(token);
-    }
+    const anterior = token;
+    // Primero se borra la sesión de este equipo: si el servidor está lento, nadie queda dentro mientras responde.
     setLoggedOutByUser(true);
     logoutLocal();
+    if (anterior) await logoutApi(anterior);
   };
 
   const updateProfile = async (payload) => {
