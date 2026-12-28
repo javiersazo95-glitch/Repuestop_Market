@@ -174,6 +174,7 @@ function Vista({ oferta, perfil, yo, enBolsa, choca, onLlevar }) {
 const RESOLVER = {
   PLAN_TIENDA: { texto: 'Ir a mi plan', ruta: ROUTES.activateStore },
   PLAN_TALLER: { texto: 'Ver los planes', ruta: profilePath('planes') },
+  SERVICIOS_TALLER: { texto: 'Agregar servicio', ruta: profilePath('servicios_taller') },
 };
 
 /** Tu negocio no se ve: Repuestín dice por qué no vale la pena pagar todavía y lleva a resolverlo. */
