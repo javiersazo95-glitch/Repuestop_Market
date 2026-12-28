@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { eligeDe, ofertasDe, porId } from './catalogo';
-import { paraQue, pasosDe } from './usoCompra';
+import { cadaCuanto, paraQue, pasosDe } from './usoCompra';
 
 describe('elegir antes de pagar', () => {
   it('pide un paso por cada cosa que hay que elegir, y nada en lo que no lo necesita', () => {
@@ -20,5 +20,16 @@ describe('elegir antes de pagar', () => {
     expect(paraQue('repuesto-top', 'REPUESTO')).toContain('búsquedas');
     expect(paraQue('repuesto-home', 'REPUESTO')).toContain('de la web');
     expect(paraQue('pack-urgente', 'FALLA')).toContain('talleres');
+  });
+});
+
+describe('esperar la confirmación de Flow', () => {
+  it('pregunta seguido el primer minuto, después más lento, y nada si no hay pagos por confirmar', () => {
+    const esperando = [{ estado: 'PAGADO' }, { estado: 'PENDIENTE' }];
+    expect(cadaCuanto(esperando, 1)).toBe(4000);
+    expect(cadaCuanto(esperando, 15)).toBe(4000);
+    expect(cadaCuanto(esperando, 16)).toBe(30_000);
+    expect(cadaCuanto([{ estado: 'PAGADO' }], 1)).toBe(false);
+    expect(cadaCuanto(undefined, 0)).toBe(false);
   });
 });

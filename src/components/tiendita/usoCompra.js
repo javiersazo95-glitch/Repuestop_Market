@@ -24,3 +24,9 @@ export const paraQue = (oferta, tipo) => ({
 
 /** Los pasos de la bolsa antes de pagar: uno por cada cosa que hay que elegir, con `cuantos` de esa cosa. `eligeDe` dice qué pide cada oferta. */
 export const pasosDe = (bolsa, eligeDe) => bolsa.flatMap((o) => eligeDe(o).map((tipo) => ({ clave: `${o.id}:${tipo}`, oferta: o, tipo, cuantos: o.cuantos || 1 })));
+
+/**
+ * Cada cuánto se vuelve a mirar si Flow confirmó: seguido el primer minuto y después más espaciado, por si la persona dejó el pago a
+ * medias. Sin nada por confirmar, no se pregunta. `veces`: cuántas respuestas van.
+ */
+export const cadaCuanto = (compras, veces) => ((Array.isArray(compras) ? compras : []).some((c) => c.estado === 'PENDIENTE') ? (veces <= 15 ? 4000 : 30_000) : false);

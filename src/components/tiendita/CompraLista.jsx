@@ -10,7 +10,7 @@ import { apiErrorMessage } from '../../services/walletStorage';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import { abrirTiendita } from './Tiendita';
 import { diaMes, porId } from './catalogo';
-import { ELEGIR } from './usoCompra';
+import { cadaCuanto, ELEGIR } from './usoCompra';
 import ElegirUso from './ElegirUso';
 import '../../styles/tienda-invitacion.css';
 import './compra-lista.css';
@@ -61,8 +61,7 @@ export default function CompraLista({ perfil, onIr, alternativa = null }) {
     queryFn: ({ signal }) => getMisComprasTienditaApi({ signal }),
     retry: false,
     staleTime: 20 * 1000,
-    // Mientras Flow confirma, se vuelve a mirar seguido: la tarjeta pasa sola de «confirmando» a «lista».
-    refetchInterval: (q) => ((Array.isArray(q.state.data) ? q.state.data : []).some((c) => c.estado === 'PENDIENTE') ? 4000 : false),
+    refetchInterval: (q) => cadaCuanto(q.state.data, q.state.dataUpdateCount),
   });
   const compras = useMemo(() => (Array.isArray(data) ? data : []), [data]);
   const pagadas = compras.filter((c) => c.estado === 'PAGADO');
@@ -124,7 +123,7 @@ export default function CompraLista({ perfil, onIr, alternativa = null }) {
         ) : (
           <ul className="cl-lista">
             {confirmando.map((c) => (
-              <li key={c.id} className="is-confirmando"><Loader2 className="cl-gira" size={18} aria-hidden="true" /><span><b>{c.titulo}</b><small>Confirmando el pago…</small></span></li>
+              <li key={c.id} className="is-confirmando"><Loader2 className="cl-gira" size={18} aria-hidden="true" /><span><b>{c.titulo}</b><small>Confirmando el pago… Si no pagaste, no se cobra nada.</small></span></li>
             ))}
             {visibles.map((c) => <Compra key={c.id} compra={c} perfil={perfil} onIr={onIr} />)}
           </ul>
