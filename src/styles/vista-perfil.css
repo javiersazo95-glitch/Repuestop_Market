@@ -80,6 +80,10 @@ button.vp-contador:hover { border-color: var(--t); transform: translateY(-2px); 
 .vp-contador.is-largo { column-gap: .5rem; padding-inline: .8rem; }
 .vp-contador.is-largo i { width: 34px; height: 34px; }
 .vp-contador.is-largo strong { font-size: min(var(--l-cifra), 1.2rem); letter-spacing: -.03em; white-space: nowrap; }
+/* Cuatro cifras en pantallas medianas: dos y dos, así un monto no se parte en dos líneas. */
+@media (min-width: 769px) and (max-width: 1120px) {
+  .vp-contadores:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 /* Cinco o seis cifras: filas parejas, sin una sola tarjeta suelta abajo. */
 @media (min-width: 769px) and (max-width: 1270px) {
   .vp-contadores:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }

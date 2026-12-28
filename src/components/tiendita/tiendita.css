@@ -44,7 +44,7 @@
 
 /* Cuerpo en tres columnas: pasillos, vitrina, vista previa. */
 .tt-cuerpo { flex: 1; display: grid; grid-template-columns: 236px minmax(0, 1fr) minmax(400px, 40%); min-height: 0; }
-.tt-menu { display: flex; flex-direction: column; gap: .35rem; padding: 18px 14px; overflow-y: auto; border-right: 1px solid #dbe5f5; background: #fff; }
+.tt-menu { display: flex; flex-direction: column; gap: .35rem; padding: 18px 14px; overflow: hidden auto; border-right: 1px solid #dbe5f5; background: #fff; scrollbar-width: thin; }
 .tt-menu > small { padding: 0 .5rem .2rem; color: #64748b; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .tt-menu > button { display: flex; align-items: center; gap: .7rem; padding: .6rem .65rem; border: 0; border-radius: 16px; background: none; color: #0b1736; text-align: left; transition: background .18s, transform .18s; }
 .tt-menu > button i { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: color-mix(in srgb, var(--tono) 14%, #fff); color: var(--tono); transition: transform .3s cubic-bezier(.3, 1.8, .5, 1), background .2s, color .2s; }
@@ -355,7 +355,7 @@
 .tt-extra-franja b { display: inline-flex; flex: none; align-items: center; gap: .4rem; padding: .7rem 1.2rem; border-radius: 999px; background: #06307A; color: #fff; }
 
 /* ---------- Pantallas más chicas ---------- */
-@media (max-width: 1240px) { .tt-cuerpo { grid-template-columns: 200px minmax(0, 1fr) 380px; } .tt-productos { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } }
+@media (max-width: 1240px) { .tt-cuerpo { grid-template-columns: 224px minmax(0, 1fr) 360px; } .tt-productos { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } }
 @media (max-width: 980px) {
   .tt-local { height: calc(100vh - 24px); }
   .tt-fondo { padding: 12px; }
