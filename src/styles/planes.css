@@ -313,3 +313,5 @@
 .tarjetas-primero .pl-plan > :is(header, .pl-cinta, .pl-precio) { order: -2; } .tarjetas-primero .pl-plan > .pl-boton { order: -1; }
 .pl-catalogo.tarjetas-primero .pl-tarjetas { margin-top: 2.6rem; }
 .pl-detalles > section:only-child { grid-column: 1 / -1; }
+/* Celulares muy angostos: que ninguna palabra se salga del globo. */
+@media (max-width: 345px) { .pl-globo.is-portada { width: calc(100% - 206px); padding: .5rem .6rem .55rem; } .pl-globo.is-portada p { font-size: 12px; } }
