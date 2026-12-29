@@ -2596,10 +2596,6 @@ export async function getPrimerosDirectorioApi(tipo, { signal } = {}) {
   return fetchApi(`/${tipo}/primeros`, { method: 'GET', signal, anonymous: true });
 }
 
-export async function registrarCompraFichasApi(payload) {
-  return fetchApi('/fichas/compras', { method: 'POST', body: JSON.stringify(payload) });
-}
-
 // -------------------------------------------------------------
 // FASE 4: HERRAMIENTAS DE VENDEDOR, INVENTARIO Y VERIFICACIÓN
 // -------------------------------------------------------------
