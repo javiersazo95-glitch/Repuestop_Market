@@ -1,0 +1,89 @@
+# Registro de revisiones y cambios
+
+Una entrada por revisión o cambio, la más nueva arriba.
+
+## 29-dic-2026 · Páginas por categoría y por pieza (en `dev`, falta publicar en producción)
+
+Hecho sobre `dev` en `36e6bed`. El usuario aprobó los 30 textos y la subida a `dev` el 29-dic. Sale con el resto de `dev`.
+
+- 15 categorías y 15 piezas con dirección, título, descripción, H1 y texto propios. Reúnen 601 de los 634 repuestos.
+- Sitemap: de 17 a 47 páginas. `robots.txt` abre `/repuestos/categoria/` y cierra cualquier dirección con parámetros.
+- Páginas de resultados con dirección propia: `/repuestos/categoria/frenos/pagina/2`. Usan enlaces, no botones.
+- `/repuestos` pasa de 0 a 30 enlaces a categorías y piezas; cada una enlaza a sus fichas. El pie ya no apunta a
+  direcciones cerradas. El menú usa enlaces.
+- `/repuestos?categoria=frenos` lleva sola a la página fija; con filtros o búsqueda sigue en `/repuestos?...`.
+- Título de la ficha con la marca del auto: cambia en 233 de 634. La dirección y el H1 de la ficha no cambian.
+- Una página que se queda sin repuestos pide no guardarse; un fallo del servidor no.
+- Al entrar por una categoría ya no aparece por un instante «No encontramos piezas» mientras carga.
+
+Comprobado con el sitio compilado en local y datos públicos de producción: las 30 páginas en 390 px; navegación, filtros,
+orden, búsqueda y «atrás» en celular y escritorio; menú con las mismas medidas que `dev`; categoría vacía y servidor
+caído simulados. Lint 0 errores y sin avisos nuevos; build y tipos bien.
+
+Sin comprobar: las reescrituras en Vercel real (repetir con `curl` en `dev-repuestop` al subir), el catálogo dentro de
+«Mi perfil» (pide sesión) y la prueba de resultados enriquecidos.
+
+Medir después de publicar: páginas indexadas y búsquedas en Search Console, y `site:repuestop.cl/repuestos/categoria`.
+
+Sigue pendiente de la revisión: H1 de `/repuestos` en celular, logos, caché, textos «Gratis» / «Nosotros lo conseguimos» /
+«Entregas rápidas», y el cuerpo vacío sin JavaScript.
+
+## 29-dic-2026 · Primera revisión (solo lectura, sin cambios al sitio)
+
+Producción: `main` en `2125945` (17-dic). `dev` en `36e6bed` (29-dic).
+Muestra: 8 páginas fijas de 17, 7 fichas de repuesto y 3 de tienda. Los totales del catálogo salen de la lista
+pública de productos (7 consultas).
+
+### Bien
+
+- Las 18 páginas de la muestra responden 200 con título, descripción y canonical propios sin JavaScript.
+- Sitemaps: 17 páginas fijas; 634 repuestos y 5 tiendas en el del catálogo. La primera lectura de este tardó
+  5 s; con caché, 0,3 s.
+- `robots.txt` es el mismo en producción y en `dev`. `www`, `http` y el dominio de Vercel redirigen.
+- Una ficha inexistente responde 404. Una dirección cualquiera inexistente responde 200, pero con noindex.
+- El sitio de `dev` responde con `noindex, nofollow`.
+- `Product` aparece solo donde hay foto propia y precio, como se decidió en noviembre.
+- Ninguna imagen de la muestra carece del atributo de texto alternativo.
+
+### Por mejorar
+
+| # | Qué | Dato visto | Estado en `dev` |
+|---|---|---|---|
+| 1 | No hay páginas por categoría para Google | `/repuestos` tiene 0 enlaces a fichas; las categorías son `/repuestos?categoria=…`, cerradas en robots; la paginación son botones | Igual |
+| 2 | Pocos caminos a las fichas | Portada: 4 fichas. Tienda San Agustín: 12 de 484, página 1 de 41. El resto depende del sitemap y de «relacionados» | Igual (paginación con botones) |
+| 3 | El cuerpo llega vacío sin JavaScript | 18 de 18 páginas de la muestra | Igual |
+| 4 | Fichas sin foto propia o sin precio | De 634: 229 con foto propia, 157 con precio, 102 con ambas | No es código: depende de las tiendas |
+| 5 | Carga lenta en celular | Contenido principal en 7,3 s (portada y ficha) | Sin medir |
+| 6 | Archivos sin caché duradera | `/assets/*` y los logos responden `max-age=0, must-revalidate` | Igual (`vercel.json` no cambia) |
+| 7 | Logos pesados | `repuestop_icon.png` 276 KB y `repuestop_wordmark.png` 166 KB en cada página | Igual |
+| 8 | Catálogo sin H1 | `/repuestos`, en escritorio y celular | Corregido solo en escritorio |
+| 9 | Título de tienda sin comuna ni rubro | «REAL REPUESTOS \| RepuesTop» | Corregido, sin publicar (`storeTitle`) |
+| 10 | Textos fuera de la ficha de oferta | Descripción de `/repuestos-por-patente`: «Gratis»; portada: «Nosotros lo conseguimos»; pie: «Entregas rápidas» | Igual |
+
+Fotos y precio por tienda (total / con foto propia / con precio): San Agustín 484 / 130 / 39; Amortiguadores y Tren
+Delantero 112 / 62 / 112; Saldías 24 / 24 / 0; Mave 8 / 8 / 0; Real Repuestos 6 / 5 / 6.
+
+Velocidad: Chrome sin ventana, 390 px, red de 1,6 Mbps con 150 ms de espera y procesador 4 veces más lento, sin
+caché. Dos pasadas en portada y ficha, una en catálogo. No es una nota de PageSpeed (su API respondió 429).
+
+| Página | Primer contenido | Contenido principal | Saltos (CLS) | Peso |
+|---|---|---|---|---|
+| Portada | 5,4–5,5 s | 7,3 s | 0,01 | 1,8–2,1 MB |
+| Ficha 1616 | 4,1–4,2 s | 7,3–7,4 s | 0,03 | 1,7–2,0 MB |
+| Catálogo | 3,8 s | 3,8 s | 0,01 | 1,8 MB |
+
+### Sin comprobar
+
+- Páginas indexadas, búsquedas, clics y posiciones: requieren Search Console. El archivo de verificación está en
+  `public/` y los commits de noviembre citan avisos de ahí; falta que el usuario confirme el acceso.
+- Validación en la prueba de resultados enriquecidos de Google.
+
+### Pendiente de decidir
+
+- Qué mejora se hace primero.
+- Al publicar `dev`, el pie enlazará a `/beneficios/tiendas` y `/beneficios/talleres`, que no están en
+  `seoPages.js` ni en `robots.txt`: Google no podrá leerlas. Decidir si se abren.
+
+### Pedidos a otros repositorios
+
+- Ninguno por ahora.
