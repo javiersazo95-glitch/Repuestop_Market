@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { serieOculta } from '../utils/serieVehiculo';
 import { Check, CheckCircle2, Clock, Copy, Gavel, MessageSquareText, Package, X } from 'lucide-react';
 import { itemVehicleLabel } from './AuctionItemsCard';
 import '../styles/auction-items-modal.css';
@@ -81,7 +82,7 @@ function ItemRow({ item, index, vehicle, isOpen, focused }) {
         <div><dt>Patente</dt><dd className="is-mono">{plate || '—'}</dd></div>
         <div className="aim-chassis">
           <dt>Chasis / VIN</dt>
-          <dd className="is-mono">{chassis || '—'}{chassis && <CopyChassis value={chassis} />}</dd>
+          <dd className="is-mono">{chassis || '—'}{chassis && !serieOculta(chassis) && <CopyChassis value={chassis} />}</dd>
         </div>
       </dl>
 

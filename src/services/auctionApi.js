@@ -88,7 +88,7 @@ export async function getAuctionBuyerProfile(auctionId) {
 
 /** Todas las subastas cerradas del comprador con su calificación y comentario. */
 export async function getAuctionBuyerHistory(auctionId) {
-  return fetchApi(`/necesidades-compra/${encodeURIComponent(String(auctionId))}/comprador/historial`, { anonymous: true });
+  return fetchApi(`/necesidades-compra/${encodeURIComponent(String(auctionId))}/comprador/historial`);
 }
 
 /** La tienda ganadora califica al comprador (1 a 5 estrellas, comentario opcional). */

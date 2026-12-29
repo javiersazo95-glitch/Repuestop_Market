@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { serieOculta } from '../../utils/serieVehiculo';
 import TallerRating from '../talleres/TallerRating';
 import { Link } from 'react-router-dom';
 import {
@@ -162,7 +163,7 @@ export default function FaultDetailMobile({
                   <div key={label} className="ftd-vehicle-row">
                     <span>{label}</span>
                     <strong>{value}</strong>
-                    {label === 'Chasis' && (
+                    {label === 'Chasis' && !serieOculta(value) && (
                       <button type="button" aria-label="Copiar el chasis" onClick={() => copyChassis(value)}>{copied ? <Check size={14} /> : <Copy size={14} />}</button>
                     )}
                   </div>

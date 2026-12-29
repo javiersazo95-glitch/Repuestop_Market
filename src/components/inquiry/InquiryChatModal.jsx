@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { serieOculta } from '../../utils/serieVehiculo';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle, CheckCircle2, ChevronRight, Clock, Copy, Loader2, Package, PackageCheck, PackagePlus, PackageX, Repeat2, Tags, TrendingUp,
@@ -344,7 +345,7 @@ export default function InquiryChatModal({ conversation: initialConversation, mo
             <div className="vc-ancho">
               <dt><Palabra id="chasis">Número de chasis</Palabra></dt>
               <dd>{chassis || (isSeller ? 'No identificado: pídeselo antes de ofrecer' : 'No identificado')}</dd>
-              {chassis && <dd><button type="button" className="vp-enlace" onClick={copyChassis}><Copy size={16} aria-hidden="true" /> <span role="status">{copiado ? 'Copiado' : 'Copiar'}</span></button></dd>}
+              {chassis && !serieOculta(chassis) && <dd><button type="button" className="vp-enlace" onClick={copyChassis}><Copy size={16} aria-hidden="true" /> <span role="status">{copiado ? 'Copiado' : 'Copiar'}</span></button></dd>}
             </div>
           )}
         </dl>

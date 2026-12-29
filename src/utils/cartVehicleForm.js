@@ -1,4 +1,5 @@
 import { normalizePlate } from './vehicleLookup';
+import { serieOculta } from './serieVehiculo';
 
 /**
  * Formulario del vehículo del checkout con dos modos, igual que la app (utils/cart-vehicle-form):
@@ -57,6 +58,8 @@ export function buildCartVehicle({ key, mode, patente, plateState, identified, m
 
 /** Chasis (VIN) sin espacios y en mayúsculas, como lo guarda el backend. */
 export function normalizeChassis(value) {
+  // Tapado no sirve: el servidor toma el completo de la patente.
+  if (serieOculta(value)) return '';
   return String(value || '').replace(/\s+/g, '').toUpperCase();
 }
 
