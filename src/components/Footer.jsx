@@ -138,13 +138,13 @@ export default function Footer() {
       <div className="container reference-footer-grid">
         <section className="reference-footer-brand">
           <div className="reference-footer-logo">
-            <img src="/repuestop_icon.png" alt="" />
+            <img src="/repuestop_icon.webp" alt="" />
             <span>Repues<b>Top</b></span>
           </div>
           <p>El marketplace automotriz para encontrar repuestos, comparar opciones y comprar con seguridad.</p>
 
           <div className="footer-trust-points">
-            <div><Truck /><span><strong>Envíos a todo Chile</strong>Entregas rápidas y seguras donde estés.</span></div>
+            <div><Truck /><span><strong>Envíos a todo Chile</strong>Despacho o retiro, según la tienda.</span></div>
             <div className="footer-flow-point">
               <b>flow</b>
               <span><strong>Pagos procesados por Flow</strong>Pago seguro en línea</span>

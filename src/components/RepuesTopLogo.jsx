@@ -2,7 +2,8 @@ import React from 'react';
 
 /**
  * Official RepuesTop Logo Component
- * Renders the exact original logo image uploaded by the user.
+ * Renders the exact original logo image uploaded by the user, en versiones .webp al doble del tamaño en que se ven
+ * (433 KB -> 42 KB). Los .png originales siguen en public/ para los PDF, que no aceptan .webp.
  */
 export default function RepuesTopLogo({ height = 96, className = '', variant = 'default' }) {
   // Footer keeps the original combined lockup on its white pill background.
@@ -50,7 +51,7 @@ export default function RepuesTopLogo({ height = 96, className = '', variant = '
       }}
     >
       <img
-        src="/repuestop_icon.png"
+        src="/repuestop_icon.webp"
         alt=""
         aria-hidden="true"
         style={{
@@ -61,7 +62,7 @@ export default function RepuesTopLogo({ height = 96, className = '', variant = '
         }}
       />
       <img
-        src="/repuestop_wordmark.png"
+        src="/repuestop_wordmark.webp"
         alt="RepuesTop Chile"
         className="official-brand-wordmark"
         style={{

@@ -67,7 +67,7 @@ export const SEO_PAGES = [
   {
     path: '/repuestos-por-patente',
     title: 'Buscar repuestos por patente',
-    description: 'Busca repuestos con la patente de tu auto: identificamos marca, modelo y año y te mostramos repuestos de tiendas de todo Chile. Gratis y sin crear cuenta.',
+    description: 'Busca repuestos con la patente de tu auto: identificamos marca, modelo y año y te mostramos repuestos de tiendas de todo Chile. Sin crear cuenta.',
   },
   {
     path: '/tiendas',

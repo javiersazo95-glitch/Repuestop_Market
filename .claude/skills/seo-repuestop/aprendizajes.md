@@ -5,6 +5,9 @@ Si algo deja de ser cierto, se corrige aquí mismo.
 
 ## Decisiones (no reabrir sin preguntar)
 
+- **29-dic-2026, el usuario.** Bajo «Envíos a todo Chile» eligió «Despacho o retiro, según la tienda», sabiendo que no aclara
+  que el envío a otra comuna se paga aparte.
+- **29-dic-2026, el usuario.** El catálogo en celular vuelve a tener título, aunque la app no lo lleve: Google revisa esa versión.
 - **29-dic-2026, el usuario.** Objetivo: que al buscar «repuestop» se vea como Mercado Libre, con enlaces a secciones
   debajo del resultado. Google los elige solo; se ayuda con páginas claras y enlaces reales.
 - **29-dic-2026, el usuario.** Páginas por categoría **y por pieza** en `/repuestos/categoria/...`, desde 10 repuestos
@@ -31,6 +34,8 @@ Si algo deja de ser cierto, se corrige aquí mismo.
 
 ## Medido
 
+- **29-dic-2026.** Alivianar imágenes no adelanta el contenido principal de la primera visita: lo frena el código. La caché sí baja
+  a la mitad la segunda visita. Al medir en local, el servidor debe confirmar archivos con ETag o exagera la mejora.
 - **29-dic-2026, cómo busca la gente** (Google Trends Chile, 12 meses, y sugerencias de Google). Buscan pieza + auto, no la
   categoría. Con «amortiguadores» = 100: parachoque 122, bujías 96, filtro de aceite 79, filtro de aire 76, pastillas de
   freno 69, kit de embrague 50, homocinética 45; «repuestos suspensión» y «repuestos por patente», casi 0. Es interés

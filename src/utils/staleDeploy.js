@@ -6,10 +6,9 @@
  * abierta desde ANTES sigue pidiendo el chunk viejo, que ya no existe, y la navegación
  * revienta con "Failed to fetch dynamically imported module".
  *
- * Y no falla como un 404 limpio: el rewrite catch-all de `vercel.json` (`/(.*)` ->
- * `/index.html`) atrapa también las rutas de `/assets/`, así que el navegador recibe un
- * 200 con el `index.html` entero donde esperaba un módulo JS. Por eso el mensaje habla de
- * "fetch" y no de "not found", y por eso no sirve mirar el status.
+ * Desde el 29-dic un archivo que falta en `/assets/` responde 404: el rewrite de `vercel.json`
+ * excluye esa carpeta, porque se guarda un año en el navegador y no puede quedar guardada una
+ * página en lugar de un módulo. Antes respondía 200 con el HTML del sitio.
  *
  * La salida es recargar: el `index.html` nuevo trae los hashes nuevos.
  */
@@ -26,7 +25,7 @@ const PATRONES = [
 ];
 
 /**
- * El mismo caso, pero disfrazado. Como el rewrite responde 200 con HTML en vez de 404, el
+ * El mismo caso, pero disfrazado. Si el servidor responde 200 con HTML en vez de 404, el
  * import NO se rechaza: el navegador rechaza el script por MIME, el módulo queda vacío y
  * quien revienta es `React.lazy` al leer `.default` de undefined. Reproducido sirviendo el
  * dist con el rewrite de Vercel y borrando el chunk: el primer fallo dice "Failed to fetch

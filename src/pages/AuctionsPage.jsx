@@ -589,7 +589,7 @@ export default function AuctionsPage() {
           etiqueta="Encargar repuestos"
           icono={Gavel}
           titulo={isSellerViewer ? 'Atiende encargos' : '¿No encuentras tu repuesto?'}
-          fuerte={isSellerViewer ? 'y vende más' : 'Nosotros lo conseguimos'}
+          fuerte={isSellerViewer ? 'y vende más' : 'Encárgalo a las tiendas'}
           bajada={isSellerViewer
             ? 'Compradores de todo Chile publican el repuesto que buscan. Envía tu oferta con precio y plazo.'
             : 'Publica lo que buscas con tu patente y las casas de repuestos verificadas te envían sus ofertas.'}

@@ -1320,6 +1320,8 @@ export default function PartsCatalogView({
     <div className={`parts-catalog-view-wrapper${embedded ? ' is-store-embedded' : ' es-vivo'}`}>
       <div className="container catalog-main-container">
         {catalogPage && isMobileLayout && <CatalogPageIntro page={catalogPage} conTitulo />}
+        {/* En escritorio el título va en la portada. En el celular se había quitado y Google, que revisa esa versión, no encontraba ninguno. */}
+        {showPageLinks && !catalogPage && isMobileLayout && <h1 className="cp-titulo-movil">Catálogo de repuestos</h1>}
         {embedded ? (
           <section className="catalog-showcase-carousel-wrapper store-catalog-toolbar-wrapper" aria-label={`Buscar en ${storeName || 'esta tienda'}`}>
             {/* Sin titulo, y sin patente: la de la tienda esta arriba, junto a sus pestañas. */}
@@ -1538,7 +1540,7 @@ export default function PartsCatalogView({
                     <span className="ra-entry-cta-avatar"><RepuestinAvatar size={26} /></span>
                     <span className="ra-entry-cta-copy">
                       <strong>¿No encuentras tu repuesto?</strong>
-                      <small>Pregúntale a Repuestín y te ayuda a conseguirlo</small>
+                      <small>Pregúntale a Repuestín y te ayuda a buscarlo</small>
                     </span>
                     <ChevronRight size={18} className="ra-entry-cta-arrow" aria-hidden="true" />
                   </button>

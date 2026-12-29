@@ -24,7 +24,7 @@ import '../styles/home-sections.css';
 const FAQS = [
   {
     q: '¿Buscar por patente tiene costo?',
-    a: 'No. Buscar y comparar es gratis: solo pagas el repuesto y su envío.',
+    a: 'No. Solo pagas el repuesto y su envío.',
   },
   {
     q: '¿Necesito una cuenta para buscar?',

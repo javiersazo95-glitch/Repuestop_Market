@@ -57,7 +57,7 @@ const paginasIndexables = () => {
       // vercel.json no admite comentarios ni importar la lista: se verifica aqui que cada
       // pagina tenga su rewrite, o Vercel le serviria app.html sin canonical.
       const rewrites = JSON.parse(readFileSync('vercel.json', 'utf8')).rewrites
-        .filter((rule) => rule.source !== '/(.*)')
+        .filter((rule) => rule.destination !== '/app.html')
         .map((rule) => new RegExp(`^${rule.source}$`))
       const sinRewrite = SEO_PAGES.filter((page) => page.path !== '/' && !rewrites.some((re) => re.test(page.path)))
       if (sinRewrite.length) {

@@ -2,6 +2,28 @@
 
 Una entrada por revisión o cambio, la más nueva arriba.
 
+## 29-dic-2026 · Arreglos rápidos: velocidad, título en celular y textos (en `dev`, falta publicar en producción)
+
+- Logos del encabezado, pie y ayuda en `.webp`: de 433 a unos 40 KB. Los `.png` quedan para los PDF. `cat_motor.jpg`: de 243 a 115 KB.
+- Caché en `vercel.json`: `/assets/` un año, imágenes un día. Un archivo que falta en `/assets/` ahora responde 404.
+- `/repuestos` en celular tiene H1: «Catálogo de repuestos».
+- Textos elegidos por el usuario: «Encárgalo a las tiendas», «Despacho o retiro, según la tienda», «Sin crear cuenta», «Solo pagas el
+  repuesto y su envío», «encárgalo a las tiendas», «te ayuda a buscarlo» y «Pagas seguro con Flow» (ficha y carrito).
+
+Medido en local, portada, 390 px, 1,6 Mbps, 150 ms y procesador 4 veces más lento (no comparable con los 7,3 s de producción):
+
+| | Antes | Después |
+|---|---|---|
+| Contenido principal, 1.ª visita | 6,1 a 7,5 s | 6,2 a 6,6 s |
+| Contenido principal, 2.ª visita | 4,4 s | 2,3 s |
+| Logo visible, 1.ª visita | 8,8 s | 6,0 s |
+| Peso total sin límite de red | 2,0 MB | 1,5 MB |
+
+La primera visita casi no cambia: el contenido principal es un texto que espera al código (unos 400 KB) y a los estilos (unos 200 KB).
+Para bajarla hay que reducir eso o entregar texto en el HTML.
+
+La caché real se comprueba en `dev-repuestop` con `curl -I`, después de cada cambio a `vercel.json`.
+
 ## 29-dic-2026 · Páginas por categoría y por pieza (en `dev`, falta publicar en producción)
 
 Hecho sobre `dev` en `36e6bed`. El usuario aprobó los 30 textos y la subida a `dev` el 29-dic. Sale con el resto de `dev`.
@@ -20,13 +42,15 @@ Comprobado con el sitio compilado en local y datos públicos de producción: las
 orden, búsqueda y «atrás» en celular y escritorio; menú con las mismas medidas que `dev`; categoría vacía y servidor
 caído simulados. Lint 0 errores y sin avisos nuevos; build y tipos bien.
 
-Sin comprobar: las reescrituras en Vercel real (repetir con `curl` en `dev-repuestop` al subir), el catálogo dentro de
-«Mi perfil» (pide sesión) y la prueba de resultados enriquecidos.
+Comprobado en `dev-repuestop` el 29-dic, tras subir `e607c85`: las 30 páginas responden 200 con título y canonical
+propios sin JavaScript, el sitio de pruebas sigue con noindex y una ficha inexistente da 404. Con JavaScript, en celular,
+funcionan la página 2 y los enlaces entre categorías y piezas.
+
+Sin comprobar: el catálogo dentro de «Mi perfil» (pide sesión) y la prueba de resultados enriquecidos.
 
 Medir después de publicar: páginas indexadas y búsquedas en Search Console, y `site:repuestop.cl/repuestos/categoria`.
 
-Sigue pendiente de la revisión: H1 de `/repuestos` en celular, logos, caché, textos «Gratis» / «Nosotros lo conseguimos» /
-«Entregas rápidas», y el cuerpo vacío sin JavaScript.
+Sigue pendiente de la revisión: el cuerpo vacío sin JavaScript y el peso del código en la primera visita.
 
 ## 29-dic-2026 · Primera revisión (solo lectura, sin cambios al sitio)
 

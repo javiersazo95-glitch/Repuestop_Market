@@ -28,9 +28,17 @@
     { "source": "/repuestos/categoria/direccion/(terminal-de-direccion)", "destination": "/repuestos/categoria/direccion/$1/index.html" },
     { "source": "/repuestos/([^/]+)", "destination": "/api/ficha?tipo=repuesto&ref=$1" },
     { "source": "/tiendas/([^/]+)", "destination": "/api/ficha?tipo=tienda&ref=$1" },
-    { "source": "/(.*)", "destination": "/app.html" }
+    { "source": "/((?!assets/).*)", "destination": "/app.html" }
   ],
   "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/(.*)\\.(png|jpg|jpeg|webp|svg|ico)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    },
     {
       "source": "/(.*)",
       "has": [{ "type": "host", "value": "dev-repuestop.repuestop.cl" }],

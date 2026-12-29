@@ -37,7 +37,7 @@ export default function HelpHeader() {
     <header className="help-header">
       <div className="help-header-inner">
         <Link to={ROUTES.home} className="help-header-brand">
-          <img src="/repuestop_icon.png" alt="" />
+          <img src="/repuestop_icon.webp" alt="" />
           <span>Repues<b>Top</b></span>
         </Link>
 

@@ -47,7 +47,7 @@ export default function HomeEncargarBanner({ isSeller = false }) {
       <div className="hb-encargar-copy">
         <h2 id="home-encargar-title">
           {isSeller ? 'Atiende encargos' : '¿No encuentras tu repuesto?'}
-          <em>{isSeller ? 'y vende más' : 'Nosotros lo conseguimos'}</em>
+          <em>{isSeller ? 'y vende más' : 'Encárgalo a las tiendas'}</em>
         </h2>
         <button type="button" className="hb-btn is-sol" onClick={() => navigate(ROUTES.auctions)}>
           {isSeller ? 'Atender encargos' : 'Encargar repuesto'} <ArrowRight size={19} aria-hidden="true" />

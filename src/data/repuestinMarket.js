@@ -9,7 +9,7 @@ const nombreAuto = (v) => [v?.marca, v?.modelo].filter(Boolean).join(' ');
 export const dichoCatalogo = ({ vehiculo, total, cargando, buscando, categoria }) => {
   if (vehiculo && !cargando && total === 0) return `No encontré repuestos publicados para tu ${nombreAuto(vehiculo)} con estos filtros. Encárgalo y las tiendas te ofrecen.`;
   if (vehiculo) return `Te muestro solo lo que le sirve a tu ${nombreAuto(vehiculo)}. Así no compras una pieza que no calza.`;
-  if (!cargando && total === 0 && (buscando || categoria)) return 'No encontré ese repuesto. Prueba con otra palabra o encárgalo: las tiendas te lo consiguen.';
+  if (!cargando && total === 0 && (buscando || categoria)) return 'No encontré ese repuesto. Prueba con otra palabra o encárgalo a las tiendas.';
   if (buscando) return 'Si conoces el código OEM, búscalo tal cual: es la forma más segura de acertar.';
   if (categoria) return 'Pon tu patente y dejo solo los repuestos compatibles con tu auto.';
   return 'Pon tu patente y te muestro solo lo que le sirve a tu auto. Si prefieres, elige una categoría.';
@@ -20,7 +20,7 @@ export const dichoRepuesto = ({ compatible, activeVehicle, isUniversalPart, quot
   if (isUniversalPart) return 'Es universal: sirve para cualquier auto. Revisa medidas y cantidad antes de comprar.';
   if (consultarStock) return 'La tienda lo trae por encargo. Consúltale el plazo antes de decidir.';
   if (quoteOnly) return 'Este repuesto se cotiza: la tienda te responde con precio y plazo.';
-  return 'Antes de comprar, revisa la compatibilidad con tu patente. Tu pago queda protegido hasta que lo recibas.';
+  return 'Antes de comprar, revisa la compatibilidad con tu patente. Pagas seguro con Flow.';
 };
 
 export const dichoTiendas = ({ total, filtrando }) => {
@@ -67,7 +67,7 @@ export const dichoCarrito = ({ vacio, tiendas, sinVehiculo }) => {
   if (vacio) return 'Busca por patente y te muestro solo lo compatible con tu auto, o entra al catálogo por categoría.';
   if (sinVehiculo) return 'Antes de pagar, revisa que cada repuesto sea para tu auto. Si tienes dudas, pregúntale a la tienda.';
   if (tiendas > 1) return `Tu pedido viene de ${tiendas} tiendas: cada una despacha lo suyo y lo sigues por separado.`;
-  return 'Todo bien. Tu pago queda protegido hasta que recibas el repuesto.';
+  return 'Todo bien. Pagas seguro con Flow.';
 };
 
 export const dichoPago = (paso) => ({
