@@ -35,6 +35,29 @@ export function buildPageItems(currentPage, totalPages) {
   return items;
 }
 
+/**
+ * Botón de la barra. Con `href` es un enlace real, para que Google llegue a las páginas siguientes;
+ * el clic normal sigue cambiando la página sin recargar.
+ */
+function PageControl({ href, disabled, onSelect, children, ...props }) {
+  if (!href || disabled) {
+    return <button type="button" disabled={disabled} onClick={onSelect} {...props}>{children}</button>;
+  }
+  return (
+    <a
+      href={href}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        onSelect();
+      }}
+      {...props}
+    >
+      {children}
+    </a>
+  );
+}
+
 export default function PaginationBar({
   currentPage,
   totalPages,
@@ -47,6 +70,8 @@ export default function PaginationBar({
   itemsPerPage,
   onItemsPerPageChange,
   perPageOptions = [12, 24, 36],
+  // Dirección de cada página, solo donde Google puede leerlas (`pageHref(2)`).
+  pageHref,
 }) {
   const safeTotalPages = Math.max(1, totalPages || 1);
   const pageItems = buildPageItems(currentPage, safeTotalPages);
@@ -78,44 +103,44 @@ export default function PaginationBar({
         )}
 
         <nav className="page-buttons-list" aria-label="Paginación">
-          <button
-            type="button"
+          <PageControl
+            href={pageHref?.(currentPage - 1)}
             className="btn-page-nav"
             disabled={currentPage === 1}
-            onClick={() => onPageChange(currentPage - 1)}
+            onSelect={() => onPageChange(currentPage - 1)}
             title="Página Anterior"
           >
             <ChevronLeft size={16} />
             <span>Anterior</span>
-          </button>
+          </PageControl>
 
           {pageItems.map((item, index) => (
             typeof item === 'string' ? (
               <span key={`${item}-${index}`} className="pagination-dots" aria-hidden="true">…</span>
             ) : (
-              <button
-                type="button"
+              <PageControl
                 key={item}
+                href={pageHref?.(item)}
                 className={`btn-page-number ${currentPage === item ? 'active' : ''}`}
                 aria-current={currentPage === item ? 'page' : undefined}
                 aria-label={`Página ${item}`}
-                onClick={() => onPageChange(item)}
+                onSelect={() => onPageChange(item)}
               >
                 {item}
-              </button>
+              </PageControl>
             )
           ))}
 
-          <button
-            type="button"
+          <PageControl
+            href={pageHref?.(currentPage + 1)}
             className="btn-page-nav"
             disabled={currentPage === safeTotalPages}
-            onClick={() => onPageChange(currentPage + 1)}
+            onSelect={() => onPageChange(currentPage + 1)}
             title="Página Siguiente"
           >
             <span>Siguiente</span>
             <ChevronRight size={16} />
-          </button>
+          </PageControl>
         </nav>
       </div>
     </div>

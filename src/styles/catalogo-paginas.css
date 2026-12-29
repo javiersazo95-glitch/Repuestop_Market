@@ -1,0 +1,11 @@
+/* Páginas fijas del catálogo por categoría y pieza (CatalogPageBlocks.jsx): texto de entrada y enlaces entre ellas. */
+.cp-intro { margin: 18px 0 4px; }
+.cp-intro h1 { margin: 0 0 6px; color: #0b1736; font-size: 1.5rem; font-weight: 800; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+.cp-intro p { max-width: 78ch; margin: 0; color: #475569; font-size: .95rem; line-height: 1.5; }
+.cp-enlaces { display: grid; gap: 22px; margin: 34px 0 8px; padding-top: 24px; border-top: 1px solid #dbe6f7; }
+.cp-grupo h2 { margin: 0 0 10px; color: #0b1736; font-size: 1.05rem; font-weight: 800; }
+.cp-grupo ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cp-grupo a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1.5px #cfdcf0; color: #0F4EC2; font-size: .92rem; font-weight: 700; text-decoration: none; transition: background .2s, color .2s; }
+.cp-grupo a:hover { background: #0F4EC2; color: #fff; }
+.cp-grupo a:focus-visible { outline: 2px solid #0F4EC2; outline-offset: 2px; }
+@media (max-width: 767px) { .cp-intro { margin: 0 0 12px; padding-top: 16px; } .cp-enlaces { margin-top: 26px; } }

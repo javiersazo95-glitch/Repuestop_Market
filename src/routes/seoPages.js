@@ -1,4 +1,5 @@
 import { HELP_ROLES, getCategoriesForRole } from '../data/helpContent.js';
+import { CATALOG_PAGES } from '../data/catalogPages.js';
 
 // Paginas que Google puede indexar mientras dure la apertura parcial del robots.txt
 // (20-oct). El sitio es una SPA: sin esto todas las rutas entregaban el mismo
@@ -73,6 +74,8 @@ export const SEO_PAGES = [
     title: 'Casas de repuestos verificadas',
     description: 'Casas de repuestos verificadas de todo Chile en RepuesTop: revisa su catálogo, ubicación, horarios y opiniones, y compra con pago seguro.',
   },
+  // 29-dic: una por categoria y una por pieza con repuestos publicados (data/catalogPages.js).
+  ...CATALOG_PAGES.map(({ path, title, description }) => ({ path, title, description })),
   ...HELP_FIXED,
   ...HELP_CATEGORY_PAGES,
   {

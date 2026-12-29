@@ -8,7 +8,7 @@ import { useMarketplace } from '../context/MarketplaceContext';
 import { useAppNavigation } from '../routes/useAppNavigation';
 import { ROUTES, parseIdSlug } from '../routes/paths';
 import { useDocumentTitle, useNoIndexWhen } from '../routes/useDocumentTitle';
-import { productSeo, usePageSeo } from '../routes/pageSeo';
+import { productSeo, productTitle, usePageSeo } from '../routes/pageSeo';
 import { getPublicProductApi } from '../services/api';
 import { adaptProduct } from '../services/adapters';
 import { qk } from '../services/queryKeys';
@@ -48,7 +48,7 @@ export default function ProductPage() {
   // Con un fallo pasajero y el repuesto ya en pantalla (venia del catalogo), se sigue mostrando.
   const noCargo = Boolean(error) && !noPublicado && !product;
 
-  useDocumentTitle(product?.titulo || 'Repuesto');
+  useDocumentTitle(productTitle(product) || 'Repuesto');
   // Despues del titulo: og:title toma el document.title que acaba de fijarse.
   usePageSeo(noPublicado ? null : productSeo(product));
   useNoIndexWhen(noPublicado);

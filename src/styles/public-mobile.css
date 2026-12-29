@@ -1034,7 +1034,7 @@
   .light-market-header .primary-nav-inner > .mobile-drawer-logout { order: 10; }
   .light-market-header .primary-nav-inner > .mobile-drawer-legal { order: 11; }
 
-  .light-market-header .primary-nav-inner > button,
+  .light-market-header .primary-nav-inner > :is(button, a),
   .light-market-header .categories-nav-wrap > button {
     --tile-bg: #eaf2ff;
     --tile-fg: #0052cc;
@@ -1054,10 +1054,10 @@
     text-align: left;
     -webkit-tap-highlight-color: transparent;
   }
-  .light-market-header .primary-nav-inner > button:active,
+  .light-market-header .primary-nav-inner > :is(button, a):active,
   .light-market-header .categories-nav-wrap > button:active { background: #eaeff6; }
   /* Icono en mosaico de color */
-  .light-market-header .primary-nav-inner > button > svg:first-child,
+  .light-market-header .primary-nav-inner > :is(button, a) > svg:first-child,
   .light-market-header .categories-nav-wrap > button > svg:first-child {
     flex: 0 0 auto;
     width: 20px;
@@ -1069,7 +1069,7 @@
     background: var(--tile-bg);
   }
   /* Chevron a la derecha */
-  .light-market-header .primary-nav-inner > button:not(.mobile-drawer-seller-cta):not(.mobile-drawer-logout)::after,
+  .light-market-header .primary-nav-inner > :is(button, a):not(.mobile-drawer-seller-cta):not(.mobile-drawer-logout)::after,
   .light-market-header .categories-nav-wrap > button::after {
     content: "";
     flex: 0 0 auto;
@@ -1420,7 +1420,7 @@
 
 /* Menu lateral: la seccion actual queda marcada. */
 @media (max-width: 768px) {
-  .light-market-header .primary-nav-inner > button[aria-current="page"] { background: #eaf2ff; color: #0754d6; }
+  .light-market-header .primary-nav-inner > :is(button, a)[aria-current="page"] { background: #eaf2ff; color: #0754d6; }
 }
 
 /* "Ver todos los repuestos" del catalogo: a todo el ancho en el celular. */

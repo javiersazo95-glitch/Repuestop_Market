@@ -12,12 +12,12 @@
 // existen sin arriesgar que un error pasajero las saque del indice.
 
 import { titleWithBrand } from '../src/routes/site.js';
-import { productFromDto, productSeo, storeFromDto, storeSeo, storeTitle } from '../src/routes/pageSeoData.js';
+import { productFromDto, productSeo, productTitle, storeFromDto, storeSeo, storeTitle } from '../src/routes/pageSeoData.js';
 
 const TIEMPO_MAX_MS = 4000;
 
 const TIPOS = {
-  repuesto: { endpoint: (id) => `/inventario/productos/${id}`, adaptar: productFromDto, seo: productSeo, titulo: (x) => x.titulo },
+  repuesto: { endpoint: (id) => `/inventario/productos/${id}`, adaptar: productFromDto, seo: productSeo, titulo: productTitle },
   tienda: {
     endpoint: (id) => `/tiendas/${id}`,
     // Lo que la tienda cuenta de si misma: si falla, la pagina sale igual sin ello.

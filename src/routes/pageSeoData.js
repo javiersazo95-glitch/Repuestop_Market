@@ -4,6 +4,7 @@
 // Vite: los imports llevan extension y apuntan solo a modulos sin dependencias.
 import { SITE_URL } from './site.js';
 import { productPath, storePath } from './paths.js';
+import { catalogPageUrl, findCatalogPage } from '../data/catalogPages.js';
 import { compatibilidadLinea } from '../data/compatibilityLine.js';
 import { isGenericProductImage } from '../utils/genericImage.js';
 
@@ -21,6 +22,73 @@ function recortar(texto, max = DESCRIPCION_MAX) {
 }
 
 const formatoCLP = (valor) => `$${Math.round(Number(valor) || 0).toLocaleString('es-CL')}`;
+
+const palabras = (texto) => ` ${String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()} `;
+
+// Marcas de auto que una tienda puede haber escrito en el nombre, con sus formas cortas. Si ya hay
+// una no se agrega otra: "Filtro Peugeot Partner Berlingo" declarado para Citroen quedaria mal.
+const MARCAS_AUTO = [
+  'audi', 'baic', 'bmw', 'brilliance', 'byd', 'changan', 'chery', 'chevrolet', 'chev', 'chrysler', 'citroen', 'cupra', 'daewoo', 'daihatsu',
+  'datsun', 'dfm', 'dfsk', 'dodge', 'dongfeng', 'exeed', 'faw', 'fiat', 'ford', 'foton', 'gac', 'gonow', 'geely', 'gmc', 'great wall', 'gwm', 'haval',
+  'honda', 'hyundai', 'infiniti', 'isuzu', 'iveco', 'jac', 'jaguar', 'jeep', 'jetour', 'jmc', 'karry', 'kia', 'kyc', 'land rover', 'lexus', 'lifan',
+  'mahindra', 'maxus', 'mazda', 'mercedes', 'mg', 'mini', 'mitsubishi', 'mitsub', 'nissan', 'omoda', 'opel', 'peugeot', 'porsche', 'ram', 'renault',
+  'samsung', 'seat', 'skoda', 'ssangyong', 'subaru', 'suzuki', 'tata', 'tesla', 'toyota', 'volkswagen', 'volvo', 'vw', 'zna', 'zotye', 'zx',
+].map((marca) => ` ${marca} `);
+
+/**
+ * Titulo de la ficha para Google: el nombre que puso la tienda, con la marca del auto cuando falta.
+ * Se busca "amortiguador Chevrolet Corsa" y muchos nombres dicen solo "Amortiguador trasero Corsa".
+ * No cambia el nombre que se ve en la pagina. Solo se agrega si la tienda declaro una unica marca y
+ * el nombre no menciona ninguna.
+ */
+export function productTitle(product) {
+  const titulo = String(product?.titulo || '').trim();
+  const autos = (product?.compatibilidad || []).filter((auto) => auto.marca);
+  const marcas = [...new Set(autos.map((auto) => auto.marca.trim()))];
+  if (!titulo || marcas.length !== 1) return titulo;
+  const nombre = palabras(titulo);
+  if (nombre.includes(palabras(marcas[0])) || MARCAS_AUTO.some((marca) => nombre.includes(marca))) return titulo;
+  // "MG3" ya dice la marca; "MG MG3" la repetiria.
+  const inicio = palabras(marcas[0]).trimEnd();
+  if (autos.some((auto) => palabras(auto.modelo).startsWith(inicio) && nombre.includes(palabras(auto.modelo)))) return titulo;
+
+  // Junto al modelo si el nombre lo trae ("... Chevrolet Corsa ..."); si no, al final.
+  const marca = titulo === titulo.toUpperCase() ? marcas[0].toUpperCase() : marcas[0];
+  const modelos = [...new Set(autos.map((auto) => String(auto.modelo || '').trim()).filter((m) => m.length > 1))];
+  const posiciones = modelos.map((modelo) => {
+    const patron = modelo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s-]+/g, '[\\s-]*');
+    return titulo.search(new RegExp(`(?<![\\p{L}\\p{N}])${patron}(?![\\p{L}\\p{N}])`, 'iu'));
+  }).filter((posicion) => posicion > 0);
+  if (posiciones.length) {
+    const corte = Math.min(...posiciones);
+    return `${titulo.slice(0, corte)}${marca} ${titulo.slice(corte)}`;
+  }
+  // Un aceite o un accesorio sirve a muchos autos aunque la tienda haya declarado uno solo.
+  if (/aceite|accesorio/i.test(product.categoriaNombre || '')) return titulo;
+  return `${titulo} ${titulo === titulo.toUpperCase() ? 'PARA' : 'para'} ${marca}`;
+}
+
+/** Pagina fija de categoria o pieza (catalogPages.js) -> descripcion, canonical y JSON-LD. */
+export function catalogPageSeo(page, numero = 1) {
+  const path = catalogPageUrl(page, numero);
+  const url = `${SITE_URL}${path}`;
+  const migas = [
+    ['Inicio', '/'], ['Repuestos', '/repuestos'],
+    ...(page.pieza ? [[page.categoriaNombre, findCatalogPage(page.categoria).path]] : []),
+    [page.nombre, page.path],
+  ];
+  return {
+    description: numero > 1 ? recortar(`Página ${numero}. ${page.description}`) : page.description,
+    path,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'CollectionPage', '@id': `${url}#pagina`, url, name: page.title, description: page.description, isPartOf: { '@type': 'WebSite', name: 'RepuesTop', url: `${SITE_URL}/` } },
+        { '@type': 'BreadcrumbList', itemListElement: migas.map(([name, ruta], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE_URL}${ruta}` })) },
+      ],
+    },
+  };
+}
 
 /** Ficha de repuesto -> descripcion, canonical, imagen y JSON-LD (Product + BreadcrumbList). */
 export function productSeo(product) {

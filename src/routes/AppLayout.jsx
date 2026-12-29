@@ -14,6 +14,7 @@ import { useAutomotora } from '../hooks/useAutomotora';
 import { rutaProhibidaAutomotora } from '../utils/automotora';
 import { useAppNavigation } from './useAppNavigation';
 import { catalogPath, profilePath, ROUTES } from './paths';
+import { parseCatalogPagePath } from '../data/catalogPages';
 
 /**
  * Chrome compartido (header, footer, carrito y modales globales) para todas las
@@ -70,7 +71,7 @@ export default function AppLayout() {
   // Sincronizar el buscador global con la ruta: si el usuario no está en el catálogo,
   // el input del header se limpia automáticamente para una nueva búsqueda fresca.
   useEffect(() => {
-    if (location.pathname !== ROUTES.catalog) {
+    if (location.pathname !== ROUTES.catalog && !parseCatalogPagePath(location.pathname)) {
       if (searchQuery) setSearchQuery('');
     }
   }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -79,8 +80,10 @@ export default function AppLayout() {
   // del catálogo (`/repuestos?q=...`), así se puede compartir y refrescar.
   const submitSearch = () => {
     const term = searchQuery.trim();
+    // En una página fija de categoría o pieza, el filtro está en la ruta y no en los parámetros.
+    const fija = parseCatalogPagePath(location.pathname)?.page;
     navigate(catalogPath(
-      {
+      fija ? { category: fija.categoria, subcategory: fija.pieza } : {
         category: searchParams.get('categoria'),
         categoryId: searchParams.get('categoriaId'),
         subcategory: searchParams.get('subcategoria'),
@@ -102,13 +105,8 @@ export default function AppLayout() {
       ) : <Header
         activeVehicle={activeVehicle}
         onOpenAuthModal={openAuthModal}
-        onOpenSellerModal={nav.goSellerRegister}
         onOpenProfile={nav.goProfile}
         onOpenHome={nav.goHome}
-        onOpenStores={nav.goStores}
-        onOpenCatalog={() => nav.goCatalog()}
-        onOpenAbout={nav.goAbout}
-        onOpenTalleres={nav.goTalleres}
         onOpenHelp={nav.goHelp}
         cartCount={cartCount}
         onOpenCart={nav.goCart}

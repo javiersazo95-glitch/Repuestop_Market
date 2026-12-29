@@ -36,13 +36,8 @@ export default function Header({
   cartCount,
   onOpenCart,
   onOpenAuthModal,
-  onOpenSellerModal,
   onOpenProfile,
   onOpenHome,
-  onOpenStores,
-  onOpenCatalog,
-  onOpenAbout,
-  onOpenTalleres,
   onOpenHelp,
   searchQuery,
   setSearchQuery,
@@ -378,21 +373,21 @@ export default function Header({
           <div className="trust-items-left-vivid">
             <span className="trust-item-plain"><Truck size={15} /> Envíos a todo Chile</span>
             <span className="trust-item-plain"><ShieldCheck size={15} /> Compra protegida</span>
-            {!esAutomotora && <button className="trust-item-plain utility-link" onClick={onOpenStores}>
+            {!esAutomotora && <Link className="trust-item-plain utility-link" to={ROUTES.stores}>
               <Store size={15} /> Casas de repuestos verificadas
-            </button>}
+            </Link>}
             {/* Escritorio: "Sobre RepuesTop" vive aquí, junto a las casas verificadas. En el celular sigue en el menú lateral. */}
-            <button className="trust-item-plain utility-link" aria-current={navCurrent(ROUTES.about)} onClick={onOpenAbout}>
+            <Link className="trust-item-plain utility-link" aria-current={navCurrent(ROUTES.about)} to={ROUTES.about}>
               <Info size={15} /> Sobre RepuesTop
-            </button>
+            </Link>
           </div>
           <div className="trust-items-right-vivid">
-            <button className="trust-item-plain utility-link" onClick={onOpenHelp}>
+            <Link className="trust-item-plain utility-link" to={ROUTES.support}>
               Centro de ayuda <HelpCircle size={14} />
-            </button>
-            {!esAutomotora && <button className="top-seller-link" onClick={onOpenSellerModal}>
+            </Link>
+            {!esAutomotora && <Link className="top-seller-link" to={ROUTES.sellerRegister}>
               <Store size={14} /> Vende en RepuesTop
-            </button>}
+            </Link>}
           </div>
         </div>
       </div>
@@ -772,35 +767,35 @@ export default function Header({
             ))
           ) : (
           <>
-          <button type="button" className="nav-item-catalog" aria-current={navCurrent(ROUTES.catalog)} onClick={() => { setShowMobileNav(false); onOpenCatalog(); }}><Cog size={16} /> <span>Catálogo de repuestos</span></button>
-          <button type="button" className="nav-item-auctions" aria-current={navCurrent(ROUTES.auctions)} onClick={() => { setShowMobileNav(false); navigate(ROUTES.auctions); }}><PackageSearch size={16} /> <span>{isSellerAccount ? 'Atender encargos' : 'Encargar repuesto'}</span></button>
-          <button type="button" className="nav-item-stores" aria-current={navCurrent(ROUTES.stores)} onClick={() => { setShowMobileNav(false); onOpenStores(); }}><Store size={16} /> <span>Casas de repuestos</span></button>
+          <Link to={ROUTES.catalog} className="nav-item-catalog" aria-current={navCurrent(ROUTES.catalog)} onClick={() => setShowMobileNav(false)}><Cog size={16} /> <span>Catálogo de repuestos</span></Link>
+          <Link to={ROUTES.auctions} className="nav-item-auctions" aria-current={navCurrent(ROUTES.auctions)} onClick={() => setShowMobileNav(false)}><PackageSearch size={16} /> <span>{isSellerAccount ? 'Atender encargos' : 'Encargar repuesto'}</span></Link>
+          <Link to={ROUTES.stores} className="nav-item-stores" aria-current={navCurrent(ROUTES.stores)} onClick={() => setShowMobileNav(false)}><Store size={16} /> <span>Casas de repuestos</span></Link>
           {/* Despues de las casas de repuestos: el comprador registra la falla de su vehiculo y los talleres la diagnostican. */}
-          <button type="button" className="nav-item-faults" aria-current={navCurrent(ROUTES.faults)} onClick={() => { setShowMobileNav(false); navigate(ROUTES.faults); }}><EngineIcon size={16} /> <span>Fallas automotrices</span></button>
+          <Link to={ROUTES.faults} className="nav-item-faults" aria-current={navCurrent(ROUTES.faults)} onClick={() => setShowMobileNav(false)}><EngineIcon size={16} /> <span>Fallas automotrices</span></Link>
           {/* La cuenta vendedora solo vende: no tiene talleres ni servicios automotrices. */}
           {!isSellerAccount && (
-            <button type="button" className="nav-item-ads" aria-current={navCurrent(ROUTES.talleres)} onClick={() => { setShowMobileNav(false); onOpenTalleres(); }}><CarFront size={16} /> <span>Servicios automotrices</span></button>
+            <Link to={ROUTES.talleres} className="nav-item-ads" aria-current={navCurrent(ROUTES.talleres)} onClick={() => setShowMobileNav(false)}><CarFront size={16} /> <span>Servicios automotrices</span></Link>
           )}
           {COMUNIDAD_ACTIVA && (
             <button type="button" className="nav-item-community" aria-current={navCurrent(ROUTES.community)} onClick={irAComunidad}><MessagesSquare size={16} /> <span>{enComunidad && !barraComunidad ? 'Volver a Comunidad' : 'Comunidad'}</span></button>
           )}
           {/* Planes de tiendas y talleres: para quien todavia no tiene esa cuenta (quien la tiene usa «Mi plan»). */}
           {!isSellerAccount && String(role || '').toUpperCase() !== 'WORKSHOP' && (
-            <button type="button" className="nav-item-plans" onClick={() => { setShowMobileNav(false); navigate(ROUTES.benefitsStores); }}><Crown size={17} /> <span>Planes</span></button>
+            <Link to={ROUTES.benefitsStores} className="nav-item-plans" onClick={() => setShowMobileNav(false)}><Crown size={17} /> <span>Planes</span></Link>
           )}
           </>
           )}
-          <button type="button" className="nav-item-about mobile-only-nav-item" aria-current={navCurrent(ROUTES.about)} onClick={() => { setShowMobileNav(false); onOpenAbout(); }}><Info size={16} /> <span>Sobre RepuesTop</span></button>
+          <Link to={ROUTES.about} className="nav-item-about mobile-only-nav-item" aria-current={navCurrent(ROUTES.about)} onClick={() => setShowMobileNav(false)}><Info size={16} /> <span>Sobre RepuesTop</span></Link>
           <p className="mobile-drawer-section-title is-more mobile-only-nav-item">RepuesTop</p>
-          <button type="button" className="nav-item-help" aria-current={navCurrent(ROUTES.support)} onClick={() => { setShowMobileNav(false); onOpenHelp(); }}><HelpCircle size={16} /> <span className="nav-label-desktop">Ayuda</span><span className="nav-label-mobile">Centro de ayuda</span></button>
+          <Link to={ROUTES.support} className="nav-item-help" aria-current={navCurrent(ROUTES.support)} onClick={() => setShowMobileNav(false)}><HelpCircle size={16} /> <span className="nav-label-desktop">Ayuda</span><span className="nav-label-mobile">Centro de ayuda</span></Link>
           {/* Solo movil: en escritorio este acceso vive en la barra superior, que en el celular
               no existe. Tarjeta destacada: es la puerta de entrada de las casas de repuestos. */}
           {!esAutomotora && (
-          <button type="button" className="mobile-only-nav-item mobile-drawer-seller-cta" onClick={() => { setShowMobileNav(false); onOpenSellerModal?.(); }}>
+          <Link to={ROUTES.sellerRegister} className="mobile-only-nav-item mobile-drawer-seller-cta" onClick={() => setShowMobileNav(false)}>
             <Store size={20} />
             <span><strong>Vende en RepuesTop</strong><small>Publica tu inventario y vende en todo Chile</small></span>
             <ChevronRight size={18} />
-          </button>
+          </Link>
           )}
           {isLoggedIn && (
             <button type="button" className="mobile-drawer-logout" onClick={() => { setShowMobileNav(false); handleLogout(); }}>

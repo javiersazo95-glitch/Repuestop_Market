@@ -3,7 +3,7 @@ import { SITE_URL } from './seoPages';
 
 // productSeo y storeSeo viven en pageSeoData.js (16-nov): tambien los usa la funcion de Vercel
 // api/ficha.js para escribirlos en el HTML antes de que cargue el JavaScript.
-export { productSeo, storeSeo, storeTitle } from './pageSeoData.js';
+export { catalogPageSeo, productSeo, productTitle, storeSeo, storeTitle } from './pageSeoData.js';
 
 /**
  * SEO de las paginas dinamicas (ficha de repuesto y de tienda), 10-nov.

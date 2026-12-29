@@ -31,6 +31,7 @@ import { typedYear, useVehicleSuggestions } from '../hooks/useVehicleSuggestions
 import SheetSelect from './SheetSelect';
 import { useIsMobile } from '../hooks/useIsMobile';
 import PaginationBar from './PaginationBar';
+import { CatalogPageIntro, CatalogPageLinks } from './CatalogPageBlocks';
 import { SIN_SUBCATEGORIA, SIN_SUBCATEGORIA_ID, SIN_SUBCATEGORIA_LABEL } from '../utils/catalogSinSubcategoria';
 import CategoryBrowserMobile from './CategoryBrowserMobile';
 import CategoryBrowserWeb from './CategoryBrowserWeb';
@@ -192,6 +193,11 @@ export default function PartsCatalogView({
   storeName = '',
   storeLogo = '',
   onResultsChange,
+  // Página fija de categoría o pieza que se está viendo (`src/data/catalogPages.js`), si los enlaces
+  // entre esas páginas van al pie, y la dirección de cada página de resultados.
+  catalogPage = null,
+  showPageLinks = false,
+  pageHref,
 }) {
   const embedded = Boolean(lockedStoreId);
   // Categorias y condiciones del mantenedor, con el respaldo local de siempre.
@@ -733,8 +739,10 @@ export default function PartsCatalogView({
   // Consulta paginada real en el servidor
   const {
     data: catalogData = { items: [], total: 0, totalPages: 1, page: 0 },
-    isLoading: productsLoading,
+    isLoading: productsQueryLoading,
     error: productsQueryError,
+    isSuccess: productsLoaded,
+    isPlaceholderData: productsArePrevious,
   } = useQuery({
     queryKey: isVehicleCatalogSearch
       ? qk.vehicleCompatibleProducts(activeVehicle.catalogoId, {
@@ -836,6 +844,10 @@ export default function PartsCatalogView({
   // Sin vitrina de "Recién publicados": sin categoría, patente ni búsqueda no se carga ningún repuesto (evita cargas
   // grandes y simultáneas); el comprador entra por el navegador de categorías.
 
+  // Mientras se traducen categoría y subcategoría la consulta aún no parte y `isLoading` es falso:
+  // sin esto, al entrar por una categoría se alcanzaba a ver «No encontramos piezas».
+  const productsLoading = productsQueryLoading || (hasActiveContext && !filtersResolved);
+
   const products = catalogData.items;
   // Opciones de los desplegables en el formato { value, label } de SheetSelect.
   // `count` son las publicaciones de cada opción; SheetSelect lo muestra solo en la lista.
@@ -866,8 +878,13 @@ export default function PartsCatalogView({
   const totalProducts = catalogData.total;
   useEffect(() => {
     if (!onResultsChange || productsLoading) return;
-    onResultsChange({ total: totalProducts, vehicleActive: Boolean(activeVehicle && onlyCompatible) });
-  }, [onResultsChange, productsLoading, totalProducts, activeVehicle, onlyCompatible]);
+    onResultsChange({
+      total: totalProducts,
+      vehicleActive: Boolean(activeVehicle && onlyCompatible),
+      // El servidor respondió por estos filtros: con un error `total` también vale 0.
+      confirmed: productsLoaded && !productsArePrevious,
+    });
+  }, [onResultsChange, productsLoading, productsLoaded, productsArePrevious, totalProducts, activeVehicle, onlyCompatible]);
   // Paginación acotada: se navegan hasta MAX_PAGINATED_RESULTS resultados. Más allá,
   // el usuario debe refinar (categoría, patente, texto) en vez de pasar páginas.
   const maxNavigablePages = Math.max(1, Math.ceil(MAX_PAGINATED_RESULTS / itemsPerPage));
@@ -1302,6 +1319,7 @@ export default function PartsCatalogView({
   return (
     <div className={`parts-catalog-view-wrapper${embedded ? ' is-store-embedded' : ' es-vivo'}`}>
       <div className="container catalog-main-container">
+        {catalogPage && isMobileLayout && <CatalogPageIntro page={catalogPage} conTitulo />}
         {embedded ? (
           <section className="catalog-showcase-carousel-wrapper store-catalog-toolbar-wrapper" aria-label={`Buscar en ${storeName || 'esta tienda'}`}>
             {/* Sin titulo, y sin patente: la de la tienda esta arriba, junto a sus pestañas. */}
@@ -1316,8 +1334,8 @@ export default function PartsCatalogView({
             etiqueta="Catálogo de repuestos"
             icono={Package}
             compacta={hasActiveContext}
-            titulo={activeVehicle && onlyCompatible ? 'Repuestos para tu' : 'Encuentra el repuesto'}
-            fuerte={activeVehicle && onlyCompatible ? [activeVehicle.marca, activeVehicle.modelo, activeVehicle.anio].filter(Boolean).join(' ') : 'que le sirve a tu auto'}
+            titulo={activeVehicle && onlyCompatible ? 'Repuestos para tu' : catalogPage ? `${catalogPage.h1[0]} ` : 'Encuentra el repuesto'}
+            fuerte={activeVehicle && onlyCompatible ? [activeVehicle.marca, activeVehicle.modelo, activeVehicle.anio].filter(Boolean).join(' ') : catalogPage ? catalogPage.h1[1] : 'que le sirve a tu auto'}
             bajada="Repuestos originales y alternativos de casas verificadas, con envío a todo Chile."
             escena={{ foto: '/repuestos_warehouse_bg.jpg', punto: '50% 40%', consejos: consejosCatalogo }}
             repuestin={dichoCatalogo({
@@ -1368,6 +1386,8 @@ export default function PartsCatalogView({
             {renderCatalogSearchControls()}
         </section>
         )}
+
+        {catalogPage && !isMobileLayout && <CatalogPageIntro page={catalogPage} />}
 
         <div ref={mobileActionsRef} className={`catalog-mobile-actions-row ${mobileActionsStuck ? 'is-stuck' : ''}`}>
           {renderCatalogTextSearch(embedded && activeVehicle ? `Buscar para tu ${activeVehicle.modelo}` : 'Buscar repuestos')}
@@ -1935,6 +1955,7 @@ export default function PartsCatalogView({
                   itemLabel="repuestos"
                   itemsPerPage={itemsPerPage}
                   onItemsPerPageChange={setItemsPerPage}
+                  pageHref={pageHref}
                 />
               </>
             ) : (
@@ -1973,6 +1994,8 @@ export default function PartsCatalogView({
             )}
           </main>
         </div>}
+
+        {showPageLinks && (catalogPage || !hasActiveContext) && <CatalogPageLinks page={catalogPage} />}
       </div>
 
       {needModalOpen && (

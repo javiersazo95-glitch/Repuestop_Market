@@ -1,6 +1,7 @@
 // Mapa único de rutas del marketplace. Toda navegación (Header, Footer, tarjetas,
 // modales) debe construir sus URLs desde aquí para que no existan strings sueltos
 // que se desincronicen del router.
+import { catalogPageUrl, findCatalogPage } from '../data/catalogPages.js';
 
 export const ROUTES = {
   home: '/',
@@ -8,6 +9,8 @@ export const ROUTES = {
   // Pagina de entrada desde Google para "repuestos por patente" (16-nov): el mismo buscador del
   // inicio mas una guia. Es indexable: ver seoPages.js, vercel.json y robots.txt.
   plateSearch: '/repuestos-por-patente',
+  // Una categoria o una pieza con direccion fija, abiertas a Google: ver data/catalogPages.js.
+  catalogCategory: '/repuestos/categoria/*',
   product: '/repuestos/:productId',
   // Cotizacion compartida (5-oct): el enlace de "Compartir cotizacion" para ver o descargar el PDF.
   sharedQuote: '/cotizacion/:token',
@@ -309,7 +312,8 @@ export function helpContactPath(topicId) {
 }
 
 /**
- * Construye `/repuestos?categoria=...&subcategoria=...&q=...`.
+ * Construye `/repuestos?categoria=...&subcategoria=...&q=...`, o la direccion fija
+ * (`/repuestos/categoria/frenos`) cuando solo se elige una categoria o pieza que tiene pagina.
  * Acepta el mismo objeto de filtro que ya usaban Header/Hero (`onSelectCategory`).
  */
 export function catalogPath(filter = null, extra = {}) {
@@ -330,6 +334,29 @@ export function catalogPath(filter = null, extra = {}) {
   // "Ver todos los repuestos": listado completo paginado en vez de la vitrina de entrada.
   if (extra.todos) params.set('todos', '1');
 
+  return catalogUrlFromParams(params);
+}
+
+// Lo que ya dice la direccion fija. Los ids y el nombre vienen del menu y repiten lo mismo.
+const PARAMS_DE_PAGINA = ['categoria', 'categoriaId', 'categoriaNombre', 'subcategoria', 'subcategoriaId', 'pagina'];
+
+/**
+ * Direccion del catalogo para estos parametros: la fija si existe, o `/repuestos?...` si hay
+ * busqueda o algun filtro. Lo que no es del catalogo (`utm_source`, `ref`) se conserva.
+ */
+export function catalogUrlFromParams(params) {
+  const conFiltros = ['q', 'todos', ...Object.values(CATALOG_ADVANCED_PARAMS)].some((clave) => params.has(clave));
+  // Un id de subcategoria sin su nombre no se puede traducir: sigue como filtro.
+  const piezaSinNombre = params.has('subcategoriaId') && !params.has('subcategoria');
+  const page = !conFiltros && !piezaSinNombre
+    ? findCatalogPage(params.get('categoria'), params.get('subcategoria'))
+    : null;
+  if (page) {
+    const ajenos = new URLSearchParams(params);
+    PARAMS_DE_PAGINA.forEach((clave) => ajenos.delete(clave));
+    const ruta = catalogPageUrl(page, Number(params.get('pagina')) || 1);
+    return ajenos.size ? `${ruta}?${ajenos}` : ruta;
+  }
   const query = params.toString();
   return query ? `${ROUTES.catalog}?${query}` : ROUTES.catalog;
 }

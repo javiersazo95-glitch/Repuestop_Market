@@ -26,6 +26,10 @@ Allow: /terminos
 Allow: /privacidad
 Allow: /repuestos
 Disallow: /repuestos?
+# 29-dic: paginas fijas por categoria y pieza (src/data/catalogPages.js). "Allow: /repuestos" ya las
+# abre; con cualquier parametro quedan cerradas, igual que el catalogo.
+Allow: /repuestos/categoria/
+Disallow: /repuestos/categoria/*?
 # 16-nov: "Allow: /repuestos" ya la abre por prefijo; se lista para que se vea a proposito.
 Allow: /repuestos-por-patente
 Allow: /tiendas
