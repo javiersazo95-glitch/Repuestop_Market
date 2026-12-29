@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react';
 import { ArrowRight, BarChart3, Check, ChevronDown, Clock3, Crown, Layers, Minus, Rocket } from 'lucide-react';
 import { usePlanesPublicos } from '../../hooks/usePlanesPublicos';
 import { montoCLP } from '../../utils/activacionTienda';
-import { estadoPunto, planConveniente, planesAlDia } from '../../utils/planesPerfil';
+import { detalleFila, estadoPunto, planConveniente, planesAlDia } from '../../utils/planesPerfil';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import RepuestinDice from './RepuestinDice';
 import '../../styles/planes.css';
@@ -68,7 +68,7 @@ function Tarjeta({ perfil, plan, i, servidor, conveniente, actual, anual, lanzam
       <Precio plan={plan} servidor={servidor} lanzamiento={lanzamiento} anual={anual} />
       <p className="pl-tope"><b>{plan.tope == null ? 'Sin límite' : numero(plan.tope)}</b><span>{plan.tope == null ? `de ${medida.varios}` : plan.tope === 1 ? medida.uno : medida.varios} {medida.detalle}</span>{medida.pronto && <Marca estado="pronto" />}</p>
       <ul className="pl-puntos">
-        {puntos.map((f) => <li key={f.nombre}><Check size={17} strokeWidth={3} aria-hidden="true" /><span>{f.en(f.valores[i])} <Marca estado={plan.pronto ? f.confirmar && 'confirmar' : estadoPunto(f, f.valores[i], servidor, i)} /></span></li>)}
+        {puntos.map((f) => <li key={f.nombre}><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>{f.en(f.valores[i])}.</b> <Marca estado={plan.pronto ? f.confirmar && 'confirmar' : estadoPunto(f, f.valores[i], servidor, i)} /> {detalleFila(f, f.valores[i])}</span></li>)}
       </ul>
       {accion !== false && <button type="button" className="pl-boton" disabled={!accion} onClick={accion?.alTocar}>{accion ? <>{accion.texto} <ArrowRight size={18} aria-hidden="true" /></> : <><Clock3 size={18} aria-hidden="true" /> Disponible pronto</>}</button>}
     </article>

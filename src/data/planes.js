@@ -6,16 +6,23 @@
  * Lo que se cobra lo decide el servidor (`/config/planes`). Lo que lleva `clave` se contrasta con él y se lee «Pronto» mientras
  * no lo entregue; `pronto` marca lo que todavía no existe y `confirmar`, lo que depende de un permiso de terceros.
  *
- * `filas`: un valor por plan, en orden; null = no lo trae. `en(valor)` es cómo se lee en la tarjeta. `exacto`: el servidor debe
+ * `filas`: un valor por plan, en orden; null = no lo trae. `en(valor)` es cómo se lee en la tarjeta y `detalle`, para qué
+ * sirve (solo en la tarjeta). `exacto`: el servidor debe
  * entregar ese mismo valor (la comisión: un número menor no es «más»). `medida.pronto`: el tope todavía no se aplica (las
  * citas de talleres). Una nota con `true` de tercer elemento se lee «Pronto».
  */
 import { MARCA_PERFIL } from './planesPortadas';
 
+const enPesos = (n) => `$${n.toLocaleString('es-CL')}`;
+/** Hasta dónde alcanzan los km de cada plan, ida y vuelta. */
+const ALCANZA = {
+  '10 al mes, hasta 2.500 km': ' Alcanza para ir y volver de Santiago a Temuco.',
+  '15 al mes, hasta 5.000 km': ' Alcanza para ir y volver dos veces de Santiago a Puerto Montt.',
+};
 const cuantos = (uno, varios) => (n) => (Number(n) === 1 ? `1 ${uno}` : `${typeof n === 'number' ? n.toLocaleString('es-CL') : n} ${varios}`);
 const redes = (...pares) => [
-  { nombre: 'Publicaciones en nuestras redes al mes', valores: pares.map(([p]) => p), clave: 'marketing.publicaciones_mes', en: cuantos('publicación al mes en nuestras redes', 'publicaciones al mes en nuestras redes') },
-  { nombre: 'Reels en nuestras redes al mes', valores: pares.map(([, r]) => r || null), clave: 'marketing.reels_mes', en: cuantos('reel al mes', 'reels al mes') },
+  { nombre: 'Publicaciones en nuestras redes al mes', valores: pares.map(([p]) => p), clave: 'marketing.publicaciones_mes', detalle: 'Nosotros preparamos el contenido y lo publicamos.', en: cuantos('publicación al mes en nuestras redes', 'publicaciones al mes en nuestras redes') },
+  { nombre: 'Reels en nuestras redes al mes', valores: pares.map(([, r]) => r || null), clave: 'marketing.reels_mes', detalle: 'Un video corto que armamos y publicamos por ti.', en: cuantos('reel al mes', 'reels al mes') },
 ];
 
 const PLANES = {
@@ -30,15 +37,15 @@ const PLANES = {
     ],
     lanzamiento: { descuento: 10000, meses: 6, titulo: '$10.000 menos', texto: 'cada mes, durante 6 meses', quienes: 'Primeras 100 tiendas de cada plan' },
     filas: [
-      { nombre: 'Comisión por venta', valores: [7, 6, 5], clave: 'comision.porcentaje', exacto: true, en: (v) => `Comisión de ${v} % + IVA por venta` },
-      { nombre: 'Promociones a la vez', valores: [1, 3, 10], clave: 'promociones.max', en: cuantos('promoción a la vez', 'promociones a la vez') },
-      { nombre: 'Fotos en su página', valores: [4, 8, 12], clave: 'pagina.fotos_local', en: cuantos('foto en tu página', 'fotos en tu página') },
-      { nombre: 'Repuestos destacados en su página', valores: [6, 12, 24], clave: 'pagina.destacados', en: cuantos('repuesto destacado', 'repuestos destacados') },
-      { nombre: 'Repuestos promocionados al mes', valores: [null, 1, 3], clave: 'top.incluidos_mes', en: cuantos('repuesto promocionado al mes', 'repuestos promocionados al mes') },
+      { nombre: 'Comisión por venta', valores: [7, 6, 5], clave: 'comision.porcentaje', exacto: true, detalle: (v) => `En una venta de $50.000 son ${enPesos(500 * Number(v))} + IVA.`, en: (v) => `Comisión de ${v} % + IVA por venta` },
+      { nombre: 'Promociones a la vez', valores: [1, 3, 10], clave: 'promociones.max', detalle: 'Un banner con precios de oferta para hasta 100 repuestos.', en: cuantos('promoción a la vez', 'promociones a la vez') },
+      { nombre: 'Fotos en su página', valores: [4, 8, 12], clave: 'pagina.fotos_local', detalle: 'Muestra tu local y da confianza antes de comprar.', en: cuantos('foto en tu página', 'fotos en tu página') },
+      { nombre: 'Repuestos destacados en su página', valores: [6, 12, 24], clave: 'pagina.destacados', detalle: 'Tú eliges cuáles mostrar en tu página.', en: cuantos('repuesto destacado', 'repuestos destacados') },
+      { nombre: 'Repuestos promocionados al mes', valores: [null, 1, 3], clave: 'top.incluidos_mes', detalle: 'Primero en las búsquedas por 30 días.', en: cuantos('repuesto promocionado al mes', 'repuestos promocionados al mes') },
       ...redes([1, 0], [1, 1], [2, 2]),
-      { nombre: 'Prioridad en Repuestín', valores: [null, 'Sí', 'Primero'], en: (v) => (v === 'Primero' ? 'Repuestín te recomienda primero' : 'Prioridad en Repuestín') },
-      { nombre: 'Portada de RepuesTop', valores: [null, null, true], clave: 'portada.destacada', en: () => 'Tu tienda en la portada de RepuesTop' },
-      { nombre: 'Publicidad pagada', valores: [null, null, true], clave: 'publicidad.pagada', en: () => 'Publicidad pagada' },
+      { nombre: 'Prioridad en Repuestín', valores: [null, 'Sí', 'Primero'], detalle: (v) => (v === 'Primero' ? 'Si tienes lo que buscan, el primer lugar es para tu plan.' : 'Si tienes lo que buscan, puede nombrarte primero.'), en: (v) => (v === 'Primero' ? 'Repuestín te recomienda primero' : 'Prioridad en Repuestín') },
+      { nombre: 'Portada de RepuesTop', valores: [null, null, true], clave: 'portada.destacada', detalle: 'En el inicio, a la vista de quien recién entra.', en: () => 'Tu tienda en la portada de RepuesTop' },
+      { nombre: 'Publicidad pagada', valores: [null, null, true], clave: 'publicidad.pagada', detalle: 'Avisos que paga RepuesTop para que te conozcan.', en: () => 'Publicidad pagada' },
     ],
     enTodos: [
       { texto: 'Carga con Excel' }, { texto: 'Cartel QR' }, { texto: 'Visitas de tu tienda' }, { texto: 'Encargos de compradores' },
@@ -70,12 +77,12 @@ const PLANES = {
     ],
     lanzamiento: { gratis: true, titulo: '1 mes gratis', texto: 'Sin inscripción y sin comisión', quienes: 'Si no recibes ninguna cita, te damos otro mes' },
     filas: [
-      { nombre: 'Servicios publicados', valores: [10, 20, 30, 30], clave: 'servicios.max', en: cuantos('servicio publicado', 'servicios publicados') },
-      { nombre: 'Fotos del taller', valores: [3, 6, 12, 12], clave: 'fotos.max', en: cuantos('foto de tu taller', 'fotos de tu taller') },
+      { nombre: 'Servicios publicados', valores: [10, 20, 30, 30], clave: 'servicios.max', detalle: 'Con su precio desde, para que te encuentren por lo que haces.', en: cuantos('servicio publicado', 'servicios publicados') },
+      { nombre: 'Fotos del taller', valores: [3, 6, 12, 12], clave: 'fotos.max', detalle: 'Muestra tu local y tus trabajos antes de la visita.', en: cuantos('foto de tu taller', 'fotos de tu taller') },
       ...redes([1, 0], [1, 1], [2, 2], [2, 2]),
-      { nombre: 'Prioridad como taller sugerido', valores: [null, 'Sí', 'Primero', 'Primero'], en: (v) => (v === 'Primero' ? 'Primero entre los sugeridos' : 'Prioridad como taller sugerido') },
-      { nombre: 'Portada de RepuesTop', valores: [null, null, true, true], clave: 'portada.destacada', en: () => 'Tu taller en la portada de RepuesTop' },
-      { nombre: 'Publicidad pagada', valores: [null, null, null, true], clave: 'publicidad.pagada', en: () => 'Publicidad pagada' },
+      { nombre: 'Prioridad como taller sugerido', valores: [null, 'Sí', 'Primero', 'Primero'], detalle: (v) => (v === 'Primero' ? 'Cuando el Garage sugiere talleres, el primer lugar es para tu plan.' : 'Cuando el Garage sugiere talleres, puedes salir primero.'), en: (v) => (v === 'Primero' ? 'Primero entre los sugeridos' : 'Prioridad como taller sugerido') },
+      { nombre: 'Portada de RepuesTop', valores: [null, null, true, true], clave: 'portada.destacada', detalle: 'En el inicio, a la vista de quien recién entra.', en: () => 'Tu taller en la portada de RepuesTop' },
+      { nombre: 'Publicidad pagada', valores: [null, null, null, true], clave: 'publicidad.pagada', detalle: 'Avisos que paga RepuesTop para que te conozcan.', en: () => 'Publicidad pagada' },
     ],
     enTodos: [
       { texto: 'Reservas en línea' }, { texto: 'Recordatorios de cita' }, { texto: 'Responder fallas de compradores' },
@@ -100,10 +107,10 @@ const PLANES = {
     ],
     lanzamiento: { titulo: '15 días gratis', texto: 'y mitad de precio los 3 meses siguientes', quienes: 'Primeras 20 automotoras' },
     filas: [
-      { nombre: 'Informes de vehículos al mes', valores: [8, 20, 50], clave: 'informes.mes', en: cuantos('informe de vehículo al mes', 'informes de vehículos al mes') },
+      { nombre: 'Informes de vehículos al mes', valores: [8, 20, 50], clave: 'informes.mes', detalle: (v) => `Revisa un auto antes de comprarlo. Uno a uno costarían ${enPesos(2990 * Number(v))}.`, en: cuantos('informe de vehículo al mes', 'informes de vehículos al mes') },
       ...redes([1, 0], [1, 1], [4, 4]),
-      { nombre: 'Automotora destacada en el inicio', valores: [null, 'Sí', 'Primero'], en: (v) => (v === 'Primero' ? 'Primero entre las automotoras del inicio' : 'Destacada entre las automotoras del inicio') },
-      { nombre: 'Publicidad pagada', valores: [null, null, true], clave: 'publicidad.pagada', en: () => 'Publicidad pagada' },
+      { nombre: 'Automotora destacada en el inicio', valores: [null, 'Sí', 'Primero'], detalle: (v) => (v === 'Primero' ? 'Quien busca auto te ve antes que a los otros planes.' : 'Quien busca auto te ve antes que a las del Básico.'), en: (v) => (v === 'Primero' ? 'Primero entre las automotoras del inicio' : 'Destacada entre las automotoras del inicio') },
+      { nombre: 'Publicidad pagada', valores: [null, null, true], clave: 'publicidad.pagada', detalle: 'Avisos que paga RepuesTop para que te conozcan.', en: () => 'Publicidad pagada' },
     ],
     enTodos: ['Panel de flota', 'Estadísticas de cada aviso', 'Perfil público con seguidores', 'Chat con compradores', 'Ofertas en línea', 'Compra a otras automotoras'].map((texto) => ({ texto })),
     adicionales: [
@@ -127,16 +134,16 @@ const PLANES = {
       { codigo: 'GARAGE_AVANZADO', nombre: 'Avanzado', lema: 'Para toda la familia', precio: 19990, anual: 219890, tope: 3 },
     ],
     filas: [
-      { nombre: 'Informes de otros vehículos al mes', valores: [null, null, 1], pronto: true, en: cuantos('informe de otro vehículo al mes', 'informes de otros vehículos al mes') },
-      { nombre: 'Avisos de multas, cada 15 días', valores: [null, true, true], pronto: true, en: () => 'Avisos de multas, cada 15 días' },
-      { nombre: 'Avisos de TAG, cada 15 días', valores: [null, true, true], confirmar: true, en: () => 'Avisos de TAG, cada 15 días' },
-      { nombre: 'Revisiones técnicas, SOAP y remates de tu auto', valores: [null, true, true], confirmar: true, en: () => 'Revisiones técnicas, SOAP y remates de tu auto' },
-      { nombre: 'Valor estimado del auto', valores: [null, true, true], clave: 'valor.estimado', en: () => 'Valor estimado de tu auto' },
-      { nombre: 'Consultas a Repuestín al mes', valores: [5, 100, 300], clave: 'repuestin.mes', en: cuantos('consulta a Repuestín al mes', 'consultas a Repuestín al mes') },
-      { nombre: 'Viajes guiados con costo de combustible, en la app', valores: ['1 de prueba', '10 al mes, hasta 2.500 km', '15 al mes, hasta 5.000 km'], en: (v) => `Viajes guiados en la app: ${v}` },
-      { nombre: 'Frases nuevas con la voz de Repuestín al mes', valores: [null, 'Unas 160', 'Unas 200'], en: (v) => `${v} frases nuevas con la voz de Repuestín` },
+      { nombre: 'Viajes guiados con costo de combustible, en la app', valores: ['1 de prueba', '10 al mes, hasta 2.500 km', '15 al mes, hasta 5.000 km'], detalle: (v) => `Ves cuánto gastarás en combustible y peajes antes de salir.${ALCANZA[String(v)] ?? ''}`, en: (v) => `Viajes guiados en la app: ${v}` },
+      { nombre: 'Consultas a Repuestín al mes', valores: [5, 100, 300], clave: 'repuestin.mes', detalle: 'Pregúntale por un ruido, una luz del tablero o qué repuesto le sirve.', en: cuantos('consulta a Repuestín al mes', 'consultas a Repuestín al mes') },
+      { nombre: 'Valor estimado del auto', valores: [null, true, true], clave: 'valor.estimado', detalle: 'Precios de referencia, para saber en cuánto venderlo.', en: () => 'Valor estimado de tu auto' },
+      { nombre: 'Frases nuevas con la voz de Repuestín al mes', valores: [null, 'Unas 160', 'Unas 200'], detalle: 'Te habla mientras manejas. Las de siempre no se descuentan.', en: (v) => `${v} frases nuevas con la voz de Repuestín` },
+      { nombre: 'Avisos de multas, cada 15 días', valores: [null, true, true], pronto: true, detalle: 'Revisamos tu patente y te avisamos si aparece una.', en: () => 'Avisos de multas, cada 15 días' },
+      { nombre: 'Avisos de TAG, cada 15 días', valores: [null, true, true], confirmar: true, detalle: 'Revisamos tu patente y te avisamos si hay una deuda.', en: () => 'Avisos de TAG, cada 15 días' },
+      { nombre: 'Revisiones técnicas, SOAP y remates de tu auto', valores: [null, true, true], confirmar: true, detalle: 'Su historial, para mostrarlo cuando lo vendas.', en: () => 'Revisiones técnicas, SOAP y remates de tu auto' },
+      { nombre: 'Informes de otros vehículos al mes', valores: [null, null, 1], pronto: true, detalle: 'Multas y encargo por robo de un usado, antes de comprarlo. Suelto cuesta $3.990.', en: cuantos('informe de otro vehículo al mes', 'informes de otros vehículos al mes') },
     ],
-    enTodos: ['Mantenciones', 'Avisos de fábrica (recall)', 'Permiso de circulación', 'Revisión técnica', 'Buscar por patente', 'Comprar y cotizar', 'Encargar repuestos', 'Publicar fallas', 'Pedir hora', 'Comunidad'].map((texto) => ({ texto })),
+    enTodos: ['Mantenciones', 'Avisos de fábrica (recall)', 'Permiso de circulación', 'Revisión técnica', 'Buscar por patente', 'Comprar y cotizar', 'Encargar repuestos', 'Publicar fallas', 'Pedir hora', 'Vender tu auto', 'Comunidad'].map((texto) => ({ texto })),
     adicionales: [
       { titulo: 'Otro vehículo', precio: '$5.000 al mes', texto: 'Suma uno más a tu Garage.', pronto: true },
       { titulo: 'Informe de otro vehículo', precio: '$3.990 con plan', texto: '$4.990 si no tienes plan.', pronto: true },

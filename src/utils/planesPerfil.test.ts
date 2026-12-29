@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLANES_PERFIL } from '../data/planes';
-import { estadoPunto, planConveniente, planesAlDia } from './planesPerfil';
+import { detalleFila, estadoPunto, planConveniente, planesAlDia } from './planesPerfil';
 
 const conviene = (perfil: string, n: number) => {
   const p = PLANES_PERFIL[perfil];
@@ -9,6 +9,15 @@ const conviene = (perfil: string, n: number) => {
 };
 
 describe('planes por perfil', () => {
+  it('cada beneficio que trae un plan explica para qué sirve', () => {
+    type Fila = { nombre: string; valores: unknown[]; detalle?: string | ((v: unknown) => string) };
+    Object.values(PLANES_PERFIL).forEach((p) => p.filas.forEach((f: Fila) => f.valores.forEach((v) => {
+      if (v != null) expect(detalleFila(f, v), f.nombre).toMatch(/^[A-ZÁÉÍÓÚ].*\.$/);
+    })));
+    const comision = PLANES_PERFIL.tiendas.filas.find((f: Fila) => f.nombre === 'Comisión por venta');
+    expect(detalleFila(comision, 6)).toBe('En una venta de $50.000 son $3.000 + IVA.');
+  });
+
   it('recomienda el más barato para cada tamaño, contando adicionales', () => {
     expect(conviene('tiendas', 500)).toEqual(['Básico', 10000]);
     expect(conviene('tiendas', 1500)).toEqual(['Básico', 20000]);

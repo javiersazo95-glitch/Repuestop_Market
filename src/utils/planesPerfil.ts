@@ -27,6 +27,11 @@ const entrega = (valorServidor: string | undefined, valor: unknown, acepta?: str
   return valorServidor === 'SIN_LIMITE' || Number(valorServidor) >= Number(valor);
 };
 
+/** Para qué sirve un beneficio, como se lee en la tarjeta del plan. */
+export function detalleFila(fila: { detalle?: string | ((valor: unknown) => string) }, valor: unknown): string {
+  return typeof fila.detalle === 'function' ? fila.detalle(valor) : fila.detalle ?? '';
+}
+
 /** '' si ya funciona, 'pronto' si falta, 'confirmar' si depende de un permiso de terceros. */
 export function estadoPunto(punto: Punto, valor: unknown, servidor: PlanServidor | undefined, i = 0): '' | 'pronto' | 'confirmar' {
   if (punto.confirmar) return 'confirmar';
