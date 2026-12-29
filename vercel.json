@@ -28,6 +28,7 @@
     { "source": "/repuestos/categoria/direccion/(terminal-de-direccion)", "destination": "/repuestos/categoria/direccion/$1/index.html" },
     { "source": "/repuestos/([^/]+)", "destination": "/api/ficha?tipo=repuesto&ref=$1" },
     { "source": "/tiendas/([^/]+)", "destination": "/api/ficha?tipo=tienda&ref=$1" },
+    { "source": "/assets/(.*)", "destination": "/api/archivo-inexistente" },
     { "source": "/((?!assets/).*)", "destination": "/app.html" }
   ],
   "headers": [

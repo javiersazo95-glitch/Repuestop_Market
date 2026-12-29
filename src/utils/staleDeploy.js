@@ -6,9 +6,9 @@
  * abierta desde ANTES sigue pidiendo el chunk viejo, que ya no existe, y la navegación
  * revienta con "Failed to fetch dynamically imported module".
  *
- * Desde el 29-dic un archivo que falta en `/assets/` responde 404: el rewrite de `vercel.json`
- * excluye esa carpeta, porque se guarda un año en el navegador y no puede quedar guardada una
- * página en lugar de un módulo. Antes respondía 200 con el HTML del sitio.
+ * Desde el 29-dic un archivo que falta en `/assets/` responde 404 y sin guardarse
+ * (`api/archivo-inexistente.js`): esa carpeta se guarda un año en el navegador y no puede quedar
+ * guardado un "no existe" ni una página en lugar de un módulo. Antes respondía 200 con el HTML.
  *
  * La salida es recargar: el `index.html` nuevo trae los hashes nuevos.
  */

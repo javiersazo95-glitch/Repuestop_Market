@@ -6,6 +6,8 @@ Una entrada por revisión o cambio, la más nueva arriba.
 
 - Logos del encabezado, pie y ayuda en `.webp`: de 433 a unos 40 KB. Los `.png` quedan para los PDF. `cat_motor.jpg`: de 243 a 115 KB.
 - Caché en `vercel.json`: `/assets/` un año, imágenes un día. Un archivo que falta en `/assets/` ahora responde 404.
+- Ese 404 no se guarda (`api/archivo-inexistente.js`). Con la primera versión (`901653d`) quedaba guardado un año, y volver a un
+  deploy anterior podía dejar a alguien sin el sitio.
 - `/repuestos` en celular tiene H1: «Catálogo de repuestos».
 - Textos elegidos por el usuario: «Encárgalo a las tiendas», «Despacho o retiro, según la tienda», «Sin crear cuenta», «Solo pagas el
   repuesto y su envío», «encárgalo a las tiendas», «te ayuda a buscarlo» y «Pagas seguro con Flow» (ficha y carrito).
