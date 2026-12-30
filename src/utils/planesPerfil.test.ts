@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { PLANES_PERFIL } from '../data/planes';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+let datos = { hay: [] as string[], informe: false };
+vi.mock('./datosInforme', async (original) => ({ ...(await original<object>()), datosInforme: () => datos }));
+
+import { PLANES_PERFIL, planesDe } from '../data/planes';
 import { detalleFila, estadoPunto, planConveniente, planesAlDia } from './planesPerfil';
 
 const conviene = (perfil: string, n: number) => {
@@ -8,10 +12,35 @@ const conviene = (perfil: string, n: number) => {
   return [r.plan.nombre, r.total];
 };
 
+const TODO = { hay: ['recall', 'multas', 'encargo-robo', 'revisiones', 'soap', 'pasadas-sin-tag', 'remates', 'duenos'], informe: true };
+beforeEach(() => { datos = { hay: [], informe: false }; });
+
+describe('los planes nombran solo los datos encendidos', () => {
+  it('con todo apagado no promete multas, TAG, SOAP, remates ni informes', () => {
+    const { filas, enTodos, adicionales, notas } = planesDe('garage');
+    expect(JSON.stringify([filas, enTodos, adicionales, notas])).not.toMatch(/multa|TAG|SOAP|remate|informe|dueños|recall/i);
+    const auto = planesDe('automotora');
+    expect(JSON.stringify([auto.filas, auto.adicionales, auto.notas])).not.toMatch(/informe/i);
+    expect(planesDe('tiendas')).toBe(PLANES_PERFIL.tiendas);
+  });
+
+  it('con multas y robo encendidos nombra esos dos y nada más', () => {
+    datos = { hay: ['multas', 'encargo-robo'], informe: true };
+    const { filas, adicionales } = planesDe('garage');
+    expect(filas.slice(-2).map((f: { nombre: string }) => f.nombre)).toEqual(['Avisos de multas, cada 15 días', 'Informes de otros vehículos al mes']);
+    expect(filas.at(-1).detalle).toBe('Multas y encargo por robo de un usado, antes de comprarlo. Suelto cuesta $3.990.');
+    expect(adicionales.at(-1).titulo).toBe('Informe de otro vehículo');
+    expect(JSON.stringify(filas)).not.toMatch(/TAG|SOAP|remate|dueños/i);
+    expect(planesDe('automotora').notas[0][1]).toMatch(/1 informe/);
+    expect(planesDe('garage')).toBe(planesDe('garage'));
+  });
+});
+
 describe('planes por perfil', () => {
   it('cada beneficio que trae un plan explica para qué sirve', () => {
     type Fila = { nombre: string; valores: unknown[]; detalle?: string | ((v: unknown) => string) };
-    Object.values(PLANES_PERFIL).forEach((p) => p.filas.forEach((f: Fila) => f.valores.forEach((v) => {
+    datos = TODO;
+    ['tiendas', 'talleres', 'automotora', 'garage'].map(planesDe).forEach((p) => p.filas.forEach((f: Fila) => f.valores.forEach((v) => {
       if (v != null) expect(detalleFila(f, v), f.nombre).toMatch(/^[A-ZÁÉÍÓÚ].*\.$/);
     })));
     const comision = PLANES_PERFIL.tiendas.filas.find((f: Fila) => f.nombre === 'Comisión por venta');
@@ -40,7 +69,6 @@ describe('planes por perfil', () => {
     expect(estadoPunto({ clave: 't' }, 8, servidor)).toBe('');
     expect(estadoPunto({ clave: 'v', acepta: ['BUSQUEDAS'] }, true, servidor)).toBe('pronto');
     expect(estadoPunto({ clave: 'a' }, true, undefined)).toBe('pronto');
-    expect(estadoPunto({ confirmar: true }, true, servidor)).toBe('confirmar');
   });
 
   it('está al día solo con el mismo precio y tope', () => {

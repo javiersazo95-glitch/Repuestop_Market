@@ -4,13 +4,15 @@
  * otras empresas quedan fuera.
  *
  * Lo que se cobra lo decide el servidor (`/config/planes`). Lo que lleva `clave` se contrasta con él y se lee «Pronto» mientras
- * no lo entregue; `pronto` marca lo que todavía no existe y `confirmar`, lo que depende de un permiso de terceros.
+ * no lo entregue; `pronto` marca lo que todavía no existe. Lo que depende de datos externos del vehículo (multas, TAG, informe…)
+ * no está en la tabla: lo agrega `segun` solo si está encendido (`planesDe`).
  *
  * `filas`: un valor por plan, en orden; null = no lo trae. `en(valor)` es cómo se lee en la tarjeta y `detalle`, para qué
  * sirve (solo en la tarjeta). `exacto`: el servidor debe
  * entregar ese mismo valor (la comisión: un número menor no es «más»). `medida.pronto`: el tope todavía no se aplica (las
  * citas de talleres). Una nota con `true` de tercer elemento se lee «Pronto».
  */
+import { datosInforme, frase } from '../utils/datosInforme';
 import { MARCA_PERFIL } from './planesPortadas';
 
 const enPesos = (n) => `$${n.toLocaleString('es-CL')}`;
@@ -107,7 +109,6 @@ const PLANES = {
     ],
     lanzamiento: { titulo: '15 días gratis', texto: 'y mitad de precio los 3 meses siguientes', quienes: 'Primeras 20 automotoras' },
     filas: [
-      { nombre: 'Informes de vehículos al mes', valores: [8, 20, 50], clave: 'informes.mes', detalle: (v) => `Revisa un auto antes de comprarlo. Uno a uno costarían ${enPesos(2990 * Number(v))}.`, en: cuantos('informe de vehículo al mes', 'informes de vehículos al mes') },
       ...redes([1, 0], [1, 1], [4, 4]),
       { nombre: 'Automotora destacada en el inicio', valores: [null, 'Sí', 'Primero'], detalle: (v) => (v === 'Primero' ? 'Quien busca auto te ve antes que a los otros planes.' : 'Quien busca auto te ve antes que a las del Básico.'), en: (v) => (v === 'Primero' ? 'Primero entre las automotoras del inicio' : 'Destacada entre las automotoras del inicio') },
       { nombre: 'Publicidad pagada', valores: [null, null, true], clave: 'publicidad.pagada', detalle: 'Avisos que paga RepuesTop para que te conozcan.', en: () => 'Publicidad pagada' },
@@ -115,13 +116,26 @@ const PLANES = {
     enTodos: ['Panel de flota', 'Estadísticas de cada aviso', 'Perfil público con seguidores', 'Chat con compradores', 'Ofertas en línea', 'Compra a otras automotoras'].map((texto) => ({ texto })),
     adicionales: [
       { titulo: '5 autos más', precio: '$9.990 al mes', texto: 'Agrega espacio sin cambiar de plan.' },
-      { titulo: 'Informe de un vehículo', precio: '$2.990', texto: 'Cuando necesitas uno más.' },
-      { titulo: '10 informes de vehículos', precio: '$27.990', texto: 'Sale $2.799 cada uno.' },
     ],
     notas: [
-      ['La prueba pide tu tarjeta desde el inicio.', 'Incluye hasta 10 autos y 1 informe, y te avisamos 3 días antes del primer cobro.'],
+      ['La prueba pide tu tarjeta desde el inicio.', 'Incluye hasta 10 autos, y te avisamos 3 días antes del primer cobro.'],
       ['Si dejas de pagar, no se borra nada.', 'Tus autos se pausan y vuelven al elegir un plan.'],
     ],
+    segun: (base, { informe }) => (informe ? {
+      filas: [
+        { nombre: 'Informes de vehículos al mes', valores: [8, 20, 50], clave: 'informes.mes', detalle: (v) => `Revisa un auto antes de comprarlo. Uno a uno costarían ${enPesos(2990 * Number(v))}.`, en: cuantos('informe de vehículo al mes', 'informes de vehículos al mes') },
+        ...base.filas,
+      ],
+      adicionales: [
+        ...base.adicionales,
+        { titulo: 'Informe de un vehículo', precio: '$2.990', texto: 'Cuando necesitas uno más.' },
+        { titulo: '10 informes de vehículos', precio: '$27.990', texto: 'Sale $2.799 cada uno.' },
+      ],
+      notas: [
+        ['La prueba pide tu tarjeta desde el inicio.', 'Incluye hasta 10 autos y 1 informe, y te avisamos 3 días antes del primer cobro.'],
+        ...base.notas.slice(1),
+      ],
+    } : {}),
   },
   garage: {
     tituloPlanes: 'Todo tu auto, en un solo lugar',
@@ -138,24 +152,48 @@ const PLANES = {
       { nombre: 'Consultas a Repuestín al mes', valores: [5, 100, 300], clave: 'repuestin.mes', detalle: 'Pregúntale por un ruido, una luz del tablero o qué repuesto le sirve.', en: cuantos('consulta a Repuestín al mes', 'consultas a Repuestín al mes') },
       { nombre: 'Valor estimado del auto', valores: [null, true, true], clave: 'valor.estimado', detalle: 'Precios de referencia, para saber en cuánto venderlo.', en: () => 'Valor estimado de tu auto' },
       { nombre: 'Frases nuevas con la voz de Repuestín al mes', valores: [null, 'Unas 160', 'Unas 200'], detalle: 'Te habla mientras manejas. Las de siempre no se descuentan.', en: (v) => `${v} frases nuevas con la voz de Repuestín` },
-      { nombre: 'Avisos de multas, cada 15 días', valores: [null, true, true], pronto: true, detalle: 'Revisamos tu patente y te avisamos si aparece una.', en: () => 'Avisos de multas, cada 15 días' },
-      { nombre: 'Avisos de TAG, cada 15 días', valores: [null, true, true], confirmar: true, detalle: 'Revisamos tu patente y te avisamos si hay una deuda.', en: () => 'Avisos de TAG, cada 15 días' },
-      { nombre: 'Revisiones técnicas, SOAP y remates de tu auto', valores: [null, true, true], confirmar: true, detalle: 'Su historial, para mostrarlo cuando lo vendas.', en: () => 'Revisiones técnicas, SOAP y remates de tu auto' },
-      { nombre: 'Informes de otros vehículos al mes', valores: [null, null, 1], pronto: true, detalle: 'Multas y encargo por robo de un usado, antes de comprarlo. Suelto cuesta $3.990.', en: cuantos('informe de otro vehículo al mes', 'informes de otros vehículos al mes') },
     ],
-    enTodos: ['Mantenciones', 'Avisos de fábrica (recall)', 'Permiso de circulación', 'Revisión técnica', 'Buscar por patente', 'Comprar y cotizar', 'Encargar repuestos', 'Publicar fallas', 'Pedir hora', 'Vender tu auto', 'Comunidad'].map((texto) => ({ texto })),
+    enTodos: ['Mantenciones', 'Permiso de circulación', 'Revisión técnica', 'Buscar por patente', 'Comprar y cotizar', 'Encargar repuestos', 'Publicar fallas', 'Pedir hora', 'Vender tu auto', 'Comunidad'].map((texto) => ({ texto })),
     adicionales: [
       { titulo: 'Otro vehículo', precio: '$5.000 al mes', texto: 'Suma uno más a tu Garage.', pronto: true },
-      { titulo: 'Informe de otro vehículo', precio: '$3.990 con plan', texto: '$4.990 si no tienes plan.', pronto: true },
     ],
-    notas: [
-      ['Los informes no se acumulan', 'de un mes a otro.'],
-      ['Cuidamos los datos de las personas:', 'de los dueños anteriores se muestran cantidad y fechas, nunca nombres ni RUT.'],
-    ],
+    notas: [],
+    segun: (base, { hay, informe }) => {
+      const historial = frase(hay, ['revisiones', 'soap', 'remates']);
+      const fila = (nombre, detalle) => ({ nombre, valores: [null, true, true], detalle, en: () => nombre });
+      return {
+        filas: [
+          ...base.filas,
+          ...(hay.includes('multas') ? [fila('Avisos de multas, cada 15 días', 'Revisamos tu patente y te avisamos si aparece una.')] : []),
+          ...(hay.includes('pasadas-sin-tag') ? [fila('Avisos de TAG, cada 15 días', 'Revisamos tu patente y te avisamos si hay pasadas sin pagar.')] : []),
+          ...(historial ? [fila(`${historial} de tu auto`, 'Su historial, para mostrarlo cuando lo vendas.')] : []),
+          ...(informe ? [{ nombre: 'Informes de otros vehículos al mes', valores: [null, null, 1], detalle: `${frase(hay)} de un usado, antes de comprarlo. Suelto cuesta $3.990.`, en: cuantos('informe de otro vehículo al mes', 'informes de otros vehículos al mes') }] : []),
+        ],
+        enTodos: hay.includes('recall') ? [base.enTodos[0], { texto: 'Avisos de fábrica (recall)' }, ...base.enTodos.slice(1)] : base.enTodos,
+        ...(informe ? {
+          adicionales: [...base.adicionales, { titulo: 'Informe de otro vehículo', precio: '$3.990 con plan', texto: '$4.990 si no tienes plan.' }],
+          notas: [
+            ['Los informes no se acumulan', 'de un mes a otro.'],
+            ...(hay.includes('duenos') ? [['Cuidamos los datos de las personas:', 'de los dueños anteriores se muestran cantidad y fechas, nunca nombres ni RUT.']] : []),
+          ],
+        } : {}),
+      };
+    },
   },
 };
 
 export const PLANES_PERFIL = Object.fromEntries(Object.entries(PLANES).map(([clave, p]) => [clave, { clave, ...MARCA_PERFIL[clave], ...p }]));
+const listos = new Map();
+/** Los planes de un perfil con lo que hoy está encendido. Mientras no cambie, entrega el mismo objeto. */
+export function planesDe(clave) {
+  const base = PLANES_PERFIL[clave];
+  if (!base.segun) return base;
+  const datos = datosInforme();
+  const llave = `${clave}|${datos.informe}|${datos.hay.join()}`;
+  const perfil = listos.get(llave) ?? { ...base, ...base.segun(base, datos) };
+  listos.set(llave, perfil);
+  return perfil;
+}
 /** Perfil de la cuenta (`perfilDeCuenta`) → sus planes. */
 export const PLANES_DE_CUENTA = { seller: 'tiendas', workshop: 'talleres', dealer: 'automotora', buyer: 'garage' };
 

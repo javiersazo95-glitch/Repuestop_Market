@@ -12,7 +12,7 @@ const tipoDe = (codigo) => codigo.split('_').pop();
 const numero = (n) => n.toLocaleString('es-CL');
 
 function Marca({ estado }) {
-  return estado ? <em className={`pl-marca is-${estado}`}>{estado === 'confirmar' ? 'Por confirmar' : 'Pronto'}</em> : null;
+  return estado ? <em className={`pl-marca is-${estado}`}>Pronto</em> : null;
 }
 
 /** La barra de «¿cuántos tienes?»: mueve la cantidad y Repuestín dice qué plan sale más barato. */
@@ -68,7 +68,7 @@ function Tarjeta({ perfil, plan, i, servidor, conveniente, actual, anual, lanzam
       <Precio plan={plan} servidor={servidor} lanzamiento={lanzamiento} anual={anual} />
       <p className="pl-tope"><b>{plan.tope == null ? 'Sin límite' : numero(plan.tope)}</b><span>{plan.tope == null ? `de ${medida.varios}` : plan.tope === 1 ? medida.uno : medida.varios} {medida.detalle}</span>{medida.pronto && <Marca estado="pronto" />}</p>
       <ul className="pl-puntos">
-        {puntos.map((f) => <li key={f.nombre}><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>{f.en(f.valores[i])}.</b> <Marca estado={plan.pronto ? f.confirmar && 'confirmar' : estadoPunto(f, f.valores[i], servidor, i)} /> {detalleFila(f, f.valores[i])}</span></li>)}
+        {puntos.map((f) => <li key={f.nombre}><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>{f.en(f.valores[i])}.</b> <Marca estado={!plan.pronto && estadoPunto(f, f.valores[i], servidor, i)} /> {detalleFila(f, f.valores[i])}</span></li>)}
       </ul>
       {accion !== false && <button type="button" className="pl-boton" disabled={!accion} onClick={accion?.alTocar}>{accion ? <>{accion.texto} <ArrowRight size={18} aria-hidden="true" /></> : <><Clock3 size={18} aria-hidden="true" /> Disponible pronto</>}</button>}
     </article>
@@ -90,7 +90,7 @@ function Comparar({ perfil, delServidor }) {
           <thead><tr><th scope="col"><span className="pl-oculto">Beneficio</span></th>{planes.map((p) => <th key={p.codigo} scope="col">{p.nombre}<small>{p.precio ? montoCLP(p.precio) : '$0'}</small></th>)}</tr></thead>
           <tbody>
             <tr className="es-tope"><th scope="row">{medida.varios[0].toUpperCase() + medida.varios.slice(1)} {medida.detalle} {medida.pronto && <Marca estado="pronto" />}</th>{planes.map((p) => <td key={p.codigo}>{p.tope == null ? 'Sin límite' : numero(p.tope)}</td>)}</tr>
-            {filas.map((f) => <tr key={f.nombre}><th scope="row">{f.nombre}</th>{planes.map((p, i) => <td key={p.codigo}><Celda valor={f.valores[i]} estado={p.pronto ? f.confirmar && 'confirmar' : estadoPunto(f, f.valores[i], delServidor(p), i)} /></td>)}</tr>)}
+            {filas.map((f) => <tr key={f.nombre}><th scope="row">{f.nombre}</th>{planes.map((p, i) => <td key={p.codigo}><Celda valor={f.valores[i]} estado={!p.pronto && estadoPunto(f, f.valores[i], delServidor(p), i)} /></td>)}</tr>)}
           </tbody>
         </table>
       </div>
@@ -158,9 +158,9 @@ export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = fa
       {tarjetasPrimero && ayuda}
       <Comparar perfil={{ ...perfil, planes }} delServidor={delServidor} />
       {!perfil.primeroLoGratis && <EnTodos perfil={perfil} servidor={servidor} />}
-      <div className="pl-detalles">
+      {perfil.notas.length > 0 && <div className="pl-detalles">
         <section aria-label="Cómo funciona"><h3>Cuentas claras</h3><ul className="pl-claras">{perfil.notas.map(([b, t, pronto]) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" /><p><b>{b}</b> {t} <Marca estado={pronto && 'pronto'} /></p></li>)}</ul></section>
-      </div>
+      </div>}
       {esCuenta && perfil.notaCuenta && <p className="pl-nota">{perfil.notaCuenta}</p>}
     </div>
   );

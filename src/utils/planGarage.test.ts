@@ -1,4 +1,9 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+let datos = { hay: [] as string[], informe: false };
+vi.mock('./datosInforme', async (original) => ({ ...(await original<object>()), datosInforme: () => datos }));
+afterEach(() => { datos = { hay: [], informe: false }; });
+
 import { alLlegarAlLimite, avisarSiEsLimite } from './limitePlan';
 import { avisoDeLimite, avisoSinCupo, barraDeUso, beneficiosPlanGarage, enDiasGratis, estaEnPausa, planCompletoDesde, planQueSigue, primerCobroTras, proximoCobroDesde, ultimoDia } from './planGarage';
 
@@ -36,6 +41,8 @@ describe('plan del Garage', () => {
 });
 
 describe('plan de automotora', () => {
+  beforeEach(() => { datos = { hay: ['multas', 'encargo-robo'], informe: true }; });
+
   it('muestra sus autos e informes, sin prometer lo que falta', () => {
     const medio = beneficiosPlanGarage('AUTOMOTORA_MEDIO');
     expect(medio.slice(0, 2)).toEqual(['40 autos publicados', '20 informes de vehículos al mes']);

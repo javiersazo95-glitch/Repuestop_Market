@@ -5,7 +5,7 @@ import { ArrowLeft, Check, CreditCard, Loader2, Lock, Wallet } from 'lucide-reac
 import { CONDICIONES_PLAN_AUTOMOTORA } from '../../data/condicionesPlanAutomotora';
 import { CONDICIONES_PLAN_GARAGE } from '../../data/condicionesPlanGarage';
 import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
-import { beneficiosPlanGarage, esPlanAutomotora, PLAN_GRATIS, primerCobroTras, proximoCobroDesde } from '../../utils/planGarage';
+import { beneficiosPlanGarage, cupoDePrueba, esPlanAutomotora, PLAN_GRATIS, primerCobroTras, proximoCobroDesde } from '../../utils/planGarage';
 import { HojaVista } from '../vista';
 
 const cada = (periodicidad) => (periodicidad === 'ANUAL' ? 'cada año' : 'cada mes');
@@ -116,8 +116,8 @@ export function ConfirmarPlanGarage({ opcion, periodicidad, cambio, oferta, enPr
           <dl className="pg-datos">
             <div className="es-hoy"><dt>Pagas hoy</dt><dd>{montoCLP(hoy)}</dd></div>
             {cambio && !cambio.alMomento && <div><dt>Empieza</dt><dd>{fechaLarga(cambio.desde)}</dd></div>}
-            {prueba && <div><dt>Gratis</dt><dd>{oferta.pruebaDias} días, hasta {oferta.pruebaAutos} autos y {oferta.pruebaInformes === 1 ? '1 informe' : `${oferta.pruebaInformes} informes`}</dd></div>}
-            {cambio && enPrueba && <div><dt>Hasta el próximo cobro</dt><dd>{oferta.pruebaAutos} autos y {oferta.pruebaInformes === 1 ? '1 informe' : `${oferta.pruebaInformes} informes`}</dd></div>}
+            {prueba && <div><dt>Gratis</dt><dd>{oferta.pruebaDias} días, hasta {cupoDePrueba(oferta)}</dd></div>}
+            {cambio && enPrueba && <div><dt>Hasta el próximo cobro</dt><dd>{cupoDePrueba(oferta)}</dd></div>}
             <div><dt>{prueba ? 'Primer cobro' : 'Próximo cobro'}</dt><dd>{proximo}</dd></div>
             {prueba && <div><dt>{conMitad ? `Los primeros ${oferta.mitadMeses} cobros` : 'Pagas'}</dt><dd>{montoCLP(primero)} al mes</dd></div>}
             {conMitad && <div><dt>Después</dt><dd>{montoCLP(opcion.mensual)} al mes</dd></div>}

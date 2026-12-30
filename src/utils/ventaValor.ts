@@ -1,5 +1,6 @@
 import type { StatusTone } from './garage/base';
 import type { InformeLegalVenta, MecanicaVenta, PosicionPrecio, TipoVendedor, UsoVenta, ValorVenta } from '../services/ventasApi';
+import { datosInforme, frase } from './datosInforme';
 
 /**
  * Textos y cuentas de la venta de vehículos. La regla de bandas vive en el servidor (`VentaValor`): aquí solo se compara
@@ -148,17 +149,9 @@ export const celularValido = (nueve: string): boolean => /^9\d{8}$/.test(nueve);
 /** Correo con forma válida (algo@dominio.algo), sin espacios. */
 export const correoValido = (correo: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim());
 
-/** Lo que traerá el informe legal (misma lista que manda el servidor en el aviso), para el Garage abierto desde un aviso. */
-export const INFORME_LEGAL_PROXIMAMENTE: InformeLegalVenta = {
+/** El informe legal antes de venderse, con lo que hoy traería: para el Garage abierto desde un aviso. */
+export const informeLegalProximamente = (): InformeLegalVenta => ({
   estado: 'PROXIMAMENTE',
   precio: null,
-  incluye: [
-    'Multas de tránsito, TAG e impagas',
-    'Encargo por robo',
-    'Permiso de circulación y SOAP',
-    'Historial de revisiones técnicas',
-    'Cantidad de dueños anteriores',
-    'Remates y siniestros',
-    'Llamados a revisión del fabricante',
-  ],
-};
+  incluye: datosInforme().hay.map((clave) => frase([clave])).filter(Boolean),
+});

@@ -280,7 +280,7 @@ export default function AvisoVehiculo({ id }) {
           )}
           <div id="ve-preguntas" className="ve-ancla"><Preguntas ventaId={r.id} esDueno={r.propio} deAutomotora={automotora} /></div>
           {v.informeLegal?.estado === 'PROXIMAMENTE' && (
-            <details className="vp-caja ve-legal"><summary><ShieldCheck size={21} aria-hidden="true" /><span><b>Situación legal</b><small>Multas, robos, dueños y remates</small></span><Estado tono="morado">Muy pronto</Estado></summary><ul>{v.informeLegal.incluye.map((x) => <li key={x}>{x}</li>)}</ul><p className="ve-nota">Mientras tanto, pide el certificado de anotaciones vigentes en el Registro Civil.</p></details>
+            <details className="vp-caja ve-legal"><summary><ShieldCheck size={21} aria-hidden="true" /><span><b>Situación legal</b><small>Lo que podrás revisar antes de comprar</small></span><Estado tono="morado">Muy pronto</Estado></summary><ul>{v.informeLegal.incluye.map((x) => <li key={x}>{x}</li>)}</ul><p className="ve-nota">Mientras tanto, pide el certificado de anotaciones vigentes en el Registro Civil.</p></details>
           )}
         </div>
       </div>

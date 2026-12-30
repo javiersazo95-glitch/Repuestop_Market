@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { usePlanGarage } from '../../hooks/usePlanGarage';
 import { profilePath } from '../../routes/paths';
 import { obtenerInformeExterno, obtenerMiInforme } from '../../services/garageApi';
+import { frase } from '../../utils/datosInforme';
 import { fechaInforme } from '../../utils/informes';
 import { K } from '../garage/comun';
 import { Cargando } from '../vista';
@@ -45,7 +46,7 @@ export default function TambienRevisamos({ id }) {
       <div className="vp inf">
         <section className="vp-caja">
           <h3>También podemos revisar</h3>
-          <p className="inf-nota">Pasadas sin TAG, historial de revisiones, SOAP y remates. Incluido desde el plan Medio.</p>
+          <p className="inf-nota">{frase(mias.map((s) => s.seccion))}. Incluido desde el plan Medio.</p>
           <button type="button" className="vp-boton is-suave" onClick={() => ir(profilePath('planes'))}>Ver los planes</button>
         </section>
       </div>

@@ -2,6 +2,7 @@ import type { InformeOtro } from '../../services/informesApi';
 import type { FichaGarage, GarageMantencion, GarageRegistro, LecturaKm } from '../../services/garageApi';
 import { faltanteLabel, formatKm, nombreVehiculo } from './garage';
 import { formatCLP } from './base';
+import { datosInforme, enLista } from '../datosInforme';
 import {
   antesDeComprar,
   juzgarPrecio,
@@ -461,9 +462,10 @@ function tablaLegal(legal: LegalPagado): string {
 
 /** Desde un aviso de venta: en vez de documentos y multas, qué trae el informe legal (se obtiene aparte). */
 function informeLegalAparte(): string {
+  const { hay, informe } = datosInforme();
   return `<div class="seccion">
         <div class="seccion-cab">${ic(I.documento, 22, '#ffffff')} Situación legal · No incluida</div>
-        <p class="sub" style="padding:8px 10px 0;margin:0">Multas, encargo por robo, pasadas sin TAG, revisiones técnicas, SOAP, remates y dueños anteriores se agregan a este informe al pagarlo. Mientras, pide el certificado de anotaciones vigentes del Registro Civil.</p>
+        <p class="sub" style="padding:8px 10px 0;margin:0">${informe ? `Al pagarlo se agrega a este informe: ${esc(enLista(hay))}. Mientras, pide` : 'Pide'} el certificado de anotaciones vigentes del Registro Civil.</p>
       </div>`;
 }
 

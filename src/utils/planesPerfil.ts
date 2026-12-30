@@ -2,7 +2,7 @@
 export interface Plan { codigo: string; nombre: string; precio: number; tope: number | null; pronto?: boolean }
 export interface Extra { por: number; precio: number; hasta?: number; solo?: string }
 export interface PlanServidor { codigo: string; mensualidad: number | string; disponible?: boolean; beneficios?: Record<string, string> }
-interface Punto { clave?: string; acepta?: string[]; exacto?: boolean; pronto?: boolean | boolean[]; confirmar?: boolean }
+interface Punto { clave?: string; acepta?: string[]; exacto?: boolean; pronto?: boolean | boolean[] }
 
 /** Lo que cuesta al mes ese plan para esa cantidad, con adicionales; null si no alcanza. */
 export function costoPara(plan: Plan, cantidad: number, extra?: Extra): { total: number; adicional: number } | null {
@@ -32,9 +32,8 @@ export function detalleFila(fila: { detalle?: string | ((valor: unknown) => stri
   return typeof fila.detalle === 'function' ? fila.detalle(valor) : fila.detalle ?? '';
 }
 
-/** '' si ya funciona, 'pronto' si falta, 'confirmar' si depende de un permiso de terceros. */
-export function estadoPunto(punto: Punto, valor: unknown, servidor: PlanServidor | undefined, i = 0): '' | 'pronto' | 'confirmar' {
-  if (punto.confirmar) return 'confirmar';
+/** '' si ya funciona, 'pronto' si falta. */
+export function estadoPunto(punto: Punto, valor: unknown, servidor: PlanServidor | undefined, i = 0): '' | 'pronto' {
   if (Array.isArray(punto.pronto) ? punto.pronto[i] : punto.pronto) return 'pronto';
   return punto.clave && !entrega(servidor?.beneficios?.[punto.clave], valor, punto.acepta, punto.exacto) ? 'pronto' : '';
 }
