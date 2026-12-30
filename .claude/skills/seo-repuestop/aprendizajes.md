@@ -34,6 +34,8 @@ Si algo deja de ser cierto, se corrige aquí mismo.
 
 ## Medido
 
+- **30-dic-2026.** Al tocar `useCatalogUrlState.js`, probar también la cuenta y una tienda, y contar cuántas veces se escribe la
+  dirección: mirar solo la pantalla no muestra una repetición sin fin.
 - **29-dic-2026.** Alivianar imágenes no adelanta el contenido principal de la primera visita: lo frena el código. La caché sí baja
   a la mitad la segunda visita. Al medir en local, el servidor debe confirmar archivos con ETag o exagera la mejora.
 - **29-dic-2026, cómo busca la gente** (Google Trends Chile, 12 meses, y sugerencias de Google). Buscan pieza + auto, no la

@@ -26,6 +26,12 @@ Para bajarla hay que reducir eso o entregar texto en el HTML.
 
 La caché real se comprueba en `dev-repuestop` con `curl -I`, después de cada cambio a `vercel.json`.
 
+## 30-dic-2026 · Corrección: el catálogo de la cuenta y de las tiendas reescribía su dirección sin parar
+
+Lo introdujo `e607c85` (solo en `dev`, nunca en producción). Al filtrar o pasar de página en `/perfil/repuestos` o en una tienda, la
+dirección se escribía unas 200 veces hasta que el navegador la bloqueaba: se perdían la página elegida y el toque siguiente.
+Ahora se escribe una vez por cambio. Comprobado en local con sesión simulada: cuenta, tienda y catálogo público.
+
 ## 29-dic-2026 · Páginas por categoría y por pieza (en `dev`, falta publicar en producción)
 
 Hecho sobre `dev` en `36e6bed`. El usuario aprobó los 30 textos y la subida a `dev` el 29-dic. Sale con el resto de `dev`.

@@ -65,8 +65,11 @@ export function useCatalogUrlState() {
     const advancedState = state.advanced || {};
     Object.entries(CATALOG_ADVANCED_PARAMS).forEach(([field, key]) => apply(key, advancedState[field]));
 
+    // Escribir solo si algo cambió: cada escritura da una `key` nueva, `syncUrl` cambia con ella y el
+    // catálogo la vuelve a llamar. Sin esta condición no termina nunca, y el navegador bloquea la
+    // dirección tras unas 200 veces: se pierden la página elegida y el toque siguiente.
     if (!esCatalogo) {
-      setSearchParams(next, { replace: true });
+      if (key === 'default' || next.toString() !== new URLSearchParams(search).toString()) setSearchParams(next, { replace: true });
       return;
     }
     const destino = catalogUrlFromParams(next);
