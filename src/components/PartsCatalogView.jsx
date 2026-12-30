@@ -1529,9 +1529,9 @@ export default function PartsCatalogView({
               <div className="catalog-count-line">
                 <div className="results-count-badge">
                   {activeVehicle && onlyCompatible ? (
-                    <span><strong>{totalProducts}</strong> repuestos compatibles con tu <strong>{activeVehicle.marca} {activeVehicle.modelo}</strong></span>
+                    <span><strong>{totalProducts}</strong> {totalProducts === 1 ? 'repuesto compatible' : 'repuestos compatibles'} con tu <strong>{activeVehicle.marca} {activeVehicle.modelo}</strong></span>
                   ) : (
-                    <span><strong>{totalProducts}</strong> repuestos encontrados</span>
+                    <span><strong>{totalProducts}</strong> {totalProducts === 1 ? 'repuesto encontrado' : 'repuestos encontrados'}</span>
                   )}
                 </div>
                 {!lockedStoreId && partAssistant.canAsk && (
