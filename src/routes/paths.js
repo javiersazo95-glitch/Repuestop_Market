@@ -330,6 +330,8 @@ export function catalogPath(filter = null, extra = {}) {
   if (extra.vehicleBrandName) params.set('marcaVehiculo', extra.vehicleBrandName);
   if (extra.vehicleModel) params.set('modelo', extra.vehicleModel);
   if (extra.vehicleYear) params.set('anio', String(extra.vehicleYear));
+  // El auto que se buscó es otro que el elegido: ese deja de filtrar, sin perderse.
+  if (extra.ignoreActiveVehicle) params.set('compatible', '0');
   if (extra.pagina && Number(extra.pagina) > 1) params.set('pagina', String(extra.pagina));
   // "Ver todos los repuestos": listado completo paginado en vez de la vitrina de entrada.
   if (extra.todos) params.set('todos', '1');

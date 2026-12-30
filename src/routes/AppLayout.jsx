@@ -82,8 +82,11 @@ export default function AppLayout() {
     const term = searchQuery.trim();
     // En una página fija de categoría o pieza, el filtro está en la ruta y no en los parámetros.
     const fija = parseCatalogPagePath(location.pathname)?.page;
+    // Solo se busca dentro de una categoría que la persona eligió. Un id sin nombre lo dejó la búsqueda anterior
+    // ("amortiguador yaris") y no se ve en pantalla: con él, buscar después "bujía" daba 0.
+    const elegida = searchParams.has('categoria');
     navigate(catalogPath(
-      fija ? { category: fija.categoria, subcategory: fija.pieza } : {
+      fija ? { category: fija.categoria, subcategory: fija.pieza } : elegida && {
         category: searchParams.get('categoria'),
         categoryId: searchParams.get('categoriaId'),
         subcategory: searchParams.get('subcategoria'),

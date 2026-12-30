@@ -38,6 +38,32 @@ export function typedYear(text) {
   return match ? Number(match[1]) : undefined;
 }
 
+/**
+ * El auto que la persona escribió, según la mejor sugerencia; `null` si solo escribió un repuesto.
+ * - Con la marca escrita vale la sugerencia entera.
+ * - Con solo el modelo ("amortiguador yaris") va sin marca: el servidor la adivina y puede errar ("206" → Kenbo 206).
+ * - El modelo a secas ("yaris") no cuenta: buscar el texto trae todos sus repuestos y la sugerencia, una sola pieza.
+ */
+export function typedVehicle(suggestion, text) {
+  const typed = normalizeSearchText(text);
+  const brand = normalizeSearchText(suggestion?.marca);
+  const model = normalizeSearchText(suggestion?.modelo);
+  const anio = typedYear(text);
+  const modeloEscrito = Boolean(model) && ` ${typed} `.includes(` ${model} `);
+  if (brand && typed.includes(brand)) return { marca: suggestion.marca, modelo: suggestion.modelo, anio, modeloEscrito };
+  if (!modeloEscrito) return null;
+  const part = ` ${typed} `.replace(` ${model} `, ' ').split(' ').filter((word) => word && word !== 'para' && word !== String(anio));
+  return part.length ? { modelo: suggestion.modelo, anio, modeloEscrito } : null;
+}
+
+/** ¿El auto escrito es otro que el que la persona tiene elegido? Entonces manda el escrito, o vería repuestos del auto equivocado. */
+export function isOtherVehicle(active, vehicle) {
+  if (!active || !vehicle) return false;
+  const model = vehicle.modeloEscrito === false ? '' : normalizeSearchText(vehicle.modelo);
+  if (model) return !` ${normalizeSearchText(active.modelo)} `.includes(` ${model} `);
+  return Boolean(vehicle.marca) && normalizeSearchText(active.marca) !== normalizeSearchText(vehicle.marca);
+}
+
 const cacheKey = (text, vehicle = {}) => [normalizeSearchText(text), vehicle.marca || '', vehicle.modelo || '', vehicle.anio || ''].join('|');
 
 export function useVehicleSuggestions(text, { vehicle, enabled = true } = {}) {
@@ -45,7 +71,7 @@ export function useVehicleSuggestions(text, { vehicle, enabled = true } = {}) {
   const [loading, setLoading] = useState(false);
   const cache = useRef(new Map());
   const previous = useRef([]);
-  const inFlight = useRef(Promise.resolve([]));
+  const inFlight = useRef({ key: '', promise: Promise.resolve([]) });
   const vehicleKey = `${vehicle?.marca || ''}|${vehicle?.modelo || ''}|${vehicle?.anio || ''}`;
 
   useEffect(() => {
@@ -71,7 +97,7 @@ export function useVehicleSuggestions(text, { vehicle, enabled = true } = {}) {
 
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      inFlight.current = getVehicleSuggestionsApi({ q: clean, ...vehicle, signal: controller.signal })
+      const promise = getVehicleSuggestionsApi({ q: clean, ...vehicle, signal: controller.signal })
         .then((result) => {
           const list = Array.isArray(result) ? result : [];
           if (cache.current.size >= MAX_CACHE) cache.current.delete(cache.current.keys().next().value);
@@ -88,6 +114,7 @@ export function useVehicleSuggestions(text, { vehicle, enabled = true } = {}) {
           if (!controller.signal.aborted) setLoading(false);
           return [];
         });
+      inFlight.current = { key, promise };
     }, SUGGESTION_DEBOUNCE_MS);
 
     return () => {
@@ -97,12 +124,20 @@ export function useVehicleSuggestions(text, { vehicle, enabled = true } = {}) {
     // `vehicle` entra por vehicleKey: es un objeto nuevo en cada render.
   }, [text, enabled, vehicleKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /** Espera la consulta en curso (si la hay) y devuelve las sugerencias del texto actual. */
-  const settle = useCallback(async () => {
-    const cached = cache.current.get(cacheKey(text, vehicle));
+  /**
+   * Devuelve las sugerencias del texto actual: espera la consulta en curso o, si aún no salía (Enter muy rápido), la hace.
+   * `anyVehicle`: sin atarlas al vehículo de la pantalla, para reconocer otro auto escrito.
+   */
+  const settle = useCallback(async ({ anyVehicle = false } = {}) => {
+    const clean = String(text || '').trim();
+    const fixed = anyVehicle ? undefined : vehicle;
+    const key = cacheKey(clean, fixed);
+    const cached = cache.current.get(key);
     if (cached) return cached;
-    return inFlight.current;
-  }, [text, vehicleKey]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (inFlight.current.key === key) return inFlight.current.promise;
+    if (!enabled || normalizeSearchText(clean).length < MIN_LENGTH) return [];
+    return getVehicleSuggestionsApi({ q: clean, ...fixed }).then((list) => (Array.isArray(list) ? list : [])).catch(() => []);
+  }, [text, enabled, vehicleKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return { suggestions, loading, settle };
 }

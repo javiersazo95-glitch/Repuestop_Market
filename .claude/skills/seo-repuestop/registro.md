@@ -26,6 +26,51 @@ Para bajarla hay que reducir eso o entregar texto en el HTML.
 
 La caché real se comprueba en `dev-repuestop` con `curl -I`, después de cada cambio a `vercel.json`.
 
+## 30-dic-2026 · Buscador: pieza y auto (en `dev`, falta publicar en producción)
+
+Fallas anteriores, también en producción. «amortiguador yaris» y Enter pasa de 0 a 2 resultados; «kia» desde el catálogo, de 111
+amortiguadores de cualquier marca a 2 de Kia Cerato.
+
+- Con pieza y modelo se filtra solo por el modelo: la marca que adivina el servidor puede errar («206» → Kenbo 206).
+- El auto escrito manda sobre el que la persona tenía elegido; si es el mismo, se conserva el elegido.
+- Se espera la sugerencia hasta 3 s (antes 0,7 s: en conexión lenta daba 0). Vale para las dos cajas de búsqueda.
+- Una búsqueda nueva ya no queda dentro de la categoría que dejó la anterior.
+
+Comprobado en local con el catálogo de producción: 61 búsquedas en celular y computador, y 12 con red normal, lenta y muy lenta.
+
+## 30-dic-2026 · Punto de partida en Search Console (solo lectura, antes de publicar)
+
+Propiedad `https://repuestop.cl/`, con la cuenta de Google de RepuesTop. Últimos 3 meses (29-sep a 28-dic) salvo donde se indica.
+
+| Dato | Valor |
+|---|---|
+| Clics / impresiones / posición media | 75 / 415 / 27,4 |
+| Clics de la búsqueda «repuestop» | 69 de 75 (147 impresiones, posición 2,4) |
+| Búsquedas distintas | 49; las de una pieza salen en posición 30 a 95, con 0 clics |
+| Páginas indexadas / sin indexar (24-dic) | 62 / 598 |
+| Motivo principal | 593 «Descubierta: actualmente sin indexar»: Google las conoce y no las ha visitado |
+| Con `noindex` | 4 fichas, visitadas entre el 25 y el 27-nov |
+| Sitemaps | 639 y 17 direcciones, ambos correctos |
+| Visitas del robot | 1.890 solicitudes: 79 % JavaScript, 7 % páginas. 53 ms de respuesta, sin problemas |
+| Productos con ficha enriquecida | 0 |
+| Acciones manuales | Ninguna |
+| Velocidad real (Core Web Vitals) | Sin datos suficientes |
+
+Comparar con estos números cuatro semanas después de publicar.
+
+## 30-dic-2026 · Recorrido de flujos antes de publicar
+
+La versión anterior (`36e6bed`) y la de `dev` (`eea1b63`) se recorrieron con los mismos pasos en Chrome, sin enviar nada al servidor.
+
+- Menú, buscador, filtros, orden, páginas, ficha y volver, carrito, tiendas, pie y auto elegido: funcionan en `dev`.
+- 72 cargas de páginas públicas (36 en celular y 36 en computador) y 147 secciones de cuenta (comprador, tienda y taller, con sesión
+  simulada): sin pantallas de error.
+- No se probó: pagar, publicar ni guardar datos, ni una cuenta con datos reales.
+- Con las cuentas de prueba de `dev` (comprador, tienda y taller): 49 de 49 secciones en cada una; catálogo dentro de la cuenta, carrito
+  y paso de pago (sin pagar) funcionan.
+- **Antes de publicar:** el servidor de producción responde 400 o 404 a rutas que la web de `dev` ya usa (`/tiendas/portada`,
+  `/tiendas/{id}/sobre`, `/config/planes`, `/reels/...`). Va primero el servidor y después la web.
+
 ## 30-dic-2026 · Corrección: el catálogo de la cuenta y de las tiendas reescribía su dirección sin parar
 
 Lo introdujo `e607c85` (solo en `dev`, nunca en producción). Al filtrar o pasar de página en `/perfil/repuestos` o en una tienda, la

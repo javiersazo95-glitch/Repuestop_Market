@@ -22,7 +22,7 @@ import WithdrawalFailureAlert from './WithdrawalFailureAlert';
 import AccesoAsistidoBanner from './acceso-asistido/AccesoAsistidoBanner';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
 import { useBuyerBlocked } from '../hooks/useBuyerBlocked';
-import { typedYear, useVehicleSuggestions } from '../hooks/useVehicleSuggestions';
+import { isOtherVehicle, typedVehicle, typedYear, useVehicleSuggestions } from '../hooks/useVehicleSuggestions';
 import { getPartCategoriesApi, getPartSubcategoriesApi, getPublicProductsApi, resolveMediaUrl } from '../services/api';
 import { ROUTES, buyerProfilePath, productPath, profilePath } from '../routes/paths';
 import CategoryIconTile from './CategoryIconTile';
@@ -31,8 +31,11 @@ import CategoryIconTile from './CategoryIconTile';
 // demasiado ruido del backend para un autocompletado.
 const SEARCH_SUGGEST_MIN_LENGTH = 2;
 const SEARCH_SUGGEST_DEBOUNCE_MS = 120;
+// Al buscar, lo más que se espera a saber si el texto trae un auto. Con 700 ms, en una conexión lenta se rendía y daba 0 resultados.
+const SEARCH_SUBMIT_WAIT_MS = 3000;
 
 export default function Header({
+  activeVehicle,
   cartCount,
   onOpenCart,
   onOpenAuthModal,
@@ -295,14 +298,13 @@ export default function Header({
   // con cada letra, porque mucha gente escribe el repuesto junto a su vehículo y casi no espera la sugerencia.
   const vehicleSuggestions = useVehicleSuggestions(searchQuery);
 
-  const applyVehicleSuggestion = (suggestion, typedText = searchQuery) => {
+  const applyVehicleSuggestion = (suggestion, vehicle = { marca: suggestion.marca, modelo: suggestion.modelo, anio: typedYear(searchQuery) }) => {
     setIsSuggestOpen(false);
     setShowMobileNav(false);
     setSearchQuery('');
-    const year = typedYear(typedText);
     onSelectCategory(
       { categoryId: suggestion.categoriaId, subcategoryId: suggestion.subcategoriaId },
-      { vehicleBrandName: suggestion.marca, vehicleModel: suggestion.modelo, vehicleYear: year },
+      { vehicleBrandName: vehicle.marca, vehicleModel: vehicle.modelo, vehicleYear: vehicle.anio, ignoreActiveVehicle: isOtherVehicle(activeVehicle, vehicle) },
     );
   };
 
@@ -313,10 +315,10 @@ export default function Header({
     setShowMobileNav(false);
     const typed = normalizeSearchText(searchQuery);
     if (typed.length >= 2) {
-      const best = (await Promise.race([vehicleSuggestions.settle(), new Promise((resolve) => setTimeout(() => resolve([]), 700))]))?.[0];
-      const typedTheVehicle = best?.marca && typed.includes(normalizeSearchText(best.marca));
-      if (best?.subcategoriaId && typedTheVehicle) {
-        applyVehicleSuggestion(best, searchQuery);
+      const best = (await Promise.race([vehicleSuggestions.settle(), new Promise((resolve) => setTimeout(() => resolve([]), SEARCH_SUBMIT_WAIT_MS))]))?.[0];
+      const vehicle = best?.subcategoriaId ? typedVehicle(best, searchQuery) : null;
+      if (vehicle) {
+        applyVehicleSuggestion(best, vehicle);
         return;
       }
     }

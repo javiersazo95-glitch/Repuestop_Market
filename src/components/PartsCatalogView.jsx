@@ -27,7 +27,7 @@ import { consultarPatente, revisarPatente, transmisionLabel } from '../utils/bus
 import { useAuth } from '../context/AuthContext';
 import { useFavorites } from '../hooks/useFavorites';
 import TextSearchWithSuggestions from './TextSearchWithSuggestions';
-import { typedYear, useVehicleSuggestions } from '../hooks/useVehicleSuggestions';
+import { isOtherVehicle, typedVehicle, typedYear, useVehicleSuggestions } from '../hooks/useVehicleSuggestions';
 import SheetSelect from './SheetSelect';
 import { useIsMobile } from '../hooks/useIsMobile';
 import PaginationBar from './PaginationBar';
@@ -302,10 +302,12 @@ export default function PartsCatalogView({
   // hasta "Maximum update depth exceeded" (produccion, 29-nov).
   const urlCategory = initialCatalogFilter?.category || 'TODAS';
   const urlSubcategory = initialCatalogFilter?.subcategory || 'TODAS';
-  const urlState = { category: urlCategory, subcategory: urlSubcategory, query: initialSearchQuery, page: initialPage };
+  // El auto también llega así desde el buscador del header. Sin auto en la URL se conserva el del panel.
+  const urlVehicle = ['vehicleBrandId', 'vehicleBrandName', 'vehicleModel', 'vehicleYear', 'vehicleVersionIds'].map((field) => initialAdvancedFilters?.[field] || '');
+  const urlState = { category: urlCategory, subcategory: urlSubcategory, query: initialSearchQuery, page: initialPage, vehicle: [...urlVehicle, initialAdvancedFilters?.onlyCompatible === false].join('|') };
   const [seenUrl, setSeenUrl] = useState(urlState);
   const categoryChanged = seenUrl.category !== urlCategory || seenUrl.subcategory !== urlSubcategory;
-  if (categoryChanged || seenUrl.query !== initialSearchQuery || seenUrl.page !== initialPage) {
+  if (categoryChanged || seenUrl.query !== initialSearchQuery || seenUrl.page !== initialPage || seenUrl.vehicle !== urlState.vehicle) {
     setSeenUrl(urlState);
     if (categoryChanged) {
       setSelectedCategory(urlCategory);
@@ -313,6 +315,10 @@ export default function PartsCatalogView({
     }
     if (seenUrl.query !== initialSearchQuery) setSearchQuery(initialSearchQuery);
     if (seenUrl.page !== initialPage) setCurrentPage(initialPage);
+    if (seenUrl.vehicle !== urlState.vehicle && urlVehicle.some(Boolean)) {
+      [setVehicleBrandId, setVehicleBrandName, setVehicleModel, setVehicleYear, setVehicleVersionIds].forEach((set, index) => set(urlVehicle[index]));
+      if (initialAdvancedFilters.onlyCompatible === false) setOnlyCompatible(false);
+    }
   }
 
   const selectCarouselCategory = (category) => {
@@ -1244,16 +1250,24 @@ export default function PartsCatalogView({
   const vehicleSuggestions = useVehicleSuggestions(searchQuery, {
     vehicle: usesPanelVehicle ? { marca: vehicleBrandName || undefined, modelo: vehicleModel || undefined, anio: vehicleYear || undefined } : undefined,
   });
-  const applyVehicleSuggestion = (suggestion) => {
-    const year = typedYear(searchQuery);
+  const applyVehicleSuggestion = (suggestion, vehicle = { marca: suggestion.marca, modelo: suggestion.modelo, anio: typedYear(searchQuery) }) => {
     // Se busca el repuesto por su nombre y se filtra por el vehículo de la sugerencia, no la frase completa.
     setSearchQuery(suggestion.repuesto);
-    if (suggestion.marca && !usesPanelVehicle) {
+    const panelVehicle = usesPanelVehicle ? { marca: vehicleBrandName, modelo: vehicleModel } : null;
+    if ((vehicle.marca || vehicle.modelo) && (!panelVehicle || isOtherVehicle(panelVehicle, vehicle))) {
       setVehicleBrandId('');
-      setVehicleBrandName(suggestion.marca);
-      setVehicleModel(suggestion.modelo || '');
-      setVehicleYear(year ? String(year) : '');
+      setVehicleBrandName(vehicle.marca || '');
+      setVehicleModel(vehicle.modelo || '');
+      setVehicleYear(vehicle.anio ? String(vehicle.anio) : '');
+      setVehicleVersionIds('');
+      if (isOtherVehicle(activeVehicle, vehicle)) setOnlyCompatible(false);
     }
+  };
+  // Enter con el auto escrito ("amortiguador yaris"): igual que el buscador del header, la frase entera no está en ningún nombre.
+  const submitTextSearch = async () => {
+    const [best] = await vehicleSuggestions.settle({ anyVehicle: true });
+    const vehicle = best ? typedVehicle(best, searchQuery) : null;
+    if (vehicle) applyVehicleSuggestion(best, vehicle);
   };
 
   const renderCatalogTextSearch = (placeholder = 'Buscar repuestos') => (
@@ -1261,7 +1275,8 @@ export default function PartsCatalogView({
         value={searchQuery}
         onChange={setSearchQuery}
         vehicleSuggestions={vehicleSuggestions.suggestions}
-        onSelectVehicleSuggestion={applyVehicleSuggestion}
+        onSelectVehicleSuggestion={(suggestion) => applyVehicleSuggestion(suggestion)}
+        onSubmit={submitTextSearch}
         suggestions={[
           ...NAVIGATION_CATEGORIES.map((category) => ({ label: category.nombre, type: 'category' })),
           ...products.map((product) => ({ label: product.titulo, type: 'product' })),
