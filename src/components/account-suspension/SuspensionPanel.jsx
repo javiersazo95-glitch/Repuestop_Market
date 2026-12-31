@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  CalendarDays, CheckCircle2, ChevronRight, Clock, FileText, Headphones, Hourglass, Lock, LogOut,
+  CalendarDays, CheckCircle2, ChevronRight, Clock, CreditCard, FileText, Headphones, Hourglass, Lock, LogOut,
 } from 'lucide-react';
 import {
   allowedActions, blockedActionsLine, formatChileDate, levelLabel, suspensionTitle,
@@ -18,10 +18,10 @@ const UNIDADES = [
 /**
  * Cuenta suspendida o bloqueada (pruebas en dev, 2026-10-09): reemplaza al Resumen del panel
  * mientras dure. Estado y contador arriba, despues el motivo y lo que puede seguir haciendo; en
- * el celular las acciones van fijas abajo, sobre la zona segura del navegador.
+ * el celular las acciones van fijas abajo, sobre la zona segura del navegador. `onPlan`: solo si tiene un plan que se renueva.
  */
 export default function SuspensionPanel({
-  role, suspension, onPrimary, onSecondary, onLogout, onAppeal, onRefresh, onHelp,
+  role, suspension, onPrimary, onSecondary, onLogout, onAppeal, onRefresh, onHelp, onPlan,
 }) {
   const countdown = useSuspensionCountdown(suspension);
   const [motivoCompleto, setMotivoCompleto] = useState(false);
@@ -125,6 +125,17 @@ export default function SuspensionPanel({
           <div>
             <strong>Solicitar revisión</strong>
             <p className="suspension-muted">Si crees que hubo un error, pide que revisemos tu caso.</p>
+          </div>
+          <ChevronRight size={18} aria-hidden="true" />
+        </button>
+      ) : null}
+
+      {onPlan ? (
+        <button type="button" className="suspension-card suspension-row suspension-row-button" onClick={onPlan}>
+          <CreditCard size={20} className="suspension-row-icon" aria-hidden="true" />
+          <div>
+            <strong>Mi plan</strong>
+            <p className="suspension-muted">Puedes cancelarlo aunque tu cuenta esté suspendida.</p>
           </div>
           <ChevronRight size={18} aria-hidden="true" />
         </button>

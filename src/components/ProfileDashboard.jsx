@@ -77,6 +77,7 @@ import { useMarketplace } from '../context/MarketplaceContext';
 import { qk } from '../services/queryKeys';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
 import { useBuyerBlocked } from '../hooks/useBuyerBlocked';
+import { usePlanGarage } from '../hooks/usePlanGarage';
 import ProductTopManagementModal from './ProductTopManagementModal';
 import QuoteDetailModal from './QuoteDetailModal';
 import InquiryChatModal from './inquiry/InquiryChatModal';
@@ -709,6 +710,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     complianceDeadlines: sellerComplianceDeadlines,
     suspension: sellerSuspension,
   } = useSellerBlocked();
+  const { plan: planGarage } = usePlanGarage();
   const { isBlocked: isBuyerBlocked, blockReason: buyerBlockReason, suspension: buyerSuspension } = useBuyerBlocked();
   const { permitido, conCandado } = usePermisosCuenta();
   const cerrado = (id) => Boolean(PERMISO_DE_VISTA[id]) && !permitido(PERMISO_DE_VISTA[id]);
@@ -1633,6 +1635,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   onAppeal={() => setShowBlockedReviewModal(true)}
                   onRefresh={refreshAccountStatus}
                   onHelp={() => navigate(ROUTES.support)}
+                  onPlan={isBuyerBlocked && planGarage?.periodicidad && !planGarage.terminaEl ? () => navigate(ROUTES.garagePlan) : undefined}
                 />
               )}
               {activeTab === 'mi_taller' && isWorkshop && !isBuyerBlocked && planTallerActivo && (
