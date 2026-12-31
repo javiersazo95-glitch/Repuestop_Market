@@ -69,4 +69,19 @@ describe('los planes de tienda salen del servidor', () => {
     expect(planesTiendaAlDia()).toBe(false);
     expect(planesTiendaVigentes().planes.some((p) => p.pronto)).toBe(false);
   });
+
+  it('con los planes apagados el servidor no manda el Gratis y se ve igual, «Pronto»; encendidos solo si lo ofrece', () => {
+    const sinGratis = PLANES_RESPALDO.filter((p) => p.codigo !== 'GRATIS').map((p) => ({ ...p, disponible: false }));
+    const codigos = () => planesTiendaVigentes().planes.map((p) => p.codigo);
+    fijarPlanesTienda(sinGratis, null, false);
+    expect(codigos()).toEqual(['GRATIS', 'BASICO', 'MEDIO', 'AVANZADO']);
+    expect(planesTiendaVigentes().planes.every((p) => p.pronto)).toBe(true);
+    // Cada fila sigue calzando con su plan.
+    planesTiendaVigentes().filas.forEach((f) => expect(f.valores).toHaveLength(4));
+    fijarPlanesTienda(PLANES_RESPALDO.map((p) => ({ ...p, nombre: `${p.nombre} del servidor` })), null, false);
+    expect(planesTiendaVigentes().planes.map((p) => p.nombre)[0]).toBe('Gratis del servidor');
+    expect(codigos()).toHaveLength(4);
+    fijarPlanesTienda(sinGratis, null, true);
+    expect(codigos()).toEqual(['BASICO', 'MEDIO', 'AVANZADO']);
+  });
 });

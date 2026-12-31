@@ -163,6 +163,13 @@ export const planesTiendaAlDia = () => alDia;
 export const oirPlanesTienda = (oyente) => { alCambiar.add(oyente); return () => alCambiar.delete(oyente); };
 
 /**
+ * Con los planes apagados el servidor no manda el Gratis (las apps antiguas lo ofrecerían). Aquí se suma el de la copia, y se
+ * lee «Pronto» como los demás. Encendidos no se suma: si no viene, es que no se ofrece.
+ */
+const conGratis = (planes, modeloActivo) =>
+  (modeloActivo || planes.some((x) => x.codigo === PLAN_TIENDA_GRATIS) ? planes : [...planes, ...PLANES_RESPALDO.filter((x) => x.codigo === PLAN_TIENDA_GRATIS)]);
+
+/**
  * Deja puestos los planes que entregó el servidor. Sin permisos legibles se conservan los textos de la copia, y con
  * `modeloActivo` nulo (no se pudo leer), lo último que se supo.
  */
@@ -172,6 +179,6 @@ export function fijarPlanesTienda(planes, permisos, modeloActivo) {
   alDia = modeloActivo != null;
   if (alDia) rigen = modeloActivo;
   if (!deTienda.length) return;
-  vigentes = armarPlanesTienda(deTienda, permisosVigentes, rigen);
+  vigentes = armarPlanesTienda(conGratis(deTienda, rigen), permisosVigentes, rigen);
   alCambiar.forEach((oyente) => oyente());
 }

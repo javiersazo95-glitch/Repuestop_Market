@@ -3,9 +3,10 @@ import { ArrowRight, BarChart3, Check, ChevronDown, Clock3, Crown, Layers, Minus
 import { usePlanesPublicos } from '../../hooks/usePlanesPublicos';
 import { montoCLP } from '../../utils/activacionTienda';
 import { detalleFila, estadoPunto, planConveniente, planesAlDia, puntosDe } from '../../utils/planesPerfil';
-import { PERMISO_COMISION } from '../../utils/planesTienda';
+import { PERMISO_COMISION, PERMISO_REPUESTOS } from '../../utils/planesTienda';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import ComisionGrande from './ComisionGrande';
+import { BotonExplicar, useExplicacionPlan } from './PlanExplicado';
 import RepuestinDice from './RepuestinDice';
 import '../../styles/planes.css';
 
@@ -59,6 +60,8 @@ function Tarjeta({ perfil, plan, i, servidor, conveniente, actual, anual, lanzam
   const Icono = ICONOS[tipoDe(plan.codigo)] || Layers;
   const { medida } = perfil;
   const puntos = puntosDe(perfil, i);
+  const { explicar, boton, ventana } = useExplicacionPlan({ perfil, indice: i, accion });
+  const tocable = (clave) => (explicar(clave) ? 'pe-toca' : '');
   return (
     <article className={`pl-plan is-${tipoDe(plan.codigo).toLowerCase()} ${conveniente ? 'is-destacada' : ''}`} style={{ '--i': i }}>
       {conveniente && <p className="pl-cinta"><RepuestinAvatar size={66} /><span>El que te conviene</span></p>}
@@ -68,13 +71,15 @@ function Tarjeta({ perfil, plan, i, servidor, conveniente, actual, anual, lanzam
         {actual ? <em>Tu plan</em> : plan.recomendado && !conveniente && <em>Recomendado</em>}
       </header>
       <Precio plan={plan} servidor={servidor} lanzamiento={lanzamiento} anual={anual} />
-      <ComisionGrande porcentaje={plan.comision} />
-      <p className="pl-tope"><b>{plan.tope == null ? 'Sin límite' : numero(plan.tope)}</b><span>{plan.tope == null ? `de ${medida.varios}` : plan.tope === 1 ? medida.uno : medida.varios} {medida.detalle}</span>{medida.pronto && <Marca estado="pronto" />}</p>
+      {plan.comision != null && <div className={tocable(PERMISO_COMISION)}><ComisionGrande porcentaje={plan.comision} /><BotonExplicar nombre="la comisión por venta" alTocar={explicar(PERMISO_COMISION)} /></div>}
+      <p className={`pl-tope ${tocable(PERMISO_REPUESTOS)}`}><b>{plan.tope == null ? 'Sin límite' : numero(plan.tope)}</b><span>{plan.tope == null ? `de ${medida.varios}` : plan.tope === 1 ? medida.uno : medida.varios} {medida.detalle}</span>{medida.pronto && <Marca estado="pronto" />}<BotonExplicar nombre="cuántos repuestos publicas" alTocar={explicar(PERMISO_REPUESTOS)} /></p>
+      {boton}
       <ul className="pl-puntos">
-        {puntos.map(({ fila: f, valor }) => <li key={f.permiso ?? f.nombre}><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>{f.en(valor)}.</b> <Marca estado={!plan.pronto && estadoPunto(f, valor, servidor, i)} /> {detalleFila(f, valor)}</span></li>)}
+        {puntos.map(({ fila: f, valor }) => <li key={f.permiso ?? f.nombre} className={tocable(f.permiso)}><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>{f.en(valor)}.</b> <Marca estado={!plan.pronto && estadoPunto(f, valor, servidor, i)} /> {detalleFila(f, valor)}</span><BotonExplicar nombre={f.en(valor)} alTocar={explicar(f.permiso)} /></li>)}
         {perfil.soloCambios && i > 0 && <li><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>También incluye todo lo del plan {perfil.planes[i - 1].nombre}.</b></span></li>}
       </ul>
       {accion !== false && <button type="button" className="pl-boton" disabled={!accion} onClick={accion?.alTocar}>{accion ? <>{accion.texto} <ArrowRight size={18} aria-hidden="true" /></> : <><Clock3 size={18} aria-hidden="true" /> Disponible pronto</>}</button>}
+      {ventana}
     </article>
   );
 }
