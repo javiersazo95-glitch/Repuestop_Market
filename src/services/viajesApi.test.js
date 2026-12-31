@@ -13,23 +13,17 @@ vi.mock('./appApi', () => ({
 beforeEach(() => { api.respuestas = {}; api.pedidas = []; });
 
 describe('los viajes guardados', () => {
-  it('junta los viajes, los lugares y las cargas de cada auto, y los borra todos', async () => {
-    api.respuestas = {
-      'GET v1/garage/viajes': [[200, [{ id: 7, estado: 'FINALIZADO' }]]],
-      'GET v1/garage/viajes/mis-lugares': { casa: { id: 3 }, trabajo: null, recientes: [{ id: 4 }] },
-      'GET v1/garage/combustible/vehiculos/1': { cargas: [{ id: 5 }] },
-      'GET v1/garage/combustible/vehiculos/2': { cargas: [] },
-    };
-    const suyos = await leerMisViajes([1, 2]);
-    expect(suyos).toEqual({ viajes: [{ id: 7, estado: 'FINALIZADO' }], lugares: [3, 4], cargas: [5] });
+  it('dice si queda algo aunque ya no haya viajes ni autos, y lo borra todo de una vez', async () => {
+    api.respuestas = { 'GET v1/garage/viajes': [[200, []]], 'GET v1/garage/viajes/guardado': { hay: true } };
+    expect(await leerMisViajes()).toEqual({ viajes: [], hay: true });
     api.pedidas = [];
-    await borrarMisViajes(suyos);
-    expect(api.pedidas).toEqual(['DELETE v1/garage/combustible/cargas/5', 'DELETE v1/garage/viajes/7', 'DELETE v1/garage/viajes/mis-lugares/3', 'DELETE v1/garage/viajes/mis-lugares/4']);
+    await borrarMisViajes();
+    expect(api.pedidas).toEqual(['DELETE v1/garage/viajes']);
   });
 
   it('si no se pueden leer, dice por qué', async () => {
     api.respuestas['GET v1/garage/viajes'] = [[422, { message: 'Tu plan no lo incluye.' }]];
-    await expect(leerMisViajes([])).rejects.toThrow('Tu plan no lo incluye.');
+    await expect(leerMisViajes()).rejects.toThrow('Tu plan no lo incluye.');
   });
 
   it('termina del todo un viaje de ida y vuelta, y una sola vez el que ya se cerró', async () => {

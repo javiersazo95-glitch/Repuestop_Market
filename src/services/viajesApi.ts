@@ -7,11 +7,7 @@ import { apiRequest } from './appApi';
 
 export type EstadoViaje = 'PLANIFICADO' | 'EN_CURSO' | 'EN_DESTINO' | 'FINALIZADO' | 'CANCELADO';
 export type ViajeResumen = { id: number; destino: string; estado: EstadoViaje; /** A dónde va ahora si no es el destino. */ rumbo?: string | null };
-/** Los ids son lo que se borra. */
-export type MisViajes = { viajes: ViajeResumen[]; lugares: number[]; cargas: number[] };
-
-type ConId = { id: number };
-type MisLugares = { casa: ConId | null; trabajo: ConId | null; recientes: ConId[] };
+export type MisViajes = { viajes: ViajeResumen[]; /** Si guardó algo al viajar. */ hay: boolean };
 
 async function call<T>(path: string, method: string, fallback: string): Promise<T> {
   const response = await apiRequest(`v1/garage/${path}`, { method }, { suppressFriendlyError: true });
@@ -22,27 +18,17 @@ async function call<T>(path: string, method: string, fallback: string): Promise<
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
 
-const lista = <T,>(valor: T[] | null | undefined): T[] => (Array.isArray(valor) ? valor : []);
-
-/** Todo lo que guardó en sus viajes. Las cargas de combustible se piden por auto. */
-export async function leerMisViajes(autos: number[]): Promise<MisViajes> {
-  const [viajes, lugares, ...resumenes] = await Promise.all([
+/** Sus viajes, y si queda algo por borrar: también las cargas de combustible de un auto que ya no tiene. */
+export async function leerMisViajes(): Promise<MisViajes> {
+  const [viajes, guardado] = await Promise.all([
     call<ViajeResumen[]>('viajes', 'GET', 'No pudimos cargar tus viajes.'),
-    call<MisLugares>('viajes/mis-lugares', 'GET', 'No pudimos cargar tus lugares.'),
-    ...autos.map((id) => call<{ cargas: ConId[] }>(`combustible/vehiculos/${id}`, 'GET', 'No pudimos cargar tus cargas.')),
+    call<{ hay: boolean }>('viajes/guardado', 'GET', 'No pudimos cargar tus viajes.'),
   ]);
-  return {
-    viajes: lista(viajes),
-    lugares: [lugares?.casa, lugares?.trabajo, ...lista(lugares?.recientes)].flatMap((l) => (l ? [l.id] : [])),
-    cargas: resumenes.flatMap((r) => lista(r?.cargas).map((c) => c.id)),
-  };
+  return { viajes: Array.isArray(viajes) ? viajes : [], hay: Boolean(guardado?.hay) };
 }
 
-export async function borrarMisViajes({ viajes, lugares, cargas }: MisViajes): Promise<void> {
-  for (const id of cargas) await call(`combustible/cargas/${id}`, 'DELETE', 'No pudimos borrar la carga.');
-  for (const { id } of viajes) await call(`viajes/${id}`, 'DELETE', 'No pudimos eliminar el viaje.');
-  for (const id of lugares) await call(`viajes/mis-lugares/${id}`, 'DELETE', 'No pudimos quitar el lugar.');
-}
+/** Borra de una vez sus viajes, lugares, cargas de combustible y dónde dejó el auto. */
+export const borrarMisViajes = () => call<void>('viajes', 'DELETE', 'No pudimos borrar tus viajes.');
 
 /** El que ya partió y nadie ha cerrado; en destino, le falta el regreso. */
 export const viajeEnCurso = (viajes: ViajeResumen[]) => viajes.find((v) => v.estado === 'EN_CURSO' || v.estado === 'EN_DESTINO');

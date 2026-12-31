@@ -105,7 +105,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
   );
   const { plan } = datos;
   const actualDelPlan = planes.find((p) => p.codigo === (datos.planPendiente || datos.planCodigo));
-  const montoMensual = !activo && opcion ? opcion.mensualidad : actualDelPlan ? actualDelPlan.mensualidad : plan.mensualidadMonto;
+  const montoMensual = activo ? plan.mensualidadMonto : (opcion ?? actualDelPlan)?.mensualidad ?? plan.mensualidadMonto;
   const mensualidad = montoCLP(montoMensual);
 
   if (!activo) {

@@ -26,8 +26,8 @@ export default function LoGuardado({ conPlan }) {
   const cache = useQueryClient();
   const autos = garage.data || [];
   const ids = autos.map((a) => a.id);
-  const suyo = useQuery({ queryKey: K.guardado(ids), queryFn: () => leerMisViajes(ids), enabled: Boolean(garage.data) });
-  const { viajes = [], lugares = [], cargas = [] } = suyo.data || {};
+  const suyo = useQuery({ queryKey: K.guardado(ids), queryFn: leerMisViajes, enabled: Boolean(garage.data) });
+  const { viajes = [], hay = false } = suyo.data || {};
   const enCurso = viajeEnCurso(viajes);
   const [preguntando, setPreguntando] = useState(null);
   const { ocupado, error, correr, setError } = useAccion();
@@ -57,7 +57,7 @@ export default function LoGuardado({ conPlan }) {
       ))}
       <Accesos titulo="Entregas y permisos" items={[[Car, 'Recibir un auto', ROUTES.garageReceive], [Inbox, 'Solicitudes', `${profilePath('garage')}?ver=solicitudes`]]} />
       {error && !preguntando && <Aviso tono="rojo">{error}</Aviso>}
-      {viajes.length + lugares.length + cargas.length > 0 && <button type="button" className="vp-enlace is-peligro" disabled={ocupado} onClick={() => preguntar('viajes')}><Trash2 size={18} aria-hidden="true" /> Borrar mis viajes y lugares guardados</button>}
+      {hay && <button type="button" className="vp-enlace is-peligro" disabled={ocupado} onClick={() => preguntar('viajes')}><Trash2 size={18} aria-hidden="true" /> Borrar mis viajes y lugares guardados</button>}
       {autos.length > 0 && <button type="button" className="vp-enlace is-peligro" disabled={ocupado} onClick={() => preguntar('autos')}><Trash2 size={18} aria-hidden="true" /> {uno ? 'Quitar mi auto y borrar sus papeles' : 'Quitar mis autos y borrar sus papeles'}</button>}
       <ConfirmDialog isOpen={preguntando === 'autos'} title={`¿Quitar ${uno ? 'tu auto' : `tus ${autos.length} autos`} del Garage?`}
         message={uno ? 'Deja de verse en tu cuenta y se borran los papeles que subiste. Si estaba a la venta, su aviso se pausa. No se puede deshacer.'
@@ -67,7 +67,7 @@ export default function LoGuardado({ conPlan }) {
       <ConfirmDialog isOpen={preguntando === 'viajes'} title="¿Borrar tus viajes y lugares?"
         message="Se borran tus viajes, los lugares que guardaste y tus cargas de combustible. No se puede deshacer."
         confirmLabel="Sí, borrarlos" cancelLabel="Conservarlos" isBusy={ocupado} error={error}
-        onConfirm={() => hacer(() => borrarMisViajes({ viajes, lugares, cargas }))} onCancel={() => setPreguntando(null)} />
+        onConfirm={() => hacer(borrarMisViajes)} onCancel={() => setPreguntando(null)} />
     </>
   );
 }

@@ -88,12 +88,12 @@ describe('el Garage cerrado', () => {
   it('ofrece borrar sus viajes solo si guardó alguno, y terminar el que está en curso', () => {
     con('garage', cerrar('garage.acceso'));
     const BORRAR = 'Borrar mis viajes y lugares guardados';
-    expect(garage([YARIS], { viajes: [], lugares: [], cargas: [] })).not.toContain(BORRAR);
-    expect(garage([YARIS], { viajes: [], lugares: [], cargas: [5] })).toContain(BORRAR);
-    const guardado = garage([], { viajes: [{ id: 7, estado: 'FINALIZADO', destino: 'Viña' }], lugares: [], cargas: [] });
+    expect(garage([YARIS], { viajes: [], hay: false })).not.toContain(BORRAR);
+    expect(garage([], { viajes: [], hay: true })).toContain(BORRAR);
+    const guardado = garage([], { viajes: [{ id: 7, estado: 'FINALIZADO', destino: 'Viña' }], hay: true });
     expect(guardado).toContain(BORRAR);
     expect(guardado).not.toContain('Terminar mi viaje');
-    const andando = garage([], { viajes: [{ id: 7, estado: 'EN_CURSO', destino: 'Viña del Mar, Valparaíso' }], lugares: [], cargas: [] });
+    const andando = garage([], { viajes: [{ id: 7, estado: 'EN_CURSO', destino: 'Viña del Mar, Valparaíso' }], hay: true });
     expect(andando).toContain('rumbo a Viña del Mar.');
     expect(andando).toContain('Terminar mi viaje');
   });

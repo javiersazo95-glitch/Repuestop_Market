@@ -80,7 +80,8 @@ export default function PlanTallerActivo({ datos, resultado, pedido, sinServicio
   const cancelado = datos.terminaEl ? ultimoDia(datos.terminaEl) : '';
   const enPrueba = sus === 'PRUEBA' && Boolean(datos.primerCobro);
   const planActual = (datos.planes || []).find((p) => p.codigo === datos.planCodigo);
-  const mensualidad = montoCLP(planActual ? planActual.mensualidad : datos.plan.mensualidadMonto);
+  // Lo que se le cobra de verdad: puede venir de antes de que cambiara el precio de lista.
+  const mensualidad = montoCLP(datos.plan.mensualidadMonto);
   // Lo más nuevo arriba: el último pago y lo pendiente se ven primero.
   const fecha = (c) => String(c.periodoDesde || c.pagadoAt || '');
   const historial = historialCobros([...(datos.cobros || [])].sort((x, y) => fecha(y).localeCompare(fecha(x))));
