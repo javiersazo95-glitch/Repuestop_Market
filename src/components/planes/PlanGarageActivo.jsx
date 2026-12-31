@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ChevronDown, CreditCard, Crown, Loader2, ReceiptText } from 'lucide-react';
 import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
 import { avisoSinCupo, barraDeUso, enDiasGratis, nombrePlanGarage, planCompletoDesde, ultimoDia } from '../../utils/planGarage';
-import ConfirmDialog from '../ConfirmDialog';
 import { Estado } from '../vista';
+import CancelarPlan, { textoCancelado } from './CancelarPlan';
 
 const CONCEPTOS = { ACTIVACION: 'Plan contratado', RENOVACION: 'Renovación', DIFERENCIA: 'Cambio de plan' };
 const ESTADOS = { PAGADO: 'Pagado', PENDIENTE: 'En proceso', RECHAZADO: 'Sin pagar', ANULADO: 'Anulado' };
@@ -33,7 +33,7 @@ function Situacion({ datos, onMantener, ocupado }) {
       </>
     );
   }
-  if (datos.terminaEl) return <><p>Cancelaste tu plan. Lo usas {enDiasGratis(datos) ? '' : 'completo '}hasta el {fechaLarga(ultimoDia(datos.terminaEl))}.</p>{mantener('Seguir con mi plan')}</>;
+  if (datos.terminaEl) return <><p>{textoCancelado(ultimoDia(datos.terminaEl))}</p>{mantener('Volver a activar')}</>;
   if (datos.pendiente) {
     return (
       <>
@@ -93,23 +93,7 @@ export function CobrosPlanGarage({ cobros, onDocumento }) {
   );
 }
 
-export function CancelarPlanGarage({ datos, ocupado, onCancelar }) {
-  const [abierto, setAbierto] = useState(false);
-  const hoy = datos.estado === 'IMPAGA' || !datos.proximoCobro;
-  const mensaje = datos.perfil === 'AUTOMOTORA'
-    ? (hoy ? 'Tu plan termina hoy, sin deuda. Tus autos se pausan y no se borra nada.' : `Tus autos siguen a la vista hasta el ${fechaLarga(ultimoDia(datos.proximoCobro))}. Después se pausan y no se borra nada.`)
-    : hoy ? 'Vuelves hoy al plan gratis, sin deuda. No se borra nada.' : `Lo usas completo hasta el ${fechaLarga(ultimoDia(datos.proximoCobro))}. Después vuelves al plan gratis y no se borra nada.`;
-  return (
-    <>
-      <button type="button" className="vp-enlace pg-cancelar" onClick={() => setAbierto(true)} disabled={ocupado}>Cancelar mi plan</button>
-      <ConfirmDialog
-        isOpen={abierto}
-        title="¿Cancelar tu plan?"
-        message={mensaje}
-        confirmLabel="Sí, cancelar"
-        onConfirm={() => { setAbierto(false); onCancelar(); }}
-        onCancel={() => setAbierto(false)}
-      />
-    </>
-  );
-}
+/** Con la renovación impaga no hay nada pagado que terminar de usar: pasa hoy al Gratis. */
+export const CancelarPlanGarage = ({ datos, onCancelar }) => (
+  <p className="pg-cancelar"><CancelarPlan perfil={datos.perfil === 'AUTOMOTORA' ? 'automotora' : 'garage'} impago={datos.estado === 'IMPAGA'} hasta={datos.proximoCobro ? ultimoDia(datos.proximoCobro) : ''} onCancelar={onCancelar} /></p>
+);

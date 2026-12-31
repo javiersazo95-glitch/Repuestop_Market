@@ -420,7 +420,7 @@ export default function AboutRepuesTopPage({
   const mensualidadTaller = Number(useParametro('taller.plan.mensualidad', 0)) || 0;
   const inscripcionTaller = Number(useParametro('taller.plan.inscripcion', 0)) || 0;
   const costoTaller = planTallerActivo && mensualidadTaller > 0
-    ? <span className="rt-pricing__linea">Talleres: {pesosPlan(mensualidadTaller)} al mes (IVA incluido){inscripcionTaller > 0 && `, ${pesosPlan(inscripcionTaller)} de inscripción`} y sin comisión por sus trabajos.</span>
+    ? <span className="rt-pricing__linea">Talleres: plan Gratis sin mensualidad, o planes desde {pesosPlan(mensualidadTaller)} al mes (IVA incluido){inscripcionTaller > 0 && `, ${pesosPlan(inscripcionTaller)} de inscripción`} y sin comisión por sus trabajos.</span>
     : null;
   const FAQ_GROUPS = faqGroups(plan);
   const PRICING_CARDS = pricingCards(plan);

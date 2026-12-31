@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, KeyRound, Lock, MessagesSquare } from 'lucide-react';
 import { vehicleSalePath } from '../../routes/paths';
-import { fichaDeOferta, informeDeVenta, obtenerVenta } from '../../services/ventasApi';
+import { fichaDeOferta, obtenerVenta } from '../../services/ventasApi';
 import { precioAvisoTexto } from '../../utils/ventas';
+import { useVisitaVenta } from '../../hooks/useVisitaVenta';
 import FichaInvitado from '../garage/FichaInvitado';
 import { Cargando, ErrorVista, Vacio, VistaPerfil } from '../vista';
 
@@ -23,7 +24,7 @@ export default function VisitaVenta({ id }) {
   const navigate = useNavigate();
   const ventaId = Number(id);
   const { data: venta } = useQuery({ queryKey: ['ventas', 'aviso', ventaId], queryFn: () => obtenerVenta(ventaId), retry: 1 });
-  const consulta = useQuery({ queryKey: ['ventas', 'informe', ventaId], queryFn: () => informeDeVenta(ventaId), retry: 1 });
+  const consulta = useVisitaVenta(ventaId);
   const volver = { texto: 'Volver al aviso', alTocar: () => navigate(vehicleSalePath(ventaId)) };
   if (!consulta.data?.ficha) return <Espera consulta={consulta} volver={volver} />;
   const r = venta?.resumen;

@@ -2,10 +2,10 @@ import React from 'react';
 import { Building2, CarFront, Store, Wrench } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { COMUNIDAD_ACTIVA } from '../../config/comunidad';
-import { PLANES_PERFIL } from '../../data/planes';
+import { MARCA_PERFIL } from '../../data/planesPortadas';
 import { ROUTES } from '../../routes/paths';
 
-const { automotora, garage } = PLANES_PERFIL;
+const { automotora, garage } = MARCA_PERFIL;
 
 const PESTANAS = [
   { clave: 'tiendas', texto: 'Casas de repuestos', detalle: 'Vendo repuestos', Icono: Store, ruta: ROUTES.benefitsStores },

@@ -11,7 +11,7 @@ import { conPlanActivo, tieneMiPlan } from '../utils/activacionTienda';
  * `clave`: su pestaña de planes · `ruta`: su «Mi plan» · `plan`: el código del que tiene · `puedeCambiar`: si ahí puede elegir otro.
  * `conPlan`: ya contrató uno, aunque deba un pago o esté en pausa.
  * De la tienda además: `primerPlan` (al contratar paga el ingreso y no la mensualidad).
- * Del taller además: `sinPlan` (todavía no activa ninguno), `cargando` y `mesGratis` (al activar hoy no paga nada).
+ * Del taller además: `sinPlan` (no paga ninguno: está en el Gratis), `cargando` y `mesGratis` (al activar hoy no paga nada).
  */
 export function useCuentaConPlan() {
   const { user, role, isLoggedIn } = useAuth();
@@ -53,7 +53,7 @@ export function useCuentaConPlan() {
     return {
       clave: 'talleres',
       ruta: profilePath(activo ? 'diagnostico' : 'planes'),
-      plan: activo ? taller.data.planCodigo : null,
+      plan: activo ? taller.data.planCodigo : planTallerActivo && taller.data ? 'TALLER_GRATIS' : null,
       sinPlan: !activo,
       conPlan: activo,
       cargando: Boolean(planTallerActivo && taller.isPending),

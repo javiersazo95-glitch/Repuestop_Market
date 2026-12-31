@@ -9,9 +9,11 @@ import { vehiculoTitulo } from '../../../utils/garage/garage';
 import { TRACCIONES, kmTexto, precioTexto } from '../../../utils/ventas';
 import { celularValido, correoValido } from '../../../utils/ventaValor';
 import { PAPELES_BAJADA, PAPELES_FALTA, PAPELES_TITULO } from '../../../utils/garage/papeles';
+import { usePermisosCuenta } from '../../../hooks/usePermisosCuenta';
+import { abrirCandado, permisoVender } from '../../../utils/permisosTienda';
 import FotosSubir from '../../comunidad/FotosSubir';
 import PapelesAuto, { usePapeles } from '../../garage/PapelesAuto';
-import { conPuntos, soloDigitos } from '../../ventas/comun';
+import { conPuntos, soloDigitos, topeDeAvisos } from '../../ventas/comun';
 import usePublicar, { EQUIPAMIENTO, celular } from '../../ventas/usePublicar';
 import { Boton, Campo, Cargando, Chip, Fallo, Hoja, Ico, Interruptor, Txt, Vacio } from '../ui';
 import { Encabezado, Foto, Medidor, Normas, Plegable } from './piezas';
@@ -35,6 +37,8 @@ export default function Publicar({ ventaId, garageId, onCerrar, onListo }) {
   const navigate = useNavigate();
   const puedeVender = useTieneGarage();
   const { esAutomotora } = useAutomotora();
+  const { clave, permiso } = usePermisosCuenta();
+  const conMas = permiso(permisoVender(clave))?.abreEn?.length > 0;
   const [subiendo, setSubiendo] = useState(false);
   const ir = (ruta, opcion) => { onCerrar?.(); navigate(ruta, opcion); };
   const { f, poner, editando, yo, venta, b, autoId, llenado, regiones, comunas, elegir, nombre, precio, posicion, diferencia, sinCupo, guardar, guardando, error, fallo, reintentar } = usePublicar({
@@ -97,7 +101,7 @@ export default function Publicar({ ventaId, garageId, onCerrar, onListo }) {
     if (!llenado) return <Cargando filas={2} alto={150} />;
     if (!editando && b.yaPublicado) return <Tarjeta icono="m:tag-check-outline" titulo="Este auto ya está a la venta" bajada="Puedes editar el aviso que ya tienes publicado.">{b.ventaId && <Boton tipo="borde" onClick={() => ir(vehicleSalePath(b.ventaId))}>Ver mi aviso</Boton>}</Tarjeta>;
     if (!editando && b.bloqueo) return <Tarjeta icono="m:shield-lock-outline" tono="ojo" titulo="Aún no puedes publicar" bajada={b.bloqueo}><Boton tipo="borde" onClick={() => ir(profilePath('mi_automotora'))}>Ver mi acreditación</Boton></Tarjeta>;
-    if (sinCupo) return <Tarjeta icono="m:alert-circle-outline" tono="ojo" titulo="Llegaste al máximo de avisos" bajada={`Tienes ${b.avisosVivos ?? 0} de ${b.avisosMax} avisos publicados. Pausa o marca como vendido uno para publicar otro.`} />;
+    if (sinCupo) return <Tarjeta icono="m:alert-circle-outline" tono="ojo" titulo="Llegaste al máximo de avisos" bajada={`Tienes ${b.avisosVivos ?? 0} de ${b.avisosMax} avisos publicados. Pausa o marca como vendido uno para publicar otro.`}>{conMas && <Boton tipo="borde" onClick={() => { onCerrar?.(); abrirCandado(permisoVender(clave), topeDeAvisos(clave, b)); }}>Ver planes</Boton>}</Tarjeta>;
     return formulario();
   };
 

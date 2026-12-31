@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { CalendarClock, Clock, Lock, MessageCircle, Star, Users } from 'lucide-react';
 import { formatAgendaDateLong } from '../../data/agendaConfig';
 import { describeAppointment, isAppointmentChangeLocked } from '../../utils/appointmentHistory';
@@ -8,7 +8,8 @@ import { Aviso, Estado, Etapas, HojaVista } from '../vista';
 import { AppointmentResultDetail } from './AppointmentResult';
 import { mapaDe, notaDeCita, plazoDeCita, servicioDeCita, TONO_CITA, vehiculoDeCita } from '../../utils/textosCita';
 import { Link } from 'react-router-dom';
-import { workshopJobPath } from '../../routes/paths';
+import CerrarCita from '../taller/CerrarCita';
+import { useMesa } from '../taller/useMesa';
 import RecordatorioCita from './RecordatorioCita';
 
 const capitalize = (text) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
@@ -20,10 +21,14 @@ function Dato({ nombre, children }) {
 
 /**
  * Todo sobre una cita, para el taller (`viewer` 'provider') o el cliente ('customer'): en qué va, quién y cuándo, vehículo y
- * falla, cómo se cerró y el resultado. El taller lo registra en su mesa de trabajo (`MesaTrabajo`).
+ * falla, cómo se cerró y el resultado. El taller lo registra en su mesa de trabajo (`MesaTrabajo`) o, si su plan
+ * no la trae, aquí mismo.
  */
 export default function AppointmentDetailDialog({ appointment, viewer, ahora, onClose, onEvaluate, onOpenClient }) {
+  const mesa = useMesa();
+  const [cerrando, setCerrando] = useState(false);
   if (!appointment) return null;
+  if (cerrando) return <CerrarCita cita={appointment} ahora={ahora} onCerrar={() => setCerrando(false)} />;
   const asProvider = viewer === 'provider';
   const meta = describeAppointment(appointment, viewer, ahora);
   const vigente = meta.state === 'pending' || meta.state === 'accepted';
@@ -52,7 +57,8 @@ export default function AppointmentDetailDialog({ appointment, viewer, ahora, on
       <div className="vg-linea"><Estado tono={TONO_CITA[meta.tone]}>{meta.label}</Estado> {meta.longLabel}.</div>
       {closed && appointment.cancelReason && !appointment.rescheduledToId && <Aviso tono="rojo" titulo="Motivo">{appointment.cancelReason}</Aviso>}
 
-      {canRegister && <Aviso tono="ambar" titulo="Falta registrar el trabajo" accion={<Link className="vp-boton" to={workshopJobPath(appointment.id)} onClick={onClose}>Abrir el auto</Link>}>Anota qué le hiciste en su mesa de trabajo.</Aviso>}
+      {canRegister && <Aviso tono="ambar" titulo="Falta registrar el trabajo" accion={mesa.abierta(appointment) ? <Link className="vp-boton" to={mesa.ruta(appointment)} onClick={onClose}>Abrir el auto</Link>
+        : <button type="button" className="vp-boton" onClick={() => setCerrando(true)}>Registrar el trabajo</button>}>{mesa.abierta(appointment) ? 'Anota qué le hiciste en su mesa de trabajo.' : 'Anota qué le hiciste y queda en su historial.'}</Aviso>}
       {result && <section className="vg-seccion"><h4>Resultado de la cita</h4><AppointmentResultDetail result={result} /></section>}
       {locked && (
         <Aviso tono="ambar" icono={Lock} titulo="El resultado ya está listo"

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { garagePath, profilePath, vehicleSalePath } from '../../../routes/paths';
-import { AgregarAuto, pendientesDe, sinFotos, usePanel } from '../../automotora/flota';
+import { AgregarAuto, pendientesDe, sinFotos, useFlotaCerrada, usePanel } from '../../automotora/flota';
 import FotoAuto from '../../garage/FotoAuto';
 import PublicarVehiculo from '../../ventas/PublicarVehiculo';
 import { useAccionesAviso } from '../../ventas/acciones';
@@ -94,7 +94,9 @@ export function useFlota() {
   const visibles = flota.filter(filtro.cumple).filter((a) => !texto || normal(`${a.titulo} ${a.patente ?? ''}`).includes(texto));
   if (orden.valor) visibles.sort((a, b) => orden.valor(b) - orden.valor(a));
   const cerrar = () => setVentana(null);
+  const cupo = useFlotaCerrada(panel?.cupos);
   return {
+    cupo,
     panel, flota, cargando: isPending, error, recargar: refetch, visibles, filtro, orden, busqueda, setBusqueda, buscando, ocupado, hacer,
     puede: Boolean(panel && !panel.cuenta.bloqueo),
     // Al cerrar la búsqueda se borra lo escrito: si no, la lista quedaría filtrada sin que se vea por qué.

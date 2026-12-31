@@ -62,7 +62,7 @@
 .pg-cobros summary svg:first-child { color: #0F4EC2; }
 .pg-cobros summary svg:last-child { margin-left: auto; transition: transform .18s; }
 .pg-cobros[open] summary svg:last-child { transform: rotate(180deg); }
-.vp-enlace.pg-cancelar { justify-self: center; color: #475569; }
+.pg-cancelar { justify-self: center; margin: 0; }
 
 .pg-limite .vp-hoja-cuerpo { display: grid; gap: .9rem; }
 .pg-limite .vp-hoja-cuerpo > .vp-enlace { justify-self: center; }

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Clock, Loader2, Lock, LockOpen, MessageCircle, Pencil, Phone, Plus, ShoppingBag, Trash2, UserRound, X } from 'lucide-react';
 import { toIsoDate } from '../../data/agendaConfig';
 import { HORAS_PROPIAS, useAgendaTaller, useComprasCalendario } from '../../hooks/useCalendarioCuenta';
-import { workshopJobPath } from '../../routes/paths';
+import { useMesa } from '../taller/useMesa';
 import { createOwnHoursApi, deleteOwnHourApi } from '../../services/api';
 import { apiErrorMessage } from '../../services/walletStorage';
 import { agruparPorDia, correrMes, cuandoEs, diaLargo, jornadaDelDia, libresSeguidas, marcasDelDia, mesDe, resumenDelTaller, semanasDelMes } from '../../utils/calendarioCuenta';
@@ -36,6 +36,7 @@ function fraseDe({ hoy, porResponder, cargando }) {
 
 /** Una hora de la jornada. Las libres se anotan o se bloquean ahí mismo. */
 function Fila({ fila, ocupada, puede, al, onCerrar }) {
+  const mesa = useMesa();
   const { clase, inicio, termino, cita, hora } = fila;
   const [quitando, setQuitando] = useState(false); // los datos del cliente anotado no se recuperan: se pregunta antes
   const horario = <div className="ca-hora"><strong>{inicio}</strong><small>{termino}</small></div>;
@@ -105,7 +106,7 @@ function Fila({ fila, ocupada, puede, al, onCerrar }) {
         <div className="ca-fila-acciones">
           {solicitud && <button type="button" className="es-principal" disabled={ocupada} onClick={() => al.confirmar(cita)}>{ocupada ? <Loader2 size={15} className="spin-icon" aria-hidden="true" /> : <Check size={16} aria-hidden="true" />} Confirmar</button>}
           {solicitud && <button type="button" className="es-peligro" disabled={ocupada} onClick={() => al.rechazar(cita)}><X size={15} aria-hidden="true" /> No puedo</button>}
-          {!solicitud && <Link to={workshopJobPath(cita.id)} onClick={onCerrar}>{cita.resultPending ? 'Registrar el trabajo' : 'Ver el trabajo'} <ArrowRight size={15} aria-hidden="true" /></Link>}
+          {!solicitud && <Link to={mesa.ruta(cita)} onClick={onCerrar}>{cita.resultPending ? 'Registrar el trabajo' : 'Ver el trabajo'} <ArrowRight size={15} aria-hidden="true" /></Link>}
           {cita.chatAvailable && clase !== 'sinRespuesta' && <button type="button" onClick={() => al.mensaje(cita)}><MessageCircle size={15} aria-hidden="true" /> Mensaje{cita.unreadMessages > 0 && <b>{cita.unreadMessages}</b>}</button>}
         </div>
       </div>

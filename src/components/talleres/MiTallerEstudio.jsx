@@ -8,6 +8,7 @@ import { PRINCIPAL_AGENDA_ID } from '../../data/agendaConfig';
 import { toWorkshopHoursPayload } from '../../data/workshopHours';
 import { useTopesTaller } from '../../hooks/useTopesTaller';
 import { useParametro } from '../../remoteConfig/hooks';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { tallerPath } from '../../routes/paths';
 import { getAgendaConfigs } from '../../services/agendaConfigsStorage';
 import { getAutomotiveServiceAccreditationApi, updateAutomotiveServiceHoursApi } from '../../services/api';
@@ -57,6 +58,7 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const conPlan = useParametro('taller.plan.activo', false);
+  const { permitido } = usePermisosCuenta();
   const { topes } = useTopesTaller();
   const maximoFotos = topes?.fotos ?? FOTOS_SIN_PLAN;
   const raizRef = useRef(null);
@@ -270,7 +272,7 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
     cargar().catch(() => undefined);
   };
 
-  const sugerido = consejoTaller({ estados, valores, activo, conPlan, pendientes });
+  const sugerido = consejoTaller({ estados, valores, activo, conPlan, pendientes, conWhatsapp: permitido('contacto.whatsapp') });
   // Ya está en la sección que propone: el botón queda solo si además hace algo.
   const consejo = sugerido.ir === seccion && !['servicios', 'identidad'].includes(seccion) ? { texto: sugerido.texto } : sugerido;
   const vistaPrevia = (

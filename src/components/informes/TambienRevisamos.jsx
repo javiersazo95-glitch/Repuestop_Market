@@ -17,7 +17,7 @@ const pendientes = (informe) => deAqui(informe.secciones).filter((s) => s.estado
 
 /**
  * Lo que el plan revisa del auto propio: pasadas sin TAG, revisiones, SOAP y remates. Pide solo lo que falta consultar. En el
- * plan gratis cuenta qué trae el Medio; si no hay quien lo entregue, no aparece.
+ * Gratis cuenta qué trae el plan Garage; si no hay quien lo entregue, no aparece.
  */
 export default function TambienRevisamos({ id }) {
   const ir = useNavigate();
@@ -46,7 +46,7 @@ export default function TambienRevisamos({ id }) {
       <div className="vp inf">
         <section className="vp-caja">
           <h3>También podemos revisar</h3>
-          <p className="inf-nota">{frase(mias.map((s) => s.seccion))}. Incluido desde el plan Medio.</p>
+          <p className="inf-nota">{frase(mias.map((s) => s.seccion))}. Incluido en el plan Garage.</p>
           <button type="button" className="vp-boton is-suave" onClick={() => ir(profilePath('planes'))}>Ver los planes</button>
         </section>
       </div>

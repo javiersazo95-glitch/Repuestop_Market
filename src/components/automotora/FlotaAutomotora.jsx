@@ -58,8 +58,8 @@ export default function FlotaAutomotora() {
       {flota.length > 0 && (
         <>
           <Contadores activo={filtro} onElegir={(id) => filtrar(filtro === id ? 'TODOS' : id)} items={[
-            { id: 'TODOS', valor: <CifraViva valor={flota.length} />, texto: 'en total', icono: CarFront, tono: 'gris', detalle: `Caben ${cupos.vehiculosMax}` },
-            { id: 'PUBLICADOS', valor: <CifraViva valor={conteos.publicados} />, texto: conteos.publicados === 1 ? 'publicado' : 'publicados', icono: Megaphone, tono: 'verde', detalle: `Hasta ${cupos.avisosMax} avisos` },
+            { id: 'TODOS', valor: <CifraViva valor={flota.length} />, texto: 'en total', icono: CarFront, tono: 'gris', detalle: cupos.vehiculosMax == null ? 'Sin límite' : `Caben ${cupos.vehiculosMax}` },
+            { id: 'PUBLICADOS', valor: <CifraViva valor={conteos.publicados} />, texto: conteos.publicados === 1 ? 'publicado' : 'publicados', icono: Megaphone, tono: 'verde', detalle: cupos.avisosMax == null ? 'Sin límite' : cupos.avisosMax === 1 ? 'Hasta 1 aviso' : `Hasta ${cupos.avisosMax} avisos` },
             { id: 'SIN_PUBLICAR', valor: <CifraViva valor={conteos.sinPublicar} />, texto: 'sin publicar', icono: Tag, tono: 'azul' },
             conteos.pausados > 0 && { id: 'PAUSADOS', valor: <CifraViva valor={conteos.pausados} />, texto: conteos.pausados === 1 ? 'pausado' : 'pausados', icono: PauseCircle, tono: 'ambar' },
             conEspera > 0 && { id: 'CON_PENDIENTES', valor: <CifraViva valor={conEspera} />, texto: 'por atender', icono: Inbox, tono: 'rojo' },

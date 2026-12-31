@@ -1,5 +1,6 @@
 import React from 'react';
 import { CalendarCheck, Clock, Home, Lock, MapPin, MessageCircle, Phone, ShieldCheck, Star, Store, Wrench, Zap } from 'lucide-react';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { tallerCoverPosition } from '../../services/adapters';
 import { solo24Horas, telefonoLegible, textoHorario } from '../../utils/estudioTaller';
 import { resolveMediaUrl } from '../../services/api';
@@ -7,6 +8,8 @@ import { Vacio, VistaMarco, Zona } from '../estudio/VistaZona';
 
 /** El perfil público del taller en miniatura, en su mismo orden, con lo que se está editando (no lo publicado). Tocar una zona abre su sección. */
 export default function TallerVistaPrevia({ taller, vitrina, valores, activo, conPlan, maximoFotos, abierta, onAbrir }) {
+  const { permitido } = usePermisosCuenta();
+  const [IconoTelefono, IconoWhatsapp] = [permitido('contacto.telefono') ? Phone : Lock, permitido('contacto.whatsapp') ? MessageCircle : Lock];
   const zona = { abierta, onAbrir };
   const solo24 = solo24Horas(valores);
   const horario = textoHorario(valores);
@@ -62,9 +65,9 @@ export default function TallerVistaPrevia({ taller, vitrina, valores, activo, co
 
         <div>
           <Zona {...zona} id="contacto" nombre="contacto" className={`tv-tarjeta tv-datos tt-contacto ${activo === false ? 'is-oculto' : ''}`}>
-            <p><Phone size={13} aria-hidden="true" /> <span>{telefonoLegible(valores.telefono) || 'Tu teléfono'}</span></p>
-            <p><MessageCircle size={13} aria-hidden="true" /> <span>{valores.whatsapp ? `WhatsApp ${telefonoLegible(valores.whatsapp)}` : 'Tu WhatsApp'}</span></p>
-            {activo === false && <p><Lock size={13} aria-hidden="true" /> <span>Se verá {conPlan ? 'al activar tu plan' : 'cuando salgas en el buscador'}</span></p>}
+            <p><IconoTelefono size={13} aria-hidden="true" /> <span>{telefonoLegible(valores.telefono) || 'Tu teléfono'}</span></p>
+            <p><IconoWhatsapp size={13} aria-hidden="true" /> <span>{valores.whatsapp ? `WhatsApp ${telefonoLegible(valores.whatsapp)}` : 'Tu WhatsApp'}</span></p>
+            {(IconoTelefono === Lock || IconoWhatsapp === Lock) ? <p><span>No se ve en tu perfil con tu plan</span></p> : activo === false && <p><Lock size={13} aria-hidden="true" /> <span>Se verá {conPlan ? 'al activar tu plan' : 'cuando salgas en el buscador'}</span></p>}
           </Zona>
           <Zona {...zona} id="horario" nombre="horario" className="tv-tarjeta tv-datos">
             <p><Clock size={13} aria-hidden="true" /> <span>{horario || 'Tu horario'}</span></p>

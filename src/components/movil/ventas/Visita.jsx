@@ -2,7 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ROUTES, vehicleSalePath } from '../../../routes/paths';
-import { fichaDeOferta, informeDeVenta, obtenerVenta } from '../../../services/ventasApi';
+import { fichaDeOferta, obtenerVenta } from '../../../services/ventasApi';
+import { useVisitaVenta } from '../../../hooks/useVisitaVenta';
 import Invitado from '../garage/Invitado';
 import { Boton, Vacio } from '../ui';
 
@@ -13,7 +14,7 @@ export default function Visita({ id }) {
   const ir = useNavigate();
   const ventaId = Number(id);
   const { data: venta } = useQuery({ queryKey: ['ventas', 'aviso', ventaId], queryFn: () => obtenerVenta(ventaId), retry: 1 });
-  const consulta = useQuery({ queryKey: ['ventas', 'informe', ventaId], queryFn: () => informeDeVenta(ventaId), retry: 1 });
+  const consulta = useVisitaVenta(ventaId);
   const alAviso = () => ir(vehicleSalePath(ventaId), { replace: true });
   return (
     <Invitado consulta={consulta} nombre="Garage del vehículo" sinLegal onVolver={() => (hayAntes() ? ir(-1) : alAviso())} otro={{ texto: 'Volver al aviso', alTocar: alAviso }}

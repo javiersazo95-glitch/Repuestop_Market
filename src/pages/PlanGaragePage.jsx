@@ -9,6 +9,7 @@ import { CambiarPlanGarage, ConfirmarPlanGarage, ElegirPlanGarage, IncluyePlanGa
 import { Aviso, Cargando, ErrorVista, VistaPerfil } from '../components/vista';
 import { useAlVolver } from '../hooks/useAlVolver';
 import { useAutomotora } from '../hooks/useAutomotora';
+import { PERMISOS_CUENTA } from '../hooks/usePermisosCuenta';
 import { CLAVE_PLAN_GARAGE } from '../hooks/usePlanGarage';
 import useTieneGarage from '../hooks/useTieneGarage';
 import { profilePath } from '../routes/paths';
@@ -57,8 +58,12 @@ export default function PlanGaragePage() {
   const [cambio, setCambio] = useState(null);
   const [acepta, setAcepta] = useState(false);
 
-  // El resto del Garage (autos en pausa, límites) lee el mismo plan.
-  const recibir = useCallback((plan) => { setDatos(plan); cache.invalidateQueries({ queryKey: CLAVE_PLAN_GARAGE }); }, [cache]);
+  // El resto de la cuenta (autos en pausa, candados) lee el mismo plan.
+  const recibir = useCallback((plan) => {
+    setDatos(plan);
+    cache.invalidateQueries({ queryKey: CLAVE_PLAN_GARAGE });
+    cache.invalidateQueries({ queryKey: PERMISOS_CUENTA });
+  }, [cache]);
   const cargar = useCallback(async () => {
     try { recibir(await obtenerPlanGarage()); setError(''); } catch (e) { setError(e?.message || 'No pudimos cargar tu plan.'); }
   }, [recibir]);
@@ -112,7 +117,7 @@ export default function PlanGaragePage() {
     const { url } = await cambiarTarjetaPlanGarage();
     if (url) window.location.assign(url);
   });
-  const cancelar = () => intentar(async () => { await cancelarPlanGarage(); await cargar(); });
+  const cancelar = async (motivo) => { await cancelarPlanGarage(motivo); await cargar(); };
   const verDocumento = (cobroId) => intentar(async () => { window.open((await urlDocumentoPlanGarage(cobroId)).url, '_blank', 'noopener'); });
 
   const alerta = error && <Aviso tono="rojo">{error}</Aviso>;
@@ -124,7 +129,7 @@ export default function PlanGaragePage() {
         onPagar={() => (cambio ? aplicar(elegido, periodicidad, cambio.cargoHoy) : pagar())}>{alerta}</ConfirmarPlanGarage>
     );
   } else if (sinAprobar) {
-    contenido = <Aviso>Podrás elegir tu plan cuando aprobemos tu automotora. Mientras tanto ya puedes armar tu flota.</Aviso>;
+    contenido = <Aviso>Podrás elegir tu plan cuando aprobemos tu automotora.</Aviso>;
   } else {
     contenido = (
       <>
@@ -134,7 +139,7 @@ export default function PlanGaragePage() {
             onCambiar={() => { setElegido(planQueSigue(datos.planCodigo, esAutomotora)?.codigo ?? null); setPeriodicidad(datos.periodicidad); setCambiando(true); }} />
         )}
         {!eligiendo && <IncluyePlanGarage codigo={datos.planCodigo} />}
-        {eligiendo && !datos.enVenta && <Aviso>{esAutomotora ? 'Los planes de automotora aún no están disponibles. Por ahora publicas sin plan.' : 'Los planes del Garage aún no están disponibles. Tu Garage es gratis.'}</Aviso>}
+        {eligiendo && !datos.enVenta && <Aviso>{esAutomotora ? 'Los planes de automotora aún no están disponibles. Por ahora publicas sin plan.' : 'Los planes del Garage aún no están disponibles. Por ahora lo usas sin plan.'}</Aviso>}
         {eligiendo && plazo && <Aviso>Tus autos siguen a la vista hasta el {fechaLarga(plazo)}. Elige un plan antes para que no se pausen.</Aviso>}
         {eligiendo && datos.enVenta && contratado && (
           <CambiarPlanGarage datos={datos} elegido={elegido} periodicidad={periodicidad} onElegir={setElegido} onPeriodo={setPeriodicidad} onSeguir={seguir} ocupado={ocupado}
@@ -147,7 +152,7 @@ export default function PlanGaragePage() {
         {comprados.length > 0 && <section className="vp-caja" aria-label="Lo que compraste"><h3>Lo que compraste</h3><UsosDelPlan usos={comprados} /></section>}
         {!esAutomotora && <AutosDelPlan plan={datos} onCambio={recibir} />}
         <CobrosPlanGarage cobros={datos.cobros} onDocumento={verDocumento} />
-        {contratado && !eligiendo && !datos.terminaEl && <CancelarPlanGarage datos={datos} ocupado={ocupado} onCancelar={cancelar} />}
+        {contratado && !eligiendo && !datos.terminaEl && <CancelarPlanGarage datos={datos} onCancelar={cancelar} />}
       </>
     );
   }
@@ -157,7 +162,7 @@ export default function PlanGaragePage() {
     <main className="zc">
       <div className="zc-ancho zc-vista">
         <VistaPerfil vista="garage_plan" perfil={esAutomotora ? 'dealer' : 'buyer'} icono={Crown} titulo={titulo} bajada={confirmando ? 'Revisa cuánto pagas y acepta.' : eligiendo && contratado ? 'Elige otro plan y mira cuánto cambia.' : eligiendo ? (esAutomotora ? 'Elige cuántos autos quieres publicar.' : 'Elige cómo quieres cuidar tus autos.') : 'Tu plan, lo que llevas usado y tus cobros.'} className="ga vg pg"
-          consejo={{ texto: eligiendo ? (esAutomotora ? 'Elige según cuántos autos publicas. Puedes cambiar o cancelar cuando quieras.' : 'Tu Garage es gratis. Con un plan sumas autos, consultas y viajes.') : 'Aquí ves cuánto llevas usado. Puedes cambiar o cancelar tu plan cuando quieras.' }}>
+          consejo={{ texto: eligiendo ? (esAutomotora ? 'Elige según cuántos autos publicas. Puedes cambiar o cancelar cuando quieras.' : 'Elige según cuántos autos tienes. Puedes cambiar o cancelar cuando quieras.') : 'Aquí ves cuánto llevas usado. Puedes cambiar o cancelar tu plan cuando quieras.' }}>
           <Volver a={profilePath(!esAutomotora ? 'garage' : contratado ? 'resumen' : 'planes')}>{!esAutomotora ? 'Mi Garage' : contratado ? 'Mi panel' : 'Planes y precios'}</Volver>
           {aviso && <div role="status"><Aviso tono={params.get('resultado') === 'tarjeta_actualizada' ? 'azul' : 'ambar'}>{aviso}</Aviso></div>}
           {contenido}

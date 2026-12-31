@@ -29,10 +29,8 @@ export function explicarCambio({ datos, destino, sube, cargo }) {
 
 /** Qué pasa con la tienda al cancelar: nada se borra. */
 export function explicarCancelacion(datos, gratis) {
-  const corte = corteDe(datos);
   return {
-    intro: datos.estadoSuscripcion === 'IMPAGA' ? 'Tu tienda pasa hoy al plan Gratis y no se cobra lo pendiente.'
-      : `Usas ${datos.plan.nombre} hasta ${corte ? `el ${corte}` : 'terminar lo que ya pagaste'}. Después tu tienda sigue en el plan Gratis.`,
+    hasta: datos.estadoSuscripcion === 'PRUEBA' && datos.primerCobro ? diaAntes(datos.primerCobro) : '',
     puntos: [
       gratis?.tope && `Quedan a la vista hasta ${gratis.tope.toLocaleString('es-CL')} repuestos. El resto se pausa, no se borra.`,
       'Si vuelves a contratar, pagas la mensualidad ese mismo día y tus repuestos vuelven solos.',

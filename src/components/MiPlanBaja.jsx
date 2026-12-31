@@ -5,6 +5,7 @@ import { ROUTES } from '../routes/paths';
 import { getAccountClosureSummaryApi, reactivateAccountApi, requestAccountClosureApi } from '../services/api';
 import { conPlanActivo } from '../utils/activacionTienda';
 import { useLista } from '../remoteConfig/hooks';
+import { MOTIVOS } from './planes/CancelarPlan';
 import { Aviso, HojaVista } from './vista';
 
 const MINIMO_MOTIVO = 10;
@@ -16,15 +17,6 @@ const PASOS = {
   confirmar: { titulo: 'Confirma el cierre', bajada: 'Esto es lo que va a pasar.' },
 };
 
-/** Respaldo si el mantenedor aún no entrega la lista `MOTIVO_BAJA_PLAN`. */
-const MOTIVOS = [
-  'No he tenido ventas.',
-  'La mensualidad no me conviene.',
-  'Me cuesta usar la plataforma.',
-  'Voy a cerrar o pausar mi negocio.',
-  'Voy a vender por otro medio.',
-].map((etiqueta, orden) => ({ valor: String(orden), etiqueta }));
-
 /**
  * «Cerrar mi tienda»: el mismo cierre de cuenta del perfil. No es cancelar el plan, que solo pasa la tienda al Gratis. Con algo
  * pendiente el cierre queda en curso; sin nada, quedan programados los 30 días antes del borrado.
@@ -34,7 +26,7 @@ export default function MiPlanBaja({ datos, onCambio }) {
   const [paso, setPaso] = useState('inicio');
   const [elegido, setElegido] = useState('');
   const [escrito, setEscrito] = useState('');
-  const motivos = useLista('MOTIVO_BAJA_PLAN', MOTIVOS);
+  const motivos = useLista('MOTIVO_BAJA_PLAN', MOTIVOS.tiendas);
   // Se guarda el texto: la opcion elegida, o lo escrito cuando es «Otro».
   const motivo = elegido === OTRO ? escrito.trim() : motivos.find((m) => m.valor === elegido)?.etiqueta || '';
   const motivoListo = elegido === OTRO ? motivo.length >= MINIMO_MOTIVO : Boolean(motivo);

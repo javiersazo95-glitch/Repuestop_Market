@@ -4,6 +4,11 @@ import { ROUTES } from '../../routes/paths';
 import { APPOINTMENT_CHANGE_LOCK_HOURS } from '../../utils/appointmentHistory';
 import '../../styles/tienda-perfil.css';
 
+/** Qué hacer con un taller que hoy no agenda en línea. */
+export const sinCitas = (taller, contactos) => (!contactos.length ? 'Por ahora no recibe citas en línea.'
+  : taller.bookingFull ? 'Vuelve a recibir citas el próximo mes. Mientras, puedes escribirle.'
+    : contactos[0].clave === 'correo' ? 'Este taller no recibe citas en línea. Puedes escribirle o elegir otro taller cercano.' : 'Consúltale directo por tu vehículo.');
+
 /** Cómo atenderse en el taller, y las dudas de siempre respondidas con sus datos. */
 export default function TallerPreguntas({ taller, agenda, propio, contactos, onServicios }) {
   const garantia = taller.info?.warranty;
@@ -26,7 +31,7 @@ export default function TallerPreguntas({ taller, agenda, propio, contactos, onS
           <li><strong>Cuéntale de tu vehículo</strong> y qué necesita.</li>
           <li><strong>El taller confirma tu cita</strong> y te avisamos.</li>
         </ol>
-      ) : <p>{principal ? 'Este taller atiende por contacto directo: cuéntale qué vehículo tienes y qué necesita.' : 'Este taller no recibe citas en línea por ahora.'}</p>}
+      ) : <p>{sinCitas(taller, contactos)}</p>}
       {!propio && (principal
         ? <button type="button" className="tp-boton" onClick={principal.elegir}><principal.Icono size={18} aria-hidden="true" /> {principal.texto}</button>
         : <Link className="tp-boton" to={ROUTES.talleres}>Ver otros talleres</Link>)}

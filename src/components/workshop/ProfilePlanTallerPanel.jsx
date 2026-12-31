@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CreditCard, Loader2, Lock, Wallet } from 'lucide-react';
 import {
-  activarPlanTallerApi, getPlanTallerApi, getWorkshopServices,
+  activarPlanTallerApi, bajaPlanTallerApi, getPlanTallerApi, getWorkshopServices,
 } from '../../services/workshopApi';
 import { profilePath, ROUTES } from '../../routes/paths';
 import { conPlanActivo, fechaLarga, montoCLP } from '../../utils/activacionTienda';
 import { useAlVolver } from '../../hooks/useAlVolver';
+import { PERMISOS_CUENTA } from '../../hooks/usePermisosCuenta';
 import { consejoPlanTaller } from '../../utils/consejosPerfil';
 import { Aviso, Cargando, ErrorVista, Estado, VistaPerfil } from '../vista';
 import PlanTallerActivo from './PlanTallerActivo';
@@ -17,7 +19,7 @@ import '../../styles/vista-agenda.css';
 const AVISOS = {
   tarjeta_actualizada: 'Guardamos tu tarjeta nueva. Si tenías un cobro pendiente, lo intentaremos en ella.',
   tarjeta_no_inscrita: 'La tarjeta no quedó inscrita y no se hizo ningún cobro. Puedes intentarlo nuevamente.',
-  baja: 'Tu baja quedó registrada: no habrá más cobros y tu taller dejó de aparecer en el buscador.',
+  baja: 'Cancelaste tu plan y tu taller quedó en el Gratis. No se borra nada.',
   pago_rechazado: 'Tu banco rechazó el pago y no se hizo ningún cobro. Intenta con la misma tarjeta o con otra.',
   pendiente: 'Todavía estamos confirmando tu plan. No vuelvas a pagar: revisa esta página en unos minutos.',
   error: 'No pudimos terminar la activación. Pulsa el botón para continuar; si ya habías pagado, no se cobrará de nuevo.',
@@ -25,7 +27,7 @@ const AVISOS = {
 
 /**
  * Plan del taller (I16): activarlo con la tarjeta, ver cómo va, cambiar la tarjeta, pagar una mensualidad impaga y
- * darse de baja. El plan se elige en `/perfil/planes` y llega en `?plan=`.
+ * cancelar. El plan se elige en `/perfil/planes` y llega en `?plan=`.
  * Los montos y la fecha del primer cobro salen del backend: aquí no hay cifras fijas.
  */
 export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
@@ -37,9 +39,13 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
   const [acepta, setAcepta] = useState(false);
   const [ocupado, setOcupado] = useState(false);
 
+  const cache = useQueryClient();
   const cargar = useCallback(async () => {
     try { setDatos(await getPlanTallerApi()); } catch (err) { setError(err?.message || 'No pudimos cargar tu plan.'); }
-  }, []);
+    // Los candados y «Planes y precios» leen el mismo plan.
+    cache.invalidateQueries({ queryKey: PERMISOS_CUENTA });
+    cache.invalidateQueries({ queryKey: ['plan-taller'] });
+  }, [cache]);
 
   useEffect(() => { cargar(); }, [cargar]);
   useAlVolver(Boolean(datos?.pagoPendienteUrl), cargar);
@@ -74,8 +80,9 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
     await cargar();
   });
 
-  const trasLaBaja = async () => {
-    // El aviso confirma la baja: la pantalla pasa de inmediato a la de activación.
+  const cancelar = async (motivo) => {
+    await bajaPlanTallerApi(motivo);
+    // Si termina hoy la pantalla pasa a la de activación, y el aviso lo confirma; si no, «Tu plan» dice hasta cuándo sigue.
     setParams({ resultado: 'baja' }, { replace: true });
     await cargar();
   };
@@ -89,7 +96,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
   }
 
   const activo = conPlanActivo(datos);
-  const aviso = resultado ? AVISOS[resultado] : '';
+  const aviso = resultado && !(resultado === 'baja' && activo) ? AVISOS[resultado] : '';
   const marco = (contenido) => (
     <VistaPerfil vista="diagnostico" className="vg" icono={CreditCard} consejo={consejoPlanTaller(datos, sinServicios)}>
       {aviso && <div role="status"><Aviso tono={['pago_rechazado', 'error', 'tarjeta_no_inscrita'].includes(resultado) ? 'ambar' : 'azul'}>{aviso}</Aviso></div>}
@@ -113,7 +120,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
     return marco(
       <>
         <PlanTallerCabecera titulo={opcion ? `Plan ${opcion.nombre}` : 'Activa el plan de tu taller'} plan={opcion} precio={mensualidad}
-          estado="Actívalo para aparecer en el buscador, mostrar tu dirección y mapa, y recibir citas en línea."
+          estado="Con el Gratis tu taller ya aparece en el buscador. Con un plan recibes citas en línea y muestras tu teléfono."
           insignia={<Estado tono="ambar">Sin activar</Estado>}>
           <div className="vp-ficha-acciones"><Link className="vp-boton is-suave" to={profilePath('planes')}><ArrowLeft size={18} aria-hidden="true" /> Elegir otro plan</Link></div>
         </PlanTallerCabecera>
@@ -136,7 +143,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
               {!unPaso && (
                 <li>
                   <div><h4>{vuelve || descuento ? 'Desde el próximo mes' : `Desde el ${fechaLarga(datos.primerCobro)}`}</h4> <strong>{mensualidad}</strong></div>
-                  <p>Cada mes. Puedes dar de baja tu plan en «Mi plan».</p>
+                  <p>Cada mes. Puedes cancelar cuando quieras en «Mi plan».</p>
                 </li>
               )}
             </ol>
@@ -154,7 +161,7 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
               <>
                 <label className="vg-acepto">
                   <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} disabled={ocupado} />
-                  <span>Acepto las condiciones del plan y el cobro automático de estos montos en mi tarjeta.</span>
+                  <span>{`Acepto las condiciones del plan: ${mensualidad} ${vuelve ? 'hoy y cada mes' : 'al mes'} con cobro automático. Puedo cancelar cuando quiera.`}</span>
                 </label>
                 <Link className="vp-enlace" to={ROUTES.terms} target="_blank" rel="noopener">Leer las condiciones del plan</Link>
                 {error && <Aviso tono="rojo">{error}</Aviso>}
@@ -173,6 +180,6 @@ export default function ProfilePlanTallerPanel({ datos: inicial, onOpenAds }) {
 
   return marco(
     <PlanTallerActivo datos={datos} resultado={resultado} pedido={elegido} sinServicios={sinServicios} onOpenAds={onOpenAds}
-      onCambiado={cargar} onBaja={trasLaBaja} />,
+      onCambiado={cargar} onCancelar={cancelar} />,
   );
 }

@@ -27,7 +27,7 @@ import { datosDeTienda } from '../utils/datosTienda';
 import AssistantVisibilityScreen from './assistant/visibility/AssistantVisibilityScreen';
 import { AssistantMissingPopup, AssistantReminderIcon, AssistantVisibilityCard } from './assistant/visibility/AssistantReminder';
 import { useAssistantReminder } from '../utils/assistantReminder';
-import { usePermisosTienda } from '../hooks/usePermisosTienda';
+import { usePermisosCuenta } from '../hooks/usePermisosCuenta';
 import { yaSeAvisoDelPlan } from '../utils/limitePlan';
 import { getProductTopStatus } from '../utils/productTop';
 import { PERMISO_DE_VISTA, SE_ENTRA_IGUAL } from '../utils/permisosTienda';
@@ -106,6 +106,8 @@ import ProfileServicioTallerPanel from './workshop/ProfileServicioTallerPanel';
 import WorkshopBookingStatus from './workshop/WorkshopBookingStatus';
 import PlanTallerAviso from './workshop/PlanTallerAviso';
 import TarjetaPlanes from './planes/TarjetaPlanes';
+import CandadoPantalla from './planes/CandadoPantalla';
+import IrACitas from './taller/IrACitas';
 import AccesoEspacioTrabajo from './taller/AccesoEspacioTrabajo';
 import EspacioTrabajo from './taller/EspacioTrabajo';
 import { useSavedMarketplaceItems } from '../hooks/useSavedMarketplaceItems';
@@ -127,6 +129,7 @@ import AccesosComunidad from './comunidad/AccesosComunidad';
 const InicioGarageMovil = lazy(() => import('./movil/garage/Inicio'));
 const MisVentasMovil = lazy(() => import('./movil/ventas/MisVentas'));
 const MiGarage = lazy(() => import('./garage/MiGarage'));
+const PuertaGarage = lazy(() => import('./garage/PuertaGarage'));
 const PlanesCuenta = lazy(() => import('./planes/PlanesCuenta'));
 const MisVentas = lazy(() => import('./ventas/MisVentas'));
 
@@ -706,8 +709,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     suspension: sellerSuspension,
   } = useSellerBlocked();
   const { isBlocked: isBuyerBlocked, blockReason: buyerBlockReason, suspension: buyerSuspension } = useBuyerBlocked();
-  const { permitido, conCandado } = usePermisosTienda();
-  const cerrado = (id) => isSeller && Boolean(PERMISO_DE_VISTA[id]) && !permitido(PERMISO_DE_VISTA[id]);
+  const { permitido, conCandado } = usePermisosCuenta();
+  const cerrado = (id) => Boolean(PERMISO_DE_VISTA[id]) && !permitido(PERMISO_DE_VISTA[id]);
   // «Que Repuestín te recomiende» (como el layout de la app): la tienda que aún no registra qué trabaja ve el aviso
   // «Estás perdiendo clientes» una vez y después un ícono de advertencia junto a la campana, hasta que registre.
   const assistantReminder = useAssistantReminder(effectiveSellerId, Boolean(isSeller && !isSellerBlocked));
@@ -1847,7 +1850,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                 />
               )}
               {activeTab === 'mi_taller' && <MiTallerSection onIr={setActiveTab} onCambiarLogo={() => handleOpenMediaModal('avatar')} />}
-              {activeTab === 'espacio_trabajo' && isWorkshop && <EspacioTrabajo />}
+              {activeTab === 'espacio_trabajo' && isWorkshop && <CandadoPantalla clave="espacio.trabajo" extra={<IrACitas />}><EspacioTrabajo /></CandadoPantalla>}
               {activeTab === 'clientes_taller' && isWorkshop && <WorkshopClientsSection />}
               {activeTab === 'citas_taller' && (isWorkshop || isSeller) && <WorkshopAppointmentsSection />}
               {activeTab === 'invitar_compradores' && isWorkshop && <WorkshopReferralsPanel />}
@@ -1874,7 +1877,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
               {COMUNIDAD_ACTIVA && !isSellerBlocked && !isBuyerBlocked && ['garage', 'mis_ventas'].includes(activeTab) && (
                 <Suspense fallback={<div className="vp"><Cargando /></div>}>
-                  {activeTab === 'garage' ? (celular ? <InicioGarageMovil /> : <MiGarage />) : celular ? <MisVentasMovil /> : <MisVentas />}
+                  {activeTab === 'garage' ? <PuertaGarage>{celular ? <InicioGarageMovil /> : <MiGarage />}</PuertaGarage> : celular ? <MisVentasMovil /> : <MisVentas />}
                 </Suspense>
               )}
 

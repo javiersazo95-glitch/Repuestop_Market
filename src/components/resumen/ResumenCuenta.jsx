@@ -12,8 +12,9 @@ import { Cargando, Contadores, ErrorVista, VistaPerfil } from '../vista';
 import { orderDisplayCode } from '../../data/orderIdentity';
 import { normalizeOrderStatus } from '../../data/orderStatusFlow';
 import { notificationTargetPath } from '../../data/notificationTargets';
-import { ROUTES, auctionDetailPath } from '../../routes/paths';
+import { ROUTES, auctionDetailPath, compararPlanesPath } from '../../routes/paths';
 import { timeSince } from '../../services/faultApi';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { useResumenCuenta } from '../../hooks/useResumenCuenta';
 import { consejoResumen, pendientesComprador, pendientesTaller, pendientesTienda } from '../../utils/consejosPerfil';
 import '../../styles/resumen-cuenta.css';
@@ -56,6 +57,7 @@ export default function ResumenCuenta({
   cargando, error, onReintentar, onIr, onPublicar, onVideo, onVerTienda, antes, children,
 }) {
   const navigate = useNavigate();
+  const conGarage = usePermisosCuenta().permitido('garage.acceso');
   const tienda = perfil === 'seller';
   const taller = perfil === 'workshop';
   const datos = useResumenCuenta({ perfil, sellerId, userId, activo: true });
@@ -128,7 +130,7 @@ export default function ResumenCuenta({
   // Comunidad para las tres cuentas, justo antes de la ayuda; el Garage es solo del comprador.
   if (COMUNIDAD_ACTIVA) {
     accesos.splice(-1, 0,
-      ...(tienda || taller ? [] : [[CarFront, 'Mi Garage', 'Cómo está tu auto', () => onIr('garage')]]),
+      ...(tienda || taller ? [] : [conGarage ? [CarFront, 'Mi Garage', 'Cómo está tu auto', () => onIr('garage')] : [CarFront, 'Conoce el plan Garage', 'La salud de tu auto, al día', () => navigate(compararPlanesPath())]]),
       [MessagesSquare, 'Comunidad', 'Pregunta y concursa', () => navigate(ROUTES.community)],
       [Tags, 'Autos en venta', tienda || taller ? 'De personas y automotoras' : 'Compra o vende uno', () => navigate(ROUTES.vehicles)]);
   }

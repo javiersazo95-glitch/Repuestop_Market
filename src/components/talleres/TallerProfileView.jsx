@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlarmClock, ArrowLeft, Award, BadgeCheck, Calendar, CalendarCheck, CheckCircle2, Clock, ExternalLink, Heart, Home, Image, Info,
-  MapPin, MessageCircle, MessagesSquare, MoreHorizontal, PenLine, Phone, ShieldCheck, Siren, Star, Tag, Wrench,
+  Mail, MapPin, MessageCircle, MessagesSquare, MoreHorizontal, PenLine, Phone, ShieldCheck, Siren, Star, Tag, Wrench,
 } from 'lucide-react';
 import { SERVICE_CATEGORIES } from '../../data/talleresData';
 import { registrarVisitaTaller } from '../../services/visitasTaller';
@@ -109,6 +109,11 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
     taller.phone && {
       clave: 'llamar', texto: taller.only24Hours ? 'Llamar ahora' : 'Llamar', Icono: Phone,
       elegir: contactar('call', () => { window.location.href = `tel:${taller.phone.replace(/\s+/g, '')}`; }),
+    },
+    // Su plan no muestra el teléfono: se le escribe por correo.
+    taller.email && !taller.phone && {
+      clave: 'correo', texto: 'Escribir por correo', Icono: Mail,
+      elegir: contactar('email', () => { window.location.href = `mailto:${taller.email.replace(/[?&\s]/g, '')}?subject=${encodeURIComponent(`Consulta para ${taller.name} desde RepuesTop`)}`; }),
     },
   ].filter(Boolean);
   const llamar = contactos.find(({ clave }) => clave === 'llamar');
@@ -317,7 +322,7 @@ export default function TallerProfileView({ taller, onBack, backLabel = 'Volver 
                   <p>{ubicacion}</p>
                   {taller.address
                     ? <iframe title={`Mapa de ${taller.name}`} src={`https://maps.google.com/maps?q=${lugar}&z=15&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
-                    : <p className="tf-apagado">{propio ? 'Tu dirección exacta, tu teléfono y tu WhatsApp se muestran con tu servicio activo.' : 'Por ahora este taller muestra solo su comuna.'}</p>}
+                    : <p className="tf-apagado">{propio ? 'Tu dirección exacta se muestra con tu servicio activo.' : 'Por ahora este taller muestra solo su comuna.'}</p>}
                 </section>
               )}
               {porQue}

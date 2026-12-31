@@ -192,7 +192,7 @@
 .vg-premios { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1rem 2rem; align-items: start; }
 .vg-efectos { display: grid; gap: .6rem; }
 .vg-efectos li { display: flex; align-items: center; gap: .8rem; padding: .8rem 1rem; border-radius: 14px; background: #f3f7fd; font-weight: 600; }
-.vg-efectos svg { flex: 0 0 auto; color: #b3261e; }
+.vg-efectos svg { flex: 0 0 auto; color: #0F4EC2; }
 .vg-visitas-listas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem 1.6rem; }
 .vg-visitas-listas:empty { display: none; }
 .vg-visitas h4 { margin-bottom: .4rem; font-weight: 750; }

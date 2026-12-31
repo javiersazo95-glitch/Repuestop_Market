@@ -1,25 +1,24 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, CarFront, ClipboardList, Flag, ListChecks, Wrench } from 'lucide-react';
 import { COMUNIDAD_ACTIVA } from '../../config/comunidad';
 import { profilePath } from '../../routes/paths';
-import { listarCatalogoMantenciones } from '../../services/garageApi';
-import { registerAppointmentResult } from '../../services/talleresStorage';
-import { apiErrorMessage } from '../../services/walletStorage';
 import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
 import { describeAppointment } from '../../utils/appointmentHistory';
 import { estadoDelAvance } from '../../utils/avanceTrabajo';
-import { autoDeCita, borradorNuevo, borrarBorrador, datosDeCierre, guardarBorrador, leerBorrador, listasDeTrabajo, momentoDeCita, pendientesDeCierre, quedaEnDiagnostico } from '../../utils/trabajoTaller';
+import { autoDeCita, borrarBorrador, momentoDeCita } from '../../utils/trabajoTaller';
 import FotoAuto from '../garage/FotoAuto';
 import { Pestanas } from '../garage/comun';
+import CandadoPantalla from '../planes/CandadoPantalla';
 import AppointmentChatDialog from '../talleres/AppointmentChatDialog';
 import AppointmentReasonDialog from '../talleres/AppointmentReasonDialog';
 import { Anillo, Aviso, Cargando, Confeti, ErrorVista, Vacio, VistaPerfil } from '../vista';
 import { SeccionAuto, SeccionCerrar, SeccionDiagnostico, SeccionGarage, TrabajoCerrado } from './SeccionesMesa';
 import SeccionFases from './SeccionFases';
 import SeccionTrabajo from './SeccionTrabajo';
+import IrACitas from './IrACitas';
 import { useAvanceCita } from './useAvanceCita';
+import { useCierreDeCita, useMesa } from './useMesa';
 import { cuandoEs } from './TarjetaTrabajo';
 import { useCitasTaller, useResponderCita } from './useCitasTaller';
 import '../../styles/garage.css';
@@ -68,12 +67,9 @@ function Mesa({ cita, ahora, yo }) {
   const navigate = useNavigate();
   const [parametros, setParametros] = useSearchParams();
   const escritorio = useAnchoMinimo(1100);
-  const catalogoQ = useQuery({ queryKey: ['garage', 'catalogo-mantenciones'], queryFn: listarCatalogoMantenciones, staleTime: 60 * 60_000 });
-  const catalogo = useMemo(() => catalogoQ.data || [], [catalogoQ.data]);
-  const [borrador, setBorrador] = useState(() => leerBorrador(cita));
+  const cierre = useCierreDeCita(cita);
+  const { catalogo, borrador, cambiar, instaladas, porComprar, faltan, guardando, error } = cierre;
   const [cerrado, setCerrado] = useState(null);
-  const [guardando, setGuardando] = useState(false);
-  const [error, setError] = useState('');
   const [chat, setChat] = useState(false);
   const { ocupada, error: errorRespuesta, motivo, setMotivo, confirmar, cerrarCon } = useResponderCita();
   const fasesCita = useAvanceCita(cita);
@@ -83,7 +79,6 @@ function Mesa({ cita, ahora, yo }) {
   const momento = momentoDeCita(cita, ahora);
   const auto = autoDeCita(cita);
   const cerrada = momento === 'cerrada';
-  const cambiar = (nuevo) => { setBorrador(nuevo); guardarBorrador(cita.id, nuevo); setError(''); };
   useEffect(() => { if (cerrada) borrarBorrador(cita.id); }, [cerrada, cita.id]);
 
   // Las fases se anotan desde que la cita está confirmada; cerrada, quedan a la vista si el taller las usó.
@@ -95,29 +90,14 @@ function Mesa({ cita, ahora, yo }) {
     arriba.current?.scrollIntoView({ block: 'start' });
   };
   const salir = () => navigate(profilePath('espacio_trabajo'));
-  const { instaladas, porComprar } = listasDeTrabajo(borrador, catalogo);
-  const faltan = pendientesDeCierre(borrador, cita, catalogo);
   const conDiagnostico = borrador.diagnostico.trim().length >= 10;
   const pasos = [instaladas.length + porComprar.length > 0 || borrador.detalle.trim().length >= 10, conDiagnostico, Boolean(borrador.km), faltan.length === 0];
   const avance = Math.round((pasos.filter(Boolean).length / pasos.length) * 100);
   const insignia = { fases: fases.empezado ? `${fases.hechas}/${fases.total}` : 0, trabajo: instaladas.length + porComprar.length, diagnostico: conDiagnostico ? '✓' : 0, cerrar: faltan.length === 0 ? '✓' : 0 };
 
   const cerrar = async () => {
-    if (guardando || faltan.length) return;
-    setGuardando(true);
-    setError('');
-    const diagnostico = quedaEnDiagnostico(borrador, cita);
-    try {
-      await registerAppointmentResult(cita.id, datosDeCierre(borrador, cita, catalogo));
-      borrarBorrador(cita.id);
-      setCerrado({ clave: Date.now(), tipo: borrador.resultado !== 'REALIZADA' ? 'cita' : diagnostico ? 'diagnostico' : 'trabajo', piezas: borrador.resultado !== 'REALIZADA' ? [] : diagnostico ? porComprar : instaladas });
-      setBorrador(borradorNuevo(cita));
-      ir('auto');
-    } catch (e) {
-      setError(apiErrorMessage(e, 'No pudimos registrar el trabajo. Lo que anotaste sigue guardado aquí.'));
-    } finally {
-      setGuardando(false);
-    }
+    const listo = await cierre.cerrar();
+    if (listo) { setCerrado(listo); ir('auto'); }
   };
   const al = { ir, salir, cerrar, confirmar: () => confirmar(cita), motivo: (kind) => setMotivo({ kind, cita }), mensaje: () => setChat(true) };
   const enAuto = actual.id === 'auto';
@@ -144,9 +124,9 @@ function Mesa({ cita, ahora, yo }) {
           {cerrada && !cerrado && !cita.result && <Aviso tono="gris">{describeAppointment(cita, 'provider', ahora).longLabel}.</Aviso>}
           {enAuto && <SeccionAuto cita={cita} auto={auto} momento={momento} ahora={ahora} catalogo={catalogo} borrador={borrador} ocupada={ocupada === cita.id} al={al} />}
           {actual.id === 'fases' && <SeccionFases cita={cita} auto={auto} avance={fasesCita.avance} estado={fasesCita.estado} error={fasesCita.error} cambiar={fasesCita.cambiar} reintentar={fasesCita.reintentar} soloLectura={cerrada} puedeMarcar={momento !== 'preparar'} al={al} ahora={ahora} />}
-          {actual.id === 'trabajo' && <SeccionTrabajo cita={cita} auto={auto} catalogo={catalogo} borrador={borrador} cambiar={cambiar} cargando={catalogoQ.isPending} />}
+          {actual.id === 'trabajo' && <SeccionTrabajo cita={cita} auto={auto} catalogo={catalogo} borrador={borrador} cambiar={cambiar} cargando={cierre.cargando} />}
           {actual.id === 'diagnostico' && <SeccionDiagnostico catalogo={catalogo} borrador={borrador} cambiar={cambiar} />}
-          {actual.id === 'garage' && <SeccionGarage cita={cita} auto={auto} />}
+          {actual.id === 'garage' && <CandadoPantalla clave="garage.clientes"><SeccionGarage cita={cita} auto={auto} /></CandadoPantalla>}
           {actual.id === 'cerrar' && <SeccionCerrar cita={cita} auto={auto} catalogo={catalogo} borrador={borrador} cambiar={cambiar} faltan={faltan} momento={momento} ahora={ahora} guardando={guardando} error={error} al={al} />}
         </VistaPerfil>
       </div>
@@ -159,12 +139,15 @@ function Mesa({ cita, ahora, yo }) {
 
 /**
  * La mesa de trabajo del taller sobre el auto de una cita: se ve como su Garage, pero aquí se trabaja. Se marca qué pieza se
- * instaló o falta, se escribe el diagnóstico y al cerrar aparece en el Garage del dueño.
+ * instaló o falta, se escribe el diagnóstico y al cerrar aparece en el Garage del dueño. Va con el plan, como el espacio de
+ * trabajo: sin él solo se termina aquí lo que ya empezó por fases, y las demás citas en «Citas del taller».
  */
 export default function MesaTrabajo({ id }) {
   const navigate = useNavigate();
   const { citas, ahora, yo, cargando, error, reintentar } = useCitasTaller();
+  const mesa = useMesa();
   const cita = citas.find((c) => c.id === String(id));
+  if (cita && !mesa.abierta(cita)) return <CandadoPantalla clave="espacio.trabajo" extra={<IrACitas citaId={cita.id} />} />;
   if (cita) return <Mesa key={cita.id} cita={cita} ahora={ahora} yo={yo} />;
   if (cargando) return <div className="vp"><Cargando texto="Trayendo el auto…" /></div>;
   if (error) return <div className="vp"><ErrorVista titulo="No pudimos abrir este auto" onReintentar={reintentar} /></div>;

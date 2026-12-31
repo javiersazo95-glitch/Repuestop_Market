@@ -151,6 +151,10 @@ export function isOwnTaller(taller, identity) {
 
 /** Texto que se muestra cuando alguien intenta contactar o agendarse en su propio taller. */
 export const OWN_TALLER_BLOCK_MESSAGES = {
+  email: {
+    title: 'Es tu propio taller',
+    message: 'No puedes escribirte a ti mismo: este taller es tuyo. Para revisar o modificar tu perfil, entra a Mi taller.'
+  },
   call: {
     title: 'Es tu propio taller',
     message: 'No puedes llamar a este número porque el taller es tuyo. Para revisar o modificar tu perfil, entra a Mi taller.'

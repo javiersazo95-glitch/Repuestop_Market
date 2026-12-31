@@ -35,7 +35,7 @@ export function useAutomotora() {
 /** Qué ve la automotora según cómo va su solicitud (mismos textos que la app). */
 export const ESTADO_SOLICITUD = {
   SIN_SOLICITUD: { tono: 'ambar', titulo: 'Completa tu solicitud', detalle: 'Los datos de tu empresa y tres documentos. Al aprobarla, tus autos se publican como automotora verificada.', accion: 'Completar solicitud' },
-  PENDIENTE: { tono: 'azul', titulo: 'Solicitud en revisión', detalle: 'Estamos revisando tus documentos. Te avisaremos por notificación y correo. Mientras tanto ya puedes armar tu flota.' },
+  PENDIENTE: { tono: 'azul', titulo: 'Solicitud en revisión', detalle: 'Estamos revisando tus documentos. Te avisaremos por notificación y correo.' },
   POR_CORREGIR: { tono: 'ambar', titulo: 'Corrige tu solicitud', detalle: 'Revisa lo que te pedimos y vuelve a enviarla.', accion: 'Corregir solicitud' },
   APROBADO: { tono: 'verde', titulo: 'Automotora verificada', detalle: 'Tus autos se publican con tu nombre y el sello de verificada.' },
   RECHAZADO: { tono: 'rojo', titulo: 'Solicitud rechazada', detalle: 'Puedes corregir los datos y enviarla otra vez.', accion: 'Revisar y reenviar' },

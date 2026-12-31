@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarClock, Check, Home, Loader2, MessageCircle, PackageCheck, Star, TriangleAlert, Wrench, X } from 'lucide-react';
 import { etiquetaCitaVigente, formatAgendaDateLong, toIsoDate } from '../../data/agendaConfig';
-import { workshopJobPath } from '../../routes/paths';
 import { formatKm } from '../../utils/garage/garage';
 import { notaDeCita, servicioDeCita } from '../../utils/textosCita';
 import { estadoDelAvance } from '../../utils/avanceTrabajo';
@@ -11,6 +10,7 @@ import AuctionAvatar from '../AuctionAvatar';
 import FotoAuto from '../garage/FotoAuto';
 import { Placa } from '../garage/comun';
 import { BarraVida, Estado, useInclinar } from '../vista';
+import { useMesa } from './useMesa';
 import '../../styles/mesa-trabajo.css';
 
 /** Cómo se muestra cada momento de la cita: [tono, estado, botón]. */
@@ -51,7 +51,8 @@ export default function TarjetaTrabajo({ cita, ahora = new Date(), ocupada, al =
   const [tono, estado, boton] = MOMENTO[momento];
   const responder = momento === 'responder' && al.confirmar;
   // Confirmada o en el taller, el auto se abre en sus fases: ahí se prepara y se sigue el trabajo.
-  const ruta = workshopJobPath(cita.id) + (momento === 'preparar' || momento === 'trabajar' ? '?ver=fases' : '');
+  const mesa = useMesa();
+  const ruta = mesa.ruta(cita) + (mesa.abierta(cita) && (momento === 'preparar' || momento === 'trabajar') ? '?ver=fases' : '');
   const fases = cita.progress && momento !== 'responder' ? estadoDelAvance(cita.progress) : null;
   const datos = [auto.anio, auto.color, auto.combustible, auto.kmActual != null && formatKm(auto.kmActual)].filter(Boolean);
   const vigente = ['responder', 'preparar', 'trabajar'].includes(momento);

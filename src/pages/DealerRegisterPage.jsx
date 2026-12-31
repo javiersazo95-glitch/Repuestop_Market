@@ -34,7 +34,7 @@ const GIRO_ICONS = [CarFront, Sparkles, Handshake, Bike, Truck];
 
 /** Lo que gana la automotora: el panel lateral responde "¿para qué me registro?". */
 const DEALER_BENEFITS = [
-  { icon: CarFront, title: 'Publica tu flota', text: 'Hasta 30 vehículos a la vista de los compradores de RepuesTop.' },
+  { icon: CarFront, title: 'Publica tu flota', text: 'Tus autos a la vista de los compradores de RepuesTop.' },
   { icon: Inbox, title: 'Todo en una bandeja', text: 'Preguntas, ofertas y mensajes de cada auto en un solo lugar.' },
   { icon: ClipboardList, title: 'Autos con historial', text: 'Cada auto lleva su ficha y su Garage: el comprador decide con confianza.' },
   { icon: BadgeCheck, title: 'Sello de automotora verificada', text: 'Al acreditar tu empresa, tus avisos llevan el sello.' },

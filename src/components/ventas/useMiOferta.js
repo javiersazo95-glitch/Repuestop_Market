@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import useTieneGarage from '../../hooks/useTieneGarage';
+import { useGarageAbierto } from '../../hooks/usePermisosCuenta';
 import { listarGarage } from '../../services/garageApi';
 import { miOfertaDeVenta, ofertarPorVenta, retirarOfertaDeVenta } from '../../services/ventasApi';
 import { useNormas, useRefrescarVentas } from './comun';
@@ -16,7 +16,7 @@ export default function useMiOferta(ventaId) {
   const [falta, setFalta] = useState(false);
   const [retirando, setRetirando] = useState(false);
   const { data: mia, isPending, isError, refetch } = useQuery({ queryKey: ['ventas', 'mi-oferta', ventaId], queryFn: () => miOfertaDeVenta(ventaId) });
-  const tieneGarage = useTieneGarage();
+  const tieneGarage = useGarageAbierto();
   const formulario = !isPending && !isError && (!mia || editando);
   const { data: autos = [] } = useQuery({ queryKey: ['ventas', 'garage'], queryFn: listarGarage, enabled: formulario && tieneGarage });
   const enviar = useMutation({ mutationFn: () => ofertarPorVenta(ventaId, Number(monto), mensaje.trim(), autoId), onSuccess: () => { setEditando(false); refrescar(); } });

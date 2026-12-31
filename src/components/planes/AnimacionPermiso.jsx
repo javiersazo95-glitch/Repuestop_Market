@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
-  Banknote, Camera, CarFront, CircleCheck, Clock, FileSpreadsheet, Headphones, Landmark, Lock, LockOpen, MessageCircleMore, Package, Pencil, Search, Star, Store, Tag, User,
+  Banknote, Bell, CalendarDays, Camera, CarFront, CircleCheck, Clock, FileSpreadsheet, FileText, Fuel, Headphones, Landmark, Lock, LockOpen, Mail, MapPin, MessageCircle, MessageCircleMore,
+  Package, Pencil, Phone, Search, Star, Store, Tag, User, Wrench,
 } from 'lucide-react';
 import { usePerfilPlanes } from '../../hooks/usePerfilPlanes';
 import { escenaDe, LIENZO, MOMENTO_QUIETO, VUELTA_MS } from '../../utils/escenasPermisos';
@@ -15,7 +16,8 @@ const COLOR = {
 const ICONO = {
   caja: Package, check: CircleCheck, estrella: Star, candado: Lock, abierto: LockOpen, auto: CarFront, banco: Landmark, dinero: Banknote,
   excel: FileSpreadsheet, audifonos: Headphones, persona: User, tienda: Store, lapiz: Pencil, foto: Camera, etiqueta: Tag,
-  chat: MessageCircleMore, buscar: Search, reloj: Clock,
+  chat: MessageCircleMore, buscar: Search, reloj: Clock, telefono: Phone, whatsapp: MessageCircle, correo: Mail, calendario: CalendarDays,
+  llave: Wrench, documento: FileText, campana: Bell, bencina: Fuel, lugar: MapPin,
 };
 const REPUESTIN = [{ transform: 'translateY(0) rotate(-3deg)' }, { transform: 'translateY(-5px) rotate(3deg)' }];
 

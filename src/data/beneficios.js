@@ -65,9 +65,9 @@ export const PERFILES = {
     ],
     preguntas: [
       ['¿Los clientes pagan a RepuesTop?', 'No. El servicio se paga directamente al taller, y RepuesTop no cobra comisión por tus trabajos.'],
-      ['¿Hay límite de servicios publicados?', 'Depende del plan: 10 en el Básico, 20 en el Medio y 30 en el Avanzado y el Súper.'],
+      ['¿Hay límite de servicios publicados?', 'Hasta 30, con cualquier plan. El Gratis también los muestra.'],
       ['¿Quién fija los precios?', 'Tú. Los precios «desde» son referenciales y tú confirmas el valor final al revisar el vehículo.'],
-      ['¿Cómo recibo las citas?', 'Los clientes reservan desde tu perfil y tú las confirmas. El contacto por WhatsApp se abre una vez agendada la cita.'],
+      ['¿Cómo recibo las citas?', 'Con un plan, los clientes reservan desde tu perfil y tú confirmas. En el Gratis no recibes citas en línea: te escriben por correo.'],
       ['¿Qué es el código de referido?', 'Es tu código para invitar a compradores. Al registrarse suficientes con él, ganas períodos gratis de tu plan.'],
     ],
   },

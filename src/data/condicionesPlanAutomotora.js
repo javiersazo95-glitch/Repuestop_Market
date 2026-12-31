@@ -14,16 +14,16 @@ El plan se renueva solo cada mes.
 Durante los días gratis cambias al momento y sin pagar. Después, si subes, el plan nuevo rige de inmediato y ese día pagas solo la diferencia. Si bajas, rige desde tu próximo cobro.
 
 5. CANCELAR
-Puedes cancelar cuando quieras desde «Mi plan», sin costo. Si cancelas en los días gratis, no se cobra nada. Usas tu plan hasta el último día cubierto.
+Puedes cancelar cuando quieras desde «Mi plan», sin costo. Si cancelas en los días gratis, no se cobra nada. Lo sigues usando hasta el último día cubierto; después pasas al Gratis. Hasta ese día puedes volver a activarlo.
 
 6. SI FALLA UN COBRO
-Te avisamos y tienes unos días para pagar. Si no pagas, tu plan termina y no quedas con deuda.
+Te avisamos y tienes unos días para pagar. Si no pagas, pasas al Gratis y no quedas con deuda.
 
 7. TUS AUTOS
-Si tu plan termina o no caben todos, los más antiguos se pausan. No se borra nada: vuelven a estar a la vista cuando hay espacio.
+Si pasas al Gratis o a un plan con menos autos, los más antiguos que no caben se pausan. No se borra nada: vuelven a estar a la vista cuando hay espacio.
 
 8. CUPOS
-Los informes del mes se renuevan el día 1 y no se acumulan. Los autos pausados o vendidos no ocupan espacio.
+Los informes y las consultas a Garage del mes se renuevan el día 1 y no se acumulan. Volver a ver el mismo auto en el mes no descuenta otra consulta. Los autos pausados o vendidos no ocupan espacio.
 
 9. TU TARJETA
 La guarda Flow, no RepuesTop. Puedes cambiarla cuando quieras desde «Mi plan».

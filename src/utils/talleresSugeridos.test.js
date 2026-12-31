@@ -58,6 +58,20 @@ describe('sugerirTalleres', () => {
     expect(lista.map((s) => s.taller.id)).toEqual(['2', '1', '3']);
   });
 
+  it('el plan con más prioridad va primero en su zona, y no trae a uno que no sirve', () => {
+    const lista = sugerirTalleres(
+      [
+        taller('1', { services: frenos, specialistBrands: ['Toyota'], suggestedOnPurchase: true }),
+        taller('2', { services: frenos, priorityLevel: 2 }),
+        taller('3', { services: frenos, priorityLevel: 1 }),
+        taller('4', { services: [servicio('Lavado exterior')], priorityLevel: 2 }),
+        taller('5', { services: frenos, commune: 'Arica', region: 'Arica y Parinacota', priorityLevel: 2 }),
+      ],
+      { items: [pastillas], comuna: 'Ñuñoa', region: 'Metropolitana' },
+    );
+    expect(lista.map((s) => s.taller.id)).toEqual(['2', '3', '1', '5']);
+  });
+
   it('entra por servicio o por marca, y deja fuera al que no calza', () => {
     const lista = sugerirTalleres(
       [

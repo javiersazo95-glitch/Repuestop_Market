@@ -254,7 +254,7 @@ export const GUIAS = {
     },
     diagnostico: {
       nombre: 'Mi plan', bajada: 'Tu plan, hasta cuándo dura y tus pagos.',
-      para: 'Para aparecer en el buscador de talleres y recibir citas en línea.',
+      para: 'Para recibir citas en línea y usar lo que trae cada plan.',
       pasos: ['Elige el plan que te sirve.', 'Actívalo con tu tarjeta.', 'Puedes cambiarlo o cancelarlo aquí.'],
     },
   },

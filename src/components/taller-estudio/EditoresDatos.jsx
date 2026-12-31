@@ -2,9 +2,14 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, Camera, Clock, Eye, EyeOff, Home, Lock, MapPin, Store } from 'lucide-react';
 import { needsRegularHours } from '../../data/workshopHours';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { helpContactPath, profilePath } from '../../routes/paths';
 import { conHorario, nueveDigitos, solo24Horas } from '../../utils/estudioTaller';
+import { abrirCandado } from '../../utils/permisosTienda';
 import WorkshopHoursSection from '../talleres/WorkshopHoursSection';
+
+const TELEFONO = 'contacto.telefono';
+const WHATSAPP = 'contacto.whatsapp';
 
 export function Interruptor({ titulo, detalle, Icono, valor, disabled, onCambio }) {
   return (
@@ -55,22 +60,27 @@ export function EditorDireccion({ taller, valores, onCampos }) {
   );
 }
 
-function CampoTelefono({ etiqueta, valor, disabled, onCambio }) {
+/** `permiso`: con un plan que no lo trae, el número se guarda igual pero nadie lo ve. */
+function CampoTelefono({ etiqueta, permiso, valor, disabled, onCambio }) {
+  const { permitido } = usePermisosCuenta();
   return (
     <label className="pt-campo">
       {etiqueta}
       <span className="tt-telefono"><b>+56</b><input type="text" inputMode="tel" autoComplete="tel-national" placeholder="9 1234 5678" value={valor} disabled={disabled}
-        onChange={(e) => onCambio(nueveDigitos(e.target.value))} /></span>
+        maxLength={16} onChange={(e) => onCambio(nueveDigitos(e.target.value))} /></span>
+      {!permitido(permiso) && <small className="tt-oculto"><Lock size={15} aria-hidden="true" /> No se ve en tu perfil con tu plan <button type="button" className="vp-enlace" onClick={() => abrirCandado(permiso)}>Ver planes</button></small>}
     </label>
   );
 }
 
 /** «Teléfono y WhatsApp». `activo`: el taller ya sale en el buscador (sin eso, nadie ve su contacto). */
 export function EditorContacto({ valores, activo, conPlan, onCampos }) {
+  const { permitido } = usePermisosCuenta();
+  const segunPlan = !permitido(TELEFONO) || !permitido(WHATSAPP);
   const [mismo, setMismo] = useState(Boolean(valores.whatsapp) && valores.whatsapp === valores.telefono);
   return (
     <>
-      {activo !== null && (
+      {activo !== null && !segunPlan && (
         <p className={`tt-visible ${activo ? 'is-visible' : ''}`}>
           {activo ? <Eye size={18} aria-hidden="true" /> : <EyeOff size={18} aria-hidden="true" />}
           {activo ? <span>Se muestran en tu perfil.</span>
@@ -78,8 +88,8 @@ export function EditorContacto({ valores, activo, conPlan, onCampos }) {
         </p>
       )}
       <div className="td-fila">
-        <CampoTelefono etiqueta="Teléfono del taller" valor={valores.telefono} onCambio={(telefono) => onCampos({ telefono, ...(mismo && { whatsapp: telefono }) })} />
-        <CampoTelefono etiqueta="WhatsApp" valor={valores.whatsapp} disabled={mismo} onCambio={(whatsapp) => onCampos({ whatsapp })} />
+        <CampoTelefono etiqueta="Teléfono del taller" permiso={TELEFONO} valor={valores.telefono} onCambio={(telefono) => onCampos({ telefono, ...(mismo && { whatsapp: telefono }) })} />
+        <CampoTelefono etiqueta="WhatsApp" permiso={WHATSAPP} valor={valores.whatsapp} disabled={mismo} onCambio={(whatsapp) => onCampos({ whatsapp })} />
       </div>
       <label className="tt-casilla">
         <input type="checkbox" checked={mismo} onChange={(e) => { setMismo(e.target.checked); onCampos({ whatsapp: e.target.checked ? valores.telefono : '' }); }} />

@@ -3,7 +3,9 @@ import { Check, Loader2 } from 'lucide-react';
 import { getPlanesPublicosApi } from '../services/api';
 import { elegirPlanTallerApi } from '../services/workshopApi';
 import { montoCLP } from '../utils/activacionTienda';
-import { beneficiosDelPlanTaller, lanzamientoDe } from '../utils/planBeneficios';
+import { usePerfilPlanes } from '../hooks/usePerfilPlanes';
+import { lanzamientoDe } from '../utils/planBeneficios';
+import { loQueSuma } from '../utils/planesPerfil';
 import '../styles/activar-tienda.css';
 
 /** El plan que dejó elegido en «Planes y precios». */
@@ -20,13 +22,14 @@ function precioLanzamiento(plan) {
 
 /**
  * Paso del registro del taller, después de los documentos: dejar elegido el plan. No cobra ni pide tarjeta; se activa
- * cuando la cuenta queda aprobada. Si no hay planes que elegir, sigue de largo.
+ * cuando la cuenta queda aprobada. El Gratis no se guarda: es donde queda quien no elige. Si no hay planes que elegir, sigue de largo.
  */
 export default function ElegirPlanPaso({ actualCodigo, saltarSiElegido = false, onListo }) {
   const [planes, setPlanes] = useState(null);
   const [actual, setActual] = useState(null);
   const [ocupado, setOcupado] = useState('');
   const [error, setError] = useState('');
+  const perfil = usePerfilPlanes('talleres');
   const listo = useRef(onListo);
   listo.current = onListo;
 
@@ -41,7 +44,9 @@ export default function ElegirPlanPaso({ actualCodigo, saltarSiElegido = false, 
         const elegidoAntes = window.sessionStorage.getItem(LLAVE);
         const mostrar = (marcado) => { setActual(marcado); setPlanes(lista); };
         // En el registro, quien ya eligió su plan en la página de planes no elige de nuevo (puede cambiarlo después).
-        if (saltarSiElegido && lista.some((p) => p.codigo === elegidoAntes)) {
+        const guardado = lista.find((p) => p.codigo === elegidoAntes);
+        if (saltarSiElegido && guardado && !guardado.mensualidad) { window.sessionStorage.removeItem(LLAVE); listo.current(); return; }
+        if (saltarSiElegido && guardado) {
           elegirPlanTallerApi(elegidoAntes)
             .then(() => { window.sessionStorage.removeItem(LLAVE); if (vivo) listo.current(elegidoAntes); })
             .catch(() => { if (vivo) mostrar(elegidoAntes); });
@@ -53,7 +58,8 @@ export default function ElegirPlanPaso({ actualCodigo, saltarSiElegido = false, 
     return () => { vivo = false; };
   }, [actualCodigo, saltarSiElegido]);
 
-  const elegir = async (codigo) => {
+  const elegir = async ({ codigo, mensualidad }) => {
+    if (!mensualidad) { listo.current(); return; }
     setOcupado(codigo);
     setError('');
     try {
@@ -74,17 +80,18 @@ export default function ElegirPlanPaso({ actualCodigo, saltarSiElegido = false, 
       <p className="at-paso-nota"><strong>Hoy no pagas nada.</strong> Activas el plan cuando aprobemos tus documentos.{cupo ? ` Descuento de lanzamiento para los primeros ${cupo} talleres.` : ''}</p>
       <div className="at-planes">
         {planes.map((p) => {
-          const incluye = beneficiosDelPlanTaller(p.beneficios);
+          const anterior = planes[planes.indexOf(p) - 1];
           return (
             <section key={p.codigo} className={`at-planes-tarjeta${p.codigo === actual ? ' actual' : ''}`} aria-label={`Plan ${p.nombre}`}>
               <h3>{p.nombre}</h3>
-              <p className="at-planes-precio"><strong>{montoCLP(p.mensualidad)}</strong> al mes</p>
+              <p className="at-planes-precio"><strong>{montoCLP(p.mensualidad)}</strong> {p.mensualidad ? 'al mes' : 'sin mensualidad'}</p>
               {precioLanzamiento(p) && <p className="at-planes-lanzamiento">{precioLanzamiento(p)}</p>}
+              {anterior && <p><b>Todo lo del plan anterior, y además:</b></p>}
               <ul>
-                {incluye.map((texto) => <li key={texto}><Check size={14} aria-hidden="true" /><span>{texto}</span></li>)}
+                {loQueSuma(perfil, p.codigo).map((texto) => <li key={texto}><Check size={14} aria-hidden="true" /><span>{texto}</span></li>)}
               </ul>
-              <button type="button" className="at-planes-elegir" disabled={Boolean(ocupado)} onClick={() => elegir(p.codigo)}>
-                {ocupado === p.codigo && <Loader2 size={16} className="spin" />} Elegir {p.nombre}
+              <button type="button" className="at-planes-elegir" disabled={Boolean(ocupado)} onClick={() => elegir(p)}>
+                {ocupado === p.codigo && <Loader2 size={16} className="spin" />} {p.mensualidad ? `Elegir ${p.nombre}` : 'Partir gratis'}
               </button>
             </section>
           );

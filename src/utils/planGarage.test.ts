@@ -4,31 +4,31 @@ let datos = { hay: [] as string[], informe: false };
 vi.mock('./datosInforme', async (original) => ({ ...(await original<object>()), datosInforme: () => datos }));
 afterEach(() => { datos = { hay: [], informe: false }; });
 
+// Va primero: `datosInforme` llega a él por la configuración remota.
+import './planesServidor';
 import { alLlegarAlLimite, avisarSiEsLimite } from './limitePlan';
-import { avisoDeLimite, avisoSinCupo, barraDeUso, beneficiosPlanGarage, enDiasGratis, estaEnPausa, planCompletoDesde, planQueSigue, primerCobroTras, proximoCobroDesde, ultimoDia } from './planGarage';
+import { avisoSinCupo, barraDeUso, beneficiosPlanGarage, comoSeguir, enDiasGratis, estaEnPausa, planCompletoDesde, planQueSigue, primerCobroTras, proximoCobroDesde, ultimoDia } from './planGarage';
 
 describe('plan del Garage', () => {
   it('promete solo lo que existe', () => {
     const medio = beneficiosPlanGarage('GARAGE_MEDIO');
-    expect(medio[0]).toBe('2 vehículos');
+    expect(medio[0]).toBe('2 autos');
     expect(medio).toContain('100 consultas a Repuestín al mes');
     expect(medio.join(' ')).not.toMatch(/multas|TAG|SOAP|informe/);
   });
 
   it('ofrece el plan que sigue al que ya tiene', () => {
-    expect(planQueSigue(undefined)?.nombre).toBe('Medio');
-    expect(planQueSigue('GARAGE_BASICO')?.nombre).toBe('Medio');
-    expect(planQueSigue('GARAGE_MEDIO')?.nombre).toBe('Avanzado');
+    expect(planQueSigue(undefined)?.nombre).toBe('Garage');
+    expect(planQueSigue('GARAGE_BASICO')?.nombre).toBe('Garage');
+    expect(planQueSigue('GARAGE_MEDIO')?.nombre).toBe('Garage Avanzado');
     expect(planQueSigue('GARAGE_AVANZADO')).toBeNull();
   });
 
-  it('las filas de cada aviso existen en la tabla de planes', () => {
-    const plan = planQueSigue(null)!;
-    ['vehiculos.max', 'viajes.mes', 'viajes.km_mes', 'venta.avisos', 'valor.estimado', 'repuestin.mes'].forEach((clave) => {
-      const { filas } = avisoDeLimite(clave);
-      expect(plan.beneficios(filas), clave).toHaveLength(filas.length);
-    });
-    expect(plan.beneficios(['Avisos de multas, cada 15 días'])).toEqual([]);
+  it('al llegar a un tope dice cómo seguir; un auto en pausa ofrece los planes con más autos', () => {
+    expect(comoSeguir('viajes.mes').extra).toBe('Sumar 5 viajes');
+    expect(comoSeguir('vehiculos.pausa').permiso).toBe('vehiculos.max');
+    expect(comoSeguir('valor.estimado')).toEqual({});
+    expect(JSON.stringify(comoSeguir('repuestin.mes'))).not.toMatch(/gratis/i);
   });
 
   it('muestra lo usado y calcula el próximo cobro como el servidor', () => {
@@ -45,16 +45,15 @@ describe('plan de automotora', () => {
 
   it('muestra sus autos e informes, sin prometer lo que falta', () => {
     const medio = beneficiosPlanGarage('AUTOMOTORA_MEDIO');
-    expect(medio.slice(0, 2)).toEqual(['40 autos publicados', '20 informes de vehículos al mes']);
-    expect(medio).toContain('Destacada entre las automotoras del inicio');
-    expect(medio.join(' ')).not.toMatch(/Publicidad pagada/);
+    expect(medio).toEqual(['20 autos', '40 vehículos en tu flota', '20 informes de vehículos al mes', '15 consultas a Garage al mes']);
+    expect(beneficiosPlanGarage('AUTOMOTORA_MEDIO', ['informes.mes'])).toEqual(['20 informes de vehículos al mes']);
     expect(barraDeUso({ clave: 'autos.max', usado: 3, total: 10, unaVez: true })).toMatchObject({ nombre: 'Autos publicados', texto: '3 de 10' });
   });
 
   it('sin plan ofrece el primero y con plan, el que sigue', () => {
-    const { filas } = avisoDeLimite('autos.max');
     expect(planQueSigue(null, true)?.nombre).toBe('Básico');
-    expect(planQueSigue('AUTOMOTORA_BASICO', true)?.beneficios(filas)).toEqual(['40 autos publicados', '20 informes de vehículos al mes']);
+    expect(planQueSigue('AUTOMOTORA_GRATIS', true)?.nombre).toBe('Básico');
+    expect(planQueSigue('AUTOMOTORA_BASICO', true)?.nombre).toBe('Medio');
     expect(planQueSigue('AUTOMOTORA_AVANZADO', true)).toBeNull();
   });
 

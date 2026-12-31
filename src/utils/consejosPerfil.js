@@ -242,7 +242,7 @@ export function consejoPlanTaller({ estadoSuscripcion, aprobado }, sinServicios)
     ? { texto: 'Tu plan está activo, pero falta que digas qué servicios haces. Sin eso no apareces en el buscador.' }
     : { texto: 'Tu plan está activo. Aquí ves cuándo es tu próximo cobro y qué has pagado.' };
   return aprobado
-    ? { texto: 'Revisa cuánto pagas hoy y cuánto después. Cuando actives tu plan, tu taller aparece en el buscador.' }
+    ? { texto: 'Revisa cuánto pagas hoy y cuánto después. Cuando actives tu plan, recibes citas en línea.' }
     : { texto: 'Primero revisamos los documentos de tu taller. Cuando esté acreditado podrás activar tu plan.' };
 }
 

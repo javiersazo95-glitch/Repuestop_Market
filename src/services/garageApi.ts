@@ -79,7 +79,7 @@ async function readError(response: Response, fallback: string): Promise<string> 
 
 async function call<T>(path: string, init: RequestInit | undefined, fallback: string): Promise<T> {
   const response = await apiRequest(path, init, { suppressFriendlyError: true });
-  if (!response.ok) throw new Error(await readError(response, fallback));
+  if (!response.ok) throw Object.assign(new Error(await readError(response, fallback)), { status: response.status });
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }

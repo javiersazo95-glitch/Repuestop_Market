@@ -7,13 +7,14 @@ import { fechaLarga, montoCLP } from '../utils/activacionTienda';
 import { diaAntes, explicarCambio, explicarCancelacion, nombreTarjeta } from '../utils/cambioPlan';
 import { PLAN_TIENDA_GRATIS } from '../utils/planesTienda';
 import { PlanesTienda } from './MiPlanPartes';
+import CancelarPlan, { textoCancelado } from './planes/CancelarPlan';
 import ComisionGrande from './planes/ComisionGrande';
 import { Aviso, HojaVista } from './vista';
 
 const ELEGIR = 'elegir';
 
 /**
- * «Cambiar de plan» y «Cancelar mi plan», más el aviso de un cambio ya pedido y el botón para arrepentirse. Subir rige hoy y
+ * «Cambiar de plan» y «Cancelar plan», más el aviso de un cambio ya pedido y el botón para arrepentirse. Subir rige hoy y
  * cobra la diferencia; bajar rige desde el próximo cobro; y cancelar es pasar al Gratis al terminar lo ya pagado. `inicial`: el
  * plan que ya eligió en «Planes y precios» o en un candado.
  */
@@ -33,11 +34,12 @@ export default function MiPlanCambio({ datos, sellerId, inicial, onCambio }) {
   const puedeCancelar = !cancelado && (alDia || datos.estadoSuscripcion === 'IMPAGA');
 
   const cerrar = () => { setPaso(null); setError(''); };
+  const pedir = (codigo, datosPedido) => cambiarPlanTiendaApi(sellerId, codigo, datosPedido);
   const confirmar = async (codigo, cargo, mensualidad) => {
     setOcupado(true);
     setError('');
     try {
-      await cambiarPlanTiendaApi(sellerId, codigo, cargo || undefined, mensualidad);
+      await pedir(codigo, { cargoHoy: cargo || undefined, mensualidad });
       cerrar();
       await onCambio?.();
     } catch (e) {
@@ -61,19 +63,20 @@ export default function MiPlanCambio({ datos, sellerId, inicial, onCambio }) {
   const cargo = sube ? Number(datos.cargosPorCambio?.[destino.codigo] || 0) : 0;
   const cambio = destino && explicarCambio({ datos, destino, sube, cargo });
   const cancelacion = cancela && explicarCancelacion(datos, gratis);
+  const cancelar = async (motivo) => { await pedir(PLAN_TIENDA_GRATIS, { motivo }); await onCambio?.(); };
 
   return (
     <div className="vd-cambio">
       {pendiente && (
         <div className="vd-cambio-pendiente" role="status">
-          <span>{cancelado ? `Cancelaste tu plan. Lo usas hasta el ${fechaLarga(diaAntes(pendiente.desde))} y después tu tienda sigue en el Gratis.` : `Pasarás al plan ${pendiente.nombre} el ${fechaLarga(pendiente.desde)}.`}</span>
+          <span>{cancelado ? textoCancelado(diaAntes(pendiente.desde)) : `Pasarás al plan ${pendiente.nombre} el ${fechaLarga(pendiente.desde)}.`}</span>
           <button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => confirmar(actual, 0, siSigue)}>
-            {girando} Seguir con {datos.plan.nombre} · {montoCLP(siSigue)} al mes
+            {girando} {cancelado ? 'Volver a activar' : `Seguir con ${datos.plan.nombre}`} · {montoCLP(siSigue)} al mes
           </button>
         </div>
       )}
       {puedeCambiar && <button type="button" className="vp-boton" onClick={() => setPaso(ELEGIR)}>Cambiar de plan</button>}
-      {puedeCancelar && <button type="button" className="vp-enlace is-peligro" onClick={() => setPaso(PLAN_TIENDA_GRATIS)}>Cancelar mi plan</button>}
+      {puedeCancelar && <button type="button" className="vp-enlace is-peligro" onClick={() => setPaso(PLAN_TIENDA_GRATIS)}>Cancelar plan</button>}
       {/* Sin ventana abierta, o si el plan que confirmaba ya no se puede elegir. */}
       {!cancela && !destino && alerta}
 
@@ -108,22 +111,10 @@ export default function MiPlanCambio({ datos, sellerId, inicial, onCambio }) {
       )}
 
       {cancela && (
-        <HojaVista
-          titulo="Cancelar tu plan"
-          fijo={ocupado}
-          onCerrar={cerrar}
-          pie={(
-            <>
-              <button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={cerrar}>Volver</button>
-              <button type="button" className="vp-boton is-peligro" disabled={ocupado} onClick={() => confirmar(PLAN_TIENDA_GRATIS)}>{girando} Pasar al Gratis</button>
-            </>
-          )}
-        >
-          <p className="vp-hoja-para">{cancelacion.intro}</p>
+        <CancelarPlan perfil="tiendas" abierta impago={datos.estadoSuscripcion === 'IMPAGA'} hasta={cancelacion.hasta} onCancelar={cancelar} onCerrar={cerrar}>
           <ComisionGrande porcentaje={gratis?.comision} />
           {cancelacion.puntos.map((t) => <p key={t}>{t}</p>)}
-          {alerta}
-        </HojaVista>
+        </CancelarPlan>
       )}
     </div>
   );

@@ -4,11 +4,11 @@ import { Check } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useAutomotora } from '../../hooks/useAutomotora';
-import { usePlanGarage } from '../../hooks/usePlanGarage';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { informePath, profilePath } from '../../routes/paths';
 import { pedirInforme, saldoInformes, verPreviaInforme } from '../../services/informesApi';
 import { guardarAutoPendiente, olvidarAutoPendiente, porUsar } from '../../utils/informes';
-import { PLAN_GRATIS } from '../../utils/planGarage';
+import { abrirCandado } from '../../utils/permisosTienda';
 import { useAccion } from '../garage/comun';
 import CajaTiendita from '../tiendita/CajaTiendita';
 import { dinero, ofertasDe } from '../tiendita/catalogo';
@@ -27,7 +27,13 @@ export default function HojaInforme({ auto, onCerrar }) {
   const cache = useQueryClient();
   const { user } = useAuth();
   const { esAutomotora } = useAutomotora();
-  const { plan } = usePlanGarage();
+  const { plan, permiso, permitido, porAprobar } = usePermisosCuenta();
+  // A quien no tiene Garage se le dice que con él cuesta menos; a quien gastó los de su plan, cuáles traen más.
+  const sinGarage = !permitido('garage.acceso');
+  const delPlan = permiso('informes.mes');
+  const verPlanes = porAprobar ? '' : sinGarage ? 'Con el plan Garage cuesta menos'
+    : !plan || plan.sinRestricciones || !delPlan?.abreEn?.length ? ''
+      : delPlan.maximo > 0 ? `Usaste ${delPlan.maximo === 1 ? 'tu informe' : `tus ${delPlan.maximo} informes`} de este mes. Ver planes con más` : 'Ver planes con informes incluidos';
   // La vista previa tiene un tope diario por persona: no se vuelve a pedir la del mismo auto.
   const previa = useQuery({ queryKey: [...CLAVE_INFORMES.previa, auto], queryFn: () => verPreviaInforme(auto), staleTime: Infinity, retry: false });
   const saldoQ = useQuery({ queryKey: CLAVE_INFORMES.saldo, queryFn: saldoInformes, enabled: Boolean(previa.data), staleTime: 0 });
@@ -79,7 +85,7 @@ export default function HojaInforme({ auto, onCerrar }) {
       <>
         <button type="button" className="pg-boton" disabled={ocupado} onClick={() => pagar(esAutomotora ? 'informe-dealer' : 'informe')}>Pagar informe · {dinero(saldo.precio)}</button>
         {saldo.precioPack > 0 && <button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => pagar(esAutomotora ? 'pack-informes-dealer' : 'pack-informes')}>Pack de {esAutomotora ? 10 : 3} · {dinero(saldo.precioPack)}</button>}
-        {plan?.conLimites && plan.planCodigo === PLAN_GRATIS && <button type="button" className="vp-enlace" onClick={() => { onCerrar(); ir(profilePath('planes')); }}>Con un plan del Garage cuesta menos</button>}
+        {verPlanes && <button type="button" className="vp-enlace" onClick={() => { onCerrar(); if (sinGarage) ir(profilePath('planes')); else abrirCandado('informes.mes'); }}>{verPlanes}</button>}
       </>
     );
   }

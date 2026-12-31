@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import useTieneGarage from '../../hooks/useTieneGarage';
+import { useGarageAbierto } from '../../hooks/usePermisosCuenta';
 import { comentar, listarMisRepuestos, publicar, subirFotoComunidad } from '../../services/comunidadApi';
 import { listarGarage } from '../../services/garageApi';
 import { misVentas } from '../../services/ventasApi';
@@ -73,7 +73,7 @@ export function usePublicar({ yo, tipo: tipoInicial, concurso, onPublicada }) {
   const [fotos, setFotos] = useState([]);
   const [subiendo, setSubiendo] = useState(false);
   const [acepta, setAcepta] = useState(false);
-  const tieneGarage = useTieneGarage();
+  const tieneGarage = useGarageAbierto();
   const autos = useQuery({ queryKey: ['comunidad', cuenta, 'mis-autos'], queryFn: listarGarage, staleTime: 60_000, retry: false, enabled: tieneGarage });
   const enviar = useMutation({
     mutationFn: () => publicar({ perfil, tipo, tema, titulo: titulo.trim(), texto: texto.trim(), fotos, vehiculoId: vehiculoId ? Number(vehiculoId) : null, ...(concurso ? { concursoId: concurso.id, aceptaBases: true } : {}) }),

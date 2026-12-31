@@ -37,7 +37,8 @@ export default function PlanesProximos({ clave }) {
   // Quien ya tiene su cuenta elige el plan aquí mismo; quien no, primero la crea.
   const accionDe = (plan, servidor, _fallo, anual) => {
     if (sinCta) return false;
-    if (!tieneCuenta || !enVenta || !plan.precio) return { texto: cta, alTocar: alCta };
+    if (tieneCuenta && !plan.precio) return false;
+    if (!tieneCuenta || !enVenta) return { texto: cta, alTocar: alCta };
     return servidor?.disponible ? { texto: `Elegir ${plan.nombre}`, alTocar: () => navigate(pagarPlanGaragePath(plan.codigo, anual)) } : null;
   };
 
@@ -49,7 +50,7 @@ export default function PlanesProximos({ clave }) {
       <section className="pl-planes" id="planes" aria-labelledby="pl-planes">
         <div className="pl-ancho">
           <h2 id="pl-planes">{perfil.tituloPlanes}</h2>
-          <CatalogoPlanes key={clave} perfil={perfil} actual={!tieneCuenta ? null : miPlan?.planCodigo || (clave === 'garage' ? 'GARAGE_BASICO' : null)}
+          <CatalogoPlanes key={clave} perfil={perfil} actual={!tieneCuenta ? null : miPlan?.planCodigo || (clave === 'garage' ? 'GARAGE_BASICO' : 'AUTOMOTORA_GRATIS')}
             esCuenta={clave === 'automotora' && miPlan != null && !miPlan.automotora?.pruebaDias} accionDe={accionDe} />
         </div>
       </section>

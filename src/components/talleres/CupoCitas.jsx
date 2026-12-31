@@ -1,17 +1,33 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CalendarX2, Star, Store } from 'lucide-react';
+import { ArrowRight, CalendarX2, Lock, Star, Store } from 'lucide-react';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { ROUTES, profilePath, tallerPath } from '../../routes/paths';
 import { fetchCupoCitas, fetchTalleres } from '../../services/talleresStorage';
 import { talleresParaReservar } from '../../utils/cupoCitas';
+import { abrirCandado } from '../../utils/permisosTienda';
 import { formatDistanceKm } from '../../utils/geoDistance';
 import { abrirTiendita } from '../tiendita/Tiendita';
 import '../../styles/cupo-citas.css';
 
-/** Citas del taller · cuántas lleva este mes de las que incluye su plan. Sin tope (o con el tope apagado) no aparece. */
+const CITAS = 'citas.max_mes';
+
+/** Citas del taller · cuántas lleva este mes de las que incluye su plan; con el Gratis, que no las recibe. Sin tope no aparece. */
 export function CupoCitas() {
+  const { permitido } = usePermisosCuenta();
   const { data: c } = useQuery({ queryKey: ['citas', 'cupo'], queryFn: fetchCupoCitas, staleTime: 30_000, retry: false });
+  if (!permitido(CITAS) || (c?.activo && c.tope === 0)) {
+    return (
+      <section className="cc" aria-label="Citas en línea">
+        <div>
+          <p><Lock size={18} aria-hidden="true" /> <b>Con el plan Gratis no recibes citas en línea</b></p>
+          <small>Las que ya aceptaste siguen aquí: puedes verlas y terminarlas.</small>
+        </div>
+        <span><button type="button" className="vp-boton" onClick={() => abrirCandado(CITAS)}>Ver planes</button></span>
+      </section>
+    );
+  }
   if (!c?.activo || c.tope == null) return null;
   const cerca = c.completo || c.usadas * 100 >= c.tope * 80;
   const renueva = new Date(`${c.renuevaEl}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' });

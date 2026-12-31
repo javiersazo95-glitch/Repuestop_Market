@@ -9,6 +9,7 @@ import { marcarPrincipal, obtenerPrincipal } from '../../services/garageApi';
 import { TONO } from '../../utils/garage/base';
 import { datosInforme, frase } from '../../utils/datosInforme';
 import { estadoVehiculo, formatKm, proximaCorta, vehiculoTitulo } from '../../utils/garage/garage';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { MAX_VEHICULOS_GARAGE } from '../../utils/garage/limites';
 import { colorPorVida } from '../../utils/garage/piezas';
 import { saludoPortada } from '../../utils/garage/repuestin';
@@ -64,6 +65,7 @@ export default function MiGarage() {
   const ver = parametros.get('ver') === 'solicitudes' ? 'solicitudes' : 'autos';
   const permisos = usePermisos();
   const { data: autos, error, isPending, refetch } = useGarage();
+  const tope = usePermisosCuenta().permiso('vehiculos.max')?.valor;
   const principal = useQuery({ queryKey: K.principal, queryFn: obtenerPrincipal });
   useEntradaDirecta(autos, principal.data?.vehiculoId, principal.isFetched || principal.isError);
   const { pendientes } = useSolicitudes();
@@ -91,7 +93,7 @@ export default function MiGarage() {
           {autos.length === 0 ? <Primero onAgregar={() => setAgregando(true)} /> : (
             <div className={`ga-autos ${autos.length === 1 ? 'es-uno' : ''}`}>
               {ordenados.map((a) => <TarjetaAuto key={a.id} auto={a} enPausa={pausados.includes(a.id)} unico={autos.length === 1} principal={a.id === elegido} ocupado={marcar.ocupado} onPrincipal={(id) => marcar.correr(async () => { cache.setQueryData(K.principal, await marcarPrincipal(id)); })} />)}
-              {autos.length > 1 && autos.length < MAX_VEHICULOS_GARAGE && <button type="button" className="ga-auto-nuevo" onClick={() => setAgregando(true)}><Plus size={30} aria-hidden="true" /><strong>Agregar otro auto</strong><span>Caben {MAX_VEHICULOS_GARAGE}</span></button>}
+              {autos.length > 1 && autos.length < MAX_VEHICULOS_GARAGE && <button type="button" className="ga-auto-nuevo" onClick={() => setAgregando(true)}><Plus size={30} aria-hidden="true" /><strong>Agregar otro auto</strong><span>Caben {Number(tope) || MAX_VEHICULOS_GARAGE}</span></button>}
             </div>
           )}
           {marcar.error && <Aviso tono="rojo">{marcar.error}</Aviso>}

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { CreditCard,
   AlertCircle, ArrowLeft, BadgeCheck, CalendarClock, Bike, CalendarCheck, Car, Check, CheckCircle2, CircleDot, Disc3, Eye, EyeOff, FileCheck2,
-  Gauge, Lock, Mail, MapPin, Megaphone, PackageSearch, PaintBucket, PenLine, Search, ShieldCheck, Truck, UserPlus, UserRound,
+  Gauge, Lock, Mail, MapPin, PackageSearch, PaintBucket, PenLine, Search, ShieldCheck, Truck, UserPlus, UserRound,
   Warehouse, Wrench, Zap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -54,12 +54,12 @@ const WORKSHOP_STEPS = [
   { icon: FileCheck2, title: 'Acredita tu taller', text: 'Sube tus documentos desde tu perfil.' },
   { icon: BadgeCheck, title: 'Recibe clientes', text: 'Quedas visible y verificado.' },
 ];
-/** Con los planes a la venta, el panel dice lo que incluyen y que recibir clientes pide un plan. */
-const beneficiosConPlanes = (publicaciones) => [
+/** Con los planes a la venta, el panel dice lo que se gana gratis y lo que suma un plan. */
+const BENEFICIOS_CON_PLANES = [
   { icon: Search, title: 'Te encuentran en tu comuna', text: 'Buscador con mapa, tus servicios y calificaciones.' },
   { icon: CalendarCheck, title: 'Reservas en línea', text: 'El cliente pide hora y tú confirmas.' },
   { icon: Wrench, title: 'Fallas de compradores', text: 'Respondes y ganas clientes nuevos.' },
-  { icon: Megaphone, title: 'Difusión en nuestras redes', text: `Desde ${publicaciones} ${publicaciones === 1 ? 'publicación' : 'publicaciones'} al mes.` },
+  { icon: Car, title: 'Garage del cliente', text: 'Con su permiso, revisas su historial y registras tu trabajo.' },
 ];
 const PASOS_CON_PLANES = [
   WORKSHOP_STEPS[0],
@@ -127,8 +127,9 @@ export default function WorkshopRegisterPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
-  const planes = usePlanesTaller();
+  const { enVenta: planes } = usePlanesTaller();
   const hayPlanes = planes.length > 0;
+  const desde = planes.find((p) => p.precio > 0)?.precio;
 
   useEffect(() => {
     let active = true;
@@ -248,14 +249,14 @@ export default function WorkshopRegisterPage() {
         <span className="taller-reg-kicker"><Wrench size={14} /> Para talleres mecánicos</span>
         <h1>Haz crecer tu taller con RepuesTop</h1>
         <p>{hayPlanes
-          ? `Planes desde ${montoCLP(planes[0].mensualidad)} al mes, IVA incluido. Sin inscripción ni comisión por tus trabajos.`
+          ? `Parte gratis en el directorio.${desde ? ` Con un plan recibes citas en línea, desde ${montoCLP(desde)} al mes, IVA incluido.` : ''} Sin inscripción ni comisión por tus trabajos.`
           : 'Más clientes de tu zona, tu agenda en orden y los repuestos que necesitas, en un solo lugar.'}</p>
         <ul className="taller-reg-benefits">
-          {(hayPlanes ? beneficiosConPlanes(Number(planes[0].beneficios?.['marketing.publicaciones_mes'] || 1)) : WORKSHOP_BENEFITS).map(({ icon: Icon, title, text }) => (
+          {(hayPlanes ? BENEFICIOS_CON_PLANES : WORKSHOP_BENEFITS).map(({ icon: Icon, title, text }) => (
             <li key={title}><span className="taller-reg-benefit-icon"><Icon size={18} /></span><div><strong>{title}</strong><small>{text}</small></div></li>
           ))}
         </ul>
-        <PlanesRegistroTaller planes={planes} />
+        <PlanesRegistroTaller />
         <ol className="taller-reg-steps">
           {(hayPlanes ? PASOS_CON_PLANES : WORKSHOP_STEPS).map(({ icon: Icon, title, text }, index) => (
             <li key={title}><span className="taller-reg-step-number">{index + 1}</span><div><strong><Icon size={14} /> {title}</strong><small>{text}</small></div></li>

@@ -6,6 +6,7 @@ import { garagePath, postPath, productPath, profilePath, ROUTES, storePath, tall
 import { adaptProduct, adaptStore } from '../../services/adapters';
 import { getStoreProductsApi, getStoreProfileApi, resolveMediaUrl } from '../../services/api';
 import { obtenerPerfilComunidad } from '../../services/comunidadApi';
+import { useGarageAbierto } from '../../hooks/usePermisosCuenta';
 import { listarGarage } from '../../services/garageApi';
 import { fetchTaller } from '../../services/talleresStorage';
 import { comentariosDeUsuarioEnComunidad, ventasDeUsuario } from '../../services/ventasApi';
@@ -14,6 +15,7 @@ import { nombreVehiculo } from '../../utils/garage/garage';
 import { lineaDatos, precioAvisoTexto } from '../../utils/ventas';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import FotoAuto from '../garage/FotoAuto';
+import PuertaGarage from '../garage/PuertaGarage';
 import { Aviso, Cargando, CifraViva, ErrorVista, Estado, FotoVista, Vacio } from '../vista';
 import GarageDePersona, { useGarageDe } from './GarageDePersona';
 import { ConfirmarBloqueo } from './MenuContenido';
@@ -127,7 +129,8 @@ export default function Persona({ id }) {
   const comentarios = useQuery({ queryKey: clave('comentarios-de'), queryFn: () => comentariosDeUsuarioEnComunidad(numero), enabled: visible });
   const autos = useQuery({ queryKey: clave('ventas-de'), queryFn: () => ventasDeUsuario(numero), enabled: visible });
   const suGarage = useGarageDe(numero, conGarage && !esMio);
-  const miGarage = useQuery({ queryKey: ['garage', 'lista'], queryFn: listarGarage, enabled: conGarage && esMio });
+  const garageAbierto = useGarageAbierto();
+  const miGarage = useQuery({ queryKey: ['garage', 'lista'], queryFn: listarGarage, enabled: conGarage && esMio && garageAbierto });
   const garage = esMio ? miGarage : suGarage;
   const tienda = useQuery({ queryKey: ['comunidad', 'tienda', deTienda?.tiendaId], queryFn: async () => adaptStore(await getStoreProfileApi(deTienda.tiendaId)), enabled: Boolean(deTienda), retry: false });
   const repuestos = useQuery({ queryKey: ['comunidad', 'tienda', deTienda?.tiendaId, 'repuestos'], queryFn: async () => { const d = await getStoreProductsApi(deTienda.tiendaId, { size: 8 }); return (Array.isArray(d) ? d : d?.content || []).map(adaptProduct); }, enabled: Boolean(deTienda), retry: false });
@@ -210,7 +213,7 @@ export default function Persona({ id }) {
             {vista === 'publicaciones' && <Muro clave={`persona-${numero}`} filtro={{ autor: numero }} decir={decir} vacio={<Vacio icono={MessagesSquare} titulo={esMio ? 'Aún no has publicado' : 'Aún no ha publicado'} accion={esMio && <Link className="vp-boton" to={ROUTES.community}>Ir a publicar</Link>} />} />}
             {vista === 'comentarios' && <Comentarios de={comentarios} esMio={esMio} />}
             {vista === 'autos' && (p.automotora ? <Suspense fallback={<Cargando />}><VitrinaAutomotora perfil={p} usuarioId={numero} esMio={esMio} /></Suspense> : <Autos de={autos} esMio={esMio} />)}
-            {vista === 'garage' && (esMio ? <MiGarage de={miGarage} /> : <GarageDePersona autor={autor} />)}
+            {vista === 'garage' && (esMio ? <PuertaGarage><MiGarage de={miGarage} /></PuertaGarage> : <GarageDePersona autor={autor} />)}
             {vista === 'repuestos' && <Repuestos de={repuestos} tienda={tienda.data || { id: deTienda.tiendaId, nombre: deTienda.nombre }} esMio={esMio} />}
             {vista === 'servicios' && <Servicios taller={taller.data} />}
           </div>

@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { ANIMACIONES, escenaDe, LIENZO, MOMENTO_QUIETO } from './escenasPermisos';
 import { PERMISOS_RESPALDO } from './planesTienda';
 
+/** Las que nombran los permisos de cada perfil en el servidor. */
+const DEL_SERVIDOR = {
+  TIENDA: ['comision', 'repuestos', 'panel', 'perfil', 'encargos', 'retiros', 'destacados', 'cotizar', 'configurar', 'recomendado', 'carga', 'garage', 'promociones', 'soporte'],
+  TALLER: ['citas', 'garage-taller', 'espacio', 'contacto', 'diagnostico', 'sugerido', 'soporte', 'servicios', 'perfil-taller'],
+  AUTOMOTORA: ['publicaciones', 'flota', 'informes', 'consultas'],
+  GARAGE: ['mi-garage', 'autos', 'vender', 'multas', 'valor', 'viajes', 'repuestin', 'informes'],
+};
 const PROPIEDADES = ['o', 'dx', 'dy', 's', 'ancho'];
 /** Cuánto se ve en ese momento de la vuelta. */
 const opacidadEn = (m, t) => {
@@ -16,10 +23,15 @@ describe('las animaciones de Repuestín', () => {
     PERMISOS_RESPALDO.forEach((p) => expect([p.clave, Boolean(escenaDe(p.animacion, [7, 5, 3]))]).toEqual([p.clave, true]));
   });
 
+  it('están las de los cuatro perfiles, y ninguna de más', () => {
+    expect([...ANIMACIONES].sort()).toEqual([...new Set(Object.values(DEL_SERVIDOR).flat())].sort());
+  });
+
   it.each(ANIMACIONES)('%s se cuenta en palabras, cabe en el lienzo y sus momentos avanzan', (animacion) => {
     const escena = escenaDe(animacion, [7, 7, 5, 3]);
     expect(escena.cuenta).toMatch(/^[A-ZÁÉÍÓÚ].+\.$/);
     escena.piezas.forEach((p) => {
+      if (p.texto) expect(p.tam ?? 11).toBeGreaterThanOrEqual(p.texto === 'Promocionado' ? 9 : 10);
       expect(p.x).toBeGreaterThanOrEqual(0);
       expect(p.y).toBeGreaterThanOrEqual(0);
       expect(p.x + p.w).toBeLessThanOrEqual(LIENZO.ancho);

@@ -5,6 +5,7 @@ import { WEEKDAYS } from '../../data/agendaConfig';
 import { ROUTES, profilePath } from '../../routes/paths';
 import { hoyEnChile } from '../../utils/horarioTaller';
 import { Calificacion, Dato } from '../TiendaLateral';
+import { sinCitas } from './TallerPreguntas';
 
 /** La semana del taller, con hoy marcado. */
 function Semana({ taller }) {
@@ -39,7 +40,7 @@ export default function TallerLateral({ taller, contactos, agenda, propio, bloqu
           <div>
             <h2>{agenda ? 'Agenda tu hora gratis' : '¿Necesitas este taller?'}</h2>
             <p>{agenda ? 'Elige el día y la hora. El taller confirma y te avisamos.'
-              : contactos.length > 0 ? 'Consúltale directo por tu vehículo.' : 'Por ahora no recibe citas en línea.'}</p>
+              : sinCitas(taller, contactos)}</p>
           </div>
           {contactos.map(({ clave, texto, Icono, elegir }) => (
             <button key={clave} type="button" onClick={elegir}><Icono size={18} aria-hidden="true" /> {texto}</button>

@@ -1,40 +1,31 @@
 import { planesDe } from '../data/planes';
 import { datosInforme } from './datosInforme';
+import { loQueIncluye } from './planesPerfil';
 import type { Periodicidad, PlanGarage, UsoPlanGarage } from '../services/garagePlanApi';
 
 export const PLAN_GRATIS = 'GARAGE_BASICO';
 
-type Fila = { nombre: string; valores: unknown[]; pronto?: boolean; en: (valor: unknown) => string };
-type PlanDelGarage = { codigo: string; nombre: string; precio: number; tope: number };
-type Tabla = { planes: PlanDelGarage[]; filas: Fila[] };
-
 export const esPlanAutomotora = (codigo: string | null | undefined) => Boolean(codigo?.startsWith('AUTOMOTORA_'));
-const tabla = (automotora: boolean) => planesDe(automotora ? 'automotora' : 'garage') as unknown as Tabla;
+const tabla = (automotora: boolean) => planesDe(automotora ? 'automotora' : 'garage') as unknown as Parameters<typeof loQueIncluye>[0];
 const tablaDe = (codigo: string | null | undefined) => tabla(esPlanAutomotora(codigo));
 
 export const nombrePlanGarage = (codigo: string | null | undefined) =>
   tablaDe(codigo).planes.find((p) => p.codigo === codigo)?.nombre ?? 'Gratis';
 
-const cuantosAutos = (n: number, automotora: boolean) => (automotora ? `${n} autos publicados` : `${n} ${n === 1 ? 'vehículo' : 'vehículos'}`);
-
-/** Lo que trae un plan, de la misma tabla de «Planes y precios». Lo que todavía no existe no se promete al pagar. */
-export function beneficiosPlanGarage(codigo: string): string[] {
-  const { planes, filas } = tablaDe(codigo);
-  const indice = planes.findIndex((p) => p.codigo === codigo);
-  if (indice < 0) return [];
-  return [
-    cuantosAutos(planes[indice].tope, esPlanAutomotora(codigo)),
-    ...filas.filter((f) => !f.pronto && f.valores[indice] != null).map((f) => f.en(f.valores[indice])),
-  ];
-}
+/** Lo que trae un plan, de la misma tabla de «Planes y precios». `claves`: solo esos permisos. */
+export const beneficiosPlanGarage = (codigo: string, claves?: string[]): string[] => loQueIncluye(tablaDe(codigo), codigo, claves);
 
 const NOMBRES_USO: Record<string, string> = {
-  'vehiculos.max': 'Vehículos',
+  'vehiculos.max': 'Autos en tu Garage',
+  'venta.avisos': 'Autos a la venta',
+  'informes.autos_mes': 'Autos nuevos revisados',
   'repuestin.mes': 'Consultas a Repuestín',
   'viajes.mes': 'Viajes guiados',
   'viajes.km_mes': 'Kilómetros de viajes',
   'autos.max': 'Autos publicados',
   'informes.mes': 'Informes de vehículos',
+  'flota.max': 'Vehículos en tu flota',
+  'garage.consultas_mes': 'Consultas a Garage',
 };
 
 /** Una barra de «Mi plan»: nombre, «3 de 10» y cuánto se llenó (0 a 1). */
@@ -104,43 +95,41 @@ export const estaEnPausa = (plan: Pick<PlanGarage, 'enPausa'> | null, vehiculoId
 export const estaVendido = (plan: Pick<PlanGarage, 'enPausa' | 'vendidos'> | null | undefined, vehiculoId: number) =>
   estaEnPausa(plan ?? null, vehiculoId) && (plan?.vendidos?.includes(vehiculoId) ?? false);
 
-/** Qué decir cuando el servidor frena algo por el plan. La clave viene en el código del error. */
-export function avisoDeLimite(clave: string): { detalle: string; filas: string[]; extra?: 'auto' | 'pausa' | 'viajes' | 'consultas' | 'autos' } {
-  switch (clave) {
-    case 'vehiculos.max':
-      return { detalle: '¿Vendiste uno? Márcalo «Vendido» en su aviso y se libera su lugar.', filas: ['Vehículos', 'Valor estimado del auto'], extra: 'auto' };
-    case 'autos.max':
-      return { detalle: 'Los que pausas o vendes no ocupan espacio.', filas: ['Vehículos', 'Informes de vehículos al mes'], extra: 'autos' };
-    case 'informes.mes':
-      return { detalle: 'Se renuevan el 1 de cada mes.', filas: ['Informes de vehículos al mes'] };
-    case 'vehiculos.pausa':
-      return { detalle: 'Puedes ver su historial, comprarle repuestos, venderlo o traspasarlo.', filas: [], extra: 'pausa' };
-    case 'viajes.mes':
-    case 'viajes.km_mes':
-      return { detalle: 'Así sigues viajando con Repuestín.', filas: ['Viajes guiados con costo de combustible, en la app'], extra: 'viajes' };
-    case 'venta.avisos':
-      return { detalle: 'Para publicar otro, termina un aviso o elige un plan.', filas: ['Vehículos'] };
-    case 'valor.estimado':
-      return { detalle: 'Mira cuánto vale hoy tu auto.', filas: ['Valor estimado del auto'] };
-    case 'repuestin.mes':
-      return { detalle: 'Repuestín te sigue respondiendo lo básico y tu Garage sigue gratis.', filas: ['Consultas a Repuestín al mes', 'Valor estimado del auto'], extra: 'consultas' };
-    default:
-      return { detalle: 'Elige un plan para seguir.', filas: [] };
-  }
+/** El plan que sigue al que tiene, para «Cambiar de plan»: al que no paga, el recomendado, y a una automotora, el primero. Con el mayor, ninguno. */
+export function planQueSigue(actual: string | null | undefined, automotora = false) {
+  const pagados = tabla(automotora).planes.filter((p) => p.precio > 0);
+  return pagados[pagados.findIndex((p) => p.codigo === actual) + 1] ?? null;
 }
 
-/** El plan que se ofrece al llegar a un límite: el recomendado, o el que sigue a quien ya paga uno. Con el mayor, ninguno. A una automotora sin plan, el primero. */
-export function planQueSigue(actual: string | null | undefined, automotora = false): { codigo: string; nombre: string; precio: number; beneficios: (filas: string[]) => string[] } | null {
-  const { planes, filas: todas } = tabla(automotora);
-  const tiene = planes.findIndex((p) => p.codigo === actual && p.precio > 0);
-  const i = tiene >= 0 ? tiene + 1 : automotora ? 0 : 1;
-  const plan = planes[i];
-  if (!plan) return null;
-  // Lo que todavía no existe no se ofrece a cambio de un pago.
-  const beneficios = (filas: string[]) => filas.flatMap((nombre) => {
-    if (nombre === 'Vehículos') return [cuantosAutos(plan.tope, automotora)];
-    const fila = todas.find((f) => f.nombre === nombre);
-    return !fila || fila.pronto || fila.valores[i] == null ? [] : [fila.en(fila.valores[i])];
-  });
-  return { codigo: plan.codigo, nombre: plan.nombre, precio: plan.precio, beneficios };
+type ComoSeguir = { detalle?: string; extra?: string; permiso?: string };
+/**
+ * Qué decir y qué se puede sumar suelto cuando el servidor frena algo por el plan. `extra`: el botón de la Tiendita. `permiso`:
+ * el que se ofrece cuando lo frenado no es uno (un auto en pausa).
+ */
+const COMO_SEGUIR: Record<string, ComoSeguir> = {
+  'vehiculos.max': { detalle: '¿Vendiste uno? Márcalo «Vendido» en su aviso y se libera su lugar.', extra: 'Solo sumar un auto' },
+  'vehiculos.pausa': { detalle: 'Puedes ver su historial, comprarle repuestos, venderlo o traspasarlo.', permiso: 'vehiculos.max' },
+  'autos.max': { detalle: 'Los que pausas o vendes no ocupan espacio.', extra: 'Sumar 5 autos' },
+  'informes.mes': { detalle: 'Se renuevan el 1 de cada mes.' },
+  'viajes.mes': { detalle: 'Así sigues viajando con Repuestín.', extra: 'Sumar 5 viajes' },
+  'viajes.km_mes': { detalle: 'Así sigues viajando con Repuestín.', extra: 'Sumar 5 viajes' },
+  'venta.avisos': { detalle: 'Para publicar otro, termina un aviso o elige un plan.' },
+  'repuestin.mes': { detalle: 'Repuestín te sigue respondiendo lo básico.', extra: 'Sumar 50 consultas' },
+  'citas.max_mes': { extra: 'Sumar 10 citas' },
+};
+export const comoSeguir = (clave: string): ComoSeguir => COMO_SEGUIR[clave] ?? {};
+
+const YA_AVISADO = 'rt-plan-consultas';
+/** Quedarse sin consultas se avisa una vez al día: Repuestín sigue respondiendo lo básico. Lo demás, siempre. */
+export function tocaAvisar(clave: string): boolean {
+  if (clave !== 'repuestin.mes') return true;
+  const hoy = new Date().toDateString();
+  try {
+    if (localStorage.getItem(YA_AVISADO) === hoy) return false;
+    localStorage.setItem(YA_AVISADO, hoy);
+  } catch { /* navegación privada: se avisa igual */ }
+  return true;
 }
+
+/** El mes que viene, cuando se renuevan los cupos. */
+export const proximoMes = (hoy = new Date()) => new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1).toLocaleDateString('es-CL', { month: 'long' });

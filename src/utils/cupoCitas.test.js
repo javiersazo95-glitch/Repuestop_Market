@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { conTopeDeCitas, PLANES_PERFIL } from '../data/planes';
 import { fetchCupoCitas } from '../services/talleresStorage';
 import { talleresParaReservar } from './cupoCitas';
 
@@ -14,15 +13,6 @@ describe('otros talleres cuando uno completó sus citas', () => {
   });
   it('sin mapa van primero los de su comuna, y muestra tres', () => {
     expect(ids(talleresParaReservar([t(2, { commune: 'Bulnes' }), t(3), t(4), t(5)], t(1)))).toEqual([3, 4, 5]);
-  });
-});
-
-describe('las citas en los planes', () => {
-  const marcas = (p) => [p.medida.pronto, p.adicionales.some((a) => a.pronto), p.notas.some((n) => n[2])];
-  it('dicen «Pronto» solo mientras el tope está apagado', () => {
-    expect(marcas(conTopeDeCitas(PLANES_PERFIL.talleres, false))).toEqual([true, true, true]);
-    expect(marcas(conTopeDeCitas(PLANES_PERFIL.talleres, true))).toEqual([false, false, false]);
-    expect(conTopeDeCitas(PLANES_PERFIL.garage, true)).toBe(PLANES_PERFIL.garage);
   });
 });
 

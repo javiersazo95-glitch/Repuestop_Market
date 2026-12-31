@@ -229,7 +229,7 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
         <div className="ft-head">
           <p>{maximoDestacados > 0
             ? `Marca con la estrella los que van primero en tu perfil (${destacados.length} de ${maximoDestacados}).`
-            : <>Destacar servicios está disponible desde el plan Medio. <Link to={`${ROUTES.profile}/diagnostico`}>Cambiar de plan</Link></>}</p>
+            : <>Tu plan no incluye destacar servicios. <Link to={`${ROUTES.profile}/diagnostico`}>Ver mi plan</Link></>}</p>
           <button type="button" className="ft-btn ft-btn-primary" disabled={lleno} onClick={() => open('new')}><Plus size={16} /> Nuevo servicio</button>
         </div>
 

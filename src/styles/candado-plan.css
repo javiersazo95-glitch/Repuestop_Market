@@ -33,7 +33,9 @@
 .op-planes small { color: #475569; font-size: var(--l-mini); }
 .op .op-elegir { width: 100%; min-height: 50px; }
 .op .op-nota { color: #475569; font-size: var(--l-mini); text-align: center; }
-.op > .vp-enlace { justify-self: center; }
+.op > .vp-enlace { justify-self: center; } .op > .vp-enlace.is-peligro { color: #b91c1c; }
+.op-trae { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; } .op-trae li { display: flex; gap: .5rem; color: #0b1736; font-size: var(--l-apoyo); line-height: 1.4; } .op-trae svg { flex: none; margin-top: 3px; color: #0F4EC2; }
+.tt-oculto { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .4rem; color: #475569; font-size: var(--l-mini); font-weight: 600; } .tt-oculto > svg { flex: none; }
 
 /* «Repuestín te explica»: el botón de la tarjeta de un plan y su ventana. */
 .pe-boton { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 50px; padding: .4rem .8rem; border: 1.5px solid #c9dafb; border-radius: 16px; background: #f1f6ff; color: #0F4EC2; font: inherit; font-size: var(--l-apoyo); text-align: left; cursor: pointer; transition: border-color .18s, background .18s; }

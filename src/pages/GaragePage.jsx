@@ -6,6 +6,9 @@ import { useDocumentTitle, useNoIndex } from '../routes/useDocumentTitle';
 import PanelAuto from '../components/garage/PanelAuto';
 import { Cargando } from '../components/vista';
 import CandadoPantalla from '../components/planes/CandadoPantalla';
+import PuertaGarage from '../components/garage/PuertaGarage';
+import { usePermisosCuenta } from '../hooks/usePermisosCuenta';
+import { permisoMirarGarage } from '../utils/permisosTienda';
 import '../styles/zona-comunidad.css';
 import useTieneGarage from '../hooks/useTieneGarage';
 import { recordarAutoEnUso } from '../hooks/useAutosDelComprador';
@@ -33,6 +36,7 @@ export default function GaragePage() {
   const Funcion = funcion ? FUNCIONES[funcion] : null;
   useDocumentTitle(aparte?.[1] || Funcion?.titulo || 'Mi auto');
   const { user } = useAuth();
+  const { clave, permitido } = usePermisosCuenta();
   const usuarioId = user?.userId ?? user?.id;
   // El auto que abre queda «en uso»: viene puesto en el catálogo, las citas y las fallas (como en la app).
   useEffect(() => {
@@ -47,11 +51,14 @@ export default function GaragePage() {
   const Vista = aparte?.[2] || Funcion?.Vista || Ficha;
   // En el celular cada vista es la de la app, con su propia barra; mientras una no exista, va la de siempre.
   const Movil = celular && VISTAS_GARAGE[aparte ? aparte[0] : funcion || 'ficha'];
-  // Mirar el Garage de otro depende del plan solo si quien mira es una tienda.
-  const conPlan = (contenido) => ([ROUTES.garageConsult, ROUTES.garageShared].includes(aparte?.[0]) ? <CandadoPantalla clave="garage.clientes">{contenido}</CandadoPantalla> : contenido);
+  // Lo propio se abre con el plan Garage; mirar el de otro depende del plan solo si quien mira es un negocio. Un código que le
+  // dieron a una automotora no gasta sus consultas: lo revisa el servidor.
+  const permisoAjeno = aparte?.[0] === ROUTES.garageConsult ? permisoMirarGarage(clave) : aparte?.[0] === ROUTES.garageShared ? 'garage.clientes' : null;
+  const propio = !aparte || [ROUTES.garageReceive, ROUTES.garageTips].includes(aparte[0]);
+  const conPlan = (contenido) => (permisoAjeno ? <CandadoPantalla clave={permisoAjeno}>{contenido}</CandadoPantalla> : propio ? <PuertaGarage>{contenido}</PuertaGarage> : contenido);
   if (Movil) return <main>{conPlan(<Suspense fallback={<div className="ap-espera" />}><Movil key={`${id}-${funcion || ''}`} id={id ? Number(id) : undefined} token={token} /></Suspense>)}</main>;
   const vista = conPlan(<Suspense fallback={<div className="vp"><Cargando /></div>}><Vista key={`${id}-${funcion || ''}`} id={id ? Number(id) : undefined} token={token} /></Suspense>);
-  const conPanel = !aparte && funcion !== 'bienvenida';
+  const conPanel = !aparte && funcion !== 'bienvenida' && permitido('garage.acceso');
   return (
     <main className="zc">
       <div className={`zc-ancho zc-vista ${conPanel ? 'is-panel' : ''}`}>{conPanel ? <PanelAuto id={Number(id)} activa={funcion}>{vista}</PanelAuto> : vista}</div>

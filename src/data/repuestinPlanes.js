@@ -29,10 +29,10 @@ export const POPUP = {
   },
 };
 
-/** Textos de la tarjeta que ve quien ya tiene cuenta, en su Garage o su panel. */
+/** Textos de la tarjeta que ve quien ya tiene cuenta, en su Garage o su panel. `conInforme`: mientras se venda el informe. */
 export const TARJETA = {
   tiendas: { titulo: '¡Vende más con un plan!', texto: 'Publica más repuestos, haz promociones y paga menos comisión por venta.' },
-  talleres: { titulo: '¡Llevemos tu taller más lejos!', texto: 'Ya tienes tu lugar en RepuesTop. Mira lo que ganas si subes de plan.' },
-  automotora: { titulo: '¡Mostremos tu flota!', texto: 'Mira los planes para automotoras: más autos publicados, informes y más visibilidad.' },
-  garage: { titulo: '¡Lleva tu Garage más lejos!', texto: 'Tu Garage es gratis. Con un plan sumas más vehículos y te avisamos de tus multas.' },
+  talleres: { titulo: '¡Llenemos tu agenda!', texto: 'Con un plan te piden hora en línea y organizas el trabajo de cada auto.' },
+  automotora: { titulo: '¡Mostremos tu flota!', texto: 'Mira los planes para automotoras: más autos publicados y más consultas a Garage.', conInforme: 'Mira los planes para automotoras: más autos publicados, informes y consultas a Garage.' },
+  garage: { titulo: '¡Conoce el plan Garage!', texto: 'Guarda tu auto con sus mantenciones, viajes y documentos, y véndelo con su historial.' },
 };

@@ -11,8 +11,8 @@ import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import { ROUTES } from '../routes/paths';
 import { nombreVista } from '../data/guiasPerfil';
 import { useMiPlan } from '../hooks/useMiPlan';
-import { usePermisosTienda } from '../hooks/usePermisosTienda';
-import { PERMISO_DE_VISTA, SE_ENTRA_IGUAL } from '../utils/permisosTienda';
+import { usePermisosCuenta } from '../hooks/usePermisosCuenta';
+import { PERMISO_DE_VISTA, permisoMirarGarage, SE_ENTRA_IGUAL } from '../utils/permisosTienda';
 import '../styles/inquiry.css';
 import '../styles/candado-plan.css';
 
@@ -172,15 +172,14 @@ export default function ProfileMoreMenu({
 }) {
   // Botón «Mi reclutador» del encabezado del taller (como la app): abre los datos de quien lo captó.
   const [recruiterOpen, setRecruiterOpen] = useState(false);
-  const { permitido, conCandado } = usePermisosTienda();
+  const { permitido, conCandado, clave } = usePermisosCuenta();
   const mio = useMiPlan();
   const miPlan = mio && t('Mi plan', Crown, '#b26b00', { to: mio.ruta });
   const sections = MENUS[profile]
     .map(([title, items]) => [title, items.map((item) => (item === PLANES && miPlan) || item).filter((item) => !item.tab || availableTabs.has(item.tab))])
     .filter(([, items]) => items.length > 0);
 
-  // Solo la tienda tiene accesos que dependen de su plan.
-  const permisoDe = (item) => (profile !== 'seller' ? null : item.to === ROUTES.garageConsult ? 'garage.clientes' : PERMISO_DE_VISTA[item.tab]);
+  const permisoDe = (item) => (item.to === ROUTES.garageConsult ? permisoMirarGarage(clave) : PERMISO_DE_VISTA[item.tab]);
   const cerrado = (item) => Boolean(permisoDe(item)) && !permitido(permisoDe(item));
 
   const open = (item) => {

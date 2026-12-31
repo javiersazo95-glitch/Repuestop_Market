@@ -3,6 +3,8 @@ import {
   automotoraAprobada,
   cifraCorta,
   cilindradaDe,
+  cupoLleno,
+  cupoTexto,
   diasPublicadoTexto,
   fichaCortaFlota,
   tituloSinAnio,
@@ -11,6 +13,13 @@ import {
   selloSalud,
   totalPendientesAutomotora,
 } from './automotora';
+
+describe('cupos de la automotora', () => {
+  it('dice lo usado del tope, y un plan sin tope nunca se llena', () => {
+    expect([cupoTexto(2, 8), cupoTexto(0, 0), cupoTexto(40, null), cupoTexto(3)]).toEqual(['2 de 8', '0 de 0', '40', '3']);
+    expect([cupoLleno(8, 8), cupoLleno(7, 8), cupoLleno(0, 0), cupoLleno(400, null)]).toEqual([true, false, true, false]);
+  });
+});
 
 describe('modo automotora', () => {
   const comprador = { isLoggedIn: true, role: 'BUYER' as const, dealerId: null, dealerStatus: null };

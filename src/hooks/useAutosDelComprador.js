@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
 import { listarGarage, obtenerPrincipal } from '../services/garageApi';
 import { useAutomotora } from './useAutomotora';
+import { usePermisosCuenta } from './usePermisosCuenta';
 
 const CLAVE = 'repuestop_auto_en_uso';
 
@@ -24,12 +25,13 @@ export function elegirAutoEnUso(autos, recordado, principal) {
 /**
  * Los autos del Garage del comprador y el que viene puesto en citas, talleres, fallas, encargos y repuestos: el último
  * que abrió, el de la estrella o el primero (igual que `useAutoEnUso` de la app). La tienda, el taller y la automotora no
- * tienen autos propios.
+ * tienen autos propios, y con el Garage cerrado por su plan el vehículo se escribe a mano.
  */
 export function useAutosDelComprador(activo = true) {
   const { role, isLoggedIn, user } = useAuth();
   const { esAutomotora } = useAutomotora();
-  const habilitado = Boolean(activo && isLoggedIn && role === 'BUYER' && !esAutomotora);
+  const { permitido } = usePermisosCuenta();
+  const habilitado = Boolean(activo && isLoggedIn && role === 'BUYER' && !esAutomotora && permitido('garage.acceso'));
   const lista = useQuery({ queryKey: ['garage', 'lista'], queryFn: listarGarage, enabled: habilitado, staleTime: 60_000 });
   const autos = habilitado && Array.isArray(lista.data) ? lista.data : [];
   const recordado = leerRecordado(user?.userId ?? user?.id);

@@ -194,8 +194,8 @@ export const HELP_CATEGORIES = [
       },
       {
         q: '¿Cómo muestro mi taller en RepuesTop?',
-        a: 'Acredita tu servicio automotriz y en "Mi taller: datos y diseño" completa tus servicios y precio desde, fotos, contacto y horario. Tu taller aparece en el buscador de talleres y los clientes pueden agendar contigo desde tu perfil. No tiene costo.',
-        aTaller: 'Acredita tu servicio automotriz y en "Mi taller: datos y diseño" completa tus servicios y precio desde, fotos, contacto y horario. Tu taller aparece en el buscador y recibe citas mientras tengas el plan vigente: {planTaller} RepuesTop no te cobra comisión.',
+        a: 'Acredita tu servicio automotriz y en "Mi taller: datos y diseño" completa tus servicios y precio desde, fotos, contacto y horario. Tu taller aparece en el buscador de talleres sin costo. Con un plan, los clientes reservan desde tu perfil y tú confirmas; en el Gratis te escriben por correo.',
+        aTaller: 'Acredita tu servicio automotriz y en "Mi taller: datos y diseño" completa tus servicios y precio desde, fotos, contacto y horario. Tu taller aparece en el buscador sin pagar mensualidad. Para recibir citas en línea contratas un plan: {planTaller} RepuesTop no te cobra comisión.',
         roles: [HELP_ROLES.SELLER],
         topicId: 'seller-products',
       },

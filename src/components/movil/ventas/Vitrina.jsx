@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
+import { useVentaCerrada } from '../../../hooks/usePermisosCuenta';
 import useTieneGarage from '../../../hooks/useTieneGarage';
 import { ROUTES } from '../../../routes/paths';
 import { misVentas, opcionesVentas } from '../../../services/ventasApi';
@@ -28,6 +29,7 @@ export default function Vitrina() {
   const enMias = conMisAvisos && params.get('pestana') === 'mias';
   const poner = (clave, valor, opcion) => setParams((p) => { if (valor) p.set(clave, valor); else p.delete(clave); return p; }, opcion);
   const vender = () => poner('vender', '1');
+  const cerrada = useVentaCerrada();
   const activos = contarFiltros(filtro);
   const limpiar = () => setFiltro(FILTRO_VACIO);
   const elegir = (tipo) => { poner('pestana', '', { replace: true }); cambiar({ vendedor: filtro.vendedor === tipo ? 'TODOS' : tipo }); };
@@ -66,7 +68,7 @@ export default function Vitrina() {
         </div>
       )}
 
-      {puedeVender && <button type="button" className="av-mas" aria-label="Vender mi vehículo" onClick={vender}><Ico n="add" s={24} /></button>}
+      {puedeVender && <button type="button" className="av-mas" aria-label="Vender mi vehículo" onClick={vender}><Ico n={cerrada ? 'lock-closed' : 'add'} s={24} /></button>}
       {filtrando && <Filtros filtro={filtro} cambiar={cambiar} onLimpiar={limpiar} onCerrar={() => setFiltrando(false)} />}
       {publicar && <PublicarVehiculo {...publicar} onCerrar={() => setPublicar(null)} />}
       {puedeVender && params.has('vender') && !publicar && <PublicarVehiculo onCerrar={() => poner('vender', '', { replace: true })} />}

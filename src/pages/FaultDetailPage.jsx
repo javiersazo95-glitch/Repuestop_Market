@@ -33,6 +33,7 @@ import CharCount from '../components/faults/CharCount';
 import FaultDetailMobile from '../components/faults/FaultDetailMobile';
 import DiagnosticoDesglose from '../components/tracking/DiagnosticoDesglose';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { usePermisosCuenta } from '../hooks/usePermisosCuenta';
 import '../styles/faults.css';
 import '../styles/fault-threads.css';
 import '../styles/fallas-vivo.css';
@@ -58,6 +59,7 @@ export default function FaultDetailPage() {
   const { user, role, isLoggedIn } = useAuth();
   const { isFaultSaved, toggleFault } = useSavedMarketplaceItems(user?.userId ?? user?.id ?? null);
   const isWorkshop = role === 'WORKSHOP';
+  const { conCandado } = usePermisosCuenta();
   useDocumentTitle('Falla automotriz');
   // Posición del taller para medir la distancia al cliente: se lee sola si el permiso ya estaba concedido.
   const userLocation = useUserLocation();
@@ -167,6 +169,10 @@ export default function FaultDetailPage() {
   const myId = String(user?.userId ?? user?.id);
   const myDiagnosis = diagnostics.find((comment) => comment.taller && String(comment.taller.usuarioId) === myId) || null;
   const openDiagnosis = typeof diagModal === 'number' ? comments.find((comment) => comment.id === diagModal) : null;
+
+  // Registrar uno depende del plan del taller; ver el suyo y comentar, no.
+  const { candado: sinDiagnosticos, onClick: registrarDiagnostico } = conCandado('diagnosticos.registrar', () => setDiagModal('new'));
+  const abrirDiagnostico = (cual) => (cual === 'new' ? registrarDiagnostico() : setDiagModal(cual));
 
   /** Diagnostico privado nuevo (`DIAGNOSTICO`, con precio estimado) o comentario publico (`COMENTARIO`) de un taller. */
   const send = async (event, kind) => {
@@ -350,7 +356,7 @@ export default function FaultDetailPage() {
           publicDiagnoses={publicDiagnoses} isWorkshop={isWorkshop} isLoggedIn={isLoggedIn} saved={saved} onToggleSaved={toggleSaved}
           myDiagnosis={myDiagnosis} canReply={canReply} onReply={startReply} replyForm={replyForm} isMine={isMine}
           onBack={() => navigate(-1)} onEdit={startEditing} cita={faultCita} sinRespuesta={faultSinRespuesta} onCloseFault={() => { setCloseError(''); setCloseConfirm(true); }}
-          onOpenDiagnosis={setDiagModal} onOpenPublicList={() => setPublicDiagnosesOpen(true)} onShare={share}
+          onOpenDiagnosis={abrirDiagnostico} sinDiagnosticos={sinDiagnosticos} onOpenPublicList={() => setPublicDiagnosesOpen(true)} onShare={share}
           comment={{ text: publicText, setText: setPublicText, error: formError, sending, submit: (event) => send(event, 'COMENTARIO') }}
           distanceKm={distanceKm} userLocation={userLocation}
           mapHref={hasPoint || place || fault.direccionRecogida ? (hasPoint ? `https://www.google.com/maps/search/?api=1&query=${fault.latitud},${fault.longitud}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([fault.direccionRecogida, place].filter(Boolean).join(', '))}`) : null}
@@ -531,7 +537,7 @@ export default function FaultDetailPage() {
                 </div>
               )}
               {isWorkshop && fault.vigente && !myDiagnosis && fault.diagnosticoAceptado && <p className="fdt-closed-note" role="note"><Lock size={14} aria-hidden="true" /> El cliente ya aceptó un diagnóstico: esta falla no recibe diagnósticos nuevos.</p>}
-              {isWorkshop && fault.vigente && (myDiagnosis || !fault.diagnosticoAceptado) && <button type="button" className="fdt-cta" onClick={() => setDiagModal(myDiagnosis ? myDiagnosis.id : 'new')}>{myDiagnosis ? 'Ver mi diagnóstico' : 'Agregar diagnóstico'}</button>}
+              {isWorkshop && fault.vigente && (myDiagnosis || !fault.diagnosticoAceptado) && <button type="button" className="fdt-cta" onClick={() => abrirDiagnostico(myDiagnosis ? myDiagnosis.id : 'new')}>{!myDiagnosis && sinDiagnosticos && <Lock size={16} aria-hidden="true" />}{myDiagnosis ? 'Ver mi diagnóstico' : 'Agregar diagnóstico'}</button>}
             </section>
           </div>
         </div>

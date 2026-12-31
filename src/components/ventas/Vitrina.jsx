@@ -1,7 +1,8 @@
 import React, { useEffect, useId, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BadgePercent, Building2, CalendarDays, Car, CarFront, Check, ChevronDown, CircleDollarSign, Cog, Fuel, Gauge, LifeBuoy, Loader2, MapPin, Palette, Search, Tag, Tags, UserRound, UsersRound } from 'lucide-react';
+import { BadgePercent, Building2, CalendarDays, Car, CarFront, Check, ChevronDown, CircleDollarSign, Cog, Fuel, Gauge, LifeBuoy, Loader2, Lock, MapPin, Palette, Search, Tag, Tags, UserRound, UsersRound } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useVentaCerrada } from '../../hooks/usePermisosCuenta';
 import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import { profilePath } from '../../routes/paths';
@@ -119,6 +120,7 @@ export default function Vitrina() {
   const { busqueda, setBusqueda, q, orden, setOrden, filtro, setFiltro, cambiar, lista, autos } = useVitrina(params.get('q') || '');
   const escritorio = useAnchoMinimo(1180);
   const puedeVender = useTieneGarage();
+  const IconoVender = useVentaCerrada() ? Lock : Tag;
   const vendiendo = puedeVender && params.has('vender');
   const abrirVender = (abrir) => setParams((p) => { if (abrir) p.set('vender', '1'); else p.delete('vender'); return p; }, { replace: !abrir });
 
@@ -139,7 +141,7 @@ export default function Vitrina() {
 
   return (
     <VistaPerfil perfil="comunidad" vista="vehiculos" icono={Tags} consejo={consejo}
-      accion={<><button type="button" className="vp-boton is-suave" onClick={() => navigate(misVentas)}><CarFront size={18} aria-hidden="true" /> {esAutomotora ? 'Mi bandeja' : puedeVender ? 'Mis ventas y ofertas' : 'Autos que me interesan'}</button>{puedeVender && <button type="button" className="vp-boton" onClick={() => abrirVender(true)}><Tag size={18} aria-hidden="true" /> Vender mi auto</button>}</>}>
+      accion={<><button type="button" className="vp-boton is-suave" onClick={() => navigate(misVentas)}><CarFront size={18} aria-hidden="true" /> {esAutomotora ? 'Mi bandeja' : puedeVender ? 'Mis ventas y ofertas' : 'Autos que me interesan'}</button>{puedeVender && <button type="button" className="vp-boton" onClick={() => abrirVender(true)}><IconoVender size={18} aria-hidden="true" /> Vender mi auto</button>}</>}>
       <section className="ve-portada" aria-label="Quién vende">
         <p><strong>{total ? <CifraViva valor={total.total} /> : '…'}</strong> {total?.total === 1 ? 'auto te espera' : 'autos te esperan'}</p>
         <div role="group" aria-label="Quién vende">
@@ -163,7 +165,7 @@ export default function Vitrina() {
 
           {lista.isPending ? <Cargando texto="Buscando autos…" /> : lista.isError ? <ErrorVista onReintentar={lista.refetch}>{lista.error.message}</ErrorVista> : !autos.length ? (
             buscando ? <SinResultados que="autos así" onLimpiar={limpiar} /> : (
-              <Vacio icono={CarFront} titulo="Aún no hay autos a la venta" accion={puedeVender && <button type="button" className="vp-boton" onClick={() => abrirVender(true)}>Vender mi auto</button>}>{puedeVender ? 'Sé la primera persona en publicar el suyo.' : 'Vuelve pronto: aquí aparecen los de personas y automotoras.'}</Vacio>
+              <Vacio icono={CarFront} titulo="Aún no hay autos a la venta" accion={puedeVender && <button type="button" className="vp-boton" onClick={() => abrirVender(true)}><IconoVender size={18} aria-hidden="true" /> Vender mi auto</button>}>{puedeVender ? 'Sé la primera persona en publicar el suyo.' : 'Vuelve pronto: aquí aparecen los de personas y automotoras.'}</Vacio>
             )
           ) : (
             <>

@@ -16,7 +16,9 @@ describe('cambiar de plan', () => {
 
   it('cancelar deja la tienda en el Gratis y no borra nada', () => {
     expect(explicarCancelacion(datos, { tope: 50 }).puntos[0]).toBe('Quedan a la vista hasta 50 repuestos. El resto se pausa, no se borra.');
-    expect(explicarCancelacion({ ...datos, estadoSuscripcion: 'IMPAGA' }, null).intro).toMatch(/pasa hoy al plan Gratis/);
+    // El último día pagado solo se conoce durante el mes sin mensualidad.
+    expect(explicarCancelacion(datos, null).hasta).toBe('');
+    expect(explicarCancelacion({ ...datos, estadoSuscripcion: 'PRUEBA' }, null).hasta).toBe('2026-10-31');
     expect(diaAntes('2027-03-01')).toBe('2027-02-28');
   });
 });

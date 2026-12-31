@@ -1,5 +1,5 @@
 import { avisarSiEsLimite } from '../utils/limitePlan';
-import { fijarPlanesTienda } from '../utils/planesTienda';
+import { fijarPlanes } from '../utils/planesServidor';
 import { LEGAL_VERSION_CODE } from '../data/legalTexts';
 import { compressImageFile } from '../utils/imageCompression';
 import { origenParaRegistro } from '../utils/origenVisita';
@@ -1619,7 +1619,11 @@ export async function getActivacionTiendaApi(sellerId) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion`, { method: 'GET' });
 }
 
-/** Lo que el plan de la tienda con sesion permite, cuanto lleva usado y que planes traen lo que falta. */
+/** Lo que el plan de la cuenta con sesion permite, cuanto lleva usado y que planes traen lo que falta. */
+export async function getPermisosCuentaApi() {
+  return fetchApi('/cuenta/permisos', { method: 'GET' });
+}
+/** Lo mismo en un servidor antiguo, que solo lo sabe de las tiendas. */
 export async function getPermisosTiendaApi() {
   return fetchApi('/tienda/permisos', { method: 'GET' });
 }
@@ -1679,8 +1683,8 @@ export async function quitarAvisoVentaApi(sellerId) {
 }
 
 /**
- * Planes que se muestran al publico (precio, lanzamiento y si hoy se venden). De paso deja puestos los de tiendas, con el
- * nombre de cada permiso y si ya rigen; si eso no se puede leer, quedan como la copia escrita en `utils/planesTienda`.
+ * Planes que se muestran al publico (precio, lanzamiento y si hoy se venden). De paso los deja puestos, con el nombre
+ * de cada permiso y si los de tiendas ya rigen; si eso no se puede leer, quedan como la copia de `utils/planesRespaldo`.
  */
 export async function getPlanesPublicosApi() {
   const [planes, permisos, comercial] = await Promise.all([
@@ -1688,18 +1692,18 @@ export async function getPlanesPublicosApi() {
     fetchApi('/config/planes/permisos', { method: 'GET' }).catch(() => null),
     getPlanComercialPublicoApi().catch(() => null),
   ]);
-  if (Array.isArray(planes)) fijarPlanesTienda(planes, Array.isArray(permisos) ? permisos : null, comercial ? comercial.modeloActivo === true : null);
+  if (Array.isArray(planes)) fijarPlanes(planes, Array.isArray(permisos) ? permisos : null, comercial ? comercial.modeloActivo === true : null);
   return planes;
 }
 
 /**
  * Subir, bajar o cancelar el plan de una tienda (pasar al `GRATIS`). `cargoHoy` y `mensualidad` son los que vio en pantalla:
- * si ya no son esos, el servidor lo rechaza. Toca Flow: puede tardar mas que los 15 s por defecto.
+ * si ya no son esos, el servidor lo rechaza. `motivo`: por qué cancela. Toca Flow: puede tardar mas que los 15 s por defecto.
  */
-export async function cambiarPlanTiendaApi(sellerId, planCodigo, cargoHoy, mensualidad) {
+export async function cambiarPlanTiendaApi(sellerId, planCodigo, { cargoHoy, mensualidad, motivo } = {}) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/cambio-plan`, {
     method: 'POST',
-    body: JSON.stringify({ planCodigo, cargoHoy, mensualidad }),
+    body: JSON.stringify({ planCodigo, cargoHoy, mensualidad, motivo }),
     signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
   });
 }

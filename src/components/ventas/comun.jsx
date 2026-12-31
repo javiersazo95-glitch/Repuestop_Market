@@ -7,6 +7,7 @@ import { marcarFavoritoVenta } from '../../services/ventasApi';
 import { guardarMiComunidad, obtenerMiComunidad } from '../../services/comunidadApi';
 import { useAuth } from '../../context/AuthContext';
 import { garagePath, personPath, vehicleSalePath } from '../../routes/paths';
+import { mensajeCupo } from '../../utils/automotora';
 import { NORMAS_COMUNIDAD } from '../../utils/comunidad';
 import { TONO } from '../../utils/garage/base';
 import { kmTexto, precioTexto } from '../../utils/ventas';
@@ -185,3 +186,6 @@ export function Reportar({ tipo, id, titulo, onCerrar }) {
     </HojaVista>
   );
 }
+
+/** Con los avisos llenos, lo que dice la ventana de planes a una automotora. */
+export const topeDeAvisos = (clave, borrador) => (clave === 'automotora' ? mensajeCupo(borrador.avisosMax, 'a la venta') : undefined);

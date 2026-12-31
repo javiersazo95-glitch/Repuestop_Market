@@ -3,10 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { AlertCircle, Clock, FileDown, FileSearch, FileX2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useInformeDisponible } from '../../hooks/useInformeDisponible';
+import { useAbrirVisita } from '../../hooks/useVisitaVenta';
 import { informePath, ROUTES } from '../../routes/paths';
 import { resolveMediaUrl } from '../../services/api';
 import { consultarGarage } from '../../services/garageApi';
-import { informeDeVenta } from '../../services/ventasApi';
 import { listarInformes, saldoInformes, verInforme } from '../../services/informesApi';
 import { DIAS_VIGENTE, fechaInforme, leerAutoPendiente, olvidarAutoPendiente, porUsar, resultadoInforme, textoSaldo } from '../../utils/informes';
 import { construirInformeHtml, construirInformeSinFichaHtml } from '../../utils/garage/informe';
@@ -27,6 +27,7 @@ const ESPERA = { cada: 5000, veces: 24 };
 
 /** Un informe: primero lo que hay que mirar. Pasada una semana invita a pedir uno nuevo. */
 function Detalle({ id }) {
+  const abrirVisita = useAbrirVisita();
   const [pdf, setPdf] = useState('');
   const [buscando, setBuscando] = useState(false);
   const [aviso, setAviso] = useState('');
@@ -45,7 +46,7 @@ function Detalle({ id }) {
     let ficha = null;
     if (informe.estadoCompartido) {
       try {
-        const c = await (informe.ventaId ? informeDeVenta(informe.ventaId) : consultarGarage(informe.patente));
+        const c = await (informe.ventaId ? abrirVisita(informe.ventaId) : consultarGarage(informe.patente));
         ficha = c.acceso ? c.ficha : null;
       } catch { setAviso('El PDF salió sin el estado ni el valor. Descárgalo de nuevo en un rato.'); }
     }

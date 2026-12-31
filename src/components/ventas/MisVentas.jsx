@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CarFront, Eye, HandCoins, Heart, MessagesSquare, PauseCircle, Pencil, PlayCircle, Send, Tag } from 'lucide-react';
+import { CarFront, Eye, HandCoins, Heart, Lock, MessagesSquare, PauseCircle, Pencil, PlayCircle, Send, Tag } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useVentaCerrada } from '../../hooks/usePermisosCuenta';
 import { ROUTES, vehicleSalePath } from '../../routes/paths';
 import { autosGuardados, chatsDeVenta, misOfertasEnviadas, misVentas, ofertasDeMisAvisos } from '../../services/ventasApi';
 import { Cargando, CifraViva, Contadores, ErrorVista, Vacio, VistaPerfil } from '../vista';
@@ -26,6 +27,7 @@ export function Guardados() {
 }
 
 function MisAvisos({ onVender, onEditar }) {
+  const Icono = useVentaCerrada() ? Lock : Tag;
   const navigate = useNavigate();
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ['ventas', 'mias'], queryFn: misVentas });
   const { hacer, ocupado, dialogo } = useAccionesAviso();
@@ -34,7 +36,7 @@ function MisAvisos({ onVender, onEditar }) {
   return (
     <>
       {dialogo}
-      {!data.length ? <Vacio icono={CarFront} titulo="Aún no vendes un auto" accion={<button type="button" className="vp-boton" onClick={onVender}><Tag size={18} aria-hidden="true" /> Vender mi auto</button>}>Publícalo en tres pasos con los datos de tu Garage. Es gratis.</Vacio> : (
+      {!data.length ? <Vacio icono={CarFront} titulo="Aún no vendes un auto" accion={<button type="button" className="vp-boton" onClick={onVender}><Icono size={18} aria-hidden="true" /> Vender mi auto</button>}>Publícalo en tres pasos con los datos de tu Garage.</Vacio> : (
         <div className="ve-grilla">
           {data.map((v, i) => (
             <TarjetaVehiculo key={v.id} venta={v} conEstado orden={i}>
@@ -65,6 +67,7 @@ export default function MisVentas() {
   const { data: avisos } = useQuery({ queryKey: ['ventas', 'mias'], queryFn: misVentas });
   // Una tienda o un taller no publica vehículos; si ya tenía avisos, los sigue viendo para pausarlos o cerrarlos.
   const puedeVender = useTieneGarage();
+  const IconoVender = useVentaCerrada() ? Lock : Tag;
   const vende = puedeVender || avisos?.length > 0;
   const partes = vende ? PARTES : PARTES.slice(2);
   const parte = partes.includes(params.get('ver')) ? params.get('ver') : partes[vende ? 0 : 1];
@@ -91,7 +94,7 @@ export default function MisVentas() {
   else if (avisos) consejo = { texto: enVenta ? 'Tus avisos están a la vista. Te aviso cuando alguien escriba u ofrezca.' : 'No tienes autos a la venta ahora. Cuando quieras, publica otro.' };
 
   return (
-    <VistaPerfil vista="mis_ventas" icono={Tag} consejo={consejo} accion={puedeVender && <button type="button" className="vp-boton" onClick={() => setVentana({})}><Tag size={18} aria-hidden="true" /> Vender mi auto</button>}>
+    <VistaPerfil vista="mis_ventas" icono={Tag} consejo={consejo} accion={puedeVender && <button type="button" className="vp-boton" onClick={() => setVentana({})}><IconoVender size={18} aria-hidden="true" /> Vender mi auto</button>}>
       <Contadores activo={parte} onElegir={(id) => ver(id)} etiqueta="Qué quieres ver" items={[
         { id: 'avisos', valor: <CifraViva valor={enVenta} />, texto: 'en venta', icono: CarFront, tono: 'azul' },
         { id: 'ofertas', valor: <CifraViva valor={espera} />, texto: 'ofertas por responder', icono: HandCoins, tono: 'ambar' },

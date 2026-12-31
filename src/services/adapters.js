@@ -722,6 +722,8 @@ export function adaptTaller(dto) {
     longitude: toNumber(dto.longitud) ?? null,
     phone: dto.telefono || '',
     whatsapp: dto.whatsapp || null,
+    // Solo en el detalle: es el contacto de un taller cuyo plan no muestra su teléfono.
+    email: dto.email || '',
     hours: dto.horario || '',
     // Su semana, de lunes (0) a domingo; `open` vacío = cerrado. Sin horario registrado, lista vacía.
     week: (Array.isArray(dto.semana) ? dto.semana : []).map((item) => ({
@@ -747,6 +749,8 @@ export function adaptTaller(dto) {
     reviewsCount: toNumber(dto.opiniones) ?? 0,
     // Compró en la Tiendita salir primero al sugerir dónde instalar una compra.
     suggestedOnPurchase: dto.sugeridoAlComprar === true,
+    // «Primero para instalar», según su plan (0 = sin prioridad).
+    priorityLevel: toNumber(dto.nivelDestacado) ?? 0,
     metrics: dto.metricas
       ? {
         services: toNumber(dto.metricas.serviciosRegistrados) ?? 0,

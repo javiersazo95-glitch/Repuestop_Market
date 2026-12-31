@@ -147,7 +147,7 @@ export type PanelDeAutomotora = {
     /** Por qué aún no puede publicar; sin valor, puede. */
     bloqueo: string | null;
   };
-  cupos: { vehiculos: number; vehiculosMax: number; avisos: number; avisosMax: number };
+  cupos: { vehiculos: number; vehiculosMax: number | null; avisos: number; avisosMax: number | null };
   conteos: { sinPublicar: number; publicados: number; pausados: number; vendidos: number };
   totales: {
     vistas: number;

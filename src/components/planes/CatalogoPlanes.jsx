@@ -1,16 +1,16 @@
 import React, { useId, useState } from 'react';
-import { ArrowRight, BarChart3, Check, ChevronDown, Clock3, Crown, Layers, Minus, Rocket } from 'lucide-react';
+import { ArrowRight, BarChart3, Check, ChevronDown, Clock3, Crown, Layers, Minus } from 'lucide-react';
 import { usePlanesPublicos } from '../../hooks/usePlanesPublicos';
 import { montoCLP } from '../../utils/activacionTienda';
-import { detalleFila, estadoPunto, planConveniente, planesAlDia, puntosDe } from '../../utils/planesPerfil';
-import { PERMISO_COMISION, PERMISO_REPUESTOS } from '../../utils/planesTienda';
+import { detalleFila, planConveniente, planesAlDia, puntosDe } from '../../utils/planesPerfil';
+import { leerPermiso, PERMISO_COMISION } from '../../utils/planesServidor';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import ComisionGrande from './ComisionGrande';
 import { BotonExplicar, useExplicacionPlan } from './PlanExplicado';
 import RepuestinDice from './RepuestinDice';
 import '../../styles/planes.css';
 
-const ICONOS = { BASICO: Layers, MEDIO: BarChart3, AVANZADO: Crown, SUPER: Rocket };
+const ICONOS = { BASICO: Layers, MEDIO: BarChart3, AVANZADO: Crown };
 const tipoDe = (codigo) => codigo.split('_').pop();
 const numero = (n) => n.toLocaleString('es-CL');
 
@@ -40,7 +40,7 @@ function Calcular({ perfil, cantidad, paso, conveniente, onPaso, children }) {
 }
 
 function Precio({ plan, servidor, lanzamiento, anual }) {
-  if (!plan.precio) return <div className="pl-precio"><strong>$0</strong><span>{'comision' in plan ? 'sin mensualidad' : 'siempre gratis'}</span></div>;
+  if (!plan.precio) return <div className="pl-precio"><strong>$0</strong><span>sin mensualidad</span></div>;
   if (anual && plan.anual) return <div className="pl-precio"><strong>{montoCLP(plan.anual)}</strong><span>al año, IVA incluido</span><b>12 meses por el precio de 11</b></div>;
   if (lanzamiento?.descuento) {
     return (
@@ -60,7 +60,7 @@ function Tarjeta({ perfil, plan, i, servidor, conveniente, actual, anual, lanzam
   const Icono = ICONOS[tipoDe(plan.codigo)] || Layers;
   const { medida } = perfil;
   const puntos = puntosDe(perfil, i);
-  const { explicar, boton, ventana } = useExplicacionPlan({ perfil, indice: i, accion });
+  const { explicar, boton, ventana } = useExplicacionPlan({ perfil, indice: i, accion: accion?.alTocar ? accion : null });
   const tocable = (clave) => (explicar(clave) ? 'pe-toca' : '');
   return (
     <article className={`pl-plan is-${tipoDe(plan.codigo).toLowerCase()} ${conveniente ? 'is-destacada' : ''}`} style={{ '--i': i }}>
@@ -72,24 +72,28 @@ function Tarjeta({ perfil, plan, i, servidor, conveniente, actual, anual, lanzam
       </header>
       <Precio plan={plan} servidor={servidor} lanzamiento={lanzamiento} anual={anual} />
       {plan.comision != null && <div className={tocable(PERMISO_COMISION)}><ComisionGrande porcentaje={plan.comision} /><BotonExplicar nombre="la comisión por venta" alTocar={explicar(PERMISO_COMISION)} /></div>}
-      <p className={`pl-tope ${tocable(PERMISO_REPUESTOS)}`}><b>{plan.tope == null ? 'Sin límite' : numero(plan.tope)}</b><span>{plan.tope == null ? `de ${medida.varios}` : plan.tope === 1 ? medida.uno : medida.varios} {medida.detalle}</span>{medida.pronto && <Marca estado="pronto" />}<BotonExplicar nombre="cuántos repuestos publicas" alTocar={explicar(PERMISO_REPUESTOS)} /></p>
+      {plan.tope === 0 ? medida.ninguno && <p className="pl-tope"><span>{medida.ninguno}</span></p>
+        : <p className={`pl-tope ${perfil.clave === 'tiendas' ? '' : 'es-frase'} ${tocable(medida.clave)}`}>{perfil.clave === 'tiendas'
+          ? <><b>{plan.tope == null ? 'Sin límite' : numero(plan.tope)}</b><span>{plan.tope == null ? `de ${medida.varios}` : plan.tope === 1 ? medida.uno : medida.varios} {medida.detalle}</span></>
+          : <b>{leerPermiso(medida.clave, '', plan.tope)}</b>}<BotonExplicar nombre={leerPermiso(medida.clave, '', plan.tope)} alTocar={explicar(medida.clave)} /></p>}
       {boton}
+      {perfil.soloCambios && i > 0 && puntos.length > 0 && <p className="pl-ademas"><b>Todo lo del plan anterior, y además:</b></p>}
       <ul className="pl-puntos">
-        {puntos.map(({ fila: f, valor }) => <li key={f.permiso ?? f.nombre} className={tocable(f.permiso)}><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>{f.en(valor)}.</b> <Marca estado={!plan.pronto && estadoPunto(f, valor, servidor, i)} /> {detalleFila(f, valor)}</span><BotonExplicar nombre={f.en(valor)} alTocar={explicar(f.permiso)} /></li>)}
-        {perfil.soloCambios && i > 0 && <li><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>También incluye todo lo del plan {perfil.planes[i - 1].nombre}.</b></span></li>}
+        {perfil.loGratis && !plan.precio && perfil.enTodos.map((texto) => <li key={texto}><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>{texto}</b></span></li>)}
+        {puntos.map(({ fila: f, valor }) => <li key={f.permiso ?? f.nombre} className={tocable(f.permiso)}><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>{f.en(valor)}.</b> {detalleFila(f, valor)}</span><BotonExplicar nombre={f.en(valor)} alTocar={explicar(f.permiso)} /></li>)}
       </ul>
-      {accion !== false && <button type="button" className="pl-boton" disabled={!accion} onClick={accion?.alTocar}>{accion ? <>{accion.texto} <ArrowRight size={18} aria-hidden="true" /></> : <><Clock3 size={18} aria-hidden="true" /> Disponible pronto</>}</button>}
+      {accion !== false && <button type="button" className="pl-boton" disabled={!accion?.alTocar} onClick={accion?.alTocar}>{accion ? <>{accion.texto} {accion.alTocar && <ArrowRight size={18} aria-hidden="true" />}</> : <><Clock3 size={18} aria-hidden="true" /> Disponible pronto</>}</button>}
       {ventana}
     </article>
   );
 }
 
-function Celda({ valor, estado, texto }) {
+function Celda({ valor, texto }) {
   if (valor == null) return <><Minus size={18} aria-hidden="true" /><span className="pl-oculto">No incluido</span></>;
-  return <>{valor === true ? <><Check size={20} strokeWidth={3} aria-hidden="true" /><span className="pl-oculto">Incluido</span></> : texto ? texto(valor) : typeof valor === 'number' ? numero(valor) : valor}<Marca estado={estado} /></>;
+  return <>{valor === true ? <><Check size={20} strokeWidth={3} aria-hidden="true" /><span className="pl-oculto">Incluido</span></> : texto ? texto(valor) : typeof valor === 'number' ? numero(valor) : valor}</>;
 }
 
-function Comparar({ perfil, delServidor }) {
+function Comparar({ perfil }) {
   const { planes, medida } = perfil;
   const comision = perfil.filas.find((f) => f.permiso === PERMISO_COMISION);
   const filas = perfil.filas.filter((f) => f !== comision);
@@ -101,8 +105,8 @@ function Comparar({ perfil, delServidor }) {
           <thead><tr><th scope="col"><span className="pl-oculto">Beneficio</span></th>{planes.map((p) => <th key={p.codigo} scope="col">{p.nombre}<small>{p.precio ? montoCLP(p.precio) : '$0'}</small></th>)}</tr></thead>
           <tbody>
             {comision && planes.some((p) => p.comision != null) && <tr className="es-comision"><th scope="row">Comisión por venta + IVA</th>{planes.map((p) => <td key={p.codigo}>{p.comision == null ? '—' : `${numero(p.comision)} %`}</td>)}</tr>}
-            <tr className="es-tope"><th scope="row">{medida.varios[0].toUpperCase() + medida.varios.slice(1)} {medida.detalle} {medida.pronto && <Marca estado="pronto" />}</th>{planes.map((p) => <td key={p.codigo}>{p.tope == null ? 'Sin límite' : numero(p.tope)}</td>)}</tr>
-            {filas.map((f) => <tr key={f.permiso ?? f.nombre}><th scope="row">{f.nombre}</th>{planes.map((p, i) => <td key={p.codigo}><Celda valor={f.valores[i]} texto={f.celda} estado={!p.pronto && estadoPunto(f, f.valores[i], delServidor(p), i)} /></td>)}</tr>)}
+            <tr className="es-tope"><th scope="row">{medida.varios[0].toUpperCase() + medida.varios.slice(1)} {medida.detalle}</th>{planes.map((p) => <td key={p.codigo}>{p.tope == null ? 'Sin límite' : p.tope === 0 ? <Celda /> : numero(p.tope)}</td>)}</tr>
+            {filas.map((f) => <tr key={f.permiso ?? f.nombre}><th scope="row">{f.nombre}</th>{planes.map((p, i) => <td key={p.codigo}><Celda valor={f.valores[i]} texto={f.celda} /></td>)}</tr>)}
           </tbody>
         </table>
       </div>
@@ -110,14 +114,12 @@ function Comparar({ perfil, delServidor }) {
   );
 }
 
-function EnTodos({ perfil, servidor }) {
-  const titulo = perfil.primeroLoGratis ? 'Siempre gratis, con o sin plan' : `En los ${perfil.planes.length === 4 ? 'cuatro' : 'tres'} planes`;
-  // Está en todos solo si el servidor lo entrega en todos los que ya vende.
-  const estado = (p) => (!p.clave ? '' : !servidor.length || servidor.some((s) => estadoPunto(p, true, s)) ? 'pronto' : '');
+function EnTodos({ perfil }) {
+  const titulo = `En los ${perfil.planes.length === 4 ? 'cuatro' : 'tres'} planes`;
   return (
-    <section className={`pl-todos ${perfil.primeroLoGratis ? 'va-primero' : ''}`} aria-label={titulo}>
+    <section className="pl-todos" aria-label={titulo}>
       <h3>{titulo}</h3>
-      <ul>{perfil.enTodos.map((p) => <li key={p.texto}><Check size={17} strokeWidth={3} aria-hidden="true" />{p.texto} <Marca estado={estado(p)} /></li>)}</ul>
+      <ul>{perfil.enTodos.map((texto) => <li key={texto}><Check size={17} strokeWidth={3} aria-hidden="true" />{texto}</li>)}</ul>
     </section>
   );
 }
@@ -125,7 +127,7 @@ function EnTodos({ perfil, servidor }) {
 /**
  * Los planes de un perfil: cuál conviene según el tamaño, tarjetas, lo común, adicionales y reglas. Lo usan la página pública
  * y «Planes y precios» de la cuenta. Los de tiendas llevan su comisión en grande y en la primera fila de la tabla. `accionDe(plan, servidor, fallo, anual)`: { texto, alTocar } del botón, nada si todavía no se vende
- * (se lee «Disponible pronto») o `false` para no mostrar botón. `fallo`: el servidor no respondió.
+ * (se lee «Disponible pronto»), sin `alTocar` si solo informa, o `false` para no mostrar botón. `fallo`: el servidor no respondió.
  * `actual`: el código del plan que tiene. `esCuenta`: ya está en RepuesTop, así que no se le ofrece la rebaja de las nuevas.
  * `tarjetasPrimero`: las tarjetas van arriba de todo y la ayuda para decidir, debajo.
  */
@@ -150,7 +152,6 @@ export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = fa
 
   return (
     <div className={`pl-catalogo is-${perfil.clave} ${tarjetasPrimero ? 'tarjetas-primero' : ''}`}>
-      {perfil.primeroLoGratis && <EnTodos perfil={perfil} servidor={servidor} />}
       {!tarjetasPrimero && ayuda}
       {!alDia && (
         <p className="pl-aviso-nuevos"><Clock3 size={20} aria-hidden="true" /><span><b>Estos son los planes nuevos y se activan por partes.</b> Lo que dice «Pronto» todavía no está disponible. Antes de pagar siempre verás el precio y las condiciones vigentes.</span></p>
@@ -168,12 +169,11 @@ export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = fa
         ))}
       </div>
       {tarjetasPrimero && ayuda}
-      <Comparar perfil={{ ...perfil, planes }} delServidor={delServidor} />
-      {!perfil.primeroLoGratis && <EnTodos perfil={perfil} servidor={servidor} />}
+      <Comparar perfil={{ ...perfil, planes }} />
+      {!perfil.loGratis && <EnTodos perfil={perfil} />}
       {perfil.notas.length > 0 && <div className="pl-detalles">
         <section aria-label="Cómo funciona"><h3>Cuentas claras</h3><ul className="pl-claras">{perfil.notas.map(([b, t, pronto]) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" /><p><b>{b}</b> {t} <Marca estado={pronto && 'pronto'} /></p></li>)}</ul></section>
       </div>}
-      {esCuenta && perfil.notaCuenta && <p className="pl-nota">{perfil.notaCuenta}</p>}
     </div>
   );
 }

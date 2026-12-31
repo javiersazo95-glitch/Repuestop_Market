@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLANES_PERFIL, planesDe } from '../data/planes';
+import { planesDe } from '../data/planes';
 import { escenaDe } from './escenasPermisos';
 import { pasosDelPlan } from './explicacionPlan';
 import { puntosDe } from './planesPerfil';
@@ -23,7 +23,17 @@ describe('Repuestín te explica', () => {
     expect(pasosDelPlan(tiendas, 1).slice(0, 3).map((p) => p.titulo)).toEqual(['Comisión de 7 % + IVA por venta', 'Hasta 500 repuestos publicados', 'Panel del vendedor']);
   });
 
-  it('los perfiles que aún no tienen animaciones no la ofrecen', () => {
-    ['talleres', 'automotora', 'garage'].forEach((clave) => PLANES_PERFIL[clave].planes.forEach((_, i) => expect(pasosDelPlan(PLANES_PERFIL[clave], i)).toEqual([])));
+  it('los cuatro perfiles la ofrecen, con lo mismo de la tarjeta', () => {
+    ['talleres', 'automotora', 'garage'].forEach((clave) => {
+      const perfil = planesDe(clave);
+      perfil.planes.forEach((plan, i) => {
+        const pasos = pasosDelPlan(perfil, i);
+        expect(pasos.map((p) => p.clave), plan.codigo).toEqual([...(plan.tope === 0 ? [] : [perfil.medida.clave]), ...puntosDe(perfil, i).map(({ fila }) => fila.permiso)]);
+        pasos.forEach((p) => expect(p.titulo && p.detalle && p.animacion, `${plan.codigo} ${p.clave}`).toBeTruthy());
+      });
+    });
+    // El Gratis del comprador solo dice lo que ya puede hacer: no hay nada que animar.
+    expect(pasosDelPlan(planesDe('garage'), 0)).toEqual([]);
+    expect(pasosDelPlan(planesDe('talleres'), 1)[0].titulo).toBe('Hasta 20 citas nuevas al mes');
   });
 });

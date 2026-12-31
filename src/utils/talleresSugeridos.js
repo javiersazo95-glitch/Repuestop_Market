@@ -7,7 +7,7 @@ import { isValidPlate, normalizePlate } from './quoteFlow';
  *
  * Entra un taller si ofrece el servicio que instala alguno de los repuestos **o** es especialista en la marca del
  * vehículo. Se ordena primero por cercanía (misma comuna, misma región, resto del país) y, dentro de cada tramo, van
- * primero los que lo compraron en la Tiendita («Taller sugerido al comprar») y luego por cuánto calza (servicio y marca, solo servicio, solo marca), distancia, agenda en línea y calificación.
+ * primero los de mayor prioridad según su plan, después los que lo compraron en la Tiendita («Taller sugerido al comprar») y luego por cuánto calza (servicio y marca, solo servicio, solo marca), distancia, agenda en línea y calificación.
  */
 
 // Categoría del repuesto -> opciones del catálogo de servicios de taller que lo instalan, y palabras de respaldo.
@@ -135,6 +135,7 @@ export function sugerirTalleres(talleres, { items, comuna, region, coords, usuar
   }
   const calce = (s) => (s.servicio && s.marca ? 0 : s.servicio ? 1 : 2);
   return sugeridos.sort((a, b) => ORDEN_TRAMO[a.tramo] - ORDEN_TRAMO[b.tramo]
+    || (b.taller.priorityLevel || 0) - (a.taller.priorityLevel || 0)
     || Number(Boolean(b.taller.suggestedOnPurchase)) - Number(Boolean(a.taller.suggestedOnPurchase))
     || calce(a) - calce(b)
     || (a.distanciaKm ?? Number.MAX_VALUE) - (b.distanciaKm ?? Number.MAX_VALUE)

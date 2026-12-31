@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import AccesosComunidad from '../comunidad/AccesosComunidad';
 import { personPath, profilePath, ROUTES, vehicleSalePath } from '../../routes/paths';
 import { useAutomotora } from '../../hooks/useAutomotora';
-import { cifraCorta } from '../../utils/automotora';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
+import { cifraCorta, cupoTexto } from '../../utils/automotora';
 import FotoAuto from '../garage/FotoAuto';
 import { Anillo, BarraVida, Cargando, CifraViva, Contadores, ErrorVista, VistaPerfil } from '../vista';
 import TarjetaPlanes from '../planes/TarjetaPlanes';
@@ -18,6 +19,7 @@ export default function PanelAutomotora({ onIr }) {
   const { pendientes } = useAutomotora();
   const [ventana, setVentana] = useState(null);
   const { data: p, isPending, isError, refetch } = usePanel();
+  const { porAprobar } = usePermisosCuenta();
   if (isPending) return <VistaPerfil vista="resumen" icono={Gauge}><Cargando texto="Cargando tu panel…" /></VistaPerfil>;
   if (isError) return <VistaPerfil vista="resumen" icono={Gauge}><ErrorVista onReintentar={refetch} /></VistaPerfil>;
 
@@ -44,7 +46,7 @@ export default function PanelAutomotora({ onIr }) {
   let consejo;
   if (['POR_CORREGIR', 'RECHAZADO'].includes(cuenta.estado)) consejo = { texto: 'Tu solicitud necesita cambios. Lee nuestro comentario, corrígela y vuelve a enviarla.', boton: 'Corregir solicitud', alTocar: () => onIr('mi_automotora') };
   else if (cuenta.estado === 'SUSPENDIDO') consejo = { texto: 'Tus avisos están pausados. Escríbenos y lo revisamos contigo.', boton: 'Hablar con soporte', alTocar: () => onIr('consultas'), tono: 'rojo' };
-  else if (cuenta.bloqueo) consejo = { texto: 'Ya puedes armar tu flota. Cuando aprobemos tu solicitud, la publicas con el sello de verificada.', boton: 'Ver mi solicitud', alTocar: () => onIr('mi_automotora'), tono: 'ambar' };
+  else if (cuenta.bloqueo) consejo = { texto: porAprobar ? 'Podrás agregar autos a tu flota cuando aprobemos tu cuenta.' : 'Ya puedes armar tu flota. Cuando aprobemos tu solicitud, la publicas con el sello de verificada.', boton: 'Ver mi solicitud', alTocar: () => onIr('mi_automotora'), tono: 'ambar' };
   else if (!flota.length) consejo = { texto: 'Bienvenida tu automotora. Agrega tu primer auto: con la patente traemos sus datos.', boton: 'Agregar un auto', alTocar: () => setVentana('agregar') };
   else if (primera) consejo = { texto: `Hoy parte por esto: ${primera.titulo}. ${t.ofertasPorResponder + t.preguntasSinResponder + t.mensajesSinLeer ? 'Quien responde primero vende antes.' : primera.texto}`, boton: 'Ir ahora', alTocar: primera.ir };
   else consejo = { texto: `Todo respondido. Tus autos tuvieron ${plural(t.vistas7d, 'vista')} esta semana.`, boton: 'Ver mi flota', alTocar: () => onIr('flota') };
@@ -70,7 +72,7 @@ export default function PanelAutomotora({ onIr }) {
         </section>
         <section className="vp-caja au-cupo">
           <h3><Store size={21} aria-hidden="true" /> Tu espacio</h3>
-          <div><Anillo valor={Math.round((cupos.avisos / Math.max(1, cupos.avisosMax)) * 100)} color="#8f1d35" tamano={104} etiqueta={`${cupos.avisos} avisos de ${cupos.avisosMax}`} texto="% usado" /><dl className="vp-cuentas"><div><dt>Avisos</dt><dd>{cupos.avisos} de {cupos.avisosMax}</dd></div><div><dt>Autos en la flota</dt><dd>{cupos.vehiculos} de {cupos.vehiculosMax}</dd></div><div><dt>Vendidos</dt><dd>{conteos.vendidos}</dd></div></dl></div>
+          <div>{cupos.avisosMax != null && <Anillo valor={Math.round((cupos.avisos / Math.max(1, cupos.avisosMax)) * 100)} color="#8f1d35" tamano={104} etiqueta={`${cupos.avisos} avisos de ${cupos.avisosMax}`} texto="% usado" />}<dl className="vp-cuentas"><div><dt>Avisos</dt><dd>{cupoTexto(cupos.avisos, cupos.avisosMax)}</dd></div><div><dt>Autos en la flota</dt><dd>{cupoTexto(cupos.vehiculos, cupos.vehiculosMax)}</dd></div><div><dt>Vendidos</dt><dd>{conteos.vendidos}</dd></div></dl></div>
           <button type="button" className="vp-enlace" onClick={() => navigate(personPath(cuenta.usuarioId))}>Ver cómo me ven los compradores <ArrowRight size={17} aria-hidden="true" /></button>
         </section>
       </div>

@@ -92,7 +92,8 @@ export const cambiarPlanGarage = (body: { planCodigo: string; periodicidad: Peri
 export const cambiarTarjetaPlanGarage = () =>
   pedir<{ url: string | null }>(`${BASE}/tarjeta`, enviar({}), 'No pudimos iniciar el cambio de tarjeta.');
 
-export const cancelarPlanGarage = () => pedir<{ terminaEl: string }>(`${BASE}/cancelar`, enviar({}), 'No pudimos cancelar tu plan.');
+/** Sigue con su plan hasta el fin de lo pagado; `motivo`: por qué lo deja. */
+export const cancelarPlanGarage = (motivo: string) => pedir<{ terminaEl: string }>(`${BASE}/cancelar`, enviar({ motivo }), 'No pudimos cancelar tu plan.');
 
 export const activarAutoEnPausa = (vehiculoId: number) =>
   pedir<PlanGarage>(`${BASE}/vehiculos/${vehiculoId}/activar`, enviar({}), 'No pudimos cambiar tu auto activo.');

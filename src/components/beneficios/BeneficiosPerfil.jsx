@@ -2,7 +2,6 @@ import React from 'react';
 import { ArrowRight, Check, ChevronDown, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CIERRES, REPUESTIN_SALUDA } from '../../data/repuestinPlanes';
-import { PLANES_PERFIL } from '../../data/planes';
 import { useCuentaConPlan } from '../../hooks/useCuentaConPlan';
 import { usePerfilPlanes } from '../../hooks/usePerfilPlanes';
 import { elegirPlanTiendaPath, pagarPlanTallerPath } from '../../routes/paths';
@@ -22,15 +21,14 @@ export default function BeneficiosPerfil({ perfil, onCta, onElegir }) {
   const cuentaConPlan = useCuentaConPlan();
   const cuenta = cuentaConPlan?.clave === perfil.clave ? cuentaConPlan : null;
   const esTienda = perfil.clave === 'tiendas';
-  // Los de tiendas salen del servidor; los de talleres, de su copia.
-  const deTiendas = usePerfilPlanes('tiendas', { actual: cuenta?.plan });
-  const vista = esTienda ? deTiendas : PLANES_PERFIL[perfil.clave];
+  const vista = usePerfilPlanes(perfil.clave, { actual: cuenta?.plan });
   const cta = cuenta ? (cuenta.sinPlan ? 'Elegir mi plan' : 'Ver mi plan') : perfil.cta;
   const alCta = cuenta ? () => navigate(cuenta.ruta) : onCta;
 
   const accionDe = (plan, servidor, fallo) => {
     if (cuenta && !cuenta.puedeCambiar) return false;
     if (!cuenta && fallo) return { texto: perfil.cta, alTocar: onCta };
+    if (cuenta && !esTienda && !plan.precio) return false;
     if (cuenta?.sinPlan) return servidor?.disponible ? { texto: `Elegir ${plan.nombre}`, alTocar: () => navigate(pagarPlanTallerPath(plan.codigo)) } : null;
     if (cuenta && esTienda) {
       if (plan.codigo === cuenta.plan) return { texto: 'Ver mi plan', alTocar: alCta };

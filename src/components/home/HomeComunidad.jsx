@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { COMUNIDAD_ACTIVA } from '../../config/comunidad';
 import { useAuth } from '../../context/AuthContext';
 import { useAutomotora } from '../../hooks/useAutomotora';
-import { contestPath, profilePath, ROUTES } from '../../routes/paths';
+import { compararPlanesPath, contestPath, profilePath, ROUTES } from '../../routes/paths';
 import { listarConcursos } from '../../services/comunidadApi';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import CuentaRegresiva from '../comunidad/CuentaRegresiva';
@@ -13,6 +13,7 @@ import { useCuentaId } from '../comunidad/usarComunidad';
 import '../../styles/comunidad.css';
 import '../../styles/home-comunidad.css';
 import useTieneGarage from '../../hooks/useTieneGarage';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { garageDirecto } from '../../hooks/useEntradaDirecta';
 
 /** El concurso abierto que cierra antes. Sin sesión el servidor no los entrega. */
@@ -38,7 +39,7 @@ export function TiraComunidad() {
   );
 }
 
-const puertas = (esAutomotora, tieneGarage) => [
+const puertas = (esAutomotora, tieneGarage, garageCerrado) => [
   { id: 'publicaciones', titulo: 'Publicaciones', texto: 'Pregunta y comparte lo que sabes', foto: '/garage/viaje-banner.webp', ruta: ROUTES.community, dice: '¿Un ruido raro? Cuéntalo y te ayudamos entre todos.' },
   { id: 'concursos', titulo: 'Concursos', texto: 'Premios para tu auto, gratis', foto: '/iconos/premios.png', icono: true, ruta: ROUTES.contests, dice: 'Mira el premio, publica tu participación y espera el cierre. ¡Suerte!' },
   { id: 'vehiculos', titulo: 'Autos en venta', texto: 'De personas y automotoras', foto: '/automotora/portada-panel.webp', ruta: ROUTES.vehicles, dice: 'Antes de comprar, revisa la salud del auto. Yo te la muestro.' },
@@ -46,6 +47,8 @@ const puertas = (esAutomotora, tieneGarage) => [
     ? { id: 'garage', titulo: 'Mi flota', texto: 'Publica y vende tus autos', foto: '/garage/agregar-auto.webp', ruta: profilePath('flota'), dice: 'Ten tus autos con fotos y precio: así se venden antes.' }
     : !tieneGarage
       ? { id: 'garage', titulo: 'Consultar un Garage', texto: 'El historial de un auto', foto: '/garage/agregar-auto.webp', ruta: ROUTES.garageConsult, dice: 'Si su dueño te deja, verás sus piezas, mantenciones y arreglos.' }
+    : garageCerrado
+      ? { id: 'garage', titulo: 'Conoce el plan Garage', texto: 'La salud de tu auto, al día', foto: '/garage/agregar-auto.webp', ruta: compararPlanesPath(), dice: 'Guarda tu auto con sus mantenciones, viajes y documentos, y véndelo con su historial.' }
     : { id: 'garage', titulo: 'Mi Garage', texto: 'La salud de tu auto, al día', foto: '/garage/agregar-auto.webp', ruta: garageDirecto(profilePath('garage')), dice: 'Te aviso qué pieza toca cambiar antes de que te deje botado.' },
 ];
 
@@ -54,7 +57,7 @@ export default function HomeComunidad() {
   const { esAutomotora } = useAutomotora();
   const concurso = useConcursoAbierto();
   const [mirando, setMirando] = useState(null);
-  const lista = puertas(esAutomotora, useTieneGarage());
+  const lista = puertas(esAutomotora, useTieneGarage(), !usePermisosCuenta().permitido('garage.acceso'));
   return (
     <section className="hc" aria-labelledby="hc-titulo">
       <div className="hc-lado">

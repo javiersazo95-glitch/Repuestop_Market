@@ -148,7 +148,7 @@ export const primeraPorCompletar = (estados) => (
  * Lo único que dice Repuestín ahora: { texto, boton, ir }. `ir` es la sección que abre, 'guardar' o 'plan'; sin botón es solo
  * un consejo. `activo`: el taller ya sale en el buscador; `null` si no se pudo saber.
  */
-export function consejoTaller({ estados, valores, activo, conPlan, pendientes }) {
+export function consejoTaller({ estados, valores, activo, conPlan, pendientes, conWhatsapp = true }) {
   const consejo = ([texto, boton], ir) => ({ texto, boton, ir });
   if (pendientes > 0) return consejo(['¡Va quedando muy bien! Guarda los cambios para que los vean tus clientes.', 'Guardar ahora'], 'guardar');
   const falta = (grupo) => Object.keys(grupo).find((id) => estados[id] === 'falta');
@@ -156,10 +156,10 @@ export function consejoTaller({ estados, valores, activo, conPlan, pendientes })
   if (antes) return consejo(ANTES_DEL_PLAN[antes], antes);
   if (activo === false) {
     return consejo(conPlan
-      ? ['Tu taller está listo para publicarse: activa tu plan y te muestro en el buscador.', 'Activarlo']
+      ? ['Tu taller está listo: activa tu plan para recibir citas en línea.', 'Activarlo']
       : ['Tu taller está listo, pero todavía no sale en el buscador. Mira cómo conseguirlo.', 'Ver mi plan'], 'plan');
   }
-  if (!valores.whatsapp) return consejo(['Falta tu WhatsApp: es por donde más te van a escribir.', 'Agregarlo'], 'contacto');
+  if (conWhatsapp && !valores.whatsapp) return consejo(['Falta tu WhatsApp: es por donde más te van a escribir.', 'Agregarlo'], 'contacto');
   const despues = falta(DESPUES_DEL_PLAN);
   if (despues) return consejo(DESPUES_DEL_PLAN[despues], despues);
   return consejo(['¡Tu taller está impecable! Ahora compártelo para que te visiten.', 'Compartir'], 'compartir');

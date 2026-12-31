@@ -1,4 +1,5 @@
 import { avisarLimitePlan } from '../utils/limitePlan';
+import { proximoMes } from '../utils/planGarage';
 import { apiRequest } from './appApi';
 
 /** Un turno ya dicho: lo que se le manda a la IA para que siga la conversación. */
@@ -42,7 +43,7 @@ export async function conversarConRepuestin(params: {
     );
     if (!response.ok) return SIN_IA;
     const respuesta = (await response.json()) as RespuestaIA;
-    if (respuesta.estado === 'LIMITE' && params.uso !== 'BUSQUEDA') avisarLimitePlan('repuestin.mes', 'Usaste tus consultas de este mes.');
+    if (respuesta.estado === 'LIMITE' && params.uso !== 'BUSQUEDA') avisarLimitePlan('repuestin.mes', `Usaste tus consultas de este mes. Se renuevan el 1 de ${proximoMes()}.`);
     return respuesta;
   } catch {
     return SIN_IA;

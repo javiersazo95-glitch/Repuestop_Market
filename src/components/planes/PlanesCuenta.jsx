@@ -8,11 +8,10 @@ import { useCuentaConPlan } from '../../hooks/useCuentaConPlan';
 import { usePerfilPlanes } from '../../hooks/usePerfilPlanes';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import { usePlanAutomotora, usePlanGarage } from '../../hooks/usePlanGarage';
-import { elegirPlanTiendaPath, pagarPlanGaragePath, pagarPlanTallerPath, profilePath, ROUTES } from '../../routes/paths';
+import { elegirPlanTiendaPath, pagarPlanGaragePath, pagarPlanTallerPath, ROUTES } from '../../routes/paths';
 import { VistaPerfil, usePerfil } from '../vista';
 import PremiosTaller from '../workshop/PremiosTaller';
 import CatalogoPlanes from './CatalogoPlanes';
-import { garageDirecto } from '../../hooks/useEntradaDirecta';
 
 /**
  * «Planes y precios» dentro de la cuenta: los planes de su perfil. Quien ya tiene uno pasa directo a «Mi plan» y llega aquí solo para
@@ -35,8 +34,8 @@ export default function PlanesCuenta() {
   const esGarage = perfil.clave === 'garage';
   const esTaller = perfil.clave === 'talleres';
   const sinPlan = Boolean(esTaller && cuenta?.sinPlan);
-  // Mientras no haya planes a la venta, quien usa el Garage está en el Gratis.
-  const actual = esGarage ? garage.plan?.planCodigo || 'GARAGE_BASICO' : esAutomotora ? garage.plan?.planCodigo : cuenta?.plan;
+  // Quien no paga un plan está en el Gratis de su perfil.
+  const actual = esGarage ? garage.plan?.planCodigo || 'GARAGE_BASICO' : esAutomotora ? garage.plan && (garage.plan.planCodigo || 'AUTOMOTORA_GRATIS') : cuenta?.plan;
   const nombreActual = perfil.planes.find((p) => p.codigo === actual)?.nombre;
   const irMiPlan = () => navigate(esGarage || esAutomotora ? ROUTES.garagePlan : cuenta.ruta);
 
@@ -44,9 +43,12 @@ export default function PlanesCuenta() {
 
   const accionDe = (plan, servidor, _fallo, anual) => {
     // Elige su plan cuando su solicitud está aprobada.
-    if (esAutomotora && !aprobada) return false;
+    if (esAutomotora && !aprobada) return { texto: 'Al aprobar tu automotora' };
+    // El Gratis no se contrata: se vuelve a él al cancelar en «Mi plan».
+    if (perfil.clave !== 'tiendas' && !plan.precio) {
+      return garagePagado || cuenta?.conPlan ? { texto: 'Pasar al Gratis', alTocar: irMiPlan } : plan.codigo === actual && { texto: 'Es el que usas hoy' };
+    }
     if (esGarage || esAutomotora) {
-      if (!plan.precio) return { texto: 'Ir a mi Garage', alTocar: () => navigate(garageDirecto(profilePath('garage'))) };
       if (garagePagado && plan.codigo === actual) return { texto: 'Ver mi plan', alTocar: irMiPlan };
       if (!servidor?.disponible) return null;
       return { texto: garagePagado ? `Cambiar al ${plan.nombre}` : `Elegir ${plan.nombre}`, alTocar: () => navigate(pagarPlanGaragePath(plan.codigo, anual)) };
@@ -57,11 +59,10 @@ export default function PlanesCuenta() {
     if (esTaller) return { texto: sinPlan ? `Suscribirme al ${plan.nombre}` : `Cambiar al ${plan.nombre}`, alTocar: () => navigate(pagarPlanTallerPath(plan.codigo)) };
     // Subir, bajar o contratar se confirma en «Mi plan», con lo que se paga a la vista.
     if (!plan.precio && !cuenta.conPlan) return { texto: 'Partir gratis', alTocar: irMiPlan };
-    return { texto: `${cuenta.conPlan ? 'Cambiar al' : 'Elegir el'} ${plan.nombre}`, alTocar: () => navigate(elegirPlanTiendaPath(plan.codigo)) };
+    return { texto: !plan.precio ? 'Pasar al Gratis' : `${cuenta.conPlan ? 'Cambiar al' : 'Elegir el'} ${plan.nombre}`, alTocar: () => navigate(elegirPlanTiendaPath(plan.codigo)) };
   };
 
   const consejo = nombreActual ? `Hoy tienes el plan ${nombreActual}. Mueve la barra y te digo cuál te conviene.`
-    : sinPlan && cuenta.puedeCambiar ? 'Elige tu plan y actívalo con tu tarjeta: tu taller aparece en el buscador y recibes citas en línea.'
       : 'Mueve la barra y te digo qué plan te conviene.';
 
   return (

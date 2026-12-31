@@ -6,7 +6,7 @@ import { usePlanesTaller } from './planesRegistro';
 
 /** Mientras se revisan los documentos: el plan que quedó elegido, con la opción de cambiarlo. */
 export default function PlanElegidoTaller() {
-  const planes = usePlanesTaller();
+  const { enVenta: planes } = usePlanesTaller();
   const [codigo, setCodigo] = useState(undefined);
   const [abierto, setAbierto] = useState(false);
 

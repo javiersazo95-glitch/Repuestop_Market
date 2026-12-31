@@ -55,7 +55,7 @@ function Avatar({ name, src, tallerId = null }) {
 export default function FaultDetailMobile({
   fault, vehicleTitle, place, photos, diagnostics, publicComments, repliesOf, diagnosisCount, publicDiagnoses,
   isWorkshop, isLoggedIn, saved, onToggleSaved, myDiagnosis, canReply, onReply, replyForm, isMine,
-  onBack, onEdit, cita, sinRespuesta, onCloseFault, onOpenDiagnosis, onOpenPublicList, onShare,
+  onBack, onEdit, cita, sinRespuesta, onCloseFault, onOpenDiagnosis, sinDiagnosticos = false, onOpenPublicList, onShare,
   comment, distanceKm, userLocation, mapHref,
 }) {
   const [activePhoto, setActivePhoto] = useState(0);
@@ -252,8 +252,8 @@ export default function FaultDetailMobile({
 
         {isWorkshop && fault.vigente && !myDiagnosis && fault.diagnosticoAceptado && <p className="ft-edit-note" role="note"><Lock size={14} aria-hidden="true" /> El cliente ya aceptó un diagnóstico: esta falla no recibe diagnósticos nuevos.</p>}
         {isWorkshop && fault.vigente && (myDiagnosis || !fault.diagnosticoAceptado) && (
-          <button type="button" className="ftd-primary" onClick={() => onOpenDiagnosis(myDiagnosis ? myDiagnosis.id : 'new')}>
-            <Wrench size={18} /> {myDiagnosis ? 'Ver mi diagnóstico' : 'Diagnosticar'}
+          <button type="button" className="ftd-primary" aria-label={!myDiagnosis && sinDiagnosticos ? 'Registrar diagnóstico, no incluido en tu plan' : undefined} onClick={() => onOpenDiagnosis(myDiagnosis ? myDiagnosis.id : 'new')}>
+            {!myDiagnosis && sinDiagnosticos ? <Lock size={18} aria-hidden="true" /> : <Wrench size={18} />} {myDiagnosis ? 'Ver mi diagnóstico' : 'Diagnosticar'}
           </button>
         )}
 

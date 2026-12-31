@@ -5,7 +5,9 @@ import { ArrowLeft, Check, CreditCard, Loader2, Lock, Wallet } from 'lucide-reac
 import { CONDICIONES_PLAN_AUTOMOTORA } from '../../data/condicionesPlanAutomotora';
 import { CONDICIONES_PLAN_GARAGE } from '../../data/condicionesPlanGarage';
 import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
-import { beneficiosPlanGarage, cupoDePrueba, esPlanAutomotora, PLAN_GRATIS, primerCobroTras, proximoCobroDesde } from '../../utils/planGarage';
+import { planesDe } from '../../data/planes';
+import { esPlanGratis } from '../../utils/planesServidor';
+import { beneficiosPlanGarage, cupoDePrueba, esPlanAutomotora, primerCobroTras, proximoCobroDesde } from '../../utils/planGarage';
 import { HojaVista } from '../vista';
 
 const cada = (periodicidad) => (periodicidad === 'ANUAL' ? 'cada año' : 'cada mes');
@@ -17,7 +19,9 @@ const Periodo = ({ periodicidad, onPeriodo }) => (
     <button type="button" aria-pressed={periodicidad === 'ANUAL'} onClick={() => onPeriodo('ANUAL')}>Anual <em>1 mes gratis</em></button>
   </div>
 );
-const Puntos = ({ codigo }) => <ul className="pg-puntos">{beneficiosPlanGarage(codigo).map((b) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" />{b}</li>)}</ul>;
+/** El Gratis del comprador no trae nada del Garage: dice lo que igual puede hacer. */
+const queTrae = (codigo) => { const suyos = beneficiosPlanGarage(codigo); return suyos.length ? suyos : planesDe('garage').enTodos; };
+const Puntos = ({ codigo }) => <ul className="pg-puntos">{queTrae(codigo).map((b) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" />{b}</li>)}</ul>;
 const alPeriodo = (periodicidad) => (periodicidad === 'ANUAL' ? 'al año' : 'al mes');
 
 /** «Lo que incluye» el plan que ya tiene. */
@@ -31,7 +35,7 @@ export const IncluyePlanGarage = ({ codigo }) => (
  */
 export function CambiarPlanGarage({ datos, elegido, periodicidad, onElegir, onPeriodo, onSeguir, onVolver, ocupado }) {
   const suyo = datos.planes.find((p) => p.codigo === datos.planCodigo);
-  const otros = datos.planes.filter((p) => p.codigo !== PLAN_GRATIS && (p.codigo !== datos.planCodigo || periodicidad !== datos.periodicidad));
+  const otros = datos.planes.filter((p) => !esPlanGratis(p.codigo) && (p.codigo !== datos.planCodigo || periodicidad !== datos.periodicidad));
   const opcion = otros.find((p) => p.codigo === elegido);
   return (
     <>
@@ -74,15 +78,15 @@ export function ElegirPlanGarage({ planes, elegido, actual, periodicidad, oferta
       <fieldset className="pg-planes">
         <legend className="vp-solo-lector">Elige tu plan</legend>
         {planes.map((p) => {
-          const gratis = p.codigo === PLAN_GRATIS;
+          const gratis = esPlanGratis(p.codigo);
           return (
             <label key={p.codigo} className={`pg-plan ${gratis ? 'es-gratis' : ''}`}>
               <span className="pg-plan-cabeza">
                 {!gratis && <input type="radio" name="plan-garage" value={p.codigo} checked={p.codigo === elegido} onChange={() => onElegir(p.codigo)} />}
                 <strong>{gratis ? 'Gratis' : p.nombre}</strong>
-                <span><b>{montoCLP(monto(p, periodicidad))}</b><small>{p.codigo === actual ? 'tu plan hoy' : gratis ? 'siempre' : periodicidad === 'ANUAL' ? 'al año' : 'al mes'}</small></span>
+                <span><b>{montoCLP(monto(p, periodicidad))}</b><small>{p.codigo === actual ? 'tu plan hoy' : gratis ? 'sin plan' : periodicidad === 'ANUAL' ? 'al año' : 'al mes'}</small></span>
               </span>
-              {oferta?.pruebaDias > 0 && <p className="pg-oferta">{oferta.pruebaDias} días gratis{p.lanzamiento != null && ` y después ${montoCLP(p.lanzamiento)} los primeros ${oferta.mitadMeses} cobros`}</p>}
+              {oferta?.pruebaDias > 0 && !gratis && <p className="pg-oferta">{oferta.pruebaDias} días gratis{p.lanzamiento != null && ` y después ${montoCLP(p.lanzamiento)} los primeros ${oferta.mitadMeses} cobros`}</p>}
               <Puntos codigo={p.codigo} />
             </label>
           );

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, CalendarClock, ClipboardCheck, ClipboardList, Wrench } from 'lucide-react';
+import { ArrowRight, CalendarClock, ClipboardCheck, ClipboardList, Lock, Wrench } from 'lucide-react';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { profilePath } from '../../routes/paths';
 import { contarTrabajos, ESTADOS_TRABAJO, trabajosDelTaller } from '../../utils/espacioTrabajo';
 import { momentoDeCita } from '../../utils/trabajoTaller';
@@ -12,6 +13,7 @@ const ICONOS = { revisar: Wrench, registrar: ClipboardList, llegar: CalendarCloc
 /** En el Resumen del taller: cuántos autos tiene en cada estado y la entrada a su Espacio de trabajo. */
 export default function AccesoEspacioTrabajo() {
   const navigate = useNavigate();
+  const { permitido } = usePermisosCuenta();
   const { citas, ahora, cargando } = useCitasTaller();
   const cuantos = useMemo(() => contarTrabajos(trabajosDelTaller(citas, ahora)), [citas, ahora]);
   const solicitudes = useMemo(() => citas.filter((c) => momentoDeCita(c, ahora) === 'responder').length, [citas, ahora]);
@@ -27,7 +29,7 @@ export default function AccesoEspacioTrabajo() {
             : abiertos ? `Tienes ${abiertos === 1 ? '1 auto' : `${abiertos} autos`} entre manos${cuantos.registrar ? `, ${cuantos.registrar} por registrar` : ''}.`
               : 'No tienes autos pendientes. Aquí trabajarás cada auto que te traigan.'}</p>
         </div>
-        <button type="button" className="vp-boton" onClick={() => ir(null)}>Abrir mi espacio de trabajo <ArrowRight size={18} aria-hidden="true" /></button>
+        <button type="button" className="vp-boton" onClick={() => ir(null)}>{permitido('espacio.trabajo') ? <>Abrir mi espacio de trabajo <ArrowRight size={18} aria-hidden="true" /></> : <><Lock size={18} aria-hidden="true" /> Abrir mi espacio de trabajo</>}</button>
       </div>
       <Contadores etiqueta="Autos por estado" onElegir={ir} items={ESTADOS_TRABAJO.map((e) => ({ id: e.id, valor: cargando ? '…' : cuantos[e.id], texto: e.texto, icono: ICONOS[e.id], tono: e.tono }))} />
       {solicitudes > 0 && <p className="et-acceso-nota">Además, {solicitudes === 1 ? '1 persona te pide' : `${solicitudes} personas te piden`} hora. <Link to={profilePath('citas_taller')}>Responder en Citas</Link></p>}

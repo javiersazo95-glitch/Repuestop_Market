@@ -9,6 +9,7 @@ import { usePlanesPublicos } from '../../hooks/usePlanesPublicos';
 import { useSellerBlocked } from '../../hooks/useSellerBlocked';
 import { useParametro } from '../../remoteConfig/hooks';
 import { ROUTES } from '../../routes/paths';
+import { datosInforme } from '../../utils/datosInforme';
 import { abrirPlanesDesdeTarjeta, cerrarTarjeta, visitarTarjeta } from '../../utils/tarjetaPlanes';
 import '../../styles/planes-tarjeta.css';
 
@@ -49,14 +50,14 @@ export default function TarjetaPlanes({ clave = 'garage' }) {
   }, [usuario, corresponde, dias, cierres, diasTrasCierres]);
 
   if (!visible) return null;
-  const { titulo, texto } = TARJETA[clave];
+  const { titulo, texto, conInforme } = TARJETA[clave];
   const cerrar = () => { cerrarTarjeta(usuario); setVisible(false); };
   const ver = () => { abrirPlanesDesdeTarjeta(usuario); navigate(RUTAS[clave]); };
 
   return (
     <aside className="pt" aria-label="Planes de RepuesTop">
       <img src={REPUESTIN_SALUDA} width="658" height="693" alt="" />
-      <div><strong>{titulo}</strong><p>{texto}</p></div>
+      <div><strong>{titulo}</strong><p>{(datosInforme().informe && conInforme) || texto}</p></div>
       <button type="button" className="pt-ver" onClick={ver}>Ver los planes <ArrowRight size={19} aria-hidden="true" /></button>
       <button type="button" className="pt-cerrar" onClick={cerrar} aria-label="Cerrar la invitación a los planes"><X size={20} aria-hidden="true" /></button>
     </aside>
