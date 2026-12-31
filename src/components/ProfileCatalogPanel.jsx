@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Boxes, CheckCircle2, Package, PackageX, Pause, Plus, TriangleAlert, Trophy } from 'lucide-react';
+import { ArrowUpRight, Boxes, CheckCircle2, Lock, Package, PackageX, Pause, Plus, TriangleAlert, Trophy } from 'lucide-react';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
 import AvisoCupoProductos from './AvisoCupoProductos';
 import CatalogCard from './CatalogCard';
 import ConfirmDialog from './ConfirmDialog';
@@ -32,6 +33,9 @@ export default function ProfileCatalogPanel({
   catalogVehicleBrand = '', onVehicleBrandChange, catalogVehicleBrands = [], catalogYear = '', onYearChange, catalogYears = [], onClearFilters,
 }) {
   const [porEliminar, setPorEliminar] = useState(null);
+  const { permiso, conCandado } = usePermisosTienda();
+  const panel = conCandado('panel.acceso');
+  const promocionados = permiso('promocionados.max')?.maximo ?? 10;
   const categorias = Array.isArray(catalogCategories) ? catalogCategories : [];
   const productos = sellerProducts || [];
 
@@ -162,11 +166,13 @@ export default function ProfileCatalogPanel({
             )}
 
       <div className="vr-atajos">
-        <Aviso icono={Boxes} titulo="¿Tienes muchos repuestos?" accion={<a className="vp-enlace" href={inventoryPanelUrl} target="_blank" rel="noreferrer">Ir al panel <ArrowUpRight size={16} aria-hidden="true" /></a>}>
+        <Aviso icono={Boxes} titulo="¿Tienes muchos repuestos?" accion={panel.candado
+          ? <button type="button" className="vp-enlace" onClick={panel.onClick}>Ir al panel <Lock size={16} role="img" aria-label="No está en tu plan" /></button>
+          : <a className="vp-enlace" href={inventoryPanelUrl} target="_blank" rel="noreferrer">Ir al panel <ArrowUpRight size={16} aria-hidden="true" /></a>}>
           Súbelos o cámbialos todos juntos en el Panel de inventario.
         </Aviso>
         <Aviso tono="ambar" icono={Trophy} titulo="Destaca los que más vendes">
-          Aparecen primero durante 30 días. Los 2 primeros son gratis y puedes tener hasta 10; después se llevan en la Tiendita. Está en «Más opciones» de cada repuesto.
+          Aparecen primero durante 30 días. {promocionados > 0 ? `Tu tienda puede tener hasta ${promocionados} a la vez. ` : ''}Está en «Más opciones» de cada repuesto.
         </Aviso>
       </div>
 

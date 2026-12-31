@@ -31,8 +31,8 @@ export default function BajaProgramadaPage() {
       <ul className="at-popup-efectos">
         <li><span><EyeOff size={17} aria-hidden="true" /></span>Tu tienda ya no se muestra en RepuesTop.</li>
         <li><span><Wallet size={17} aria-hidden="true" /></span>No se te cobrará más.</li>
-        <li><span><CalendarClock size={17} aria-hidden="true" /></span>Tienes 30 días para volver: inicia sesión, reactiva tu cuenta y pagas solo la mensualidad.</li>
-        <li><span><Trash2 size={17} aria-hidden="true" /></span>Después la cuenta se elimina y volver cuesta la implementación otra vez.</li>
+        <li><span><CalendarClock size={17} aria-hidden="true" /></span>Tienes 30 días para volver: inicia sesión y reactiva tu cuenta.</li>
+        <li><span><Trash2 size={17} aria-hidden="true" /></span>Después la cuenta se elimina.</li>
       </ul>
     </PlanVista>
   );

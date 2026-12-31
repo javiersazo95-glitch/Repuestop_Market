@@ -20,7 +20,7 @@ export const PERFILES = {
     pasos: [
       { titulo: 'Crea tu cuenta', texto: 'Registras tu tienda y subes los documentos que acreditan tu negocio.' },
       { titulo: 'Te verificamos', texto: 'Revisamos tus documentos y te avisamos cuando tu tienda esté aprobada.' },
-      { titulo: 'Publica y vende', texto: 'Cargas tu inventario, activas tu plan y empiezas a recibir pedidos y cotizaciones.' },
+      { titulo: 'Publica y vende', texto: 'Cargas tu inventario y empiezas a recibir pedidos.' },
     ],
     paraQuien: [
       'Casas de repuestos y tiendas con inventario propio.',
@@ -33,10 +33,10 @@ export const PERFILES = {
       'Si buscas cerrar las ventas por fuera de RepuesTop: no está permitido cuando el contacto nace en la plataforma.',
     ],
     preguntas: [
-      ['¿Cuánto tarda mi tienda en estar publicada?', 'Depende de que tus documentos estén completos. Cuando los aprobamos, activas tu tienda y se publica.'],
+      ['¿Cuánto tarda mi tienda en estar publicada?', 'Depende de que tus documentos estén completos. Te avisamos por correo apenas los aprobemos.'],
       ['¿Puedo vender repuestos usados?', 'Sí, indicando su condición real y cumpliendo las reglas de la plataforma para productos usados y reacondicionados.'],
       ['¿Cuándo recibo el dinero de mis ventas?', 'Una vez entregado el pedido y sin reclamos vigentes, lo retiras por transferencia bancaria.'],
-      ['¿Hay límite de productos?', 'Depende del plan: 500 en el Básico, 5.000 en el Medio y sin límite en el Avanzado. Solo cuentan los publicados y con stock.'],
+      ['¿Hay límite de productos?', 'Cada plan dice cuántos puedes tener a la vista. Solo cuentan los publicados y con stock.'],
     ],
   },
   talleres: {

@@ -13,6 +13,8 @@ import { DURACIONES, NIVELES, TEXTO_ESTADO, etiquetaDuracion, fechaHora, niveles
 import { useAccesoAsistido, useRestante } from './useAccesoAsistido';
 import CambiosAcceso, { CifrasAcceso } from './CambiosAcceso';
 import { plural } from '../../utils/consejosPerfil';
+import { usePermisosTienda } from '../../hooks/usePermisosTienda';
+import OfertaPermiso from '../planes/OfertaPermiso';
 import { Aviso, Cargando, ErrorVista, Estado, Ficha, HojaVista, Vacio, VistaPerfil } from '../vista';
 import '../../styles/vista-dinero.css';
 
@@ -44,9 +46,13 @@ const TONO_RELOJ = { normal: 'gris', ambar: 'ambar', rojo: 'rojo' };
 
 const CONSEJO_PEDIR = { texto: '¿Sin tiempo para publicar? Cuéntanos qué necesitas y lo hacemos por ti, solo con tu permiso.' };
 
-/** Pestaña «Ayuda para publicar» del perfil del vendedor: ver, pedir, autorizar o cortar el acceso de soporte y su historial. */
+/**
+ * Pestaña «Ayuda para publicar» del perfil del vendedor: ver, pedir, autorizar o cortar el acceso de soporte y su historial.
+ * El plan solo decide si puede pedir ayuda; el resto va con cualquiera.
+ */
 export default function AccesoAsistidoPanel({ sellerId }) {
   const { actual, historial, offsetMs, isLoading, isError, refetch, refrescar } = useAccesoAsistido(sellerId);
+  const puedePedir = usePermisosTienda().permitido('carga.asistida');
   const [mensaje, setMensaje] = useState(null);
   const [ocupado, setOcupado] = useState(false);
 
@@ -69,7 +75,7 @@ export default function AccesoAsistidoPanel({ sellerId }) {
   const cerrados = historial.filter((a) => a.id !== actual?.id);
 
   return (
-    <VistaPerfil vista="ayuda_carga" perfil="seller" icono={Headset} consejo={!isLoading && !isError && (CONSEJOS[actual?.estado] || CONSEJO_PEDIR)}>
+    <VistaPerfil vista="ayuda_carga" perfil="seller" icono={Headset} consejo={!isLoading && !isError && (CONSEJOS[actual?.estado] || (puedePedir && CONSEJO_PEDIR))}>
       {mensaje && <div role="status"><Aviso tono={mensaje.tono === 'ok' ? 'verde' : 'rojo'} icono={mensaje.tono === 'ok' ? CheckCircle2 : XCircle}>{mensaje.texto}</Aviso></div>}
 
       {isLoading ? <Cargando /> : isError ? <ErrorVista onReintentar={refetch}>No pudimos cargar tu ayuda para publicar. Intenta de nuevo.</ErrorVista> : (
@@ -83,6 +89,8 @@ export default function AccesoAsistidoPanel({ sellerId }) {
               onRechazar={(comentario) => ejecutar(() => rechazarAccesoAsistidoApi(sellerId, actual.id, comentario), 'Rechazaste la solicitud.')}
               onRevocar={() => ejecutar(() => revocarAccesoAsistidoApi(sellerId, actual.id), actual.estado === 'ACTIVO' ? 'Cortaste el acceso de soporte.' : 'Retiraste tu solicitud.')}
             />
+          ) : !puedePedir ? (
+            <OfertaPermiso clave="carga.asistida" />
           ) : (
             <FormularioSolicitud
               ocupado={ocupado}

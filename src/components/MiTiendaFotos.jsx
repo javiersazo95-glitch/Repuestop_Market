@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { ImageUp, Loader2, Trash2 } from 'lucide-react';
 import ConfirmDialog from './ConfirmDialog';
-import DesdePlanMedio from './DesdePlanMedio';
+import FueraDelPlan from './planes/FueraDelPlan';
+import { yaSeAvisoDelPlan } from '../utils/limitePlan';
 import { quitarFotoTiendaApi, resolveMediaUrl, subirFotoTiendaApi } from '../services/api';
 
 /** Fotos del local o equipo: cada una se publica al subirla (y RepuesTop la puede retirar). */
@@ -17,7 +18,7 @@ export default function MiTiendaFotos({ sellerId, fotos, maximo, onFotos }) {
     try {
       onFotos(await accion());
     } catch (err) {
-      setError(err?.message || mensaje);
+      if (!yaSeAvisoDelPlan(err)) setError(err?.message || mensaje);
     }
     setOcupado(false);
   };
@@ -35,7 +36,7 @@ export default function MiTiendaFotos({ sellerId, fotos, maximo, onFotos }) {
   };
 
   if (maximo === 0) {
-    return <div className="pt-campo">Fotos de tu local o equipo<DesdePlanMedio /></div>;
+    return <div className="pt-campo">Fotos de tu local o equipo<FueraDelPlan /></div>;
   }
 
   return (

@@ -17,6 +17,8 @@ import { buildQuotePdfBlob, quoteDocumentFilename } from '../utils/quoteDocument
 import { checkoutPath, helpCategoryPath, productPath, storePath } from '../routes/paths';
 import { parseShippingMethods, resolveShippingService, shippingMethodCost } from '../data/shippingMethods';
 import { isStockQueryConversation } from '../utils/inquiry';
+import { yaSeAvisoDelPlan } from '../utils/limitePlan';
+import { usePermisosTienda } from './usePermisosTienda';
 
 // Tope del mensaje del chat: 500 caracteres son un párrafo completo y obligan a ser claro.
 export const MAX_CHAT_MESSAGE = 500;
@@ -71,6 +73,9 @@ export default function useConversacionCotizacion({ quote, mode, user, storeInfo
   const [chatMessage, setChatMessage] = useState('');
   const [now, setNow] = useState(Date.now());
   const [quoteEditorOpen, setQuoteEditorOpen] = useState(false);
+  // Enviar o cambiar un precio necesita ese permiso del plan; leer y chatear, no.
+  const { conCandado } = usePermisosTienda();
+  const abrirEditor = (abierto) => (abierto && mode === 'seller' ? conCandado('cotizaciones.usar', () => setQuoteEditorOpen(true)).onClick() : setQuoteEditorOpen(abierto));
   // Error de guardar la cotizacion, mostrado DENTRO del editor: el aviso del chat
   // (`quote-ws-toast`) queda detras del dialogo y no se alcanzaba a leer.
   const [quoteEditorError, setQuoteEditorError] = useState('');
@@ -659,7 +664,7 @@ export default function useConversacionCotizacion({ quote, mode, user, storeInfo
     } catch (error) {
       // 19-oct: el backend rechaza notas con telefono, correo, enlace, redes o RUT; su motivo
       // llega en `error.message` y es lo que el vendedor necesita leer.
-      setQuoteEditorError(error.message || 'No se pudo guardar la cotización.');
+      if (!yaSeAvisoDelPlan(error)) setQuoteEditorError(error.message || 'No se pudo guardar la cotización.');
     } finally {
       setIsSending(false);
     }
@@ -718,7 +723,7 @@ export default function useConversacionCotizacion({ quote, mode, user, storeInfo
     mantener: { abierto: keepOriginalOpen, abrir: (valor) => { setKeepOriginalError(''); setKeepOriginalOpen(valor); }, motivo: keepOriginalReason, setMotivo: setKeepOriginalReason, error: keepOriginalError, enviando: isKeepingOriginal, enviar: submitKeepOriginal },
     cambio: { abierto: modificationOpen, abrir: openModificationRequest, cerrar: () => setModificationOpen(false), datos: modificationForm, poner: updateModificationField, revision: modificationVehicleCheck, envios: modificationShippingOptions, error: modificationError, enviando: modificationSubmitting, enviar: submitModificationRequest },
     editor: {
-      abierto: quoteEditorOpen, abrir: setQuoteEditorOpen, error: quoteEditorError, enviar: submitQuote,
+      abierto: quoteEditorOpen, abrir: abrirEditor, error: quoteEditorError, enviar: submitQuote,
       unitPrice, setUnitPrice, discount, setDiscount, availability, setAvailability, encargo, setEncargo, encargoDias, setEncargoDias,
       deliveryTerms, setDeliveryTerms, deliveryCost, warranty, setWarranty, validity, setValidity, responseNotes, setResponseNotes,
       quantity, subtotal, normalizedDiscount, finalPrice, isLocalDelivery, localShippingCost,

@@ -103,6 +103,8 @@ export const vehicleSalePath = (id, parametros) => {
   const consulta = new URLSearchParams(Object.entries(parametros || {}).filter(([, v]) => v != null && v !== '')).toString();
   return `${ROUTES.vehicles}/${encodeURIComponent(String(id ?? ''))}${consulta ? `?${consulta}` : ''}`;
 };
+/** «Mi plan» de la tienda con un plan ya marcado, para revisar qué paga antes de confirmar. */
+export const elegirPlanTiendaPath = (codigo) => `${ROUTES.activateStore}?plan=${encodeURIComponent(codigo)}`;
 /** «Mi plan» del Garage con uno elegido en «Planes y precios». */
 export const pagarPlanGaragePath = (codigo, anual) => `${ROUTES.garagePlan}?plan=${encodeURIComponent(codigo)}${anual ? '&periodo=ANUAL' : ''}`;
 /** El catálogo completo para quien ya tiene plan: sin esto, «Planes y precios» lo lleva a «Mi plan». */

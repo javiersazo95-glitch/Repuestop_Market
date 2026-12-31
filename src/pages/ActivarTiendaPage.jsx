@@ -1,56 +1,58 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { BadgeCheck, Store } from 'lucide-react';
-import { acceptSellerAdhesionApi, activarTiendaApi, cambiarTarjetaTiendaApi, getActivacionTiendaApi, getDocumentoCobroTiendaApi, getSellerAdhesionPreviewApi, getStoreDocumentUrlApi } from '../services/api';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { Store } from 'lucide-react';
+import { acceptSellerAdhesionApi, activarTiendaApi, cambiarTarjetaTiendaApi, elegirPlanTiendaApi, getActivacionTiendaApi, getDocumentoCobroTiendaApi, getSellerAdhesionPreviewApi, getStoreDocumentUrlApi } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
 import { useAlVolver } from '../hooks/useAlVolver';
+import { PERMISOS_TIENDA } from '../hooks/usePermisosTienda';
+import { ElegirPlanTienda, PagoPlanTienda } from '../components/ContratarPlan';
 import MiPlanActivo from '../components/MiPlanActivo';
+import MiPlanGratis from '../components/MiPlanGratis';
 import RevisionTienda from '../components/RevisionTienda';
-import ActivacionNueva from '../components/ActivacionNueva';
 import { PlanMarco } from '../components/MiPlanPartes';
 import { Cargando, ErrorVista, Vacio } from '../components/vista';
-import MiPlanSinMensualidad from '../components/MiPlanSinMensualidad';
 import { useParametro } from '../remoteConfig/hooks';
+import { conPlanActivo } from '../utils/activacionTienda';
+import { PLAN_TIENDA_GRATIS } from '../utils/planesTienda';
 
-/** Lo que Flow o el backend informan al volver (`?resultado=`). */
+/** Lo que Flow o el backend informan al volver (`?resultado=`). Los mismos textos de la app. */
 const AVISOS = {
-  activada: null,
+  tarjeta_actualizada: 'Guardamos tu tarjeta nueva. Si tenías un cobro pendiente, lo intentaremos en ella.',
   tarjeta_no_inscrita: 'La tarjeta no quedó inscrita y no se hizo ningún cobro. Puedes intentarlo nuevamente.',
   pago_rechazado: 'Tu banco rechazó el pago y no se hizo ningún cobro. Intenta con la misma tarjeta o con otra.',
-  pendiente: 'Todavía estamos confirmando tu activación. No vuelvas a pagar: pulsa «Revisar mi activación» en unos minutos.',
-  error: 'No pudimos terminar la activación. Pulsa el botón para continuar; si ya habías pagado, no se cobrará de nuevo.',
-};
-
-/** Lo mismo para una tienda ya activada, que vuelve de cambiar su tarjeta. */
-const AVISOS_TARJETA = {
-  tarjeta_actualizada: 'Guardamos tu tarjeta nueva. Si tenías un cobro pendiente, lo intentaremos en ella.',
-  tarjeta_no_inscrita: 'La tarjeta nueva no quedó inscrita. Puedes intentarlo nuevamente.',
-  pendiente: 'Todavía estamos confirmando tu tarjeta. Revisa esta página en unos minutos.',
-  error: 'No pudimos confirmar tu tarjeta nueva. Intenta nuevamente.',
+  pendiente: 'Todavía estamos confirmando con Flow. No vuelvas a pagar: revisa esta página en unos minutos.',
+  error: 'No pudimos terminar la inscripción de tu tarjeta. Inténtalo de nuevo; si ya habías pagado, no se cobrará otra vez.',
 };
 
 /**
- * Activacion de la tienda (modelo con suscripcion): la tienda acepta los montos aqui, porque la
- * pagina de Flow donde inscribe la tarjeta no los muestra. Ya activada, muestra su plan, permite
- * cambiar la tarjeta y pagar una mensualidad pendiente.
+ * «Mi plan» de la tienda: el Gratis, contratar un plan en dos pasos (elegir y ver qué se paga) y el plan contratado. Los montos se
+ * aceptan aquí, porque la página de Flow donde se inscribe la tarjeta no los muestra. `?plan=` trae el que eligió en «Planes y
+ * precios» o en un candado: queda marcado en la elección.
  */
 export default function ActivarTiendaPage() {
   const { user, role } = useAuth();
   const sellerId = role === 'SELLER' ? user?.sellerId : null;
+  const cache = useQueryClient();
   const [params, setParams] = useSearchParams();
   const resultado = params.get('resultado');
+  // Cada vez que llega con un plan elegido, aunque esta página ya estuviera abierta o sea el mismo plan.
+  const { key: llegada } = useLocation();
+  const plan = params.get('plan');
+  const [pedido, setPedido] = useState({ plan, llegada });
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
+  const [eligiendo, setEligiendo] = useState(Boolean(plan));
+  // El plan del paso 2.
+  const [pagando, setPagando] = useState(null);
   const [acepta, setAcepta] = useState(false);
   const [ocupado, setOcupado] = useState(false);
-  const [avisoPlan, setAvisoPlan] = useState('');
   const [abriendoDocumento, setAbriendoDocumento] = useState(null);
-  const [aceptaContrato, setAceptaContrato] = useState(false);
   const [abriendoContrato, setAbriendoContrato] = useState(false);
-  useDocumentTitle(datos && (datos.modelo === 'LEGADO' || !datos.pendienteActivacion) ? 'Mi plan' : 'Activa tu tienda');
-  // Dias que la tienda sigue visible si un cobro mensual falla (parametro del mantenedor).
+  useDocumentTitle('Mi plan');
+  // Días para pagar una mensualidad antes de pasar al Gratis (parámetro del mantenedor).
   const plazoDias = useParametro('tienda.suscripcion.plazo.dias', 7);
 
   const cargar = useCallback(async () => {
@@ -58,38 +60,73 @@ export default function ActivarTiendaPage() {
     try {
       setDatos(await getActivacionTiendaApi(sellerId));
     } catch (err) {
-      setError(err?.message || 'No pudimos cargar tu activación.');
+      setError(err?.message || 'No pudimos cargar tu plan.');
     }
   }, [sellerId]);
 
   useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => {
+    if (!plan) return;
+    setPedido({ plan, llegada });
+    setEligiendo(true);
+    setPagando(null);
+  }, [plan, llegada]);
+  // Se aceptan estos montos y este contrato: si algo cambia al releer, se acepta de nuevo.
+  const porPagar = datos?.ofertas?.find((o) => o.codigo === pagando);
+  const aceptado = porPagar ? [pagando, porPagar.implementacionMonto, porPagar.mensualidadMonto, porPagar.pagaHoy, datos.contratoActualFirmado].join('|') : '';
+  useEffect(() => { setAcepta(false); }, [aceptado]);
   // Con un pago pendiente se paga en otra pestaña: al volver se pregunta de nuevo.
   useAlVolver(Boolean(datos?.pagoPendienteUrl), cargar);
 
-  const activar = async (aceptaDirecto = false) => {
+  /** Tras contratar, cambiar o cancelar, los candados y el menú del perfil se vuelven a preguntar. */
+  const recargar = async () => {
+    setParams({}, { replace: true });
+    await cargar();
+    cache.invalidateQueries({ queryKey: PERMISOS_TIENDA });
+    cache.invalidateQueries({ queryKey: ['activacion-tienda'] });
+  };
+
+  const contratar = async (oferta) => {
     setOcupado(true);
     setError('');
     try {
+      // Firmar y pagar van juntos: el contrato actualizado se acepta justo antes de inscribir la tarjeta.
+      if (!datos.contratoActualFirmado) await acceptSellerAdhesionApi(sellerId);
       const inicio = await activarTiendaApi(sellerId, {
-        aceptaCondiciones: acepta || aceptaDirecto === true,
-        implementacionMonto: datos.plan.implementacionMonto,
-        mensualidadMonto: datos.plan.mensualidadMonto,
-        diferenciaMonto: datos.plan.diferenciaMonto ?? undefined,
+        aceptaCondiciones: acepta,
+        planCodigo: oferta.codigo,
+        implementacionMonto: oferta.implementacionMonto,
+        mensualidadMonto: oferta.mensualidadMonto,
+        pagaHoy: oferta.pagaHoy,
       });
       if (inicio.url) {
         window.location.assign(inicio.url);
         return;
       }
+      await recargar();
       setParams({ resultado: String(inicio.resultado).toLowerCase() }, { replace: true });
-      await cargar();
     } catch (err) {
-      setError(err?.message || 'No se pudo iniciar la activación.');
+      setError(err?.message || 'No se pudo iniciar el pago de tu plan.');
       await cargar();
     }
     setOcupado(false);
   };
 
-  /** I8: abre el contrato actualizado (el PDF real del servidor) para leerlo antes de aceptarlo. */
+  /** Quien se registró con un plan pagado deja de esperar el pago y parte gratis. */
+  const partirGratis = async () => {
+    setOcupado(true);
+    setError('');
+    try {
+      await elegirPlanTiendaApi(sellerId, PLAN_TIENDA_GRATIS);
+      setEligiendo(false);
+      await recargar();
+    } catch (err) {
+      setError(err?.message || 'No pudimos pasarte al plan Gratis. Intenta nuevamente.');
+    }
+    setOcupado(false);
+  };
+
+  /** Abre el contrato actualizado (el PDF real del servidor) para leerlo antes de aceptarlo. */
   const verContrato = async () => {
     setAbriendoContrato(true);
     setError('');
@@ -102,7 +139,7 @@ export default function ActivarTiendaPage() {
     setAbriendoContrato(false);
   };
 
-  /** Abre el contrato que la tienda nueva ya firmó, a mano antes de autorizar el cobro. */
+  /** Abre el contrato que la tienda ya firmó, a mano antes de autorizar el cobro. */
   const verContratoFirmado = async () => {
     // La pestaña se abre antes de pedir el enlace: después del await el navegador la bloquea.
     const pestana = window.open('', '_blank');
@@ -117,31 +154,6 @@ export default function ActivarTiendaPage() {
       setError(err?.message || 'No pudimos abrir el contrato. Intenta nuevamente.');
     }
     setAbriendoContrato(false);
-  };
-
-  /**
-   * Tienda actual (I8): acepta el contrato que dice que despues de su año paga y, con eso firmado,
-   * inscribe la tarjeta. Firmar y cobrar van juntos para que la aceptacion llegue justo cuando cambia algo.
-   */
-  const inscribirActual = async () => {
-    if (!datos.contratoActualFirmado) {
-      setOcupado(true);
-      setError('');
-      try {
-        await acceptSellerAdhesionApi(sellerId);
-      } catch (err) {
-        setError(err?.message || 'No pudimos registrar tu aceptación del contrato. Intenta nuevamente.');
-        setOcupado(false);
-        return;
-      }
-    }
-    await activar(true);
-  };
-
-  const alCambiarPlan = async (que) => {
-    setAvisoPlan(que === 'garantia' ? 'Listo: sumamos los meses gratis a tu plan.' : '');
-    setParams({}, { replace: true });
-    await cargar();
   };
 
   /** Abre la factura o boleta de un cobro; el enlace es de un solo uso, asi que se pide al hacer clic. */
@@ -175,84 +187,95 @@ export default function ActivarTiendaPage() {
   if (!sellerId) {
     return (
       <PlanMarco sinPerfil consejo={{ texto: 'Esta página es para tiendas.' }}>
-        <Vacio icono={Store} titulo="Esta página es para tiendas" accion={<Link className="vp-boton" to={ROUTES.home}>Ir al inicio</Link>}>Ingresa con la cuenta de tu casa de repuestos para activarla.</Vacio>
+        <Vacio icono={Store} titulo="Esta página es para tiendas" accion={<Link className="vp-boton" to={ROUTES.home}>Ir al inicio</Link>}>Ingresa con la cuenta de tu casa de repuestos para ver tu plan.</Vacio>
       </PlanMarco>
     );
   }
   if (!datos) {
     return (
       <PlanMarco>
-        {error ? <ErrorVista titulo="No pudimos cargar tu activación" onReintentar={() => { setError(''); cargar(); }}>{error}</ErrorVista> : <Cargando filas={2} />}
-      </PlanMarco>
-    );
-  }
-  if (!datos.plan) {
-    return (
-      <PlanMarco consejo={{ texto: 'Tu tienda ya está lista: aquí no tienes que hacer nada.' }}>
-        {user?.storeName && <p className="vd-tienda">{user.storeName}</p>}
-        <Vacio icono={BadgeCheck} titulo="Tu tienda no necesita activación">Mantienes las condiciones con las que te incorporaste.</Vacio>
+        {error ? <ErrorVista titulo="No pudimos cargar tu plan" onReintentar={() => { setError(''); cargar(); }}>{error}</ErrorVista> : <Cargando filas={2} />}
       </PlanMarco>
     );
   }
 
-  // Tienda actual (D23): un año sin mensualidad; al terminar inscribe su tarjeta, sin implementación.
-  if (datos.modelo === 'LEGADO' && !datos.estadoSuscripcion) {
-    return (
-      <MiPlanSinMensualidad
-        tienda={user?.storeName}
-        datos={datos}
-        aviso={AVISOS[resultado]}
-        error={error}
-        ocupado={ocupado}
-        acepta={aceptaContrato}
-        onAcepta={setAceptaContrato}
-        onContrato={verContrato}
-        abriendoContrato={abriendoContrato}
-        onInscribir={inscribirActual}
-        rotuloBoton={resultado === 'pendiente' ? 'Revisar mi inscripción' : 'Inscribir mi tarjeta'}
-      />
-    );
-  }
-  if (!datos.pendienteActivacion) {
+  const tienda = user?.storeName;
+  const conPlan = conPlanActivo(datos);
+  if (conPlan || datos.bajaEnCurso) {
     return (
       <MiPlanActivo
-        tienda={user?.storeName}
+        tienda={tienda}
         datos={datos}
         sellerId={sellerId}
+        pedido={pedido}
         recien={resultado === 'activada'}
-        aviso={avisoPlan || AVISOS_TARJETA[resultado]}
+        aviso={AVISOS[resultado]}
         error={error}
         ocupado={ocupado}
         onCambiarTarjeta={cambiarTarjeta}
         onVerDocumento={verDocumento}
         abriendoDocumento={abriendoDocumento}
-        onCambio={alCambiarPlan}
+        onCambio={recargar}
       />
     );
   }
-  if (!datos.aprobada) {
+
+  const antigua = datos.modelo === 'LEGADO';
+  if (!antigua && !datos.aprobada) {
     return (
-      <RevisionTienda sellerId={sellerId} tienda={user?.storeName} correo={user?.email}
-        plan={datos.plan} dentroCupo={datos.dentroCupo} />
+      <RevisionTienda sellerId={sellerId} tienda={tienda} correo={user?.email} plan={datos.plan}
+        onGratis={datos.pendienteActivacion ? partirGratis : undefined} ocupado={ocupado} error={error} />
+    );
+  }
+
+  const ofertas = datos.ofertas ?? [];
+  const puedeContratar = datos.aprobada && ofertas.length > 0;
+  const oferta = puedeContratar ? porPagar : null;
+  const elegir = (codigo) => { setPagando(codigo); setError(''); window.scrollTo(0, 0); };
+  if (oferta) {
+    return (
+      <PagoPlanTienda
+        oferta={oferta}
+        contratoFirmado={datos.contratoActualFirmado}
+        plazoDias={plazoDias}
+        aviso={AVISOS[resultado]}
+        error={error}
+        acepta={acepta}
+        onAcepta={setAcepta}
+        ocupado={ocupado}
+        onActivar={() => contratar(oferta)}
+        onCambiar={() => { setEligiendo(true); elegir(null); }}
+        onContrato={datos.contratoActualFirmado ? verContratoFirmado : verContrato}
+        abriendoContrato={abriendoContrato}
+      />
+    );
+  }
+  if (puedeContratar && (eligiendo || datos.pendienteActivacion)) {
+    return (
+      <ElegirPlanTienda
+        ofertas={ofertas}
+        elegido={pedido.plan}
+        aviso={AVISOS[resultado]}
+        error={error}
+        ocupado={ocupado}
+        onSeguir={elegir}
+        onGratis={datos.pendienteActivacion ? partirGratis : undefined}
+        onVolver={datos.pendienteActivacion ? undefined : () => setEligiendo(false)}
+      />
     );
   }
 
   return (
-    <ActivacionNueva
-      tienda={user?.storeName}
+    <MiPlanGratis
+      tienda={tienda}
       datos={datos}
-      plazoDias={plazoDias}
+      sellerId={sellerId}
       aviso={AVISOS[resultado]}
       error={error}
-      acepta={acepta}
-      onAcepta={setAcepta}
-      ocupado={ocupado}
-      onActivar={activar}
-      rotuloBoton={resultado === 'pendiente' ? 'Revisar mi activación' : 'Inscribir tarjeta y activar'}
-      onContrato={verContratoFirmado}
-      abriendoContrato={abriendoContrato}
-      sellerId={sellerId}
-      onCambioPlan={() => { setAcepta(false); return cargar(); }}
+      onElegir={puedeContratar ? () => { setEligiendo(true); window.scrollTo(0, 0); } : undefined}
+      onCambio={recargar}
+      onVerDocumento={verDocumento}
+      abriendoDocumento={abriendoDocumento}
     />
   );
 }

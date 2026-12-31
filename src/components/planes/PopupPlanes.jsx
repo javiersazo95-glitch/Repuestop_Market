@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import { ArrowRight, Building2, CarFront, Check, Store, Wrench, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { COMUNIDAD_ACTIVA } from '../../config/comunidad';
-import { PLANES_PERFIL } from '../../data/planes';
 import { POPUP, REPUESTIN_SALUDA } from '../../data/repuestinPlanes';
+import { usePerfilPlanes } from '../../hooks/usePerfilPlanes';
 import { usePlanesPublicos } from '../../hooks/usePlanesPublicos';
 import { usePopupPlanes } from '../../hooks/usePopupPlanes';
 import { ROUTES } from '../../routes/paths';
@@ -55,7 +55,8 @@ function Invitacion({ onCerrar }) {
   const [saliendo, setSaliendo] = useState(false);
   const { perfil, ruta } = PERFILES[clave];
   const { lanzamiento } = usePlanesPublicos(perfil);
-  const proximo = PLANES_PERFIL[clave];
+  const proximo = usePerfilPlanes(clave);
+  const partida = proximo.planes[0];
   const { titulo, texto, puntos } = proximo.popup || POPUP[clave];
   useDialogo(ref, onCerrar);
 
@@ -85,7 +86,8 @@ function Invitacion({ onCerrar }) {
               <span><b>{montoCLP(lanzamiento.descuento)} menos</b> {lanzamiento.meses > 1 ? `cada mes, durante ${lanzamiento.meses} meses` : 'en tu primer mes'}</span>
             </p>
           )}
-          {proximo.popup && <p className="pp-oferta"><b>{proximo.planes[0].precio ? `Planes desde ${montoCLP(proximo.planes[0].precio)} al mes` : 'Parte gratis, sin tarjeta'}</b></p>}
+          {/* Los planes de tienda se nombran solo cuando ya rigen. */}
+          {(proximo.popup || (clave === 'tiendas' && !partida.pronto)) && <p className="pp-oferta"><b>{partida.precio ? `Planes desde ${montoCLP(partida.precio)} al mes` : 'Parte gratis, sin tarjeta'}</b></p>}
           <button type="button" className="pp-ver" onClick={() => { onCerrar(); navigate(ruta); }}>Ver los planes <ArrowRight size={21} aria-hidden="true" /></button>
           <button type="button" className="pp-luego" onClick={salir}>Ahora no</button>
         </div>

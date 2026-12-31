@@ -1,5 +1,6 @@
 import React from 'react';
 import { Banknote, CheckCircle2, ChevronRight, PackageSearch, Store, Truck } from 'lucide-react';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
 import { formatMinimo, minimoVigente, progresoMinimo } from '../utils/minimoDespacho';
 import '../styles/minimo-despacho.css';
 
@@ -139,6 +140,8 @@ export function MinimoDespachoSlot({ field }) {
  */
 export function MinimoEncargoSlot({ field }) {
   const { activo, texto, setTexto, setEnabled, error } = field;
+  // Un encargo se responde con una cotización: activarlo necesita ese permiso; apagarlo, no.
+  const activar = usePermisosTienda().conCandado('cotizaciones.usar', () => setEnabled(true)).onClick;
   return (
     <div className={`mdp-slot${activo ? ' is-active' : ''}`} data-testid="minimo-encargo-slot">
       <div className="mdp-slot-head">
@@ -151,7 +154,7 @@ export function MinimoEncargoSlot({ field }) {
           <input
             type="checkbox"
             checked={activo}
-            onChange={(event) => setEnabled(event.target.checked)}
+            onChange={(event) => (event.target.checked ? activar() : setEnabled(false))}
             aria-label="Activar mínimo para encargo"
           />
           <i />

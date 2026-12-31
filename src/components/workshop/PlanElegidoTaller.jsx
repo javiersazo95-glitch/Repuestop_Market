@@ -30,7 +30,7 @@ export default function PlanElegidoTaller() {
       </p>
       {abierto && (
         <PlanPopup titulo="Elige tu plan" ancho onCerrar={() => cerrar()}>
-          <ElegirPlanPaso perfil="TALLER" actualCodigo={codigo} onListo={cerrar} />
+          <ElegirPlanPaso actualCodigo={codigo} onListo={cerrar} />
         </PlanPopup>
       )}
     </>

@@ -5,6 +5,7 @@ import { profilePath, ROUTES } from '../routes/paths';
 import { useDocumentTitle, useNoIndex } from '../routes/useDocumentTitle';
 import PanelAuto from '../components/garage/PanelAuto';
 import { Cargando } from '../components/vista';
+import CandadoPantalla from '../components/planes/CandadoPantalla';
 import '../styles/zona-comunidad.css';
 import useTieneGarage from '../hooks/useTieneGarage';
 import { recordarAutoEnUso } from '../hooks/useAutosDelComprador';
@@ -46,8 +47,10 @@ export default function GaragePage() {
   const Vista = aparte?.[2] || Funcion?.Vista || Ficha;
   // En el celular cada vista es la de la app, con su propia barra; mientras una no exista, va la de siempre.
   const Movil = celular && VISTAS_GARAGE[aparte ? aparte[0] : funcion || 'ficha'];
-  if (Movil) return <main><Suspense fallback={<div className="ap-espera" />}><Movil key={`${id}-${funcion || ''}`} id={id ? Number(id) : undefined} token={token} /></Suspense></main>;
-  const vista = <Suspense fallback={<div className="vp"><Cargando /></div>}><Vista key={`${id}-${funcion || ''}`} id={id ? Number(id) : undefined} token={token} /></Suspense>;
+  // Mirar el Garage de otro depende del plan solo si quien mira es una tienda.
+  const conPlan = (contenido) => ([ROUTES.garageConsult, ROUTES.garageShared].includes(aparte?.[0]) ? <CandadoPantalla clave="garage.clientes">{contenido}</CandadoPantalla> : contenido);
+  if (Movil) return <main>{conPlan(<Suspense fallback={<div className="ap-espera" />}><Movil key={`${id}-${funcion || ''}`} id={id ? Number(id) : undefined} token={token} /></Suspense>)}</main>;
+  const vista = conPlan(<Suspense fallback={<div className="vp"><Cargando /></div>}><Vista key={`${id}-${funcion || ''}`} id={id ? Number(id) : undefined} token={token} /></Suspense>);
   const conPanel = !aparte && funcion !== 'bienvenida';
   return (
     <main className="zc">

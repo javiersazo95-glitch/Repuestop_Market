@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, LayoutGrid } from 'lucide-react';
 import { avanceConfiguracion, consejoConfiguracion, FUNCIONES, funcionesQueFaltan } from '../utils/configuracionTienda';
 import { desplazamiento } from '../utils/estudioTienda';
+import { PERMISO_DE_VISTA } from '../utils/permisosTienda';
+import OfertaPermiso from './planes/OfertaPermiso';
 import SellerSettingsScreen from './seller/SellerSettingsScreen';
 import EstudioRepuestin from './tienda-estudio/EstudioRepuestin';
 import EstudioSecciones from './tienda-estudio/EstudioSecciones';
@@ -47,13 +49,15 @@ export default function MiTiendaConfiguracion({ abierta, visibles, estados, guia
 
   const funciones = FUNCIONES.filter(({ id }) => visibles.includes(id));
   const actual = funciones.find(({ id }) => id === abierta);
-  const propia = actual && propias[actual.id];
+  // La que el plan no trae muestra qué hace y con cuál se tiene, también al llegar por un enlace.
+  const cerrada = actual && estados[actual.id].estado === 'bloqueada';
+  const propia = actual && !cerrada && propias[actual.id];
   const faltan = funcionesQueFaltan(estados).filter((id) => visibles.includes(id));
   const siguiente = funciones.find(({ id }) => id === faltan.find((falta) => falta !== abierta));
   // Ya está en la función que Repuestín propone: el botón no llevaría a ninguna parte.
   const consejo = consejoConfiguracion(estados);
   const aqui = consejo.ir === abierta;
-  const ajustes = [...visitadas.filter((id) => id !== abierta), ...(actual && !propia ? [actual.id] : [])].sort();
+  const ajustes = [...visitadas.filter((id) => id !== abierta && estados[id].estado !== 'bloqueada'), ...(actual && !propia && !cerrada ? [actual.id] : [])].sort();
 
   return (
     <div className={`te-estudio tc ${actual ? 'is-abierta' : ''}`} ref={raizRef}>
@@ -84,6 +88,7 @@ export default function MiTiendaConfiguracion({ abierta, visibles, estados, guia
             )}
           </header>
         )}
+        {cerrada && <div className="te-contenido"><OfertaPermiso clave={PERMISO_DE_VISTA[actual.id]} /></div>}
         {ajustes.map((id) => (
           <div key={id} hidden={id !== abierta} className="te-contenido">
             <SellerSettingsScreen section={id} user={user} storeInfo={storeInfo} sellerId={sellerId} sinCabecera />

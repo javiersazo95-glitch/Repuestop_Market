@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Check, Lock } from 'lucide-react';
 import { desplazamiento, SECCIONES } from '../../utils/estudioTienda';
 
-const TEXTO_ESTADO = { listo: 'Listo', falta: 'Por completar', opcional: 'Opcional', bloqueada: 'Desde el plan Medio' };
+const TEXTO_ESTADO = { listo: 'Listo', falta: 'Por completar', opcional: 'Opcional', bloqueada: 'No está en tu plan' };
 
 /** Los mosaicos que abren cada sección, con su estado. `textos`: { id: lo que dice bajo el título }; `inicio`: un mosaico extra, primero. */
 export default function EstudioSecciones({ secciones = SECCIONES, abierta, estados, textos, inicio, etiqueta = 'Secciones de tu tienda', onAbrir }) {

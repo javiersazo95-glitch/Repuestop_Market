@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, ImagePlus, Info, ListChecks, Loader2, PackagePlus, Plus, Search, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, ImagePlus, Info, ListChecks, Loader2, Lock, PackagePlus, Plus, Search, Trash2, X } from 'lucide-react';
 import CommissionSummaryCard from './CommissionSummaryCard';
 import SearchableDropdown from './SearchableDropdown';
 import {
@@ -20,6 +20,8 @@ import { compressImageFile } from '../utils/imageCompression';
 import { PRODUCT_WARRANTY_MAX, PRODUCT_WARRANTY_OTHER, resolveWarranty, useWarrantyOptions, warrantyToForm } from '../utils/productWarranty';
 import { isPreOwned, SELLER_PRE_OWNED_NOTICE, toProductCondition, usePartConditions } from '../data/productConditions';
 import { useParametro } from '../remoteConfig/hooks';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
+import { yaSeAvisoDelPlan } from '../utils/limitePlan';
 import { Aviso, HojaVista, Palabra } from './vista';
 import '../styles/product-condition.css';
 import '../styles/vista-repuestos.css';
@@ -228,14 +230,15 @@ function Campo({ label, opcional, children, field, error, nota }) {
 }
 
 /** Dos o más opciones grandes, con su explicación. `opciones`: { valor, texto, nota }. */
+/** `alTocar` de una opción: el plan de la tienda no la trae y se abre su ventana en vez de elegirla. */
 function Opciones({ etiqueta, valor, opciones, onElegir, error, field }) {
   return (
     <div className="vr-opcion-grupo" data-field={field}>
       <div className={`vr-elige ${error ? 'is-mal' : ''}`} role="radiogroup" aria-label={etiqueta}>
         {opciones.map((o) => (
-          <button key={String(o.valor)} type="button" role="radio" aria-checked={valor === o.valor} onClick={() => onElegir(o.valor)}>
+          <button key={String(o.valor)} type="button" role="radio" aria-checked={valor === o.valor} onClick={o.alTocar || (() => onElegir(o.valor))}>
             <i aria-hidden="true">{valor === o.valor && <Check size={13} strokeWidth={3.5} />}</i>
-            <span><strong>{o.texto}</strong>{o.nota && <small>{o.nota}</small>}</span>
+            <span><strong>{o.texto} {o.alTocar && <Lock className="con-candado" size={14} role="img" aria-label="No está en tu plan" />}</strong>{o.nota && <small>{o.nota}</small>}</span>
           </button>
         ))}
       </div>
@@ -247,6 +250,9 @@ function Opciones({ etiqueta, valor, opciones, onElegir, error, field }) {
 export default function NewCatalogProductModal({ sellerId, product = null, prefill = null, onClose, onCreated, isFounder = false }) {
   // Garantias de la lista `GARANTIA_PRODUCTO` del mantenedor (o las de siempre sin bootstrap).
   const warrantyOptions = useWarrantyOptions();
+  // Publicar sin precio o exigir el chasis obliga a cotizar: las dos necesitan el mismo permiso.
+  const cotizar = usePermisosTienda().conCandado('cotizaciones.usar');
+  const cerradaDe = (yaEsta) => (cotizar.candado && !yaEsta ? { alTocar: cotizar.onClick, nota: 'Toca para ver con qué plan la tienes.' } : null);
   const [form, setForm] = useState(() => initialForm(product, prefill));
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
@@ -638,7 +644,7 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
       onCreated(savedProduct);
       onClose();
     } catch (requestError) {
-      setError(requestError.message || 'No se pudo guardar el repuesto.');
+      if (!yaSeAvisoDelPlan(requestError)) setError(requestError.message || 'No se pudo guardar el repuesto.');
     } finally {
       setSaving(false);
     }
@@ -732,7 +738,7 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
               onElegir={(valor) => update('pricingMode', valor)}
               opciones={[
                 { valor: 'SHOW_PRICE', texto: 'Mostrar el precio', nota: 'Pueden comprarlo de inmediato.' },
-                { valor: 'QUOTE_ONLY', texto: 'Que me pidan el precio', nota: 'Te escriben y tú respondes.' },
+                { valor: 'QUOTE_ONLY', texto: 'Que me pidan el precio', nota: 'Te escriben y tú respondes.', ...cerradaDe(form.pricingMode === 'QUOTE_ONLY') },
               ]}
             />
             <div className="vp-campos">
@@ -780,7 +786,7 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
               etiqueta="¿Necesitas el número de chasis?"
               valor={form.requiresChassis}
               onElegir={(requiresChassis) => setForm((previous) => ({ ...previous, requiresChassis, pricingMode: requiresChassis ? 'QUOTE_ONLY' : previous.pricingMode }))}
-              opciones={[{ valor: false, texto: 'No' }, { valor: true, texto: 'Sí', nota: 'El cliente te lo manda y te pide el precio.' }]}
+              opciones={[{ valor: false, texto: 'No' }, { valor: true, texto: 'Sí', nota: 'El cliente te lo manda y te pide el precio.', ...cerradaDe(form.requiresChassis) }]}
             />
             <div className="vp-campos">
               <Campo label="Garantía" opcional={isEditing} field="warranty" error={form.warranty === PRODUCT_WARRANTY_OTHER ? undefined : fieldErrors.warranty}>

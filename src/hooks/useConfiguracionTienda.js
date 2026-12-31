@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getSellerCertificadoCumplimientoApi, getSellerVerificationStatusApi } from '../services/api';
 import { loadAssistantVisibility } from '../services/assistantApi';
 import { isCompleteBankAccount } from '../components/SellerWithdrawalsPanel';
+import { usePermisosTienda } from './usePermisosTienda';
 import { estadoFunciones } from '../utils/configuracionTienda';
 
 /**
@@ -10,6 +11,7 @@ import { estadoFunciones } from '../utils/configuracionTienda';
  * verificación, el certificado del SII y los pasos con Repuestín, que se vuelven a leer al salir de su función.
  */
 export function useConfiguracionTienda(sellerId, { activa, abierta, tienda, cuentaQuery, favoritos }) {
+  const { permitido } = usePermisosTienda();
   // Con la función abierta se pregunta solo si aún no hay dato; al salir de ella se vuelve a preguntar.
   const consultar = (funcion) => (consulta) => activa && (abierta !== funcion || consulta.state.data === undefined);
   const { data: verificacion } = useQuery({
@@ -36,6 +38,6 @@ export function useConfiguracionTienda(sellerId, { activa, abierta, tienda, cuen
   const cuenta = cuentaQuery.data;
   const cuentaLeida = cuentaQuery.isSuccess;
   return useMemo(() => estadoFunciones({
-    tienda, cuenta, cuentaLeida, cuentaCompleta: isCompleteBankAccount(cuenta), verificacion, certificado, visibilidad, favoritos,
-  }), [tienda, cuenta, cuentaLeida, verificacion, certificado, visibilidad, favoritos]);
+    tienda, cuenta, cuentaLeida, cuentaCompleta: isCompleteBankAccount(cuenta), verificacion, certificado, visibilidad, favoritos, permitido,
+  }), [tienda, cuenta, cuentaLeida, verificacion, certificado, visibilidad, favoritos, permitido]);
 }

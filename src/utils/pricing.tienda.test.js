@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { fijarPlanesTienda, PLANES_RESPALDO } from './planesTienda';
 import { baseRateLabel, planRatesText, pricingRates, standardRateLabel, usarTasaDeLaTienda } from './pricing';
 
-// 18-dic: la tienda con sesion paga la comision de su plan (7/6/5 %), no el 7 % fijo.
+// La tienda con sesion paga la comision de su plan, no el 7 % fijo.
 describe('comisión de la tienda con sesión', () => {
   afterEach(() => usarTasaDeLaTienda(null));
 
@@ -11,10 +12,13 @@ describe('comisión de la tienda con sesión', () => {
     expect(pricingRates().standardRate).toBe(0.06);
   });
 
-  it('los textos generales siguen hablando del Básico', () => {
+  it('los textos generales dicen la tarifa vigente y, con los planes encendidos, la de cada uno', () => {
     usarTasaDeLaTienda(0.05);
     expect(baseRateLabel()).toBe('7%');
-    expect(planRatesText()).toBe('según tu plan: 7% + IVA en el Básico y menos en Medio y Avanzado');
+    expect(planRatesText()).toBe('de 7% + IVA');
+    fijarPlanesTienda(PLANES_RESPALDO, null, true);
+    expect(planRatesText()).toBe('según tu plan: del 7% + IVA en el Gratis al 3% + IVA en el Avanzado');
+    fijarPlanesTienda(PLANES_RESPALDO, null, false);
   });
 
   it('sin sesión de tienda vuelve a la estándar', () => {

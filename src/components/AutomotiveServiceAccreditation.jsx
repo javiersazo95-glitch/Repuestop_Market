@@ -412,7 +412,7 @@ export default function AutomotiveServiceAccreditation({ user, onSaved }) {
     <div className="profile-panel">
       {pasoPlan && (
         <PlanPopup titulo="Último paso: elige tu plan" ancho onCerrar={cerrarPasoPlan}>
-          <ElegirPlanPaso perfil="TALLER" saltarSiElegido onListo={cerrarPasoPlan} />
+          <ElegirPlanPaso saltarSiElegido onListo={cerrarPasoPlan} />
         </PlanPopup>
       )}
       <div className="profile-panel-header-row">

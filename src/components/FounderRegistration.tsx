@@ -16,7 +16,7 @@ import { defaultShippingSelections, buildShippingMethodsString } from '../data/s
 import { CreditCard,
   ArrowLeft, ArrowRight, Crown, Check, Eye, EyeOff, UploadCloud, FileText,
   UserRound, Store, ClipboardCheck, ShieldCheck, MailCheck, PartyPopper, X,
-  Search, KeyRound, AlertTriangle, Mail, RefreshCw, Boxes, House,
+  Search, KeyRound, AlertTriangle, Mail, RefreshCw, Boxes, House, Lock,
 } from 'lucide-react';
 import { VenderFases, VenderLado, VenderPlanes, VenderPortada } from './vender/VenderVivo';
 import { getPlanesPublicosApi } from '../services/api';
@@ -44,6 +44,7 @@ import { tomarCorreoParaTienda, tomarGoogleParaTienda } from '../utils/googleIdT
 import { isValidRut } from '../services/adapters';
 import { getStoredCaptadorReferral, clearStoredCaptadorReferral } from '../utils/captadorReferral';
 import { INVENTORY_PANEL_URL } from '../config/inventoryPanel';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../routes/paths';
 import { useAuth } from '../context/AuthContext';
@@ -62,11 +63,11 @@ const GIRO_OPTIONS = [
 
 // Fases: 0 plan, 1 registro, 2 documentos, 3 validación, 4 aprobación. El plan se elige primero y viaja con el registro.
 const PHASES = [
-  { icon: <CreditCard />, title: 'Tu plan', text: 'Eliges el plan que contratas.' },
+  { icon: <CreditCard />, title: 'Tu plan', text: 'Eliges con qué plan partes.' },
   { icon: <UserRound />, title: 'Registro', text: 'Crea la cuenta de tu tienda.' },
   { icon: <Store />, title: 'Documentos', text: 'Sube los documentos de tu tienda.' },
   { icon: <ClipboardCheck />, title: 'Validación', text: 'Nuestro equipo revisa tu tienda.' },
-  { icon: <PartyPopper />, title: 'Aprobación', text: 'Activas tu plan y empiezas a vender.' },
+  { icon: <PartyPopper />, title: 'Aprobación', text: 'Cargas tu catálogo y empiezas a vender.' },
 ];
 
 /** Deja solo dígitos + dígito verificador (k/K) y aplica puntos de miles + guion, igual que el mono-repo. */
@@ -306,7 +307,7 @@ export default function FounderRegistration({ onBack }: { onBack: () => void }) 
           .filter((p: any) => p.perfil === 'TIENDA' && p.disponible)
           .sort((x: any, y: any) => x.mensualidad - y.mensualidad);
         setPlanes(lista);
-        // Sin planes a la venta no hay nada que elegir: se sigue al registro y el servidor asigna el de siempre.
+        // Sin planes a la venta no hay nada que elegir: se sigue al registro.
         if (!lista.length) setActivePhase((fase) => (fase === 0 ? 1 : fase));
         setPlanElegido((actual) => {
           if (actual && !lista.some((p: any) => p.codigo === actual)) {
@@ -1699,6 +1700,7 @@ function ReviewInfo({ storeName, onFinish }: { storeName?: string; onFinish: () 
 function ApprovedInfo({ approved, onHome }: { approved: boolean; onHome: () => void }) {
   useRemoteData(); // repinta los textos cuando llegan las tasas vigentes
   const navigate = useNavigate();
+  const panel = usePermisosTienda().conCandado('panel.acceso', () => window.location.assign(INVENTORY_PANEL_URL));
   if (approved) {
     // Perfil e inicio son rutas de este mismo Market, así que quedan en el deploy de la rama
     // (main -> repuestop.cl, dev -> dev-repuestop); el panel sale de INVENTORY_PANEL_URL,
@@ -1708,16 +1710,15 @@ function ApprovedInfo({ approved, onHome }: { approved: boolean; onHome: () => v
         <div className="founder-reg-icon-badge founder-reg-icon-approved"><Crown size={28} /></div>
         <h2>¡Tu tienda ya está aprobada!</h2>
         <p>
-          Nuestro equipo ya validó tu tienda. Activa tu plan desde <strong>Mi plan</strong> en tu perfil y entra al
-          <strong> panel de carga masiva</strong> para cargar tu inventario y empezar a vender. Por cada venta se cobra
-          una comisión {planRatesText()}.
+          Nuestro equipo ya validó tu tienda. Carga tu inventario y empieza a vender. Tu plan lo ves en
+          <strong> Mi plan</strong>, en tu perfil. Por cada venta se cobra una comisión {planRatesText()}.
         </p>
         <button type="button" className="button founder-reg-submit" onClick={() => navigate(ROUTES.profile)}>
           <UserRound size={18} /> Ir a mi perfil
         </button>
-        <a className="button button-outline founder-reg-submit" href={INVENTORY_PANEL_URL}>
-          <Boxes size={18} /> Ir al panel de carga masiva
-        </a>
+        <button type="button" className="button button-outline founder-reg-submit" onClick={panel.onClick}>
+          {panel.candado ? <Lock size={18} /> : <Boxes size={18} />} Ir al panel de carga masiva
+        </button>
         <button type="button" className="button button-outline founder-reg-submit" onClick={() => navigate(ROUTES.home)}>
           <House size={18} /> Ir al home
         </button>
@@ -1730,13 +1731,13 @@ function ApprovedInfo({ approved, onHome }: { approved: boolean; onHome: () => v
       <h2>Último paso: aprobación e ingreso</h2>
       <p>
         Cuando el equipo apruebe tu tienda, recibirás un correo con el acceso al <strong>panel de vendedores</strong>.
-        Ahí activas el plan que elegiste y cargas tu inventario para empezar a vender.
+        Ahí cargas tu inventario para empezar a vender.
       </p>
       <ul className="founder-reg-checklist">
-        <li><Check size={16} /> Activas tu plan desde «Mi plan»: antes de pagar ves el precio y las condiciones vigentes.</li>
+        <li><Check size={16} /> Si elegiste un plan pagado, lo pagas desde «Mi plan»: antes ves el precio y las condiciones vigentes.</li>
         <li><Check size={16} /> Comisión por venta {planRatesText()}.</li>
-        <li><Check size={16} /> Te encuentran por patente, con cotizaciones y chat con compradores.</li>
-        <li><Check size={16} /> Cargas tu catálogo uno a uno o con el panel de carga masiva.</li>
+        <li><Check size={16} /> Te encuentran por patente y conversas con los compradores.</li>
+        <li><Check size={16} /> Cargas tu catálogo desde tu perfil.</li>
       </ul>
       <button className="button founder-reg-submit" onClick={onHome}>Volver al inicio</button>
     </div>

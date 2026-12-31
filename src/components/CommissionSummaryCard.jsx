@@ -4,6 +4,7 @@ import { Aviso } from './vista';
 import '../styles/vista-perfil.css';
 import { calculateSimplePricingSummary, calculateSuggestedPrice, flowRateLabel, standardRateLabel } from '../utils/pricing';
 import { useRemoteData } from '../remoteConfig/hooks';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
 
 function formatCLP(amount) {
   const safe = typeof amount === 'number' && !Number.isNaN(amount) ? Math.max(0, Math.round(amount)) : 0;
@@ -25,6 +26,8 @@ export default function CommissionSummaryCard({
   // Suscripcion al bootstrap: las tasas (y sus textos) cambian si el dueno las edita en el
   // mantenedor, y el calculo de abajo las lee de `pricingRates()` en cada render.
   useRemoteData();
+  // La comisión es la del plan de la tienda: se vuelve a calcular cuando llega o cambia.
+  usePermisosTienda();
   const FLOW_RATE_LABEL = flowRateLabel();
   const STANDARD_RATE_LABEL = standardRateLabel();
   const [calculatorMode, setCalculatorMode] = useState('standard');

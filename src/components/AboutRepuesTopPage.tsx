@@ -101,7 +101,7 @@ function faqGroups(plan: PlanPublico = null): FaqGroup[] {
       ['¿Cómo compro un repuesto?', 'Buscas por patente o por nombre, comparas las ofertas de las tiendas verificadas y eliges. Si el repuesto tiene precio publicado puedes comprarlo al instante; si no, pides una cotización y la tienda te responde por chat.'],
       ['¿Para qué sirve buscar por patente?', 'Para no equivocarte de pieza. Con la patente identificamos marca, modelo, año y versión de tu vehículo, y filtramos el catálogo: ves solo lo compatible, incluidos los repuestos universales, y no una lista genérica que tendrías que revisar a mano.'],
       ['¿Qué pasa si un repuesto no muestra precio?', 'Significa que la tienda lo vende solo a cotización. Pides el precio desde la misma ficha y queda una conversación con el vendedor donde puedes acordar condiciones, plazos y despacho antes de pagar.'],
-      ['¿Cómo publico mi catálogo como casa de repuestos?', 'Creas tu cuenta de tienda, subes los documentos que acreditan tu negocio y, una vez aprobada, publicas tu inventario desde el panel de vendedor. ' + (plan ? conPlan('Para activarla pagas una implementación de {implementacion} y una mensualidad de {mensualidad}, con IVA incluido; no hay límite de productos.', plan) : 'Publicar no tiene costo ni límite de productos.')],
+      ['¿Cómo publico mi catálogo como casa de repuestos?', 'Creas tu cuenta de tienda, subes los documentos que acreditan tu negocio y, una vez aprobada, publicas tu inventario desde el panel de vendedor. ' + (plan ? conPlan('Partes en el plan Gratis, sin mensualidad. Con un plan pagado, desde {mensualidad} al mes, publicas más repuestos.', plan) : 'Publicar no tiene costo ni límite de productos.')],
       ['¿Cómo encuentro un taller cerca de mí?', 'En el buscador de Talleres. Desde la app puedes filtrar los talleres especialistas en la marca de tu vehículo y ver a cuántos kilómetros está cada uno de tu ubicación, además de escribir por WhatsApp o reservar hora.'],
     ],
   },
@@ -115,8 +115,8 @@ function faqGroups(plan: PlanPublico = null): FaqGroup[] {
     height: 782,
     caption: 'Monedero de Monedas RepuesTop',
     items: [
-      ['¿Cuánto cuesta usar RepuesTop?', plan ? conPlan(`Para quien compra, nada: buscar por patente, comparar, pedir cotizaciones y comprar es gratis. Las casas de repuestos pagan una implementación única de {implementacion} y una mensualidad de {mensualidad}, con IVA incluido; las primeras {cupo} tiendas no pagan mensualidad durante los primeros {meses} meses. Además, la plataforma cobra una tarifa de servicio sobre las ventas concretadas, ${planRatesText()}, y el costo de la pasarela Flow se mantiene.`, plan) : `Nada. Buscar por patente, comparar, pedir cotizaciones y comprar es gratis para cualquier persona, y publicar tu catálogo como casa de repuestos tampoco tiene costo. La plataforma cobra una tarifa de servicio solo sobre las ventas concretadas: ${standardRateLabel()} + IVA por venta. Las primeras ${founderQuota()} tiendas aprobadas como Fundadoras tienen ${founderOfferLabel()} gratis (0%) desde su aprobación y después pasan al ${standardRateLabel()} + IVA; el costo de la pasarela Flow se mantiene en ambos casos.`],
-      ['¿Cuándo se cobra la tarifa de servicio?', plan ? conPlan('La tarifa de servicio se cobra solo cuando una venta se concreta, y se descuenta de esa misma venta. Aparte, el plan de la tienda se paga con cargo automático a su tarjeta: implementación de {implementacion} una vez y mensualidad de {mensualidad}. No hay costo por recibir cotizaciones.', plan) : 'Solo cuando una venta se concreta, y se descuenta de esa misma venta. No hay suscripción, ni cobro por publicar, ni costo por recibir cotizaciones: si no vendes, no pagas nada.'],
+      ['¿Cuánto cuesta usar RepuesTop?', plan ? conPlan(`Para quien compra, nada: buscar por patente, comparar, pedir cotizaciones y comprar es gratis. Las casas de repuestos parten en el plan Gratis, sin mensualidad, y pueden contratar un plan desde {mensualidad} al mes con IVA incluido. El primer plan pagado tiene un ingreso de {implementacion}, una sola vez, y {meses} sin mensualidad. Por cada venta concretada se cobra una comisión ${planRatesText()}, más el costo de la pasarela Flow.`, plan) : `Nada. Buscar por patente, comparar, pedir cotizaciones y comprar es gratis para cualquier persona, y publicar tu catálogo como casa de repuestos tampoco tiene costo. La plataforma cobra una tarifa de servicio solo sobre las ventas concretadas: ${standardRateLabel()} + IVA por venta. Las primeras ${founderQuota()} tiendas aprobadas como Fundadoras tienen ${founderOfferLabel()} gratis (0%) desde su aprobación y después pasan al ${standardRateLabel()} + IVA; el costo de la pasarela Flow se mantiene en ambos casos.`],
+      ['¿Cuándo se cobra la tarifa de servicio?', plan ? conPlan('Solo cuando una venta se concreta, y se descuenta de esa misma venta: si no vendes, no la pagas. En el plan Gratis no hay mensualidad; los planes pagados se cobran cada mes a la tarjeta de la tienda.', plan) : 'Solo cuando una venta se concreta, y se descuenta de esa misma venta. No hay suscripción, ni cobro por publicar, ni costo por recibir cotizaciones: si no vendes, no pagas nada.'],
       ['¿Qué son las Monedas RepuesTop?', 'Son el saldo interno de la plataforma y son totalmente opcionales. Cada Moneda equivale a $50 CLP y sirven para impulsar un repuesto al primer lugar de las búsquedas. Tus 2 primeros repuestos promocionados no cuestan Monedas.'],
       ['¿Qué formas de pago están disponibles?', 'Pagas con tarjeta de crédito, débito o Redcompra a través de Flow, con la opción de simular cuotas antes de confirmar. Los datos de tu tarjeta se ingresan solo en la pasarela, nunca en RepuesTop.'],
     ],
@@ -317,12 +317,12 @@ function pricingCards(plan: PlanPublico = null): { Icon: LucideIcon; tag: string
   {
     Icon: Percent,
     tag: 'Para quien vende',
-    title: plan ? 'Plan mensual y comisión por venta' : 'Comisión solo al vender',
+    title: 'Comisión solo al vender',
     text: plan
-      ? conPlan('Implementación única de {implementacion} y mensualidad de {mensualidad}, con IVA incluido. La tarifa de servicio se cobra además sobre cada venta concretada.', plan)
+      ? conPlan('Parte en el plan Gratis, sin mensualidad. Si quieres publicar más y pagar menos comisión, hay planes desde {mensualidad} al mes.', plan)
       : 'Publicar tu catálogo es gratis. La tarifa de servicio se cobra únicamente sobre las ventas concretadas.',
     points: plan
-      ? [conPlan('{meses} meses sin mensualidad para las primeras {cupo} tiendas', plan), `Tarifa de servicio ${planRatesText()}`, 'Cargo automático a tu tarjeta']
+      ? [`Comisión ${planRatesText()}`, conPlan('Primer plan pagado: ingreso de {implementacion} y {meses} sin mensualidad', plan), 'Cancelas cuando quieras y sigues en el Gratis']
       : [`Fundadoras: ${founderOfferLabel()} gratis desde la aprobación (primeras ${founderQuota()} tiendas)`, `Después, ${standardRateLabel()} + IVA por venta`, 'Si no vendes, no pagas nada'],
   },
   {
@@ -769,7 +769,7 @@ export default function AboutRepuesTopPage({
               <p className="rt-kicker">Precios claros</p>
               <h2 id="rt-pricing-title">Buscar y comprar es <span>gratis</span></h2>
               <p>{plan
-                ? <>Para el público no cuesta nada: buscar, comparar, cotizar y comprar.<span className="rt-pricing__linea">Casas de repuestos: {pesosPlan(plan.mensualidad)} al mes (IVA incluido), {pesosPlan(plan.implementacion)} de implementación y {standardRateLabel()} + IVA por venta.</span></>
+                ? <>Para el público no cuesta nada: buscar, comparar, cotizar y comprar.<span className="rt-pricing__linea">Casas de repuestos: plan Gratis sin mensualidad, o planes desde {pesosPlan(plan.mensualidad)} al mes (IVA incluido). Comisión por venta {planRatesText()}.</span></>
                 : <>Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Y para las casas de repuestos, publicar el catálogo tampoco. La plataforma se financia con la tarifa de servicio de cada venta ({standardRateLabel()} + IVA; las primeras {founderQuota()} tiendas Fundadoras tienen {founderOfferLabel()} gratis desde su aprobación) y con las Monedas, que son opcionales.</>}{costoTaller}</p>
             </Reveal>
 

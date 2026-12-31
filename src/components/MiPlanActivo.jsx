@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { AlertCircle, CalendarDays, CheckCircle2, CreditCard, Gift, Info, Loader2 } from 'lucide-react';
 import { diasHasta, fechaLarga, historialCobros, montoCLP } from '../utils/activacionTienda';
 import MiPlanBaja from './MiPlanBaja';
@@ -6,17 +6,19 @@ import MiPlanCambio from './MiPlanCambio';
 import MiPlanHistorial from './MiPlanHistorial';
 import MiPlanIntegracion from './MiPlanIntegracion';
 import { PlanDatos, PlanIncluye, PlanMarco } from './MiPlanPartes';
+import ComisionGrande from './planes/ComisionGrande';
 import { Aviso, Estado } from './vista';
 import VisitasTienda from './VisitasTienda';
-import { getPlanesPublicosApi } from '../services/api';
-import { beneficiosDelPlan } from '../utils/planBeneficios';
+import { usePlanTienda } from '../hooks/usePlanTienda';
+import { nombreTarjeta } from '../utils/cambioPlan';
+import { PLAN_TIENDA_GRATIS } from '../utils/planesTienda';
 
 /**
  * Plan de una tienda ya activada («Mi plan»): primero lo que debe, si debe algo; después qué plan tiene, cuánto vale y qué
- * incluye, el próximo cobro, la tarjeta, el historial de pagos y la baja.
+ * incluye, el próximo cobro, la tarjeta, el historial de pagos y el cierre.
  */
 export default function MiPlanActivo({
-  tienda, datos, sellerId, recien, aviso, error, ocupado, onCambiarTarjeta, onVerDocumento,
+  tienda, datos, sellerId, pedido, recien, aviso, error, ocupado, onCambiarTarjeta, onVerDocumento,
   abriendoDocumento, onCambio,
 }) {
   const { plan } = datos;
@@ -27,36 +29,25 @@ export default function MiPlanActivo({
   const baja = datos.bajaEnCurso;
   // Con la baja pedida o el cobro en pausa no hay proximo cobro que mostrar.
   const sinCobros = baja || pausada;
+  const cancelado = datos.planPendiente?.codigo === PLAN_TIENDA_GRATIS;
   const enPrueba = !sinCobros && datos.estadoSuscripcion === 'PRUEBA' && Boolean(datos.primerCobro);
   const diasGratis = enPrueba ? diasHasta(datos.primerCobro) : 0;
   const historial = historialCobros(datos.cobros);
-  const [planes, setPlanes] = useState([]);
-  useEffect(() => {
-    let vivo = true;
-    getPlanesPublicosApi()
-      .then((r) => { if (vivo) setPlanes((Array.isArray(r) ? r : []).filter((p) => p.perfil === 'TIENDA')); })
-      .catch(() => {});
-    return () => { vivo = false; };
-  }, []);
-  const catalogo = planes.find((p) => p.codigo === plan.codigo);
-  const incluye = beneficiosDelPlan(catalogo?.beneficios, { sinTope: datos.modelo === 'LEGADO' });
+  const { planDe, incluye } = usePlanTienda(plan.codigo);
   const porPagar = historial.filter((c) => c.estado === 'Sin pagar');
   const hayPago = impaga && Boolean(datos.pagoPendienteUrl);
-  const tarjeta = datos.tarjetaTipo === 'AmericanExpress' ? 'Amex' : datos.tarjetaTipo;
-  // La tienda actual ya vendía: al inscribir su tarjeta no «se activa».
-  const actual = datos.modelo === 'LEGADO';
 
   const titulo = impaga ? 'Tienes una mensualidad pendiente'
     : baja ? 'Mi plan'
       : pausada ? 'Tu mensualidad está en pausa'
-        : recien ? (actual ? 'Tu tarjeta quedó inscrita' : '¡Tu tienda está activa!') : 'Mi plan';
-  const estado = conPlazo ? `Tienes hasta el ${fechaLarga(datos.plazoHasta)} para pagar. Mientras tanto tu tienda se sigue viendo.`
-    : impaga ? 'Tu tienda dejó de mostrarse en RepuesTop. Vuelve a verse apenas se pague; los pedidos que ya te pagaron siguen en curso.'
+        : recien ? '¡Tu plan está activo!' : 'Mi plan';
+  const estado = conPlazo ? `Tienes hasta el ${fechaLarga(datos.plazoHasta)} para pagar. Si no, tu tienda pasa al plan Gratis.`
+    : impaga ? 'Terminó tu plazo para pagar: tu tienda pasa al plan Gratis.'
       : baja ? 'Pediste la baja de tu plan.'
-        : pausada ? 'Mientras tu cuenta esté desactivada o suspendida no se te cobra la mensualidad. El cobro se reanuda solo cuando tu cuenta vuelve.'
-          : recien && actual && enPrueba ? '' : 'Ya se ve en RepuesTop y puede vender.';
+        : pausada ? 'Mientras tu cuenta esté desactivada o suspendida no se te cobra la mensualidad.'
+          : 'Tu tienda se ve en RepuesTop y puede vender.';
 
-  const consejo = impaga ? { texto: conPlazo ? 'Paga tu mensualidad antes de la fecha límite y tu tienda se sigue viendo.' : 'Tu tienda está oculta. Paga la mensualidad y vuelve a verse.', tono: 'ambar' }
+  const consejo = impaga ? { texto: 'Paga tu mensualidad y sigues con tu plan completo.', tono: 'ambar' }
     : baja ? { texto: 'Tu baja está en curso. Si cambias de idea, puedes cancelarla aquí mismo.' }
       : pausada ? { texto: 'Mientras tu cuenta esté en pausa no se te cobra la mensualidad.' }
         : { texto: 'Tu plan está activo. Aquí ves cuánto pagas, con qué tarjeta y lo que ya pagaste.' };
@@ -77,7 +68,7 @@ export default function MiPlanActivo({
       )}
 
       {/* Con la baja en curso hay cosas por hacer: va primero. */}
-      {baja && <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />}
+      {baja && <MiPlanBaja datos={datos} onCambio={onCambio} />}
 
       <section className="vp-caja vd-plan-caja">
         <header>
@@ -88,35 +79,28 @@ export default function MiPlanActivo({
           </div>
           <p className="vd-precio">
             {titulo !== 'Mi plan' && <span>Plan {plan.nombre}</span>}
-            <strong>{montoCLP(catalogo?.mensualidad ?? plan.mensualidadMonto)}</strong> al mes
+            {/* Con una bajada pedida, el monto del plan ya es el del que viene. */}
+            <strong>{montoCLP(datos.planPendiente && !cancelado ? planDe(plan.codigo)?.precio ?? plan.mensualidadMonto : plan.mensualidadMonto)}</strong> al mes
           </p>
         </header>
-        <PlanIncluye incluye={incluye} etiqueta="Lo que incluye tu plan" />
-        {!sinCobros && !actual && ['PRUEBA', 'ACTIVA'].includes(datos.estadoSuscripcion) && (
-          <MiPlanCambio datos={datos} planes={planes} sellerId={sellerId} onCambio={onCambio} />
-        )}
+        <ComisionGrande porcentaje={planDe(plan.codigo)?.comision} />
+        <PlanIncluye incluye={incluye(plan.codigo)} etiqueta="Lo que incluye tu plan" />
+        {!sinCobros && <MiPlanCambio datos={datos} sellerId={sellerId} key={pedido.llegada} inicial={pedido.plan} onCambio={onCambio} />}
       </section>
 
       <PlanDatos
         datos={[
-          enPrueba && { icono: Gift, etiqueta: datos.diferencia ? 'Con descuento' : 'Sin mensualidad', valor: diasGratis === 1 ? '1 día' : diasGratis > 0 ? `${diasGratis} días` : 'En curso' },
-          !sinCobros && (enPrueba && datos.diferencia
-            ? {
-              icono: CalendarDays,
-              etiqueta: 'Próximo cobro',
-              valor: montoCLP(datos.diferencia.monto),
-              detalle: `El ${fechaLarga(datos.diferencia.proximoCobro)}, diferencia de tu plan.`,
-            }
-            : {
-              icono: CalendarDays,
-              etiqueta: enPrueba ? 'Próximo cobro' : 'Mensualidad',
-              valor: montoCLP(plan.mensualidadMonto),
-              detalle: enPrueba ? `El ${fechaLarga(datos.primerCobro)}, automático.` : 'Cobro automático.',
-            }),
+          enPrueba && { icono: Gift, etiqueta: 'Sin mensualidad', valor: diasGratis === 1 ? '1 día' : diasGratis > 0 ? `${diasGratis} días` : 'En curso' },
+          !sinCobros && !cancelado && {
+            icono: CalendarDays,
+            etiqueta: enPrueba ? 'Primera mensualidad' : 'Mensualidad',
+            valor: montoCLP(plan.mensualidadMonto),
+            detalle: enPrueba ? `El ${fechaLarga(datos.primerCobro)}, automática.` : 'Cobro automático.',
+          },
           (datos.tarjetaUltimos4 || !sinCobros) && {
             icono: CreditCard,
             etiqueta: 'Tarjeta',
-            valor: datos.tarjetaUltimos4 ? `${tarjeta} •••• ${datos.tarjetaUltimos4}` : 'Sin tarjeta',
+            valor: datos.tarjetaUltimos4 ? `${nombreTarjeta(datos.tarjetaTipo)} •••• ${datos.tarjetaUltimos4}` : 'Sin tarjeta',
             detalle: !sinCobros && (
               <button type="button" className="vp-enlace" onClick={onCambiarTarjeta} disabled={ocupado}>
                 {ocupado && <Loader2 size={16} className="spin-icon" aria-hidden="true" />} Cambiar tarjeta
@@ -128,11 +112,11 @@ export default function MiPlanActivo({
       {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
 
       <VisitasTienda sellerId={sellerId} />
-      {catalogo?.beneficios?.['inventario.conectado'] === 'SI' && <MiPlanIntegracion sellerId={sellerId} />}
+      <MiPlanIntegracion sellerId={sellerId} />
 
       <div className="vd-plan-pie">
         <MiPlanHistorial historial={historial} onVerDocumento={onVerDocumento} abriendoDocumento={abriendoDocumento} error={error} />
-        {!baja && <MiPlanBaja datos={datos} sellerId={sellerId} onCambio={onCambio} />}
+        {!baja && <MiPlanBaja datos={datos} onCambio={onCambio} />}
       </div>
     </PlanMarco>
   );

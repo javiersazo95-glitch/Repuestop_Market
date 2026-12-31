@@ -1,5 +1,5 @@
 import { remoteConfig } from '../remoteConfig/remoteConfig';
-import { flowRateLabel, founderMonthsLabel, founderOfferLabel, founderQuota, standardRateLabel } from './pricing';
+import { flowRateLabel, founderMonthsLabel, founderOfferLabel, founderQuota, planRatesText, standardRateLabel } from './pricing';
 
 /**
  * Completa las marcas `{tarifa}`, `{flow}`, `{fundadorMeses}` y `{fundadorCupo}` con los valores vigentes.
@@ -20,17 +20,15 @@ const pesos = (monto) => `$${Math.round(Number(monto || 0)).toLocaleString('es-C
 
 /**
  * Completa las marcas del plan comercial (I8) con los valores vigentes: `{implementacion}`, `{mensualidad}`,
- * `{meses}`, `{cupo}`, `{dias}`, `{garantia}` y `{plazo}`. Sin plan, el texto queda como esta.
+ * `{meses}` («1 mes»), `{plazo}` (días para pagar) y `{comisiones}` (la de cada plan). Sin plan, el texto queda como esta.
  */
 export function conPlan(texto, plan) {
   if (!plan) return String(texto);
   return String(texto)
     .replaceAll('{implementacion}', pesos(plan.implementacion))
     .replaceAll('{mensualidad}', pesos(plan.mensualidad))
-    .replaceAll('{meses}', String(plan.mesesGratis))
-    .replaceAll('{cupo}', String(plan.cupoMesesGratis))
-    .replaceAll('{dias}', String(plan.diasGratisFueraCupo))
-    .replaceAll('{garantia}', String(plan.garantiaMeses))
+    .replaceAll('{meses}', founderMonthsLabel(Number(plan.mesesGratis)))
+    .replaceAll('{comisiones}', planRatesText())
     .replaceAll('{plazo}', String(plan.plazoDias));
 }
 

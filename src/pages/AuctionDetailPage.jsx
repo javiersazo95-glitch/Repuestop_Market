@@ -11,6 +11,7 @@ import { ROUTES, auctionCheckoutPath, auctionDetailPath, helpCategoryPath, profi
 import { resolveMediaUrl } from '../services/api';
 import ContextualReportButton from '../components/ContextualReportButton';
 import AuctionQuoteModal from '../components/AuctionQuoteModal';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
 import AuctionBuyerCard from '../components/AuctionBuyerCard';
 import AuctionCommentsPanel from '../components/AuctionCommentsPanel';
 import AuctionOffersModal from '../components/AuctionOffersModal';
@@ -151,6 +152,7 @@ export default function AuctionDetailPage() {
   const openCommentsParam = searchParams.get('comentarios') === '1';
   const navigate = useNavigate();
   const { user, role } = useAuth();
+  const { conCandado } = usePermisosTienda();
   const isMobile = useIsMobile();
 
   const [auction, setAuction] = useState(null);
@@ -281,7 +283,8 @@ export default function AuctionDetailPage() {
   const quoteLocked = Boolean(miCotizacion && miCotizacion.estado === 'ENVIADA' && !miCotizacion.vencida && !miCotizacion.aceptada && !miCotizacion.editable);
   const canQuote = isSeller && !esCreador && isOpen && itemsPendientes > 0 && !miCotizacion?.aceptada && !quoteLocked;
   const quoteLabel = miCotizacion?.editable ? 'Modificar oferta' : miCotizacion ? 'Enviar nueva oferta' : 'Enviar oferta';
-  const QuoteIcon = miCotizacion?.editable ? Pencil : Gavel;
+  const ofertar = conCandado('encargos.ofertar', () => setIsQuoteModalOpen(true));
+  const QuoteIcon = ofertar.candado ? Lock : miCotizacion?.editable ? Pencil : Gavel;
   const acceptedCount = cotizaciones.filter((quote) => quote.aceptada).length;
   const paidOffers = auction?.ofertasPagadas ?? 0;
   // Oferta aceptada y sin pagar: el pago se retoma desde aquí, sin pasar por el popup de ofertas.
@@ -313,7 +316,7 @@ export default function AuctionDetailPage() {
           isFinalizada={isFinalizada}
           isLoggedIn={Boolean(user)}
           onBack={() => navigate(ROUTES.auctions)}
-          onOffer={() => setIsQuoteModalOpen(true)}
+          onOffer={ofertar.onClick}
           onCompare={() => setIsOffersOpen(true)}
           onOpenPurchase={goToPayment}
           saved={saved}
@@ -419,7 +422,7 @@ export default function AuctionDetailPage() {
                     <h1>{repuestoSolicitado}</h1>
                     <div className="av-title-side">
                       {canQuote && (
-                        <button type="button" className="av-send-offer-btn" onClick={() => setIsQuoteModalOpen(true)}>
+                        <button type="button" className="av-send-offer-btn" onClick={ofertar.onClick}>
                           <QuoteIcon size={16} /> {quoteLabel}
                         </button>
                       )}
@@ -479,7 +482,7 @@ export default function AuctionDetailPage() {
                     items={items}
                     isOpen={isOpen}
                     canOffer={canQuote}
-                    onOffer={() => setIsQuoteModalOpen(true)}
+                    onOffer={ofertar.onClick}
                     vehicle={{ label: [marca, modelo, anio].filter(Boolean).join(' '), chasis, plate: patenteAnonimizada }}
                   />
 
@@ -526,7 +529,7 @@ export default function AuctionDetailPage() {
                   <button
                     type="button"
                     className="av-offers-expand is-edit"
-                    onClick={() => setIsQuoteModalOpen(true)}
+                    onClick={ofertar.onClick}
                     aria-label={quoteLabel}
                     title={quoteLabel}
                   >
@@ -621,7 +624,7 @@ export default function AuctionDetailPage() {
       {!isMobile && (canQuote || (esCreador && isOpen && (cotizaciones.length > 0 || acceptedCount > 0))) && (
         <MobileStickyBar label={isOpen ? 'Tiempo restante' : 'Encargo'} value={isOpen ? formatRemaining(remainingMs) : statusLabel} hint={`${cotizaciones.length} ${cotizaciones.length === 1 ? 'oferta' : 'ofertas'}`} ariaLabel="Acciones del encargo de repuestos">
           {canQuote && (
-            <button type="button" className="mobile-sticky-bar__btn" onClick={() => setIsQuoteModalOpen(true)}>
+            <button type="button" className="mobile-sticky-bar__btn" onClick={ofertar.onClick}>
               <QuoteIcon size={17} /> {quoteLabel}
             </button>
           )}

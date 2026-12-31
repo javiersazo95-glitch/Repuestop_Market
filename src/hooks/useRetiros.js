@@ -6,8 +6,9 @@ import {
 } from '../services/api';
 import { formatCLP, formatDate, isCompleteBankAccount } from '../components/retiros/formato';
 import { qk } from '../services/queryKeys';
+import { yaSeAvisoDelPlan } from '../utils/limitePlan';
 
-const EMPTY_PENDING = { pedidos: [], totalARetirar: 0, retenidos: [], totalRetenido: 0, cargos: [], totalCargos: 0, fondosRetenidos: false, motivoRetencion: null };
+const EMPTY_PENDING = { pedidos: [], totalARetirar: 0, retenidos: [], totalRetenido: 0, cargos: [], totalCargos: 0, fondosRetenidos: false, motivoRetencion: null, proximoRetiroDesde: null };
 
 /** Los montos y las acciones de «Retirar dinero». La vista (`SellerWithdrawalsPanel`) solo los muestra. */
 export function useRetiros(sellerId) {
@@ -70,6 +71,8 @@ export function useRetiros(sellerId) {
         // H59 fase 4: tienda suspendida. El backend rechaza el retiro y explica por que.
         fondosRetenidos: Boolean(pendingData?.fondosRetenidos),
         motivoRetencion: pendingData?.motivoRetencion || null,
+        // Los días que su plan pide entre un retiro y otro.
+        proximoRetiroDesde: pendingData?.proximoRetiroDesde || null,
       });
       setHistory(historyList);
     } catch (err) {
@@ -171,7 +174,10 @@ export function useRetiros(sellerId) {
       queryClient.invalidateQueries({ queryKey: qk.sellerWithdrawalAlert(sellerId) });
       await loadWithdrawals();
     } catch (submitError) {
-      setError(submitError.message || 'No se pudo solicitar el retiro.');
+      if (yaSeAvisoDelPlan(submitError)) {
+        setShowConfirmation(false);
+        await loadWithdrawals();
+      } else setError(submitError.message || 'No se pudo solicitar el retiro.');
     } finally {
       setSubmitting(false);
     }

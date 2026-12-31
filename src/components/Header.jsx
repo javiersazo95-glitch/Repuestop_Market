@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Crown,
   Truck, ShieldCheck, Store, HelpCircle, Search, ShoppingCart, User,
   ChevronDown, ChevronRight, ArrowLeft, X, LogOut, LayoutDashboard, MessageSquare, Menu,
-  Package, Info, Wrench, Heart, PackageSearch, Cog, CarFront, CalendarClock, MessagesSquare, Gauge, Inbox, Tags, Trophy } from 'lucide-react';
+  Lock, Package, Info, Wrench, Heart, PackageSearch, Cog, CarFront, CalendarClock, MessagesSquare, Gauge, Inbox, Tags, Trophy } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { qk } from '../services/queryKeys';
 import { matchesBackendCategory, useCategories } from '../data/categories';
@@ -20,6 +20,7 @@ import CalendarioBoton from './calendario/CalendarioBoton';
 import { usePerfilCalendario } from '../hooks/useCalendarioCuenta';
 import WithdrawalFailureAlert from './WithdrawalFailureAlert';
 import AccesoAsistidoBanner from './acceso-asistido/AccesoAsistidoBanner';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
 import { useSellerBlocked } from '../hooks/useSellerBlocked';
 import { useBuyerBlocked } from '../hooks/useBuyerBlocked';
 import { isOtherVehicle, typedVehicle, typedYear, useVehicleSuggestions } from '../hooks/useVehicleSuggestions';
@@ -94,10 +95,12 @@ export default function Header({
   const isSellerAccount = String(user?.role || role || '').toUpperCase() === 'SELLER'
     && Boolean(user?.sellerId);
   const inventoryPanelUrl = INVENTORY_PANEL_URL;
+  const { conCandado } = usePermisosTienda();
 
+  const panelInventario = conCandado('panel.acceso', () => window.location.assign(inventoryPanelUrl));
   const openInventoryPanel = () => {
     setShowUserMenu(false);
-    window.location.assign(inventoryPanelUrl);
+    panelInventario.onClick();
   };
 
   const activeHeaderCategory = useMemo(
@@ -495,7 +498,7 @@ export default function Header({
                     <button className="dropdown-item" onClick={() => { setShowUserMenu(false); onOpenProfile?.('mi_taller'); }}>{role === 'BUYER' ? <><CalendarClock size={15} /> Mis citas</> : <><Wrench size={15} /> Mi taller</>}</button>
                   )}
                   {isSellerAccount && (
-                    <button className="dropdown-item" onClick={openInventoryPanel}><Package size={15} /> Panel de inventario</button>
+                    <button className="dropdown-item" onClick={openInventoryPanel}><Package size={15} /> Panel de inventario {panelInventario.candado && <Lock className="con-candado" size={14} role="img" aria-label="No está en tu plan" />}</button>
                   )}
                   <button className="dropdown-item" onClick={() => { setShowUserMenu(false); onOpenProfile?.('consultas'); }}><MessageSquare size={15} /> Hablar con soporte</button>
                   <button className="dropdown-item" onClick={() => { setShowUserMenu(false); onOpenHelp?.(); }}><HelpCircle size={15} /> Soporte</button>

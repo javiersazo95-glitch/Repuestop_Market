@@ -31,7 +31,7 @@ export const POPUP = {
 
 /** Textos de la tarjeta que ve quien ya tiene cuenta, en su Garage o su panel. */
 export const TARJETA = {
-  tiendas: { titulo: '¡Llevemos tu tienda más lejos!', texto: 'Ya tienes tu lugar en RepuesTop. Mira lo que ganas si subes de plan.' },
+  tiendas: { titulo: '¡Vende más con un plan!', texto: 'Publica más repuestos, haz promociones y paga menos comisión por venta.' },
   talleres: { titulo: '¡Llevemos tu taller más lejos!', texto: 'Ya tienes tu lugar en RepuesTop. Mira lo que ganas si subes de plan.' },
   automotora: { titulo: '¡Mostremos tu flota!', texto: 'Mira los planes para automotoras: más autos publicados, informes y más visibilidad.' },
   garage: { titulo: '¡Lleva tu Garage más lejos!', texto: 'Tu Garage es gratis. Con un plan sumas más vehículos y te avisamos de tus multas.' },

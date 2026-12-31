@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import {
-  AlertCircle, AlertTriangle, CalendarDays, CheckCircle2, Clock, Eye, EyeOff, HelpCircle, History, Info, Landmark, Loader2, Package,
+  AlertCircle, AlertTriangle, CalendarDays, CheckCircle2, Clock, Eye, EyeOff, HelpCircle, History, Info, Landmark, Loader2, Lock, Package,
   RotateCcw, ShieldCheck, Wallet, X,
 } from 'lucide-react';
 import { sellerCodeShort } from '../data/orderIdentity';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
 import { useRetiros } from '../hooks/useRetiros';
+import { fechaLarga } from '../utils/activacionTienda';
 import { consejoRetiros, plural } from '../utils/consejosPerfil';
+import { abrirCandado } from '../utils/permisosTienda';
 import { Aviso, BarraBuscar, Cargando, Contadores, ErrorVista, Estado, Ficha, HojaVista, SinResultados, Vacio, VistaPerfil } from './vista';
 import { BankAccountModal } from './retiros/CuentaBancaria';
 import VentaDetalle from './retiros/VentaDetalle';
@@ -246,9 +249,11 @@ export default function SellerWithdrawalsPanel({ sellerId, sellerEmail }) {
   const [monto, setMonto] = useState('ahora');
   const [venta, setVenta] = useState(null);
   const [ayuda, setAyuda] = useState(null);
+  const espera = usePermisosTienda().permiso('retiros.dias_minimos');
+  const desde = fechaLarga(pending.proximoRetiroDesde);
 
   const disponible = Math.max(0, pending.totalARetirar);
-  const puedePedir = Boolean(pending.pedidos.length) && !r.submitting && !enCurso && !pending.fondosRetenidos;
+  const puedePedir = Boolean(pending.pedidos.length) && !r.submitting && !enCurso && !pending.fondosRetenidos && !desde;
   const cuentaLista = isCompleteBankAccount(cuenta);
   const primera = heldByRelease.find((pedido) => new Date(pedido.disponibleDesde).getTime() > Date.now());
   const consejo = !r.loading && !r.loadError && (pending.fondosRetenidos
@@ -324,8 +329,11 @@ export default function SellerWithdrawalsPanel({ sellerId, sellerEmail }) {
                 <p><CalendarDays size={18} aria-hidden="true" /><span>Próximo día de depósito <b>{getNextThursdayFormatted()}</b></span></p>
                 {cuentaLista && <p><Landmark size={18} aria-hidden="true" /><span>Se deposita en <b>{cuenta.bankName} {maskAccountNumber(cuenta.bankAccountNumber).slice(-9)}</b></span></p>}
                 <button type="button" className="vp-boton is-verde" onClick={r.startWithdrawal} disabled={!puedePedir}>
-                  <Wallet size={18} aria-hidden="true" /> {enCurso ? 'Retiro en curso' : 'Solicitar retiro'}
+                  <Wallet size={18} aria-hidden="true" /> {enCurso ? 'Retiro en curso' : desde ? `Disponible el ${desde}` : 'Solicitar retiro'}
                 </button>
+                {espera?.abreEn?.length > 0 && (
+                  <button type="button" className="vp-enlace" onClick={() => abrirCandado('retiros.dias_minimos')}><Lock size={15} aria-hidden="true" /> Tu plan permite un retiro cada {espera.valor} días. Retirar más seguido</button>
+                )}
               </aside>
               <section className="vd-ventas">
                 <div className="vp-subtitulo"><h3>Pedidos para retirar ahora</h3>{verAyuda('ahora', 'Cómo funciona')}</div>

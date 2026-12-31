@@ -1,13 +1,14 @@
+import { fijarPlanesTienda, PLANES_RESPALDO } from './planesTienda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 let datos = { hay: [] as string[], informe: false };
 vi.mock('./datosInforme', async (original) => ({ ...(await original<object>()), datosInforme: () => datos }));
 
 import { PLANES_PERFIL, planesDe } from '../data/planes';
-import { detalleFila, estadoPunto, planConveniente, planesAlDia } from './planesPerfil';
+import { detalleFila, estadoPunto, loQueIncluye, planConveniente, planesAlDia, puntosDe } from './planesPerfil';
 
 const conviene = (perfil: string, n: number) => {
-  const p = PLANES_PERFIL[perfil];
+  const p = planesDe(perfil);
   const r = planConveniente(p.planes as never, n, p.extra)!;
   return [r.plan.nombre, r.total];
 };
@@ -21,7 +22,6 @@ describe('los planes nombran solo los datos encendidos', () => {
     expect(JSON.stringify([filas, enTodos, adicionales, notas])).not.toMatch(/multa|TAG|SOAP|remate|informe|dueños|recall/i);
     const auto = planesDe('automotora');
     expect(JSON.stringify([auto.filas, auto.adicionales, auto.notas])).not.toMatch(/informe/i);
-    expect(planesDe('tiendas')).toBe(PLANES_PERFIL.tiendas);
   });
 
   it('con multas y robo encendidos nombra esos dos y nada más', () => {
@@ -43,15 +43,13 @@ describe('planes por perfil', () => {
     ['tiendas', 'talleres', 'automotora', 'garage'].map(planesDe).forEach((p) => p.filas.forEach((f: Fila) => f.valores.forEach((v) => {
       if (v != null) expect(detalleFila(f, v), f.nombre).toMatch(/^[A-ZÁÉÍÓÚ].*\.$/);
     })));
-    const comision = PLANES_PERFIL.tiendas.filas.find((f: Fila) => f.nombre === 'Comisión por venta');
-    expect(detalleFila(comision, 6)).toBe('En una venta de $50.000 son $3.000 + IVA.');
   });
 
   it('recomienda el más barato para cada tamaño, contando adicionales', () => {
-    expect(conviene('tiendas', 500)).toEqual(['Básico', 10000]);
-    expect(conviene('tiendas', 1500)).toEqual(['Básico', 20000]);
-    expect(conviene('tiendas', 2500)).toEqual(['Medio', 24990]);
-    expect(conviene('tiendas', 5001)).toEqual(['Avanzado', 59990]);
+    expect(conviene('tiendas', 500)).toEqual(['Básico', 9990]);
+    expect(conviene('tiendas', 50)).toEqual(['Gratis', 0]);
+    expect(conviene('tiendas', 501)).toEqual(['Medio', 49990]);
+    expect(conviene('tiendas', 20001)).toEqual(['Avanzado', 99990]);
     expect(conviene('talleres', 25)).toEqual(['Básico', 19990]);
     expect(conviene('talleres', 250)).toEqual(['Súper', 99990]);
     expect(conviene('automotora', 40)).toEqual(['Medio', 99990]);
@@ -72,18 +70,19 @@ describe('planes por perfil', () => {
   });
 
   it('está al día solo con el mismo precio y tope', () => {
-    const { planes } = PLANES_PERFIL.tiendas;
+    const planes = planesDe('tiendas').planes.map((p: object) => ({ ...p, pronto: undefined }));
     const servidor = planes.map((p: { codigo: string; precio: number; tope: number | null }) => ({ codigo: p.codigo, mensualidad: p.precio, beneficios: { 'productos.max': p.tope == null ? 'SIN_LIMITE' : String(p.tope) } }));
     expect(planesAlDia(planes, servidor, 'productos.max')).toBe(true);
-    expect(planesAlDia(planes, [...servidor.slice(0, 2), { ...servidor[2], mensualidad: 49990 }], 'productos.max')).toBe(false);
+    expect(planesAlDia(planes, [...servidor.slice(0, 2), { ...servidor[2], mensualidad: 59990 }, servidor[3]], 'productos.max')).toBe(false);
   });
 
-  it('la comisión debe ser exactamente la del servidor: un número menor no es «más»', () => {
-    const comision = PLANES_PERFIL.tiendas.filas.find((f: { clave?: string }) => f.clave === 'comision.porcentaje');
-    const medio = (valor: string) => ({ codigo: 'MEDIO', beneficios: { 'comision.porcentaje': valor } });
-    expect(comision.valores).toEqual([7, 6, 5]);
-    expect(estadoPunto(comision, 6, medio('6') as never)).toBe('');
-    expect(estadoPunto(comision, 6, medio('7') as never)).toBe('pronto');
-    expect(estadoPunto(comision, 6, medio('5') as never)).toBe('pronto');
+  it('la comisión de la tienda va aparte y en grande, no entre los beneficios', () => {
+    expect(planesDe('tiendas').planes.every((p: { comision: number | null }) => p.comision === null)).toBe(true);
+    fijarPlanesTienda(PLANES_RESPALDO, null, true);
+    const tiendas = planesDe('tiendas');
+    expect(tiendas.planes.map((p: { comision: number }) => p.comision)).toEqual([7, 7, 5, 3]);
+    expect(puntosDe(tiendas, 0).map(({ fila }) => (fila as { permiso?: string }).permiso)).toEqual(['retiros.dias_minimos']);
+    expect(loQueIncluye(tiendas, 'GRATIS')).toEqual(['50 repuestos', 'Retira tu dinero cada 30 días']);
+    expect(loQueIncluye(tiendas, null)).toEqual([]);
   });
 });

@@ -27,6 +27,10 @@ import { datosDeTienda } from '../utils/datosTienda';
 import AssistantVisibilityScreen from './assistant/visibility/AssistantVisibilityScreen';
 import { AssistantMissingPopup, AssistantReminderIcon, AssistantVisibilityCard } from './assistant/visibility/AssistantReminder';
 import { useAssistantReminder } from '../utils/assistantReminder';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
+import { yaSeAvisoDelPlan } from '../utils/limitePlan';
+import { getProductTopStatus } from '../utils/productTop';
+import { PERMISO_DE_VISTA, SE_ENTRA_IGUAL } from '../utils/permisosTienda';
 import { useHayAvisoObligatorio } from '../utils/avisoObligatorio';
 import ActivacionTiendaAviso from './ActivacionTiendaAviso';
 import { tieneMiPlan } from '../utils/activacionTienda';
@@ -507,7 +511,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       await refreshProfile({ coverUrl });
       setShowCoverTemplatesModal(false);
     } catch (error) {
-      setCoverTemplateError(error?.message || 'No se pudo guardar la portada seleccionada.');
+      if (!yaSeAvisoDelPlan(error)) setCoverTemplateError(error?.message || 'No se pudo guardar la portada seleccionada.');
     } finally {
       setIsSavingCoverTemplate(false);
     }
@@ -702,6 +706,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     suspension: sellerSuspension,
   } = useSellerBlocked();
   const { isBlocked: isBuyerBlocked, blockReason: buyerBlockReason, suspension: buyerSuspension } = useBuyerBlocked();
+  const { permitido, conCandado } = usePermisosTienda();
+  const cerrado = (id) => isSeller && Boolean(PERMISO_DE_VISTA[id]) && !permitido(PERMISO_DE_VISTA[id]);
   // «Que Repuestín te recomiende» (como el layout de la app): la tienda que aún no registra qué trabaja ve el aviso
   // «Estás perdiendo clientes» una vez y después un ícono de advertencia junto a la campana, hasta que registre.
   const assistantReminder = useAssistantReminder(effectiveSellerId, Boolean(isSeller && !isSellerBlocked));
@@ -1177,7 +1183,9 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
     if (!user?.sellerId || !product?.id || updatingTopProductId) return;
     setCatalogActionError(null);
     setCatalogTopFeedback('');
-    setSelectedTopProduct(product);
+    // Con uno ya promocionado se abre igual: ve hasta cuándo dura.
+    if (getProductTopStatus(product).state === 'active') setSelectedTopProduct(product);
+    else conCandado('promocionados.max', () => setSelectedTopProduct(product)).onClick();
   };
 
   const handleProductTopUpdated = (updated, message) => {
@@ -1204,7 +1212,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       queryClient.invalidateQueries({ queryKey: ['sellerInventory'] });
       queryClient.invalidateQueries({ queryKey: qk.sellerInventorySummary(effectiveSellerId) });
     } catch (error) {
-      setCatalogActionError(error.message || 'No se pudo cambiar el estado de la publicación.');
+      if (!yaSeAvisoDelPlan(error)) setCatalogActionError(error.message || 'No se pudo cambiar el estado de la publicación.');
     } finally {
       setUpdatingPauseProductId(null);
     }
@@ -1579,6 +1587,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
           pendientes={{ configuracion: faltanConfiguracion }}
           conteos={menuCounts}
           porCompletar={personalizacion ? { tienda_datos: avanceTienda.faltan.length } : undefined}
+          cerrado={cerrado}
           sinPulso={sinInvitacion}
           esVisible={(item) => !item.soloConPlan || tienePlan}
           onElegir={(item) => {
@@ -1586,6 +1595,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             if (item.action === 'reels') abrirTiendita('reels');
             else if (item.action === 'video_tutorial') setVideoTutorialOpen(true);
             else if (item.href) navigate(item.href);
+            else if (cerrado(item.id) && !SE_ENTRA_IGUAL.includes(item.id)) conCandado(PERMISO_DE_VISTA[item.id]).onClick();
             else setActiveTab(item.id);
           }}
           onFeedback={!isSellerBlocked && !isBuyerBlocked ? openFeedback : undefined}
@@ -1675,7 +1685,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                     </>
                   )}
                 >
-                  {isSeller && <AssistantVisibilityCard sellerId={effectiveSellerId} onOpen={openAssistantScreen} />}
+                  {isSeller && permitido('repuestin.configurar') && <AssistantVisibilityCard sellerId={effectiveSellerId} onOpen={openAssistantScreen} />}
                 </ResumenCuenta>
               )}
 

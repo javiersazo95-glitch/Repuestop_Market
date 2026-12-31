@@ -1,8 +1,9 @@
 import React from 'react';
-import { BadgeCheck, Check, FileText, IdCard, RotateCcw, Store, Tag } from 'lucide-react';
+import { BadgeCheck, Check, FileText, IdCard, RotateCcw, Store } from 'lucide-react';
 import PortadaVista from '../vivo/PortadaVista';
 import CatalogoPlanes from '../planes/CatalogoPlanes';
-import { PLANES_PERFIL } from '../../data/planes';
+import ComisionGrande from '../planes/ComisionGrande';
+import { usePerfilPlanes } from '../../hooks/usePerfilPlanes';
 import { montoCLP } from '../../utils/activacionTienda';
 import { planRatesText } from '../../utils/pricing';
 import tiendasEscena from '../../assets/stores-directory-banner-desktop-art.webp';
@@ -14,8 +15,6 @@ import '../../styles/vender-vivo.css';
  * de una tienda y Repuestín, los planes vigentes (los mismos de la página de Planes) y el panel lateral de cada fase.
  * La lógica del registro (datos, documentos, verificación) sigue en `FounderRegistration`.
  */
-const TIENDAS = PLANES_PERFIL.tiendas;
-
 /** Lo que conviene tener a mano: son los documentos que se piden en la fase 3. */
 const TEN_A_MANO = {
   titulo: 'Para registrarte, ten a mano',
@@ -27,11 +26,11 @@ const TEN_A_MANO = {
 };
 
 const DICHOS = [
-  'Elige el plan según cuántos repuestos tienes con stock. Hoy no pagas: el plan se activa cuando aprobemos tu tienda.',
+  'Elige el plan según cuántos repuestos tienes con stock. Puedes partir gratis; un plan pagado se paga cuando aprobemos tu tienda.',
   'Con el RUT y la dirección de tu tienda te mostramos a los compradores de tu comuna y de todo Chile.',
   'Sube los documentos en PDF o foto. Si te falta uno, puedes volver después y continuar donde quedaste.',
   'Estamos revisando tu tienda. Te avisamos por correo apenas terminemos, normalmente en 24 a 48 horas.',
-  'Cuando te aprobemos, activas tu plan desde tu perfil y cargas tu catálogo.',
+  'Cuando te aprobemos, cargas tu catálogo y empiezas a vender.',
 ];
 
 export function VenderPortada({ fase, fases, verificando, alRetomar, children }) {
@@ -46,7 +45,7 @@ export function VenderPortada({ fase, fases, verificando, alRetomar, children })
       compacta={fase > 0}
       titulo={fase > 0 ? 'Registro de tu tienda' : 'Vende tus repuestos'}
       fuerte={fase > 0 ? `Fase ${fase + 1}: ${etapa.title.toLowerCase()}` : 'donde los buscan por patente'}
-      bajada="Elige tu plan, crea tu cuenta y sube tus documentos. El plan se paga recién cuando aprobemos tu tienda."
+      bajada="Crea tu cuenta y sube tus documentos. Hoy no pagas nada."
       escena={{ foto: tiendasEscena, punto: '40% 60%', consejos: TEN_A_MANO }}
       repuestin={repuestin}
       acciones={alRetomar && (
@@ -77,35 +76,39 @@ export function VenderFases({ fase, fases }) {
   );
 }
 
-/** Fase 1: los planes vigentes de tienda, con la calculadora, la comparación y la rebaja de lanzamiento. */
+/** Fase 1: los planes vigentes de tienda, con la calculadora y la comparación. El Gratis parte sin pagar. */
 export function VenderPlanes({ onElegir, onSinPlan }) {
+  const perfil = usePerfilPlanes('tiendas');
   const accionDe = (plan, servidor, fallo) => {
     if (fallo) return { texto: 'Continuar al registro', alTocar: onSinPlan };
-    return servidor?.disponible ? { texto: `Elegir ${plan.nombre}`, alTocar: () => onElegir(plan.codigo) } : null;
+    return servidor?.disponible ? { texto: plan.precio ? `Elegir ${plan.nombre}` : 'Partir gratis', alTocar: () => onElegir(plan.codigo) } : null;
   };
   return (
     <section className="pl vv-planes" aria-labelledby="vv-planes-titulo">
       <div className="vv-planes-cabeza">
-        <h2 id="vv-planes-titulo">{TIENDAS.tituloPlanes}</h2>
-        <p>Hoy solo eliges. Pagas cuando aprobemos tu tienda, desde «Mi plan». Comisión por venta {planRatesText()}.</p>
+        <h2 id="vv-planes-titulo">{perfil.tituloPlanes}</h2>
+        <p>Hoy no pagas nada: un plan pagado se paga cuando aprobemos tu tienda. Comisión por venta {planRatesText()}.</p>
       </div>
-      <CatalogoPlanes perfil={TIENDAS} accionDe={accionDe} />
+      <CatalogoPlanes perfil={perfil} accionDe={accionDe} />
     </section>
   );
 }
 
-/** Panel lateral de las fases 2 a 5: el plan elegido, la rebaja de lanzamiento y qué tener a mano. */
+/** Panel lateral de las fases 2 a 5: el plan elegido, su comisión, qué se paga después y qué tener a mano. */
 export function VenderLado({ plan, puedeCambiar, onCambiar }) {
-  const { lanzamiento } = TIENDAS;
+  const { planes, lanzamiento, notas } = usePerfilPlanes('tiendas');
+  const pagado = Number(plan?.mensualidad) > 0;
   return (
     <aside className="vv-lado" aria-label="Tu registro">
       {plan && (
         <section className="vv-lado-plan">
           <small>Tu plan</small>
           <strong>{plan.nombre}</strong>
-          <p><b>{montoCLP(plan.mensualidad)}</b> al mes, IVA incluido</p>
-          {lanzamiento && <p className="vv-lado-cupon"><Tag size={15} aria-hidden="true" /> {lanzamiento.titulo} {lanzamiento.texto}. {lanzamiento.quienes}.</p>}
-          <p className="vv-lado-nota">Se activa cuando aprobemos tu tienda. Hoy no pagas nada.</p>
+          <p><b>{montoCLP(plan.mensualidad)}</b> {pagado ? 'al mes, IVA incluido' : 'sin mensualidad'}</p>
+          <ComisionGrande porcentaje={planes.find((p) => p.codigo === plan.codigo)?.comision} chica />
+          <p className="vv-lado-nota">{pagado
+            ? `${notas[0]?.[0] ?? ''} ${lanzamiento ? `${lanzamiento.titulo} de mensualidad. ` : ''}Pagas cuando aprobemos tu tienda. Montos con IVA.`
+            : 'No pagas nada para partir. Puedes contratar un plan cuando quieras.'}</p>
           {puedeCambiar && <button type="button" className="vv-lado-cambiar" onClick={onCambiar}>Cambiar de plan</button>}
         </section>
       )}

@@ -2,6 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Loader2, Trophy } from 'lucide-react';
 import { getSellerProductTopSummaryApi, updateSellerProductTopApi } from '../services/api';
 import { fetchTokensBalance } from '../services/walletStorage';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
+import { yaSeAvisoDelPlan } from '../utils/limitePlan';
+import { abrirCandado } from '../utils/permisosTienda';
 import { getProductTopStatus, topExpiryDateLabel } from '../utils/productTop';
 import { coinsToPesos } from '../services/workshopApi';
 import ProductTopBadge from './ProductTopBadge';
@@ -38,7 +41,9 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
   // Las Monedas se retiraron: solo las ve quien todavía tiene saldo. Al resto se le ofrece la Tiendita.
   const conMonedas = Number(summary.saldoMonedas || 0) > 0;
   const soloTiendita = !loading && missingCoins > 0 && !conMonedas;
-  const atLimit = !active && Number(summary.activos || 0) >= Number(summary.maximo || 10);
+  const atLimit = !active && Number(summary.activos || 0) >= Number(summary.maximo ?? 10);
+  const conMas = usePermisosTienda().permiso('promocionados.max')?.abreEn?.length > 0;
+  const verPlanes = !loading && atLimit && conMas;
 
   const loadSummary = async () => {
     if (!sellerId) return;
@@ -69,7 +74,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
       onUpdated?.(updated, active ? 'Sumamos 30 días a tu repuesto destacado.' : 'Tu repuesto quedó destacado por 30 días.');
       onClose?.();
     } catch (requestError) {
-      setError(requestError?.message || 'No pudimos destacar el repuesto.');
+      if (!yaSeAvisoDelPlan(requestError)) setError(requestError?.message || 'No pudimos destacar el repuesto.');
     } finally {
       setSaving(false);
     }
@@ -77,7 +82,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
 
   const precio = fromPlan ? 'incluido en tu plan' : isFree ? 'gratis' : `${cost.toLocaleString('es-CL')} monedas`;
   const actionLabel = atLimit
-    ? `Ya tienes ${summary.maximo} promocionados`
+    ? `Ya tienes ${summary.activos} promocionados${conMas ? '. Ver planes con más' : ''}`
     : soloTiendita ? 'Promocionar en la Tiendita'
     : missingCoins > 0
       ? `Te faltan ${missingCoins.toLocaleString('es-CL')} monedas`
@@ -96,7 +101,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
       fijo={saving}
       onCerrar={onClose}
       pie={(
-        <button type="button" className="vp-boton" disabled={saving || loading || atLimit || (missingCoins > 0 && !soloTiendita)} onClick={soloTiendita ? irATiendita : activate}>
+        <button type="button" className="vp-boton" disabled={!verPlanes && (saving || loading || atLimit || (missingCoins > 0 && !soloTiendita))} onClick={verPlanes ? () => { onClose?.(); abrirCandado('promocionados.max'); } : soloTiendita ? irATiendita : activate}>
           {saving || loading ? <Loader2 size={18} className="spin-icon" /> : <Trophy size={18} aria-hidden="true" />}
           {loading ? 'Revisando…' : saving ? 'Guardando…' : actionLabel}
         </button>
@@ -113,7 +118,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
         <span>Tienes <b>{Number(summary.saldoMonedas || 0).toLocaleString('es-CL')} monedas</b></span>
         <button type="button" className={`vp-boton ${missingCoins > 0 && !loading ? '' : 'is-suave'}`} onClick={irATiendita}>Ir a la Tiendita</button>
       </div>}
-      <h4>{loading ? 'Cómo funciona' : `Llevas ${summary.activos} de ${summary.maximo} promocionados`}</h4>
+      <h4>{loading ? 'Cómo funciona' : `${summary.activos} de ${summary.maximo} repuestos promocionados activos`}</h4>
       <ul className="vr-reglas">
         {Number(summary.incluidosMes) > 0 && <li>Tu plan trae {summary.incluidosMes} al mes y te quedan {summary.incluidosDisponibles}. No se acumulan.</li>}
         {Number(summary.gratuitosDisponibles) > 0 && <li>Te {Number(summary.gratuitosDisponibles) === 1 ? 'queda 1' : `quedan ${summary.gratuitosDisponibles}`} de regalo. No vencen.</li>}

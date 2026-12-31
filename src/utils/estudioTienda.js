@@ -7,20 +7,20 @@ export const GRUPOS = [{ id: 'datos', titulo: 'Datos de tu tienda' }, { id: 'dis
 
 /**
  * Las secciones de «Mi tienda: datos y diseño». `campos`: lo que se guarda con «Guardar cambios»; `alMomento`: se publica
- * al instante, sin pasar por él.
+ * al instante, sin pasar por él; `permiso`: el del plan que la abre. Los datos de la tienda y el horario se corrigen con cualquiera.
  */
 export const SECCIONES = [
   { id: 'identidad', grupo: 'datos', titulo: 'Nombre y logo', Icono: Store, tono: '#0F4EC2', campos: ['nombre'], detalle: 'Cómo se llama tu tienda y la imagen con que te reconocen.' },
   { id: 'direccion', grupo: 'datos', titulo: 'Dirección', Icono: MapPin, tono: '#d6161d', campos: ['calle', 'comuna', 'region'], detalle: 'Aquí retiran tus clientes, parten tus despachos y llegan las devoluciones. En tu perfil sale solo la comuna.' },
   { id: 'horario', grupo: 'datos', titulo: 'Horario', Icono: Clock, tono: '#0e7a4b', campos: ['horario'], detalle: 'Los días y horas en que atiendes.' },
   { id: 'representante', grupo: 'datos', titulo: 'Representante', Icono: User, tono: '#7c3aed', campos: ['representante', 'telefono'], detalle: 'Quién responde por la tienda ante RepuesTop. Su teléfono y correo no salen en tu perfil público.' },
-  { id: 'portada', grupo: 'diseno', titulo: 'Portada', Icono: Image, tono: '#0F4EC2', alMomento: true, detalle: 'Lo primero que ve el comprador al entrar.' },
-  { id: 'promociones', grupo: 'diseno', titulo: 'Promociones', Icono: Tag, tono: '#d6161d', alMomento: true, detalle: 'Un banner y una fila con tus repuestos rebajados, en el inicio de tu tienda.' },
-  { id: 'destacados', grupo: 'diseno', titulo: 'Destacados', Icono: Star, tono: '#c27803', campos: ['destacados'], detalle: 'Pasan en una fila en movimiento al inicio de tu tienda; «Ver más» los muestra todos.' },
-  { id: 'aviso', grupo: 'diseno', titulo: 'Aviso', Icono: Megaphone, tono: '#c2410c', campos: ['aviso'], detalle: 'Una cinta en movimiento sobre tu portada. Déjalo vacío para quitarlo.' },
-  { id: 'historia', grupo: 'diseno', titulo: 'Tu historia', Icono: BookOpen, tono: '#7c3aed', campos: ['descripcion', 'anioInicio'], detalle: 'Cuéntale al comprador quién eres. Sin teléfonos, correos ni direcciones web.' },
-  { id: 'confianza', grupo: 'diseno', titulo: 'Confianza', Icono: ShieldCheck, tono: '#0e7a4b', campos: ['atributos', 'garantia', 'cambios'], detalle: 'Garantía, cambios y lo que te distingue. Marca solo lo que cumples.' },
-  { id: 'fotos', grupo: 'diseno', titulo: 'Fotos', Icono: Camera, tono: '#0e7490', alMomento: true, detalle: 'Tu local, tu equipo o tu bodega: muestran que hay alguien detrás.' },
+  { id: 'portada', grupo: 'diseno', permiso: 'perfil.editar', titulo: 'Portada', Icono: Image, tono: '#0F4EC2', alMomento: true, detalle: 'Lo primero que ve el comprador al entrar.' },
+  { id: 'promociones', grupo: 'diseno', permiso: 'promociones.max', titulo: 'Promociones', Icono: Tag, tono: '#d6161d', alMomento: true, detalle: 'Un banner y una fila con tus repuestos rebajados, en el inicio de tu tienda.' },
+  { id: 'destacados', grupo: 'diseno', permiso: 'perfil.editar', titulo: 'Destacados', Icono: Star, tono: '#c27803', campos: ['destacados'], detalle: 'Pasan en una fila en movimiento al inicio de tu tienda; «Ver más» los muestra todos.' },
+  { id: 'aviso', grupo: 'diseno', permiso: 'perfil.editar', titulo: 'Aviso', Icono: Megaphone, tono: '#c2410c', campos: ['aviso'], detalle: 'Una cinta en movimiento sobre tu portada. Déjalo vacío para quitarlo.' },
+  { id: 'historia', grupo: 'diseno', permiso: 'perfil.editar', titulo: 'Tu historia', Icono: BookOpen, tono: '#7c3aed', campos: ['descripcion', 'anioInicio'], detalle: 'Cuéntale al comprador quién eres. Sin teléfonos, correos ni direcciones web.' },
+  { id: 'confianza', grupo: 'diseno', permiso: 'perfil.editar', titulo: 'Confianza', Icono: ShieldCheck, tono: '#0e7a4b', campos: ['atributos', 'garantia', 'cambios'], detalle: 'Garantía, cambios y lo que te distingue. Marca solo lo que cumples.' },
+  { id: 'fotos', grupo: 'diseno', permiso: 'perfil.editar', titulo: 'Fotos', Icono: Camera, tono: '#0e7490', alMomento: true, detalle: 'Tu local, tu equipo o tu bodega: muestran que hay alguien detrás.' },
   { id: 'compartir', grupo: 'diseno', titulo: 'Compartir', Icono: Share2, tono: '#be185d', detalle: 'Lleva clientes a tu tienda con el enlace o un cartel con código QR.' },
 ];
 
@@ -62,10 +62,10 @@ export function camposCambiados(borrador, datos) {
 }
 
 /** 'listo', 'falta', 'opcional' o 'bloqueada' (el plan no la incluye) de cada sección. `tienda`: lo de `datosDeTienda`. */
-export function estadoSecciones({ datos, borrador, promociones, logo, tienda }) {
+export function estadoSecciones({ datos, borrador, promociones, logo, tienda, permitido = () => true }) {
   const segun = (bien) => (bien ? 'listo' : 'falta');
   const propios = estadoDatos({ ...tienda, horario: borrador.horario }, logo);
-  return {
+  const estados = {
     ...Object.fromEntries(Object.entries(propios).map(([id, { estado }]) => [id, estado])),
     promociones: segun(promociones.some((p) => p.vigente)),
     destacados: datos.maximoDestacados === 0 ? 'bloqueada' : segun(borrador.destacados.length > 0),
@@ -76,6 +76,8 @@ export function estadoSecciones({ datos, borrador, promociones, logo, tienda }) 
     fotos: datos.maximoFotos === 0 ? 'bloqueada' : segun(datos.fotos.length > 0),
     compartir: 'opcional',
   };
+  SECCIONES.forEach(({ id, permiso }) => { if (permiso && !permitido(permiso)) estados[id] = 'bloqueada'; });
+  return estados;
 }
 
 const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -130,7 +132,8 @@ export function consejoRepuestin({ estados, promociones, plantillas, borradorPro
 
   const vigentes = promociones.filter((p) => p.vigente);
   const porTerminar = vigentes.find((p) => diasRestantes(p.hasta) <= 2);
-  if (porTerminar) {
+  const conPromociones = estados.promociones !== 'bloqueada';
+  if (porTerminar && conPromociones) {
     const nombre = plantillas.find((p) => p.codigo === porTerminar.plantilla)?.etiqueta;
     return { texto: `${textoTermino(porTerminar.hasta)} tu promoción${nombre ? ` «${nombre}»` : ''}. ¿Le damos más días?`, boton: 'Revisarla', ir: 'promociones', promocion: porTerminar };
   }
@@ -139,7 +142,7 @@ export function consejoRepuestin({ estados, promociones, plantillas, borradorPro
   // Los datos básicos van antes que vender más.
   if (falta && SECCIONES.find(({ id }) => id === falta).grupo === 'datos') return loQueFalta;
   const deFecha = plantillasDeLaFecha(hoy).find(({ codigo }) => plantillas.some((p) => p.codigo === codigo));
-  if (!vigentes.length && deFecha) {
+  if (!vigentes.length && deFecha && conPromociones) {
     return { texto: `${deFecha.motivo}. ¿Armamos una promoción? Ya te tengo el banner.`, boton: 'Crearla', ir: 'promociones', plantilla: deFecha.codigo };
   }
   if (falta) return loQueFalta;

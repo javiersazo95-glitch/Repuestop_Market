@@ -2,8 +2,10 @@ import React, { useId, useState } from 'react';
 import { ArrowRight, BarChart3, Check, ChevronDown, Clock3, Crown, Layers, Minus, Rocket } from 'lucide-react';
 import { usePlanesPublicos } from '../../hooks/usePlanesPublicos';
 import { montoCLP } from '../../utils/activacionTienda';
-import { detalleFila, estadoPunto, planConveniente, planesAlDia } from '../../utils/planesPerfil';
+import { detalleFila, estadoPunto, planConveniente, planesAlDia, puntosDe } from '../../utils/planesPerfil';
+import { PERMISO_COMISION } from '../../utils/planesTienda';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
+import ComisionGrande from './ComisionGrande';
 import RepuestinDice from './RepuestinDice';
 import '../../styles/planes.css';
 
@@ -21,7 +23,7 @@ function Calcular({ perfil, cantidad, paso, conveniente, onPaso, children }) {
   const id = useId();
   const { plan, total, adicional } = conveniente;
   const cuanto = `${numero(cantidad)} ${cantidad === 1 ? medida.uno : medida.varios}`;
-  const texto = `Para ${cuanto} te conviene el ${plan.nombre}: ${total ? `${montoCLP(total)} al mes` : 'no pagas nada'}${adicional ? `, con ${montoCLP(adicional)} de espacio adicional` : ''}.`;
+  const texto = `Para ${cuanto} te conviene el ${plan.nombre}: ${total ? `${montoCLP(total)} al mes` : 'no pagas nada'}${adicional ? `, con ${montoCLP(adicional)} de espacio adicional` : ''}${plan.comision ? ` y ${numero(plan.comision)} % + IVA por venta` : ''}.`;
   return (
     <div className={`pl-asesor ${children ? 'con-cupon' : ''}`}>
       <RepuestinDice texto={texto} size={116} anuncia>
@@ -37,7 +39,7 @@ function Calcular({ perfil, cantidad, paso, conveniente, onPaso, children }) {
 }
 
 function Precio({ plan, servidor, lanzamiento, anual }) {
-  if (!plan.precio) return <div className="pl-precio"><strong>$0</strong><span>siempre gratis</span></div>;
+  if (!plan.precio) return <div className="pl-precio"><strong>$0</strong><span>{'comision' in plan ? 'sin mensualidad' : 'siempre gratis'}</span></div>;
   if (anual && plan.anual) return <div className="pl-precio"><strong>{montoCLP(plan.anual)}</strong><span>al año, IVA incluido</span><b>12 meses por el precio de 11</b></div>;
   if (lanzamiento?.descuento) {
     return (
@@ -49,14 +51,14 @@ function Precio({ plan, servidor, lanzamiento, anual }) {
     );
   }
   // Un mes gratis que el servidor todavía rebaja solo en parte no se promete como vigente.
-  const falta = lanzamiento?.gratis && !(Number(servidor?.lanzamiento?.monto) >= plan.precio);
+  const falta = lanzamiento?.gratis && ('comision' in plan ? lanzamiento.pronto : !(Number(servidor?.lanzamiento?.monto) >= plan.precio));
   return <div className="pl-precio"><strong>{montoCLP(plan.precio)}</strong><span>al mes, IVA incluido</span>{lanzamiento && <b>{lanzamiento.titulo}{lanzamiento.gratis ? '' : ` ${lanzamiento.texto}`} <Marca estado={falta && !plan.pronto && 'pronto'} /></b>}</div>;
 }
 
 function Tarjeta({ perfil, plan, i, servidor, conveniente, actual, anual, lanzamiento, accion }) {
   const Icono = ICONOS[tipoDe(plan.codigo)] || Layers;
   const { medida } = perfil;
-  const puntos = perfil.filas.filter((f) => f.valores[i] != null);
+  const puntos = puntosDe(perfil, i);
   return (
     <article className={`pl-plan is-${tipoDe(plan.codigo).toLowerCase()} ${conveniente ? 'is-destacada' : ''}`} style={{ '--i': i }}>
       {conveniente && <p className="pl-cinta"><RepuestinAvatar size={66} /><span>El que te conviene</span></p>}
@@ -66,22 +68,26 @@ function Tarjeta({ perfil, plan, i, servidor, conveniente, actual, anual, lanzam
         {actual ? <em>Tu plan</em> : plan.recomendado && !conveniente && <em>Recomendado</em>}
       </header>
       <Precio plan={plan} servidor={servidor} lanzamiento={lanzamiento} anual={anual} />
+      <ComisionGrande porcentaje={plan.comision} />
       <p className="pl-tope"><b>{plan.tope == null ? 'Sin límite' : numero(plan.tope)}</b><span>{plan.tope == null ? `de ${medida.varios}` : plan.tope === 1 ? medida.uno : medida.varios} {medida.detalle}</span>{medida.pronto && <Marca estado="pronto" />}</p>
       <ul className="pl-puntos">
-        {puntos.map((f) => <li key={f.nombre}><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>{f.en(f.valores[i])}.</b> <Marca estado={!plan.pronto && estadoPunto(f, f.valores[i], servidor, i)} /> {detalleFila(f, f.valores[i])}</span></li>)}
+        {puntos.map(({ fila: f, valor }) => <li key={f.permiso ?? f.nombre}><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>{f.en(valor)}.</b> <Marca estado={!plan.pronto && estadoPunto(f, valor, servidor, i)} /> {detalleFila(f, valor)}</span></li>)}
+        {perfil.soloCambios && i > 0 && <li><Check size={17} strokeWidth={3} aria-hidden="true" /><span><b>También incluye todo lo del plan {perfil.planes[i - 1].nombre}.</b></span></li>}
       </ul>
       {accion !== false && <button type="button" className="pl-boton" disabled={!accion} onClick={accion?.alTocar}>{accion ? <>{accion.texto} <ArrowRight size={18} aria-hidden="true" /></> : <><Clock3 size={18} aria-hidden="true" /> Disponible pronto</>}</button>}
     </article>
   );
 }
 
-function Celda({ valor, estado }) {
+function Celda({ valor, estado, texto }) {
   if (valor == null) return <><Minus size={18} aria-hidden="true" /><span className="pl-oculto">No incluido</span></>;
-  return <>{valor === true ? <><Check size={20} strokeWidth={3} aria-hidden="true" /><span className="pl-oculto">Incluido</span></> : typeof valor === 'number' ? numero(valor) : valor}<Marca estado={estado} /></>;
+  return <>{valor === true ? <><Check size={20} strokeWidth={3} aria-hidden="true" /><span className="pl-oculto">Incluido</span></> : texto ? texto(valor) : typeof valor === 'number' ? numero(valor) : valor}<Marca estado={estado} /></>;
 }
 
 function Comparar({ perfil, delServidor }) {
-  const { planes, filas, medida } = perfil;
+  const { planes, medida } = perfil;
+  const comision = perfil.filas.find((f) => f.permiso === PERMISO_COMISION);
+  const filas = perfil.filas.filter((f) => f !== comision);
   return (
     <details className="pl-comparar">
       <summary>Comparar los planes lado a lado <ChevronDown size={20} aria-hidden="true" /></summary>
@@ -89,8 +95,9 @@ function Comparar({ perfil, delServidor }) {
         <table>
           <thead><tr><th scope="col"><span className="pl-oculto">Beneficio</span></th>{planes.map((p) => <th key={p.codigo} scope="col">{p.nombre}<small>{p.precio ? montoCLP(p.precio) : '$0'}</small></th>)}</tr></thead>
           <tbody>
+            {comision && planes.some((p) => p.comision != null) && <tr className="es-comision"><th scope="row">Comisión por venta + IVA</th>{planes.map((p) => <td key={p.codigo}>{p.comision == null ? '—' : `${numero(p.comision)} %`}</td>)}</tr>}
             <tr className="es-tope"><th scope="row">{medida.varios[0].toUpperCase() + medida.varios.slice(1)} {medida.detalle} {medida.pronto && <Marca estado="pronto" />}</th>{planes.map((p) => <td key={p.codigo}>{p.tope == null ? 'Sin límite' : numero(p.tope)}</td>)}</tr>
-            {filas.map((f) => <tr key={f.nombre}><th scope="row">{f.nombre}</th>{planes.map((p, i) => <td key={p.codigo}><Celda valor={f.valores[i]} estado={!p.pronto && estadoPunto(f, f.valores[i], delServidor(p), i)} /></td>)}</tr>)}
+            {filas.map((f) => <tr key={f.permiso ?? f.nombre}><th scope="row">{f.nombre}</th>{planes.map((p, i) => <td key={p.codigo}><Celda valor={f.valores[i]} texto={f.celda} estado={!p.pronto && estadoPunto(f, f.valores[i], delServidor(p), i)} /></td>)}</tr>)}
           </tbody>
         </table>
       </div>
@@ -112,7 +119,7 @@ function EnTodos({ perfil, servidor }) {
 
 /**
  * Los planes de un perfil: cuál conviene según el tamaño, tarjetas, lo común, adicionales y reglas. Lo usan la página pública
- * y «Planes y precios» de la cuenta. `accionDe(plan, servidor, fallo, anual)`: { texto, alTocar } del botón, nada si todavía no se vende
+ * y «Planes y precios» de la cuenta. Los de tiendas llevan su comisión en grande y en la primera fila de la tabla. `accionDe(plan, servidor, fallo, anual)`: { texto, alTocar } del botón, nada si todavía no se vende
  * (se lee «Disponible pronto») o `false` para no mostrar botón. `fallo`: el servidor no respondió.
  * `actual`: el código del plan que tiene. `esCuenta`: ya está en RepuesTop, así que no se le ofrece la rebaja de las nuevas.
  * `tarjetasPrimero`: las tarjetas van arriba de todo y la ayuda para decidir, debajo.
@@ -132,7 +139,7 @@ export default function CatalogoPlanes({ perfil, accionDe, actual, esCuenta = fa
 
   const ayuda = (
     <Calcular perfil={perfil} cantidad={cantidad} paso={paso} conveniente={conveniente} onPaso={setPaso}>
-      {ofrecido && <p className="pl-cupon"><small>Lanzamiento</small><strong>{ofrecido.titulo}</strong><b>{ofrecido.texto}</b><span>{ofrecido.quienes}</span></p>}
+      {ofrecido && <p className="pl-cupon"><small>{ofrecido.etiqueta ?? 'Lanzamiento'}</small><strong>{ofrecido.titulo}</strong><b>{ofrecido.texto}</b><span>{ofrecido.quienes}</span></p>}
     </Calcular>
   );
 

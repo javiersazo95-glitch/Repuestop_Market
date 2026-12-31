@@ -4,6 +4,7 @@ import {
   AlertCircle, AlertTriangle, ArrowLeft, CheckCircle2, ChevronLeft, ChevronRight, Gavel, LayoutGrid, List, Loader2, MinusCircle, Package, PackagePlus, Search,
   ShieldCheck, SlidersHorizontal, Sparkles, X, XCircle,
 } from 'lucide-react';
+import { yaSeAvisoDelPlan } from '../utils/limitePlan';
 import { MAX_PRICE, MAX_SEARCH_LENGTH, onlyDigits } from '../utils/inputLimits';
 import { PRODUCT_WARRANTY_OTHER, useWarrantyOptions } from '../utils/productWarranty';
 import { getAuctionSuggestedParts, submitAuctionQuote } from '../services/auctionApi';
@@ -661,7 +662,7 @@ function AuctionQuoteModalContent({ onClose, auction, myQuote, sellerId, onSucce
       });
       setSent(true);
     } catch (err) {
-      setError(err?.message || 'No pudimos enviar tu oferta. Inténtalo de nuevo.');
+      if (!yaSeAvisoDelPlan(err)) setError(err?.message || 'No pudimos enviar tu oferta. Inténtalo de nuevo.');
       setReviewing(false);
     } finally {
       setSubmitting(false);

@@ -27,6 +27,8 @@ import { buildShippingMethodsString, getShippingMethodDefs, parseShippingSelecti
 import { minimoVigente } from '../../utils/minimoDespacho';
 import { useMinimoDespachoField } from '../../hooks/useMinimoDespachoField';
 import { MinimoDespachoSlot, MinimoEncargoSlot } from '../MinimoDespacho';
+import { yaSeAvisoDelPlan } from '../../utils/limitePlan';
+import { usePermisosTienda } from '../../hooks/usePermisosTienda';
 import { useMinimoEncargoField } from '../../hooks/useMinimoEncargoField';
 import { SELLER_SETTINGS } from '../../data/sellerSettings';
 // Los ajustes de direcciones, avisos y clave (ec-) son los mismos de «Mis datos y perfil».
@@ -79,7 +81,10 @@ function SocialSection({ sellerId, storeInfo, onSaved }) {
     const result = await shareLink({ url: storeUrl, title: storeName || 'Mi tienda en RepuesTop', text: shareMessage });
     if (result === 'copied') { setCopied(true); setTimeout(() => setCopied(false), 2500); }
   };
-  const openModal = () => { setDraft({ ...links }); setErrors({}); setFormError(''); setModalOpen(true); };
+  const { conCandado } = usePermisosTienda();
+  const abrir = () => { setDraft({ ...links }); setErrors({}); setFormError(''); setModalOpen(true); };
+  // Agregar es editar el perfil y lo decide el plan; quitar las que ya tiene se puede siempre.
+  const { candado, onClick: openModal } = registered.length > 0 ? { candado: false, onClick: abrir } : conCandado('perfil.editar', abrir);
   const save = async () => {
     const nextErrors = validateSocialLinks(draft);
     setErrors(nextErrors);
@@ -93,7 +98,7 @@ function SocialSection({ sellerId, storeInfo, onSaved }) {
       setModalOpen(false);
       onSaved();
     } catch (err) {
-      setFormError(err?.message || 'No se pudieron guardar tus redes sociales.');
+      if (!yaSeAvisoDelPlan(err)) setFormError(err?.message || 'No se pudieron guardar tus redes sociales.');
     } finally {
       setSaving(false);
     }
@@ -124,7 +129,7 @@ function SocialSection({ sellerId, storeInfo, onSaved }) {
       <section className="vd-bloque">
         <div className="vp-subtitulo">
           <h3>Redes de tu tienda</h3>
-          <button type="button" className="vp-boton is-suave" onClick={openModal}><PencilLine size={17} aria-hidden="true" /> {registered.length > 0 ? 'Editar mis redes' : 'Agregar mis redes'}</button>
+          <button type="button" className="vp-boton is-suave" onClick={openModal}>{candado ? <Lock size={17} aria-hidden="true" /> : <PencilLine size={17} aria-hidden="true" />} {registered.length > 0 ? 'Editar mis redes' : 'Agregar mis redes'}</button>
         </div>
         <ul className="vd-filas">
           {SOCIAL_NETWORKS.map((network) => {
@@ -134,7 +139,7 @@ function SocialSection({ sellerId, storeInfo, onSaved }) {
                 <button type="button" onClick={openModal} aria-label={url ? `${network.label}: ${url}. Editar` : `Agregar ${network.label}`}>
                   <i style={{ background: SOCIAL_COLORS[network.key] }}><SocialIcon network={network.key} size={22} colored={false} /></i>
                   <span><strong>{network.label}</strong><small>{url ? url.replace(/^https?:\/\//, '') : 'Sin enlace'}</small></span>
-                  {!url && <em><Plus size={16} aria-hidden="true" /> Agregar</em>}
+                  {!url && <em>{candado ? <Lock size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />} Agregar</em>}
                 </button>
                 {url && <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${network.label}`}><ExternalLink size={18} /></a>}
               </li>
@@ -210,7 +215,7 @@ function ShippingSection({ sellerId, storeInfo, onSaved }) {
       setNotice({ type: 'success', message: 'Tus métodos de envío se guardaron.' });
       onSaved();
     } catch (err) {
-      setNotice({ type: 'error', message: err?.message || 'No pudimos guardar tus métodos de envío.' });
+      if (!yaSeAvisoDelPlan(err)) setNotice({ type: 'error', message: err?.message || 'No pudimos guardar tus métodos de envío.' });
     } finally {
       setSaving(false);
     }

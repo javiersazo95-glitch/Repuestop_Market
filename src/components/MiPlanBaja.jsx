@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, CalendarClock, EyeOff, Gift, Loader2, Wallet } from 'lucide-react';
+import { AlertCircle, CalendarClock, EyeOff, Loader2, Store, Wallet } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../routes/paths';
-import { getAccountClosureSummaryApi, pedirGarantiaTiendaApi, reactivateAccountApi, requestAccountClosureApi } from '../services/api';
-import { fechaLarga } from '../utils/activacionTienda';
+import { getAccountClosureSummaryApi, reactivateAccountApi, requestAccountClosureApi } from '../services/api';
+import { conPlanActivo } from '../utils/activacionTienda';
 import { useLista } from '../remoteConfig/hooks';
 import { Aviso, HojaVista } from './vista';
 
@@ -12,9 +12,8 @@ const OTRO = 'otro';
 
 /** Cabecera de cada paso de la ventana. */
 const PASOS = {
-  motivo: { titulo: '¿Por qué quieres darte de baja?', bajada: 'Tu respuesta nos ayuda a mejorar.' },
-  oferta: { titulo: 'Antes de irte', bajada: 'Tenemos algo para ti.' },
-  confirmar: { titulo: 'Confirma tu baja', bajada: 'Esto es lo que va a pasar.' },
+  motivo: { titulo: '¿Por qué quieres cerrar tu tienda?', bajada: 'Tu respuesta nos ayuda a mejorar.' },
+  confirmar: { titulo: 'Confirma el cierre', bajada: 'Esto es lo que va a pasar.' },
 };
 
 /** Respaldo si el mantenedor aún no entrega la lista `MOTIVO_BAJA_PLAN`. */
@@ -27,11 +26,10 @@ const MOTIVOS = [
 ].map((etiqueta, orden) => ({ valor: String(orden), etiqueta }));
 
 /**
- * Baja del plan. Es el mismo cierre de cuenta del perfil, contado para una tienda con plan: motivo,
- * oferta de meses gratis (solo si le corresponde) y confirmacion. Con algo pendiente la baja queda en
- * curso; sin nada, quedan programados los 30 dias antes del borrado.
+ * «Cerrar mi tienda»: el mismo cierre de cuenta del perfil. No es cancelar el plan, que solo pasa la tienda al Gratis. Con algo
+ * pendiente el cierre queda en curso; sin nada, quedan programados los 30 días antes del borrado.
  */
-export default function MiPlanBaja({ datos, sellerId, onCambio }) {
+export default function MiPlanBaja({ datos, onCambio }) {
   const navigate = useNavigate();
   const [paso, setPaso] = useState('inicio');
   const [elegido, setElegido] = useState('');
@@ -62,13 +60,7 @@ export default function MiPlanBaja({ datos, sellerId, onCambio }) {
 
   const revisar = () => intentar(async () => {
     setResumen(await getAccountClosureSummaryApi('PROVEEDOR'));
-    setPaso(datos.primerCobroConGarantia ? 'oferta' : 'confirmar');
-  });
-
-  const aceptarOferta = () => intentar(async () => {
-    await pedirGarantiaTiendaApi(sellerId, motivo);
-    setPaso('inicio');
-    await onCambio('garantia');
+    setPaso('confirmar');
   });
 
   const confirmar = () => intentar(async () => {
@@ -88,6 +80,7 @@ export default function MiPlanBaja({ datos, sellerId, onCambio }) {
     await onCambio();
   });
 
+  const conPlan = conPlanActivo(datos);
   const alerta = error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>;
 
   if (datos.bajaEnCurso) {
@@ -95,7 +88,7 @@ export default function MiPlanBaja({ datos, sellerId, onCambio }) {
       <section className="vp-caja vd-baja">
         <div>
           <h3>Tu baja está en curso</h3>
-          <p>Tu tienda ya no se muestra. Los 30 días para eliminar la cuenta empiezan cuando termines lo pendiente; mientras tengas pedidos por entregar, la mensualidad se cobra.</p>
+          <p>Tu tienda ya no se muestra en RepuesTop. Los 30 días para eliminar la cuenta empiezan cuando termines lo pendiente.{conPlan && ' La mensualidad se cobra mientras tengas pedidos por entregar.'}</p>
         </div>
         <Pendientes resumen={resumen} />
         {alerta}
@@ -116,7 +109,7 @@ export default function MiPlanBaja({ datos, sellerId, onCambio }) {
   return (
     <>
       <button type="button" className="vp-enlace is-peligro" onClick={() => { setError(''); setPaso('motivo'); }}>
-        Dar de baja mi servicio
+        Cerrar mi tienda
       </button>
       {paso !== 'inicio' && (
         <HojaVista
@@ -126,12 +119,9 @@ export default function MiPlanBaja({ datos, sellerId, onCambio }) {
           onCerrar={cerrar}
           pie={(
             <>
-              {paso === 'oferta'
-                ? <button type="button" className="vp-boton is-suave" onClick={() => setPaso('confirmar')} disabled={ocupado}>No, seguir con la baja</button>
-                : <button type="button" className="vp-boton is-suave" onClick={cerrar} disabled={ocupado}>Volver sin cambios</button>}
+              <button type="button" className="vp-boton is-suave" onClick={cerrar} disabled={ocupado}>Volver sin cambios</button>
               {paso === 'motivo' && <button type="button" className="vp-boton" onClick={revisar} disabled={ocupado || !motivoListo}>{girando}Continuar</button>}
-              {paso === 'oferta' && <button type="button" className="vp-boton is-verde" onClick={aceptarOferta} disabled={ocupado}>{girando}Quedarme con {datos.plan.garantiaMeses} meses gratis</button>}
-              {paso === 'confirmar' && <button type="button" className="vp-boton is-peligro" onClick={confirmar} disabled={ocupado}>{girando}Dar de baja mi servicio</button>}
+              {paso === 'confirmar' && <button type="button" className="vp-boton is-peligro" onClick={confirmar} disabled={ocupado}>{girando}Cerrar mi tienda</button>}
             </>
           )}
         >
@@ -139,7 +129,7 @@ export default function MiPlanBaja({ datos, sellerId, onCambio }) {
             <>
               <label className="vp-campo">
                 <span>Motivo</span>
-                <select value={elegido} onChange={(e) => setElegido(e.target.value)} aria-label="Motivo de la baja">
+                <select value={elegido} onChange={(e) => setElegido(e.target.value)} aria-label="Motivo del cierre">
                   <option value="">Elige un motivo</option>
                   {motivos.map((m) => <option key={m.valor} value={m.valor}>{m.etiqueta}</option>)}
                   <option value={OTRO}>Otro (escribirlo)</option>
@@ -154,23 +144,17 @@ export default function MiPlanBaja({ datos, sellerId, onCambio }) {
               )}
             </>
           )}
-          {paso === 'oferta' && (
-            <div className="vd-oferta">
-              <Gift size={30} aria-hidden="true" />
-              <strong>{datos.plan.garantiaMeses} meses más sin mensualidad</strong>
-              <p>Tu primer cobro pasaría al {fechaLarga(datos.primerCobroConGarantia)}. Se puede aceptar una sola vez.</p>
-            </div>
-          )}
           {paso === 'confirmar' && (
             <>
               <ul className="vd-efectos">
                 <li><EyeOff size={20} aria-hidden="true" /> <span>Tu catálogo deja de mostrarse de inmediato.</span></li>
                 <li><Wallet size={20} aria-hidden="true" /> <span>{resumen?.items?.length
                   ? 'Tienes cosas pendientes: la cuenta sigue abierta hasta que las termines y la mensualidad se cobra mientras tengas pedidos por entregar.'
-                  : datos.estadoSuscripcion === 'PRUEBA'
-                    ? 'No se te cobra nada. Si vuelves, conservas los días sin mensualidad que te queden.'
-                    : 'No se te cobra más y no se devuelven los días no usados del mes pagado.'}</span></li>
-                <li><CalendarClock size={20} aria-hidden="true" /> <span>Tienes 30 días para volver pagando solo la mensualidad. Después se elimina la cuenta y volver cuesta la implementación otra vez.</span></li>
+                  : datos.estadoSuscripcion === 'ACTIVA'
+                    ? 'No se te cobra más y no se devuelven los días no usados del mes pagado.'
+                    : 'No se te cobra nada.'}</span></li>
+                <li><CalendarClock size={20} aria-hidden="true" /> <span>Tienes 30 días para volver. Después se elimina la cuenta.</span></li>
+                {conPlan && <li><Store size={20} aria-hidden="true" /> <span>Si solo quieres dejar de pagar, cancela tu plan: tu tienda sigue abierta en el Gratis.</span></li>}
               </ul>
               <Pendientes resumen={resumen} />
             </>

@@ -1,4 +1,5 @@
 import { remoteConfig } from '../remoteConfig/remoteConfig';
+import { planesTiendaVigentes, soloEnVenta } from './planesTienda';
 
 export const MAX_CATALOG_PRICE = 99999999;
 // Valores de respaldo. Desde el Mantenedor comun (2026-10-20) las tasas vigentes llegan en el
@@ -62,8 +63,8 @@ export const COMMISSION_IVA_INCLUDED = false;
  * diferenciar los tramos, esta simulacion habria que hacerla por tramo; el cobro real siempre lo
  * calcula el backend.
  */
-// Comision de la tienda con sesion (la de su plan: 7/6/5 %, o la estandar sin plan), que entrega el login como
-// `serviceRate` (18-dic). Con ella, los textos y calculadoras del vendedor dicen lo que esa tienda paga de verdad.
+// Comision de la tienda con sesion (la de su plan, o la estandar sin plan), que entrega el login como `serviceRate`
+// (18-dic) y `GET /tienda/permisos` cuando cambia de plan. Con ella, los textos y calculadoras del vendedor dicen lo que esa tienda paga de verdad.
 let tasaDeLaTienda = null;
 
 /** La fija el AuthContext al iniciar o renovar la sesion; null la quita (comprador, sin sesion). */
@@ -106,14 +107,18 @@ export function standardRateLabel() {
   return percentLabel(pricingRates().standardRate);
 }
 
-/** Tarifa del plan Básico / sin plan ("7%"), para los textos generales que no son de una tienda con sesión. */
+/** Tarifa sin plan ("7%"), para los textos generales que no son de una tienda con sesión. */
 export function baseRateLabel() {
   return percentLabel(pricingRates().baseRate);
 }
 
-/** "Comisión por venta según tu plan: 7% + IVA en el Básico y menos en Medio y Avanzado". */
+/** Completa «una comisión…»: "de 7% + IVA" y, con los planes vigentes, "según tu plan: del 7% + IVA en el Gratis al 3% + IVA en el Avanzado". */
 export function planRatesText() {
-  return `según tu plan: ${baseRateLabel()} + IVA en el Básico y menos en Medio y Avanzado`;
+  const planes = soloEnVenta(planesTiendaVigentes()).planes.filter((p) => p.comision != null);
+  const primero = planes[0];
+  const ultimo = planes[planes.length - 1];
+  if (!primero || planes.some((p) => p.pronto) || primero.comision === ultimo.comision) return `de ${baseRateLabel()} + IVA`;
+  return `según tu plan: del ${percentLabel(primero.comision / 100)} + IVA en el ${primero.nombre} al ${percentLabel(ultimo.comision / 100)} + IVA en el ${ultimo.nombre}`;
 }
 
 /** Comisión de las fundadoras en su marcha blanca como texto ("0%"). */
@@ -132,11 +137,12 @@ export function flowRateLabel() {
   return percentLabel(pricingRates().flowRate, 2);
 }
 
-export function pricingFeeBreakdown(basePrice, isFounder = false) {
+/** `tasa` (0,05 = 5 %): la de un plan en particular; sin ella, la que corresponde a la sesión. */
+export function pricingFeeBreakdown(basePrice, isFounder = false, tasa = null) {
   const rates = pricingRates();
   const rawPrice = Number(basePrice) || 0;
   const price = Math.min(Math.max(0, rawPrice), MAX_CATALOG_PRICE);
-  const appRate = isFounder ? rates.founderRate : rates.standardRate;
+  const appRate = tasa ?? (isFounder ? rates.founderRate : rates.standardRate);
   if (price <= 0) {
     return {
       rate: appRate,
@@ -182,9 +188,9 @@ export function calculateSellerEarnings(basePrice, isFounder = false) {
   return Math.max(0, price - serviceFeeAmount(price, isFounder));
 }
 
-export function calculateSimplePricingSummary(basePrice, isFounder = false) {
+export function calculateSimplePricingSummary(basePrice, isFounder = false, tasa = null) {
   const price = Math.min(Math.max(0, Number(basePrice) || 0), MAX_CATALOG_PRICE);
-  const breakdown = pricingFeeBreakdown(price, isFounder);
+  const breakdown = pricingFeeBreakdown(price, isFounder, tasa);
   const totalFees = breakdown.repuestopWithIva + breakdown.flowWithIva;
   const netEarnings = Math.max(0, price - totalFees);
   return {

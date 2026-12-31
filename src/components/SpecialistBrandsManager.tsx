@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, CarFront, Check } from 'lucide-react';
 import * as Vista from './vista';
 import VehicleBrandLogo from './VehicleBrandLogo';
+import { yaSeAvisoDelPlan } from '../utils/limitePlan';
 import { getVehicleBrandsApi, updateStoreSpecialistBrandsApi } from '../services/api';
 
 // Las piezas de la vista son JSX sin tipos: TypeScript da por obligatorias todas sus propiedades.
@@ -133,7 +134,7 @@ export default function SpecialistBrandsManager({
       onBrandsChange?.(nextBrands);
       setIsOpen(false);
     } catch (error: any) {
-      setSaveError(error?.message || 'No pudimos guardar las marcas. Inténtalo otra vez.');
+      if (!yaSeAvisoDelPlan(error)) setSaveError(error?.message || 'No pudimos guardar las marcas. Inténtalo otra vez.');
     } finally {
       setIsSaving(false);
     }

@@ -1,6 +1,7 @@
 import { Bell, CarFront, CreditCard, FolderOpen, Heart, Lock, Share2, Sparkles, Truck } from 'lucide-react';
 import { getShippingMethodDefs, parseShippingSelections } from '../data/shippingMethods';
 import { SELLER_SETTINGS } from '../data/sellerSettings';
+import { PERMISO_DE_VISTA } from './permisosTienda';
 import { SOCIAL_NETWORKS, socialLinksFromVerification } from './socialLinks';
 
 /** Las funciones de «Configuración» de la tienda. Cada `id` es también su dirección: `/perfil/<id>`. */
@@ -42,11 +43,13 @@ function envios(tienda) {
   return { estado: 'listo', dato: activos.length === 1 ? activos[0].label : contar(activos.length, 'método activo', 'métodos activos') };
 }
 
-function redes(tienda) {
+function redes(tienda, puedeAgregar) {
   if (!tienda) return CARGANDO;
   const links = socialLinksFromVerification(tienda);
   const puestas = SOCIAL_NETWORKS.filter((red) => links[red.key]).map((red) => red.label);
-  return puestas.length ? { estado: 'listo', dato: puestas.join(', ') } : { estado: 'opcional', dato: 'Opcional' };
+  if (puestas.length) return { estado: 'listo', dato: puestas.join(', ') };
+  // Sin «Editar perfil» no se le propone agregarlas; la vista sigue abierta para compartir su enlace.
+  return puedeAgregar ? { estado: 'opcional', dato: 'Opcional' } : { estado: 'neutro', dato: 'Comparte tu tienda' };
 }
 
 function asistente(visibilidad) {
@@ -63,14 +66,14 @@ function banco({ cuenta, cuentaLeida, cuentaCompleta }) {
 }
 
 /**
- * Estado y dato de cada función: { id: { estado: 'listo' | 'falta' | 'opcional' | 'neutro', dato } }.
+ * Estado y dato de cada función: { id: { estado: 'listo' | 'falta' | 'opcional' | 'neutro' | 'bloqueada' (el plan no la trae), dato } }.
  * Lo que no se pudo leer queda «neutro»: no se le reclama a la tienda algo que no se comprobó.
  */
-export function estadoFunciones({ tienda, cuenta, cuentaLeida, cuentaCompleta, verificacion, certificado, visibilidad, favoritos }) {
+export function estadoFunciones({ tienda, cuenta, cuentaLeida, cuentaCompleta, verificacion, certificado, visibilidad, favoritos, permitido = () => true }) {
   const marcas = tienda?.marcasEspecialistas?.length || 0;
-  return {
+  const estados = {
     tienda_asistente: asistente(visibilidad),
-    tienda_redes: redes(tienda),
+    tienda_redes: redes(tienda, permitido('perfil.editar')),
     tienda_documentos: documentos({ verificacion, certificado }),
     tienda_envios: envios(tienda),
     tienda_bancarios: banco({ cuenta, cuentaLeida, cuentaCompleta }),
@@ -79,14 +82,17 @@ export function estadoFunciones({ tienda, cuenta, cuentaLeida, cuentaCompleta, v
     cambiar_clave: { estado: 'neutro', dato: 'Con código a tu correo' },
     favoritos: { estado: 'neutro', dato: favoritos ? contar(favoritos, 'repuesto guardado', 'repuestos guardados') : 'Lo que guardes' },
   };
+  Object.entries(PERMISO_DE_VISTA).forEach(([id, permiso]) => { if (estados[id] && !permitido(permiso)) estados[id] = { estado: 'bloqueada', dato: 'No está en tu plan' }; });
+  return estados;
 }
 
 /** Las funciones que faltan, de la más urgente a la menos. */
 export const funcionesQueFaltan = (estados) => NECESARIAS.filter((id) => estados[id].estado === 'falta');
 
-/** Porcentaje de lo necesario que ya se comprobó listo. */
+/** Porcentaje de lo necesario que ya se comprobó listo. Lo que el plan no trae no cuenta. */
 export function avanceConfiguracion(estados) {
-  return Math.round((NECESARIAS.filter((id) => estados[id].estado === 'listo').length / NECESARIAS.length) * 100);
+  const cuentan = NECESARIAS.filter((id) => estados[id].estado !== 'bloqueada');
+  return Math.round((cuentan.filter((id) => estados[id].estado === 'listo').length / cuentan.length) * 100);
 }
 
 const CONSEJOS = {

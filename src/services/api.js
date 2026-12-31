@@ -1,4 +1,5 @@
 import { avisarSiEsLimite } from '../utils/limitePlan';
+import { fijarPlanesTienda } from '../utils/planesTienda';
 import { LEGAL_VERSION_CODE } from '../data/legalTexts';
 import { compressImageFile } from '../utils/imageCompression';
 import { origenParaRegistro } from '../utils/origenVisita';
@@ -1613,16 +1614,11 @@ export async function getActivacionTiendaApi(sellerId) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion`, { method: 'GET' });
 }
 
-/** Meses gratis extra que se ofrecen a quien quiere darse de baja en su ultimo mes gratis. */
-export async function pedirGarantiaTiendaApi(sellerId, motivo) {
-  return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/garantia`, {
-    method: 'POST',
-    body: JSON.stringify({ motivo }),
-    signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
-  });
+/** Lo que el plan de la tienda con sesion permite, cuanto lleva usado y que planes traen lo que falta. */
+export async function getPermisosTiendaApi() {
+  return fetchApi('/tienda/permisos', { method: 'GET' });
 }
 
-/** Pagina de Flow para reemplazar la tarjeta de la mensualidad. */
 /** Plan comercial vigente (I8): con el modelo apagado responde modeloActivo=false y los textos no cambian. */
 export async function getPlanComercialPublicoApi() {
   return fetchApi('/config/plan-comercial', { method: 'GET' });
@@ -1643,7 +1639,7 @@ export async function getDocumentoCobroTiendaApi(sellerId, cobroId) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/cobros/${encodeURIComponent(cobroId)}/documento/url`, { method: 'GET' });
 }
 
-/** Antes de pagar la implementacion: cambiar cual plan se contrata. */
+/** Antes de pagar: cambiar cuál plan quedó elegido (`GRATIS` parte sin pagar). */
 export async function elegirPlanTiendaApi(sellerId, planCodigo) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/plan`, {
     method: 'PUT',
@@ -1677,20 +1673,33 @@ export async function quitarAvisoVentaApi(sellerId) {
   return fetchApi(rutaAvisoVenta(sellerId), { method: 'DELETE' });
 }
 
-/** Planes que se muestran al publico (precio, lanzamiento y si hoy se venden). */
+/**
+ * Planes que se muestran al publico (precio, lanzamiento y si hoy se venden). De paso deja puestos los de tiendas, con el
+ * nombre de cada permiso y si ya rigen; si eso no se puede leer, quedan como la copia escrita en `utils/planesTienda`.
+ */
 export async function getPlanesPublicosApi() {
-  return fetchApi('/config/planes', { method: 'GET' });
+  const [planes, permisos, comercial] = await Promise.all([
+    fetchApi('/config/planes', { method: 'GET' }),
+    fetchApi('/config/planes/permisos', { method: 'GET' }).catch(() => null),
+    getPlanComercialPublicoApi().catch(() => null),
+  ]);
+  if (Array.isArray(planes)) fijarPlanesTienda(planes, Array.isArray(permisos) ? permisos : null, comercial ? comercial.modeloActivo === true : null);
+  return planes;
 }
 
-/** Subir o bajar de plan una tienda activa. Toca Flow: puede tardar mas que los 15 s por defecto. */
-export async function cambiarPlanTiendaApi(sellerId, planCodigo, cargoHoy) {
+/**
+ * Subir, bajar o cancelar el plan de una tienda (pasar al `GRATIS`). `cargoHoy` y `mensualidad` son los que vio en pantalla:
+ * si ya no son esos, el servidor lo rechaza. Toca Flow: puede tardar mas que los 15 s por defecto.
+ */
+export async function cambiarPlanTiendaApi(sellerId, planCodigo, cargoHoy, mensualidad) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/cambio-plan`, {
     method: 'POST',
-    body: JSON.stringify({ planCodigo, cargoHoy }),
+    body: JSON.stringify({ planCodigo, cargoHoy, mensualidad }),
     signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(60000) : undefined,
   });
 }
 
+/** Pagina de Flow para reemplazar la tarjeta de la mensualidad. */
 export async function cambiarTarjetaTiendaApi(sellerId) {
   return fetchApi(`/proveedores/${encodeURIComponent(sellerId)}/suscripcion/tarjeta`, { method: 'POST' });
 }

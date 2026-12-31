@@ -1,16 +1,17 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { MessageSquare, Trash2 } from 'lucide-react';
+import { Lock, MessageSquare, Trash2 } from 'lucide-react';
 import { nombreVista } from '../data/guiasPerfil';
 import '../styles/profile-sidebar.css';
+import '../styles/candado-plan.css';
 
 const ETIQUETAS = { seller: 'Menú de proveedor', workshop: 'Menú de taller', buyer: 'Menú de comprador', dealer: 'Menú de automotora' };
 
 /**
  * El menú izquierdo del panel (comprador, tienda, taller y automotora). Una pastilla suave marca dónde se está y se desliza hasta el
  * acceso elegido. `porCompletar`: { id: cuántas cosas faltan } de los accesos que quedan encendidos; con `sinPulso`, sin
- * animación. `pendientes`: lo mismo, solo con el número.
+ * animación. `pendientes`: lo mismo, solo con el número. `cerrado(id)`: el plan de la tienda no trae ese acceso.
  */
-export default function ProfileSidebar({ perfil, grupos, activa, conteos = {}, porCompletar = {}, pendientes = {}, sinPulso, esVisible, onElegir, onFeedback, onCerrarCuenta }) {
+export default function ProfileSidebar({ perfil, grupos, activa, conteos = {}, porCompletar = {}, pendientes = {}, cerrado = () => false, sinPulso, esVisible, onElegir, onFeedback, onCerrarCuenta }) {
   const panelRef = useRef(null);
   const pastillaRef = useRef(null);
 
@@ -57,6 +58,7 @@ export default function ProfileSidebar({ perfil, grupos, activa, conteos = {}, p
         {conteos[id] > 0 && (
           <em className="inq-menu-count" aria-label={perfil === 'dealer' ? `${conteos[id]} sin atender` : `${conteos[id]} preguntas de disponibilidad nuevas`}>{conteos[id] > 99 ? '99+' : conteos[id]}</em>
         )}
+        {cerrado(id) && <Lock className="con-candado" size={15} role="img" aria-label="No está en tu plan" />}
         {falta > 0 && <em className="ps-falta" aria-label={`falta completar ${falta}`}>{falta}</em>}
       </button>
     );

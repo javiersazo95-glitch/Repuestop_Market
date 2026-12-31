@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
 import { loadAssistantVisibility } from '../services/assistantApi';
 import { isRegisteredForAssistant } from './assistantVisibility';
 
@@ -9,6 +10,7 @@ import { isRegisteredForAssistant } from './assistantVisibility';
  * - Al cerrarlo, queda un ícono de advertencia junto a la campana hasta que registre (se recuerda por tienda).
  * - Al registrar se quita el ícono y se borra lo recordado.
  * - A la tienda que aún no se activa (modelo con suscripción) no se le avisa: primero debe activarse.
+ * - A la que su plan no le permite configurarlo tampoco: el registro está con candado en sus menús.
  * Estado compartido entre la barra, la tarjeta del inicio y la pantalla: un solo store sin contexto.
  */
 const DISMISSED_KEY = 'repuestopAsistenteRecordatorio:';
@@ -62,7 +64,9 @@ export function dismissAssistantReminder() {
  * Estado del recordatorio para la tienda en sesión. `enabled` = cuenta vendedora activa y sin bloqueo.
  * `showPopup`: no registró y aún no cerró el aviso. Ninguno se muestra si la tienda espera activación. `showHeaderIcon`: no registró y ya lo cerró.
  */
-export function useAssistantReminder(sellerId, enabled) {
+export function useAssistantReminder(sellerId, activo) {
+  const { sabidos, permitido } = usePermisosTienda();
+  const enabled = activo && sabidos && permitido('repuestin.configurar');
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const id = sellerId == null || sellerId === '' ? null : String(sellerId);
   useEffect(() => {

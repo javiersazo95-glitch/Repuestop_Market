@@ -1,11 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Check, HelpCircle } from 'lucide-react';
+import { AlertCircle, Check, HelpCircle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { getSellerVerificationStatusApi } from '../services/api';
 import { ROUTES } from '../routes/paths';
-import { fechaLarga, montoCLP } from '../utils/activacionTienda';
+import { fechaLarga } from '../utils/activacionTienda';
 import { PlanMarco } from './MiPlanPartes';
+import { Aviso } from './vista';
 
 const DOCUMENTOS = [
   ['representativeDocument', 'Cédula del representante'],
@@ -17,9 +18,10 @@ const DOCUMENTOS = [
 
 /**
  * Tienda postulada y aún sin aprobar: en qué paso va, qué recibimos y qué viene después. Si la
- * verificación no se puede consultar, se muestra el recorrido sin fecha ni lista de documentos.
+ * verificación no se puede consultar, se muestra el recorrido sin fecha ni lista de documentos. `onGratis`: con un plan pagado
+ * elegido, para no esperar a pagarlo.
  */
-export default function RevisionTienda({ sellerId, tienda, correo, plan, dentroCupo }) {
+export default function RevisionTienda({ sellerId, tienda, correo, plan, onGratis, ocupado, error }) {
   const { data } = useQuery({
     queryKey: ['verificacion-tienda', sellerId],
     queryFn: () => getSellerVerificationStatusApi(sellerId),
@@ -59,15 +61,17 @@ export default function RevisionTienda({ sellerId, tienda, correo, plan, dentroC
             <p>No tienes que hacer nada. Si falta algo, te lo pedimos por correo.</p>
           </li>
           <li>
-            <h4>Activas tu tienda</h4>
-            {plan && (
-              <p>
-                {montoCLP(plan.implementacionMonto)} de implementación y {montoCLP(plan.mensualidadMonto)} al mes
-                {dentroCupo ? `, con ${plan.mesesGratis} meses sin mensualidad` : ''}. Hasta entonces no pagas nada.
-              </p>
-            )}
+            <h4>{onGratis ? `Pagas tu plan ${plan.nombre}` : 'Tu tienda se ve en RepuesTop y puede vender'}</h4>
+            <p>{onGratis ? 'Cuando aprobemos tus documentos podrás pagarlo. Te avisaremos por correo.' : 'Partes en el plan Gratis: sin mensualidad ni tarjeta.'}</p>
           </li>
         </ol>
+        {onGratis && (
+          <>
+            <p>Si prefieres no pagar por ahora, parte en el Gratis: tu tienda se verá apenas la aprobemos.</p>
+            <button type="button" className="vp-boton is-suave" onClick={onGratis} disabled={ocupado}>Partir en el plan Gratis</button>
+          </>
+        )}
+        {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
         <Link className="vp-enlace" to={ROUTES.helpContact}><HelpCircle size={17} aria-hidden="true" /> Tengo una duda</Link>
       </section>
     </PlanMarco>

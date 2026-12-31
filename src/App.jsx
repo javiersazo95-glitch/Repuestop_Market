@@ -12,6 +12,7 @@ import PendingResultsPrompt from './components/talleres/PendingResultsPrompt';
 import SystemErrorPage from './components/SystemErrorPage';
 import CookieConsentBanner from './components/CookieConsentBanner';
 import LimitePlanGarage from './components/planes/LimitePlanGarage';
+import VentanaPlanTienda from './components/planes/VentanaPlanTienda';
 import MobileAppNotice from './components/MobileAppNotice';
 import { RemoteConfigProvider } from './remoteConfig/RemoteConfigContext';
 import Feature from './remoteConfig/Feature';
@@ -87,6 +88,7 @@ export default function App() {
                 <Feature flag="market.global.aviso-app-movil"><MobileAppNotice /></Feature>
                 <AppRoutes />
                 <LimitePlanGarage />
+                <VentanaPlanTienda />
                 {/* Va por encima de las rutas: el perfil vive fuera de AppLayout y el aviso
                     tiene que alcanzarlo igual. */}
                 <Feature flag="market.global.modal-reaceptacion-terminos"><TermsReacceptanceModal /></Feature>

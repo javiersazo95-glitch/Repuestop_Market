@@ -8,7 +8,7 @@ import { useCuentaConPlan } from '../../hooks/useCuentaConPlan';
 import { usePerfilPlanes } from '../../hooks/usePerfilPlanes';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import { usePlanAutomotora, usePlanGarage } from '../../hooks/usePlanGarage';
-import { pagarPlanGaragePath, pagarPlanTallerPath, profilePath, ROUTES } from '../../routes/paths';
+import { elegirPlanTiendaPath, pagarPlanGaragePath, pagarPlanTallerPath, profilePath, ROUTES } from '../../routes/paths';
 import { VistaPerfil, usePerfil } from '../vista';
 import PremiosTaller from '../workshop/PremiosTaller';
 import CatalogoPlanes from './CatalogoPlanes';
@@ -23,7 +23,7 @@ export default function PlanesCuenta() {
   const navigate = useNavigate();
   const perfilCuenta = usePerfil();
   const cuenta = useCuentaConPlan();
-  const perfil = usePerfilPlanes(PLANES_DE_CUENTA[perfilCuenta]);
+  const perfil = usePerfilPlanes(PLANES_DE_CUENTA[perfilCuenta], { actual: cuenta?.plan });
   const delGarage = usePlanGarage();
   const deAutomotora = usePlanAutomotora();
   const { aprobada } = useAutomotora();
@@ -55,7 +55,9 @@ export default function PlanesCuenta() {
     if (plan.codigo === actual) return { texto: 'Ver mi plan', alTocar: irMiPlan };
     if (!servidor?.disponible) return null;
     if (esTaller) return { texto: sinPlan ? `Suscribirme al ${plan.nombre}` : `Cambiar al ${plan.nombre}`, alTocar: () => navigate(pagarPlanTallerPath(plan.codigo)) };
-    return { texto: `Cambiar al ${plan.nombre}`, alTocar: irMiPlan };
+    // Subir, bajar o contratar se confirma en «Mi plan», con lo que se paga a la vista.
+    if (!plan.precio && !cuenta.conPlan) return { texto: 'Partir gratis', alTocar: irMiPlan };
+    return { texto: `${cuenta.conPlan ? 'Cambiar al' : 'Elegir el'} ${plan.nombre}`, alTocar: () => navigate(elegirPlanTiendaPath(plan.codigo)) };
   };
 
   const consejo = nombreActual ? `Hoy tienes el plan ${nombreActual}. Mueve la barra y te digo cuál te conviene.`
@@ -68,9 +70,9 @@ export default function PlanesCuenta() {
       consejo={{ texto: consejo }}>
       {!esTaller && <ExtraPlanes />}
       <div className="pl es-cuenta">
-        {/* El mes gratis se ofrece solo si el servidor confirma que al activar hoy no se paga nada. */}
+        {/* El mes gratis se ofrece solo si el servidor lo confirma: el taller no paga nada al activar y la tienda contrata su primer plan. */}
         <CatalogoPlanes perfil={perfil} actual={actual} tarjetasPrimero={esTaller} accionDe={accionDe}
-          esCuenta={esAutomotora ? garage.plan != null && !garage.plan.automotora?.pruebaDias : ['tiendas', 'talleres'].includes(perfil.clave) && !cuenta?.mesGratis} />
+          esCuenta={esAutomotora ? garage.plan != null && !garage.plan.automotora?.pruebaDias : esTaller ? !cuenta?.mesGratis : perfil.clave === 'tiendas' && !cuenta?.primerPlan} />
       </div>
       {sinPlan && <PremiosTaller conDias />}
       <ExtraPlanes compacta={!esTaller} />

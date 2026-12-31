@@ -32,11 +32,10 @@ describe('contador del año sin mensualidad', () => {
 });
 
 describe('quién ve «Mi plan»', () => {
-  it('plan nuevo siempre; tienda actual solo con la inscripción abierta o ya inscrita', () => {
-    expect(tieneMiPlan({ modelo: 'SUSCRIPCION' })).toBe(true);
-    expect(tieneMiPlan({ modelo: 'LEGADO', finGratis: '2027-01-15', inscripcionAbierta: true })).toBe(true);
-    expect(tieneMiPlan({ modelo: 'LEGADO', finGratis: '2027-01-15', inscripcionAbierta: false, estadoSuscripcion: 'PRUEBA' })).toBe(true);
-    expect(tieneMiPlan({ modelo: 'LEGADO', finGratis: '2027-01-15', inscripcionAbierta: false })).toBe(false);
+  it('la tienda con plan (el Gratis también) o que ya puede contratar uno', () => {
+    expect(tieneMiPlan({ modelo: 'SUSCRIPCION', plan: { codigo: 'GRATIS' }, ofertas: [] })).toBe(true);
+    expect(tieneMiPlan({ modelo: 'LEGADO', plan: null, ofertas: [{ codigo: 'BASICO' }] })).toBe(true);
+    expect(tieneMiPlan({ modelo: 'LEGADO', plan: null, ofertas: [] })).toBe(false);
     expect(tieneMiPlan({ modelo: 'LEGADO' })).toBe(false);
     expect(tieneMiPlan(null)).toBe(false);
   });
@@ -53,5 +52,6 @@ describe('cobros en «Mi plan»', () => {
     expect(lista).toHaveLength(3);
     expect(lista.map((c) => c.documento)).toEqual(['Factura N.º 123', 'Boleta N.º 9', '']);
     expect(lista.map((c) => c.id)).toEqual([1, 2, 3]);
+    expect(lista[0].concepto).toBe('Ingreso');
   });
 });

@@ -1,0 +1,42 @@
+/* Planes de la tienda: comisión en grande (cg), animaciones de Repuestín (ap), oferta de una función cerrada (op) y candados. */
+.cg { display: flex; align-items: center; gap: .8rem; margin: 0; padding: .65rem .9rem !important; border-radius: 16px; background: #e0f6ea; color: #0a5c38; line-height: 1.25; text-align: left; }
+.cg strong { flex: none; font-size: 2.2rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.cg span { display: grid; min-width: 0; font-size: var(--l-apoyo); }
+.cg small { font-size: var(--l-mini); }
+.cg.es-chica { gap: .6rem; padding: .35rem .7rem !important; border-radius: 12px; }
+.cg.es-chica strong { font-size: 1.45rem; }
+
+.ap { position: relative; display: grid; place-items: center; overflow: hidden; width: 100%; border: 1px solid #c9dafb; border-radius: 18px; background: #f1f6ff; }
+.ap-lienzo { position: relative; flex: none; font-family: var(--font-primary, 'Plus Jakarta Sans', system-ui, sans-serif); }
+.ap-pieza { position: absolute; display: flex; align-items: center; justify-content: center; }
+.ap-pieza svg { flex: none; }
+.ap-pieza b { font-weight: 700; white-space: nowrap; }
+.ap-pieza b.va-izquierda { width: 100%; text-align: left; }
+.ap-repuestin { position: absolute; top: 84px; left: 2px; width: 72px; height: 72px; object-fit: contain; }
+
+.op { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+.vp.op-vista.op-vista { width: 100%; max-width: 640px; margin-inline: auto; }
+.op-textos h2 { margin: 0; color: #0b1736; font-size: var(--l-titulo); font-weight: 800; line-height: 1.2; }
+.op-textos p { margin: .2rem 0 0; color: #475569; }
+.op .op-aviso { display: flex; align-items: center; gap: .6rem; padding: .7rem .9rem; border-radius: 14px; background: #fff4d6; color: #6b4000; font-size: var(--l-apoyo); font-weight: 600; line-height: 1.4; }
+.op-aviso svg { flex: none; }
+.op h4 { margin: .2rem 0 0; color: #0b1736; font-size: var(--l-texto); font-weight: 800; }
+.op-planes { display: grid; gap: .6rem; margin: 0; padding: 0; list-style: none; }
+.op-planes button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .5rem .8rem; width: 100%; padding: .85rem 1rem; border: 1.5px solid #dfe7f2; border-radius: 18px; background: #fff; color: #0b1736; font: inherit; text-align: left; cursor: pointer; transition: border-color .18s, background .18s; }
+.op-planes button:hover { border-color: #0F4EC2; }
+.op-planes .es-primero { border: 2px solid #0F4EC2; background: #f3f8ff; }
+.op-planes .cg { grid-column: 1 / -1; }
+.op-nombre, .op-precio { display: grid; min-width: 0; line-height: 1.25; }
+.op-nombre b, .op-precio b { font-size: var(--l-seccion); font-weight: 800; }
+.op-precio { justify-items: end; text-align: right; }
+.op-precio b { color: #0F4EC2; font-variant-numeric: tabular-nums; }
+.op-planes small { color: #475569; font-size: var(--l-mini); }
+.op .op-elegir { width: 100%; min-height: 50px; }
+.op .op-nota { color: #475569; font-size: var(--l-mini); text-align: center; }
+.op > .vp-enlace { justify-self: center; }
+
+/* Se abre desde un botón de otra ventana (publicar un repuesto, ofertar): va siempre encima. */
+.vp-velo:has(> .op-hoja) { z-index: 100020; }
+
+/* Un acceso o botón cerrado por el plan: se ve igual, con su candado. */
+.con-candado { flex: none; color: #8a5200; } .ps-item:not([aria-current]) .con-candado { color: #ffd84d; } .vp-enlace > svg, .vp-boton > svg { flex: none; }

@@ -11,7 +11,10 @@ import { COMUNIDAD_ACTIVA } from '../config/comunidad';
 import { ROUTES } from '../routes/paths';
 import { nombreVista } from '../data/guiasPerfil';
 import { useMiPlan } from '../hooks/useMiPlan';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
+import { PERMISO_DE_VISTA, SE_ENTRA_IGUAL } from '../utils/permisosTienda';
 import '../styles/inquiry.css';
+import '../styles/candado-plan.css';
 
 /**
  * Menú de la pestaña "Más" de la intranet del celular: es `app/(buyer)/account.tsx`, `app/(seller)/mas.tsx` y
@@ -169,15 +172,21 @@ export default function ProfileMoreMenu({
 }) {
   // Botón «Mi reclutador» del encabezado del taller (como la app): abre los datos de quien lo captó.
   const [recruiterOpen, setRecruiterOpen] = useState(false);
+  const { permitido, conCandado } = usePermisosTienda();
   const mio = useMiPlan();
   const miPlan = mio && t('Mi plan', Crown, '#b26b00', { to: mio.ruta });
   const sections = MENUS[profile]
     .map(([title, items]) => [title, items.map((item) => (item === PLANES && miPlan) || item).filter((item) => !item.tab || availableTabs.has(item.tab))])
     .filter(([, items]) => items.length > 0);
 
+  // Solo la tienda tiene accesos que dependen de su plan.
+  const permisoDe = (item) => (profile !== 'seller' ? null : item.to === ROUTES.garageConsult ? 'garage.clientes' : PERMISO_DE_VISTA[item.tab]);
+  const cerrado = (item) => Boolean(permisoDe(item)) && !permitido(permisoDe(item));
+
   const open = (item) => {
     onClose();
-    if (item.action === 'feedback') onFeedback();
+    if (cerrado(item) && !SE_ENTRA_IGUAL.includes(item.tab)) conCandado(permisoDe(item)).onClick();
+    else if (item.action === 'feedback') onFeedback();
     else if (item.to) onTo(item.to);
     else onTab(item.tab);
   };
@@ -236,11 +245,12 @@ export default function ProfileMoreMenu({
                   const active = item.tab && activeTab === item.tab;
                   // Novedades de la sección (p. ej. preguntas de disponibilidad nuevas en «Cotizaciones»).
                   const count = item.tab ? Number(counts[item.tab] || 0) : 0;
-                  const label = count > 0 ? `${item.label} (${count} ${count === 1 ? 'nueva' : 'nuevas'})` : item.tab && hints[item.tab] ? `${item.label} (${hints[item.tab]})` : item.label;
+                  const conCierre = cerrado(item);
+                  const label = conCierre ? `${item.label}, no incluido en tu plan` : count > 0 ? `${item.label} (${count} ${count === 1 ? 'nueva' : 'nuevas'})` : item.tab && hints[item.tab] ? `${item.label} (${hints[item.tab]})` : item.label;
                   return (
                     <button key={`${title}-${item.label}`} type="button" className={active ? 'is-active' : ''} onClick={() => open(item)} aria-label={label}>
                       <span className="pmm-tile-icon" style={{ background: `${item.color}1F`, color: item.color }}><Icon size={20} />
-                        {count > 0
+                        {conCierre ? <em className="pmm-tile-hint con-candado"><Lock size={12} aria-hidden="true" /></em> : count > 0
                           ? <em className="pmm-tile-count">{count > 99 ? '99+' : count}</em>
                           : item.tab && hints[item.tab] && <em className="pmm-tile-hint">{hints[item.tab]}</em>}
                       </span>

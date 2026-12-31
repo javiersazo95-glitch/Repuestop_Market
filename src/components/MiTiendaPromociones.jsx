@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CalendarClock, Check, ChevronLeft, ChevronRight, Loader2, Package, Percent, Plus, Rocket, Sparkles, Tag, Trash2 } from 'lucide-react';
+import { CalendarClock, Check, ChevronLeft, ChevronRight, Loader2, Lock, Package, Percent, Plus, Rocket, Sparkles, Tag, Trash2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getDestacadosTiendaApi, getProductosPromocionApi, getPromocionesPropiasApi, getPromocionesTiendaApi, guardarPromocionApi, quitarPromocionApi, resolveMediaUrl,
 } from '../services/api';
 import { adaptProduct } from '../services/adapters';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
+import { yaSeAvisoDelPlan } from '../utils/limitePlan';
+import { abrirCandado } from '../utils/permisosTienda';
 import { fechaLarga } from '../utils/activacionTienda';
 import {
   bannerPromocion, fechaEnDias, GRUPOS_PLANTILLA, grupoPlantilla, plantillasDeLaFecha, porcentajeRebaja, precioConRebaja, REBAJAS, textoTermino,
@@ -49,6 +52,16 @@ function ElegirBanner({ plantillas, elegida, onElegir }) {
   );
 }
 
+/** Al llegar al tope del plan: lo que permite hoy y, si otro plan permite más, cómo tenerlo. */
+function Tope({ clave, children }) {
+  const conMas = usePermisosTienda().permiso(clave)?.abreEn?.length > 0;
+  return (
+    <li className="te-nota">
+      {children}{conMas && <> <button type="button" className="vp-enlace" onClick={() => abrirCandado(clave)}><Lock size={15} aria-hidden="true" /> Ver planes con más</button></>}
+    </li>
+  );
+}
+
 function Formulario({ sellerId, panel, inicial, plantillaInicial, onBorrador, onGuardada, onCancelar }) {
   const [plantilla, setPlantilla] = useState(inicial?.plantilla || plantillaInicial || '');
   const [paso, setPaso] = useState(inicial ? 2 : 1);
@@ -88,7 +101,7 @@ function Formulario({ sellerId, panel, inicial, plantillaInicial, onBorrador, on
         plantilla, hasta, productos: repuestos.map((r) => ({ productoId: r.id, precioOferta: r.oferta })),
       }));
     } catch (err) {
-      setError(err?.message || 'No pudimos guardar la promoción.');
+      if (!yaSeAvisoDelPlan(err)) setError(err?.message || 'No pudimos guardar la promoción.');
       setGuardando(false);
     }
   };
@@ -136,11 +149,11 @@ function Formulario({ sellerId, panel, inicial, plantillaInicial, onBorrador, on
                   onClick={() => setRepuestos((lista) => lista.filter((x) => x.id !== r.id))}><Trash2 size={16} /></button>
               </li>
             ))}
-            {repuestos.length < panel.maximoProductos && (
+            {repuestos.length < panel.maximoProductos ? (
               <li className="is-libre">
                 <button type="button" onClick={() => setBuscando(true)}><i><Plus size={20} aria-hidden="true" /></i> Agregar repuestos</button>
               </li>
-            )}
+            ) : <Tope clave="promociones.productos_max">Llegaste al máximo de {panel.maximoProductos} repuestos en una promoción.</Tope>}
           </ul>
         </div>
       )}
@@ -299,7 +312,11 @@ export default function MiTiendaPromociones({ sellerId, pedido, onPanel, onBorra
                 <small>Elige el banner, rebaja repuestos y publica</small>
               </button>
             </li>
-          ) : <li className="te-nota">Puedes tener hasta {panel.maximoVigentes} promociones a la vez. Quita una para crear otra.</li>}
+          ) : panel.maximoVigentes > 0 && (
+            <Tope clave="promociones.max">
+              {panel.maximoVigentes === 1 ? 'Puedes tener 1 promoción a la vez. Quítala para crear otra.' : `Puedes tener hasta ${panel.maximoVigentes} promociones a la vez. Quita una para crear otra.`}
+            </Tope>
+          )}
         </ul>
       )}
 

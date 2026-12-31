@@ -53,8 +53,6 @@
 .vv-lado-plan strong { font-size: var(--l-cifra); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
 .repuestop-about-page .vv-lado-plan p { margin: 0; color: rgba(255, 255, 255, .88); font-size: var(--l-mini); line-height: 1.45; }
 .repuestop-about-page .vv-lado-plan p b { color: #fff; font-size: var(--l-ficha); }
-.repuestop-about-page .vv-lado-plan .vv-lado-cupon { display: flex; gap: .45rem; margin-top: .35rem; padding: .55rem .7rem; border-radius: 14px; background: rgba(255, 212, 59, .16); color: #fff3c4; font-weight: 700; }
-.vv-lado-cupon svg { flex: none; margin-top: 2px; color: var(--sol); }
 .repuestop-about-page .vv-lado-plan .vv-lado-nota { opacity: .8; }
 .vv-lado-cambiar { justify-self: start; position: relative; z-index: 1; margin-top: .4rem; padding: .5rem 1rem; border: 0; border-radius: 999px; background: #fff; color: #06307A; font-weight: 800; cursor: pointer; transition: transform .2s var(--suave); }
 .vv-lado-cambiar:hover { transform: translateY(-2px); }

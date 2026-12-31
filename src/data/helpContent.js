@@ -175,8 +175,8 @@ export const HELP_CATEGORIES = [
       {
         q: '¿Cuánto me cobra RepuesTop por vender?',
         a: 'No hay un cargo fijo mensual: se descuenta una tarifa de servicio pareja de {tarifa} + IVA por cada venta concretada (sin tramos ni tope), más el costo de procesamiento de la pasarela Flow ({flow} + IVA). En el detalle de cada pedido puedes abrir "Ver cálculo de comisión" y revisar el desglose exacto de esa venta y el monto que te queda.',
-        // I8: con el plan encendido hay implementacion y mensualidad ademas de la tarifa por venta.
-        aPlan: 'Tu plan tiene una implementación única de {implementacion} y una mensualidad de {mensualidad} (IVA incluido), que se cobra automáticamente a tu tarjeta; las primeras {cupo} tiendas no pagan mensualidad durante {meses} meses. Además, se descuenta una tarifa de servicio pareja de {tarifa} + IVA por cada venta concretada (sin tramos ni tope), más el costo de la pasarela Flow ({flow} + IVA). Si un cobro mensual falla, tienes {plazo} días para ponerte al día antes de que tu tienda deje de mostrarse. Ves cada cobro y su factura en «Mi plan».',
+        // Con los planes encendidos, la comisión depende del plan.
+        aPlan: 'Se descuenta una comisión por cada venta concretada, {comisiones}, más el costo de la pasarela Flow ({flow} + IVA): si no vendes, no la pagas. El plan Gratis no tiene mensualidad. Los planes pagados parten en {mensualidad} al mes (IVA incluido): el primero que contratas tiene un ingreso de {implementacion}, una sola vez, y {meses} sin mensualidad. Si cancelas, o si un cobro no se paga en {plazo} días, tu tienda sigue en el plan Gratis: el resto de tus repuestos se pausa, no se borra. Ves cada cobro y su factura en «Mi plan».',
         roles: [HELP_ROLES.SELLER],
         topicId: 'seller-orders',
       },

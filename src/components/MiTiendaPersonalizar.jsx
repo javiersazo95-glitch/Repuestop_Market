@@ -8,6 +8,8 @@ import {
   getDestacadosTiendaApi, getPersonalizacionTiendaApi, guardarPersonalizacionTiendaApi, resolveMediaUrl, subirPortadaTiendaApi, updateStoreDataApi,
 } from '../services/api';
 import { qk } from '../services/queryKeys';
+import { usePermisosTienda } from '../hooks/usePermisosTienda';
+import { yaSeAvisoDelPlan } from '../utils/limitePlan';
 import { useDetallesDestacados } from '../hooks/useDetallesDestacados';
 import { datosDeTienda, errorDeSeccion } from '../utils/datosTienda';
 import {
@@ -15,13 +17,14 @@ import {
   SECCIONES, textosSecciones,
 } from '../utils/estudioTienda';
 import ConfirmDialog from './ConfirmDialog';
-import DesdePlanMedio from './DesdePlanMedio';
 import MiTiendaBanner from './MiTiendaBanner';
 import MiTiendaCompartir from './MiTiendaCompartir';
 import MiTiendaDestacados from './MiTiendaDestacados';
 import MiTiendaFotos from './MiTiendaFotos';
 import MiTiendaPromociones from './MiTiendaPromociones';
 import MiTiendaSobre from './MiTiendaSobre';
+import FueraDelPlan from './planes/FueraDelPlan';
+import OfertaPermiso from './planes/OfertaPermiso';
 import EditorDireccion from './tienda-datos/EditorDireccion';
 import EditorHorario from './tienda-datos/EditorHorario';
 import { EditorIdentidad, EditorRepresentante } from './tienda-datos/EditorIdentidad';
@@ -56,6 +59,7 @@ const seccionDe = (id) => SECCIONES.find((s) => s.id === id);
  */
 export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, portadaPerfil, seccionInicial, disponibles, onIr, onCambiarLogo, onCambiarPlantilla, onPortadaSubida }) {
   const { updateProfile } = useAuth();
+  const { permitido } = usePermisosTienda();
   const queryClient = useQueryClient();
   const archivoRef = useRef(null);
   const raizRef = useRef(null);
@@ -89,7 +93,7 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
     setDatos(respuesta);
     setBorrador(inicial);
     if (seccionInicial) return;
-    const estados = estadoSecciones({ datos: respuesta, borrador: inicial, promociones: [], logo, tienda: guardados });
+    const estados = estadoSecciones({ datos: respuesta, borrador: inicial, promociones: [], logo, tienda: guardados, permitido });
     setSeccion(Object.keys(FALTANTES).find((id) => id !== 'promociones' && estados[id] === 'falta') || 'identidad');
   };
   useEffect(() => {
@@ -192,7 +196,7 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
       refrescarPublica();
       celebrar('¡Guardado! Puede tardar unos minutos en verse en tu tienda.');
     } catch (err) {
-      setError(err?.message || 'No pudimos guardar los cambios.');
+      setError(yaSeAvisoDelPlan(err) ? '' : err?.message || 'No pudimos guardar los cambios.');
     }
     setOcupado('');
   };
@@ -212,7 +216,7 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
       // El encabezado del perfil usa la portada guardada en la sesion.
       await onPortadaSubida?.(respuesta.portadaUrl)?.catch(() => undefined);
     } catch (err) {
-      setError(err?.message || 'No pudimos subir la imagen.');
+      setError(yaSeAvisoDelPlan(err) ? '' : err?.message || 'No pudimos subir la imagen.');
     }
     setOcupado('');
   };
@@ -250,7 +254,7 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
 
   const promociones = panelPromos?.promociones || [];
   const plantillas = panelPromos?.plantillas || [];
-  const situacion = { datos, borrador, promociones, logo, tienda: valores };
+  const situacion = { datos, borrador, promociones, logo, tienda: valores, permitido };
   const estados = estadoSecciones(situacion);
   const textos = textosSecciones(situacion);
   const sugerido = panelPromos
@@ -261,6 +265,8 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
   const actual = seccionDe(seccion);
   const { Icono } = actual;
   const bloqueada = estados[seccion] === 'bloqueada';
+  // La que cierra el permiso muestra qué hace y desde qué plan se tiene.
+  const cerrada = actual.permiso && !permitido(actual.permiso) ? actual.permiso : null;
   const enlaceTienda = storePath({ id: sellerId, nombre: guardados.nombre });
   const otras = EN_OTRA_VISTA.filter(({ id }) => disponibles.has(id));
 
@@ -291,13 +297,14 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
               <h3 id="te-titulo">{actual.titulo}</h3>
               <p>{actual.detalle}</p>
             </div>
-            {actual.alMomento && <span className="te-al-momento"><Zap size={13} aria-hidden="true" /> Se publica al momento</span>}
+            {actual.alMomento && !bloqueada && <span className="te-al-momento"><Zap size={13} aria-hidden="true" /> Se publica al momento</span>}
           </header>
 
           {/* Sigue montada en las demás secciones: así no se pierde la promoción a medias. */}
           <div hidden={seccion !== 'promociones'}>
+            {seccion === 'promociones' && cerrada && <OfertaPermiso clave={cerrada} />}
             <MiTiendaPromociones sellerId={sellerId} pedido={pedido} onPanel={setPanelPromos} onBorrador={setBorradorPromocion} onPublicada={celebrar} />
-            {datos.bannerPermitido && !borradorPromocion && (
+            {datos.bannerPermitido && !cerrada && !borradorPromocion && (
               <div className="te-grupo">
                 <MiTiendaBanner sellerId={sellerId} url={datos.bannerUrl} hasta={datos.bannerHasta} titulo="Tu propio banner de ofertas"
                   onCambio={(respuesta) => { setDatos(respuesta); refrescarPublica(); }} />
@@ -307,7 +314,7 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
 
           {seccion !== 'promociones' && (
             <div key={`contenido-${seccion}-${vuelta}`} className="te-contenido">
-              {bloqueada && <div className="te-bloqueo"><Lock size={26} aria-hidden="true" /><DesdePlanMedio /></div>}
+              {cerrada ? <OfertaPermiso clave={cerrada} /> : bloqueada && <div className="te-bloqueo"><Lock size={26} aria-hidden="true" /><FueraDelPlan /></div>}
 
               {seccion === 'identidad' && <EditorIdentidad valores={valores} logo={logo} onDatos={onDatos} onCambiarLogo={onCambiarLogo} />}
               {seccion === 'direccion' && <EditorDireccion valores={valores} onCampos={onDatos} />}
@@ -319,7 +326,7 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
                   detalles={detalles} recordar={recordar} onChange={(valor) => onCampo('destacados', valor)} />
               )}
 
-              {seccion === 'portada' && (
+              {seccion === 'portada' && !bloqueada && (
                 <>
                   <div className="te-portada">
                     {datos.portadaUrl ? <img src={resolveMediaUrl(datos.portadaUrl)} alt="Portada actual de tu tienda" /> : <p>Aún no tienes portada</p>}
@@ -357,8 +364,8 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
                 </>
               )}
 
-              {seccion === 'historia' && <MiTiendaSobre descripcion={borrador.descripcion} anioInicio={borrador.anioInicio} onCampo={onCampo} />}
-              {seccion === 'confianza' && <EstudioConfianza datos={datos} borrador={borrador} onCampo={onCampo} />}
+              {seccion === 'historia' && !bloqueada && <MiTiendaSobre descripcion={borrador.descripcion} anioInicio={borrador.anioInicio} onCampo={onCampo} />}
+              {seccion === 'confianza' && !bloqueada && <EstudioConfianza datos={datos} borrador={borrador} onCampo={onCampo} />}
               {seccion === 'fotos' && !bloqueada && (
                 // Solo las fotos: lo que se este escribiendo no se pisa.
                 <MiTiendaFotos sellerId={sellerId} fotos={datos.fotos} maximo={datos.maximoFotos}

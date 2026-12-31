@@ -63,26 +63,22 @@ export function textoRestante({ dias, horas, minutos }) {
   return `${un(horas, 'hora', 'horas')} y ${un(minutos, 'minuto', 'minutos')}`;
 }
 
-/** «Mi plan» aparece en el menú con plan nuevo, o en una tienda actual que ya puede (o debe) inscribir su tarjeta. */
-export function tieneMiPlan(datos) {
-  if (!datos) return false;
-  if (datos.modelo === 'SUSCRIPCION') return true;
-  return Boolean(datos.finGratis && (datos.inscripcionAbierta || datos.estadoSuscripcion));
-}
+/** «Mi plan» aparece en el menú de la tienda con plan (el Gratis también) o que ya puede contratar uno. */
+export const tieneMiPlan = (datos) => Boolean(datos?.plan || datos?.ofertas?.length);
 
 const ESTADOS_COBRO ={ PAGADO: 'Pagado', PENDIENTE: 'En proceso', RECHAZADO: 'Sin pagar', ANULADO: 'Anulado' };
 
-/** Cobros para la lista de «Mi plan». Un intento de implementacion rechazado no es una deuda: no se muestra. */
+/** Cobros para la lista de «Mi plan». Un intento de pago de entrada rechazado no es una deuda: no se muestra. */
 export function historialCobros(cobros = []) {
   return cobros
-    // El pago de entrada rechazado no queda como deuda (implementacion de la tienda, inscripcion del taller).
+    // El pago de entrada rechazado no queda como deuda (ingreso de la tienda, inscripcion del taller).
     .filter((c) => !(['IMPLEMENTACION', 'INSCRIPCION'].includes(c.concepto) && c.estado === 'RECHAZADO'))
     .map((c, i) => ({
       clave: `${c.concepto}-${c.periodoDesde || c.pagadoAt || i}`,
       id: c.id,
       // Solo hay documento cuando RepuesTop ya lo emitio: aparece tipo y folio, y el archivo se pide aparte.
       documento: c.documentoFolio ? `${c.documentoTipo === 'BOLETA' ? 'Boleta' : 'Factura'} N.º ${c.documentoFolio}` : '',
-      concepto: { IMPLEMENTACION: 'Implementación', INSCRIPCION: 'Inscripción', DIFERENCIA: 'Diferencia de plan' }[c.concepto] || 'Mensualidad',
+      concepto: { IMPLEMENTACION: 'Ingreso', INSCRIPCION: 'Inscripción', DIFERENCIA: 'Diferencia de plan' }[c.concepto] || 'Mensualidad',
       fecha: c.periodoDesde ? fechaLarga(c.periodoDesde) : c.pagadoAt ? fechaLarga(String(c.pagadoAt).slice(0, 10)) : '',
       monto: montoCLP(c.monto),
       estado: ESTADOS_COBRO[c.estado] || c.estado,
