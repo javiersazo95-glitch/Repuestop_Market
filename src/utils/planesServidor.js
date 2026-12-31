@@ -97,6 +97,10 @@ function seNombra(clave) {
   return !['avisos.multas_robo', 'informes.autos_mes'].includes(clave) || (hay.includes('multas') && hay.includes('encargo-robo'));
 }
 
+/** «viajes guiados, multas y su valor» → «viajes guiados y su valor» mientras no haya quien entregue las multas. */
+const lemaDe = (texto) => texto.replace(/, (multas|revisa informes|más informes) y /, (todo, que) =>
+  (seNombra(que === 'multas' ? 'avisos.multas_robo' : 'informes.mes') ? todo : ' y '));
+
 /** El primer plan pagado de una tienda lleva un ingreso y su primer mes gratis; ambos los dice el servidor. */
 function condicionesTienda(enOrden, lista, activo) {
   const pagado = enOrden.find((p) => Number(p.mensualidad) > 0);
@@ -131,7 +135,7 @@ export function armarPlanes(clave, planes, permisos, activo) {
     return {
       codigo: p.codigo,
       nombre: p.nombre,
-      lema: p.descripcion ?? '',
+      lema: lemaDe(p.descripcion ?? ''),
       precio,
       tope: valor == null || valor === SIN_LIMITE ? null : Number(valor),
       ...(clave === 'tiendas' ? { comision: porcentaje(p.beneficios?.[PERMISO_COMISION]) } : {}),

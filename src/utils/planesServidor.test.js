@@ -123,6 +123,13 @@ describe('cómo se lee cada permiso', () => {
     expect([leerPermiso(clave, '', '1'), leerPermiso(clave, '', String(n)), leerPermiso(clave, '', S)]).toEqual([uno, varios, sinLimite]);
   });
 
+  it('sin quien entregue los informes, la bajada del plan tampoco los nombra', () => {
+    const bajada = () => planesVigentes('automotora').planes[1].lema;
+    expect(bajada()).toContain('revisa informes');
+    datos = { hay: [], informe: false };
+    expect(bajada()).toBe('Para una automotora que parte: publica y consulta Garages.');
+  });
+
   it('los informes se leen distinto para el comprador, y el Gratis de cada perfil se reconoce', () => {
     expect(leerPermiso('informes.mes', '', '1', 'AUTOMOTORA')).toBe('1 informe de vehículos al mes');
     expect(leerPermiso('informes.mes', '', '3', 'GARAGE')).toBe('3 informes de otros autos al mes');
