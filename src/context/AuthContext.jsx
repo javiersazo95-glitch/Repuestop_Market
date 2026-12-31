@@ -232,7 +232,7 @@ export function AuthProvider({ children }) {
     } catch (error) {
       // Conservamos el código HTTP para que la interfaz pueda distinguir entre
       // una cuenta inexistente y credenciales inválidas de una cuenta creada.
-      return { success: false, error: error.message, status: error.status };
+      return { success: false, error: error.message, status: error.status, code: error.data?.error };
     } finally {
       setIsLoading(false);
     }

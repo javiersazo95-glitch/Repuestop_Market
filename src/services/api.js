@@ -430,6 +430,11 @@ export async function recoverPasswordResetApi(solicitudId, code, newPassword, ro
   });
 }
 
+/** Crea la contraseña con el enlace de soporte. Sin sesión: la credencial es el token, que va en el cuerpo. */
+export async function restablecerClavePorEnlaceApi(token, password) {
+  return fetchApi('/auth/password/restablecer-enlace', { method: 'POST', anonymous: true, body: JSON.stringify({ token, password }) });
+}
+
 /**
  * Verificación rápida de disponibilidad de correo antes de crear cuenta.
  * @returns {Promise<{exists: boolean, provider?: string, role?: string}>}

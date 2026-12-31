@@ -16,6 +16,8 @@ export const ROUTES = {
   sharedQuote: '/cotizacion/:token',
   /** Acceso asistido: pagina del enlace del correo, donde el vendedor autoriza (o no) que soporte cargue repuestos. */
   accesoSoporte: '/acceso-soporte/:token',
+  /** Página del enlace de soporte para crear una contraseña nueva; el token va en el fragmento (`#t=`). */
+  restablecerClave: '/restablecer-clave',
   stores: '/tiendas',
   store: '/tiendas/:storeId',
   cart: '/carrito',

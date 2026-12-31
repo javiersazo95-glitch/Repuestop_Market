@@ -17,6 +17,7 @@ const StoresPage = lazy(() => import('../pages/StoresPage'));
 const StorePage = lazy(() => import('../pages/StorePage'));
 const SharedQuotePage = lazy(() => import('../pages/SharedQuotePage'));
 const AccesoSoportePage = lazy(() => import('../pages/AccesoSoportePage'));
+const RestablecerClavePage = lazy(() => import('../pages/RestablecerClavePage'));
 const HelpCenterPage = lazy(() => import('../pages/HelpCenterPage'));
 const HelpHomeView = lazy(() => import('../pages/help/HelpHomeView'));
 const HelpCategoryView = lazy(() => import('../pages/help/HelpCategoryView'));
@@ -76,6 +77,8 @@ export default function AppRoutes() {
               <Route path={ROUTES.sharedQuote} element={<SharedQuotePage />} />
               {/* Publica: el enlace del correo de acceso asistido se abre sin sesion; el token firmado es la autorizacion. */}
               <Route path={ROUTES.accesoSoporte} element={<AccesoSoportePage />} />
+              {/* Publica: el token del enlace es la autorizacion para crear la contraseña. */}
+              <Route path={ROUTES.restablecerClave} element={<RestablecerClavePage />} />
               <Route path={ROUTES.activateStore} element={<RequireAuth><ActivarTiendaPage /></RequireAuth>} />
               <Route path={ROUTES.planCancelled} element={<BajaProgramadaPage />} />
               <Route path={ROUTES.talleres} element={<TalleresPage />} />

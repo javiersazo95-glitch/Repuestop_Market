@@ -261,6 +261,8 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
   // UI status
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
+  // Mensaje de cuenta bloqueada por intentos: mientras se muestra, lleva al lado «Olvidé mi contraseña».
+  const [mensajeBloqueo, setMensajeBloqueo] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
 
   // Register Email Verification State
@@ -557,6 +559,13 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
     const result = await login(byTaxId
       ? { taxId: formatRut(taxId), password }
       : { email, password });
+
+    if (result.code === 'CUENTA_BLOQUEADA') {
+      setIsSubmitting(false);
+      setMensajeBloqueo(result.error);
+      setErrorMessage(result.error);
+      return;
+    }
 
     if (byTaxId && !result.success && !result.deletionScheduled) {
       setIsSubmitting(false);
@@ -1029,7 +1038,14 @@ export default function AuthModal({ isOpen, onClose, modalOptions, onOpenSellerR
         {errorMessage && (
           <div className="auth-alert alert-error">
             <AlertCircle size={18} />
-            <span>{errorMessage}</span>
+            <span>
+              {errorMessage}
+              {errorMessage === mensajeBloqueo && (
+                <button type="button" className="forgot-password-link" style={{ display: 'block', background: 'none', border: 'none', padding: '6px 0 0' }} onClick={handleStartRecovery}>
+                  Olvidé mi contraseña
+                </button>
+              )}
+            </span>
           </div>
         )}
 
