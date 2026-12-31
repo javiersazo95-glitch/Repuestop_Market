@@ -132,7 +132,7 @@ export default function Vender({ id }) {
   const [parametros, setParametros] = useSearchParams();
   const ver = parametros.get('ver') === 'entregar' ? 'entregar' : 'publicar';
   return (
-    <MarcoAuto id={id} vista="vender" icono={HandCoins} titulo="Vender o entregar" bajada="Publícalo, o entrégaselo a quien ya lo compró."
+    <MarcoAuto id={id} deLista={ver === 'entregar'} vista="vender" icono={HandCoins} titulo="Vender o entregar" bajada="Publícalo, o entrégaselo a quien ya lo compró."
       consejo={{ texto: ver === 'publicar' ? 'Antes de publicar, deja tu historial y tus papeles al día: es lo que más pregunta quien compra.' : 'Aprueba la entrega solo cuando ya tengas el pago y el papeleo listo. Después no se puede deshacer.', ...(ver === 'publicar' ? { boton: 'Revisar papeles', a: garagePath(id, 'documentos') } : {}) }}>
       {({ vehiculo }) => (
         <>

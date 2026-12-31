@@ -160,7 +160,7 @@ function Control({ id }) {
 
 export default function Llave({ id }) {
   return (
-    <MarcoAuto id={id} vista="llave" icono={KeyRound} titulo="Llave digital" bajada="Tú decides quién ve tu auto y por cuánto tiempo."
+    <MarcoAuto id={id} deLista vista="llave" icono={KeyRound} titulo="Llave digital" bajada="Tú decides quién ve tu auto y por cuánto tiempo."
       consejo={{ texto: '¿Vas al taller? Dale acceso por un día: así sabe qué le han hecho a tu auto antes de abrir el capó.' }}>
       {() => <Control id={id} />}
     </MarcoAuto>

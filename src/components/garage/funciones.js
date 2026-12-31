@@ -1,5 +1,11 @@
 import { lazy } from 'react';
 
+/**
+ * Lo que un comprador puede hacer con sus autos sin el plan Garage, igual que el servidor: decidir quién los ve y entregarlos.
+ * `ver`: la parte de la función (`?ver=`); dar acceso y crear un QR sí piden el plan.
+ */
+export const funcionSinPlan = (funcion, ver) => (funcion === 'llave' && !['acceso', 'qr'].includes(ver)) || (funcion === 'vender' && ver === 'entregar');
+
 /** Lo que se abre en `/garage/:id/:funcion`. */
 export const FUNCIONES = {
   bienvenida: { titulo: 'Bienvenida a tu Garage', Vista: lazy(() => import('./Bienvenida')) },

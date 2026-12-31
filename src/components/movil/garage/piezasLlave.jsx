@@ -10,8 +10,8 @@ import '../../../styles/movil-garage-llave.css';
 export const Pantalla = ({ className = '', ...resto }) => <PantallaApp {...resto} className={`al ${className}`} />;
 
 /** Pantalla de una función de un auto: espera sus datos y avisa si no se pudo abrir. `children` recibe el detalle. */
-export function PantallaAuto({ id, children, ...pantalla }) {
-  const { data, error, isPending, refetch } = useAuto(id);
+export function PantallaAuto({ id, deLista, children, ...pantalla }) {
+  const { data, error, isPending, refetch } = useAuto(id, deLista);
   return <Pantalla volver={profilePath('garage')} {...pantalla}>{data ? children(data) : isPending ? <Cargando /> : <Fallo titulo="No pudimos cargar el vehículo" onReintentar={refetch}>{mensajeDe(error)}</Fallo>}</Pantalla>;
 }
 

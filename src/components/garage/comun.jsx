@@ -16,10 +16,18 @@ export const K = {
   auto: (id) => ['garage', 'auto', Number(id)],
   de: (id, que) => ['garage', 'auto', Number(id), que],
   solicitudes: ['garage', 'solicitudes'],
+  guardado: (ids) => ['garage', 'guardado', ...ids],
 };
 
 export const useGarage = () => useQuery({ queryKey: K.lista, queryFn: listarGarage });
-export const useAuto = (id) => useQuery({ queryKey: K.auto(id), queryFn: () => obtenerGarageVehiculo(id), enabled: Number.isFinite(id) });
+/** `deLista`: solo sus datos, tomados de la lista. Entregarlo o decidir quién lo ve no pide el plan Garage, y su ficha sí. */
+export function useAuto(id, deLista = false) {
+  const ficha = useQuery({ queryKey: K.auto(id), queryFn: () => obtenerGarageVehiculo(id), enabled: !deLista && Number.isFinite(id) });
+  const lista = useQuery({ queryKey: K.lista, queryFn: listarGarage, enabled: deLista });
+  if (!deLista) return ficha;
+  const vehiculo = lista.data?.find((a) => a.id === id);
+  return { data: vehiculo && { vehiculo }, error: lista.data ? new Error('No encontramos este auto en tu Garage.') : lista.error, isPending: lista.isPending, refetch: lista.refetch };
+}
 
 /** Tras cambiar un auto: deja su detalle nuevo (si el servidor lo mandó) y vuelve a pedir todo lo que depende de él. */
 export function useRefrescar() {
@@ -93,8 +101,8 @@ export function Pestanas({ items, activa, onElegir, etiqueta }) {
 }
 
 /** El marco de cada función de un auto: volver a su ficha, Repuestín, título y lo propio de la función con el auto ya cargado. */
-export function MarcoAuto({ id, vista, children, ...marco }) {
-  const { data, error, isPending, refetch } = useAuto(id);
+export function MarcoAuto({ id, vista, deLista, children, ...marco }) {
+  const { data, error, isPending, refetch } = useAuto(id, deLista);
   const ir = useNavigate();
   const de = (valor) => (typeof valor === 'function' ? (data ? valor(data) : undefined) : valor);
   // Un consejo puede llevar a otra vista con `a` (la ruta) en vez de `alTocar`.

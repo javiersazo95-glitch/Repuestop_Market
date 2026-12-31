@@ -93,7 +93,7 @@ export default function RestablecerClavePage() {
           <h1>{enlaceInvalido ? 'Este enlace ya no sirve' : 'Abre el enlace desde tu correo'}</h1>
           <p>
             {enlaceInvalido
-              ? 'Dura una hora y se usa una sola vez. Pide otro a soporte o crea tu contraseña con un código a tu correo.'
+              ? 'Se usa una sola vez y vence pronto. Pide otro a soporte o crea tu contraseña con un código a tu correo.'
               : 'Vuelve a tocar el enlace que te envió soporte. Si ya venció, crea tu contraseña con un código a tu correo.'}
           </p>
           <div className="acceso-asistido-acciones acceso-soporte-botones">

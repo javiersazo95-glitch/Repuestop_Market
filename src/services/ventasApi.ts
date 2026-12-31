@@ -230,7 +230,8 @@ export type BorradorVenta = {
   regionId?: number | null;
   comunaId?: number | null;
   avisosVivos?: number;
-  avisosMax?: number;
+  /** `null`: su plan no tiene límite. */
+  avisosMax?: number | null;
   vendedorTipo?: TipoVendedor;
   /** El correo del aviso publicado o, si no hay, el de la cuenta. */
   contactoEmail?: string | null;

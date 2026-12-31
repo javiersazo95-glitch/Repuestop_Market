@@ -35,6 +35,8 @@
 .op .op-nota { color: #475569; font-size: var(--l-mini); text-align: center; }
 .op > .vp-enlace { justify-self: center; } .op > .vp-enlace.is-peligro { color: #b91c1c; }
 .op-trae { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; } .op-trae li { display: flex; gap: .5rem; color: #0b1736; font-size: var(--l-apoyo); line-height: 1.4; } .op-trae svg { flex: none; margin-top: 3px; color: #0F4EC2; }
+.op-accesos { display: grid; overflow: hidden; margin: 0; padding: 0; border: 1px solid #dfe7f2; border-radius: 16px; background: #fff; list-style: none; } .op-accesos li + li { border-top: 1px solid #e8eef7; }
+.op-accesos a { display: flex; align-items: center; gap: .7rem; min-height: 52px; padding: .5rem .9rem; color: #0b1736; font-size: var(--l-apoyo); font-weight: 600; text-decoration: none; transition: background .18s; } .op-accesos a:hover { background: #f3f8ff; } .op-accesos svg { flex: none; color: #0F4EC2; } .op-accesos svg:last-child { margin-left: auto; }
 .tt-oculto { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .4rem; color: #475569; font-size: var(--l-mini); font-weight: 600; } .tt-oculto > svg { flex: none; }
 
 /* «Repuestín te explica»: el botón de la tarjeta de un plan y su ventana. */

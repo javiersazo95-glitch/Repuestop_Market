@@ -109,5 +109,5 @@ function Entregar({ id, vehiculo }) {
 export default function Vender({ id }) {
   const [parametros] = useSearchParams();
   const entregar = parametros.get('ver') === 'entregar';
-  return <PantallaAuto key={entregar ? 'entregar' : 'vender'} id={id} titulo={entregar ? 'Entregar la llave' : 'Vender o entregar'} volver={garagePath(id)}>{({ vehiculo }) => (entregar ? <Entregar id={id} vehiculo={vehiculo} /> : <Inicio id={id} vehiculo={vehiculo} />)}</PantallaAuto>;
+  return <PantallaAuto key={entregar ? 'entregar' : 'vender'} id={id} deLista={entregar} titulo={entregar ? 'Entregar la llave' : 'Vender o entregar'} volver={garagePath(id)}>{({ vehiculo }) => (entregar ? <Entregar id={id} vehiculo={vehiculo} /> : <Inicio id={id} vehiculo={vehiculo} />)}</PantallaAuto>;
 }

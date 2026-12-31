@@ -130,6 +130,7 @@ const InicioGarageMovil = lazy(() => import('./movil/garage/Inicio'));
 const MisVentasMovil = lazy(() => import('./movil/ventas/MisVentas'));
 const MiGarage = lazy(() => import('./garage/MiGarage'));
 const PuertaGarage = lazy(() => import('./garage/PuertaGarage'));
+const SolicitudesSinPlan = lazy(() => import('./garage/SolicitudesSinPlan'));
 const PlanesCuenta = lazy(() => import('./planes/PlanesCuenta'));
 const MisVentas = lazy(() => import('./ventas/MisVentas'));
 
@@ -1877,7 +1878,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
               {COMUNIDAD_ACTIVA && !isSellerBlocked && !isBuyerBlocked && ['garage', 'mis_ventas'].includes(activeTab) && (
                 <Suspense fallback={<div className="vp"><Cargando /></div>}>
-                  {activeTab === 'garage' ? <PuertaGarage>{celular ? <InicioGarageMovil /> : <MiGarage />}</PuertaGarage> : celular ? <MisVentasMovil /> : <MisVentas />}
+                  {activeTab === 'garage' ? <PuertaGarage sinPlan={new URLSearchParams(location.search).get('ver') === 'solicitudes' && <SolicitudesSinPlan />}>{celular ? <InicioGarageMovil /> : <MiGarage />}</PuertaGarage> : celular ? <MisVentasMovil /> : <MisVentas />}
                 </Suspense>
               )}
 
