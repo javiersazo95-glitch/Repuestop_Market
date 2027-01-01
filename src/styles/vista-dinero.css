@@ -53,26 +53,16 @@
 .vd-precio strong { color: #0b1736; font-size: var(--l-titulo); font-weight: 800; font-variant-numeric: tabular-nums; }
 .vd-precio span { display: block; font-weight: 700; }
 .vd-tienda { color: var(--gris); font-weight: 700; }
-.vd-plan-caja > header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .6rem 2rem; }
-.vd-plan-caja > header > div { flex: 1 1 300px; }
-.vd-plan-caja > header small { color: var(--gris); font-size: var(--l-apoyo); font-weight: 700; }
-.vd-plan-caja > header h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; font-size: var(--l-cifra); }
-.vd-plan-caja > header > div > p { margin-top: .2rem; color: var(--gris); }
 .vd-incluye { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: .5rem 1.2rem; margin: 0; padding: 0; list-style: none; }
 .vd-incluye li { display: flex; align-items: flex-start; gap: .5rem; line-height: 1.4; }
 .vd-incluye svg { flex: 0 0 auto; margin-top: .15rem; color: #0d7a4d; }
 .vd-incluye .is-pronto, .vd-incluye .is-pronto svg { color: #64748b; }
-.vd-plan-caja > .vd-incluye { padding: .9rem 0; border-block: 1px solid var(--borde); }
-.vd-plan-caja > .vd-incluye:last-child { padding-bottom: 0; border-bottom: 0; }
 .vd-cambio { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
 .vd-cambio p { color: var(--gris); }
 .vd-cambio-pendiente { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .6rem .9rem; border-radius: 14px; background: #eef4fd; font-weight: 650; }
-.vd-hechos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .85rem; }
-.vd-hechos > div { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.1rem; border: 1.5px solid var(--borde); border-radius: 18px; background: #fff; }
-.vd-hechos dt { display: flex; align-items: center; gap: .45rem; color: var(--gris); font-weight: 650; }
-.vd-hechos dt svg { color: var(--azul); }
-.vd-hechos dd { font-size: var(--l-cifra); font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
-.vd-hechos dd.is-detalle { color: var(--gris); font-size: var(--l-apoyo); font-weight: 500; line-height: 1.4; }
+.vd-tarjeta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
+.vd-tarjeta p { display: flex; align-items: center; gap: .6rem; }
+.vd-tarjeta svg { flex: 0 0 auto; color: var(--azul); }
 .vd-pago { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; }
 .vd-pago.vp-caja { border-color: var(--t-borde); background: linear-gradient(100deg, var(--t-fondo), #fff 60%); }
 .vd-pago :is(span, small) { display: block; color: var(--gris); font-size: var(--l-apoyo); }
@@ -131,7 +121,6 @@
 @media (max-width: 768px) {
   .vd-pagina { padding: 1rem .9rem 2.5rem; }
   .vd-plan .vp-cabeza h2 { display: block; }
-  .vd-hechos { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
   .vd-pago .vp-boton, .vd-cambio > .vp-boton, .vd-cambio-pendiente .vp-boton { width: 100%; }
 }
 
@@ -284,4 +273,3 @@
 .vd-planes .vd-frente { margin-bottom: .4rem; color: var(--gris); font-size: var(--l-apoyo); font-weight: 700; }
 .vd-planes h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
 .vd-planes > section { grid-template-rows: auto auto auto 1fr auto; }
-.vd-elegir { justify-self: start; min-height: 48px; }

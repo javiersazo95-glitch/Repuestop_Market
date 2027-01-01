@@ -9,7 +9,7 @@ import { conPlanActivo, tieneMiPlan } from '../utils/activacionTienda';
 /**
  * La cuenta que ya es tienda o taller, para no mandarla a registrarse de nuevo. `null` para visitantes y compradores.
  * `clave`: su pestaña de planes · `ruta`: su «Mi plan» · `plan`: el código del que tiene · `puedeCambiar`: si ahí puede elegir otro.
- * `conPlan`: ya contrató uno, aunque deba un pago o esté en pausa.
+ * `conPlan`: ya contrató uno, aunque deba un pago o esté en pausa. `datos`: la respuesta del servidor, sin definir mientras carga.
  * De la tienda además: `primerPlan` (al contratar paga el ingreso y no la mensualidad).
  * Del taller además: `sinPlan` (no paga ninguno: está en el Gratis), `cargando` y `mesGratis` (al activar hoy no paga nada).
  */
@@ -38,6 +38,7 @@ export function useCuentaConPlan() {
     const datos = tienda.data;
     return {
       clave: 'tiendas',
+      datos,
       ruta: ROUTES.activateStore,
       // Antes de pagar, o con las condiciones antiguas, todavía no tiene un plan suyo.
       plan: datos && !datos.pendienteActivacion && datos.modelo !== 'LEGADO' ? datos.plan?.codigo || null : null,
@@ -52,6 +53,7 @@ export function useCuentaConPlan() {
     const opciones = taller.data?.planes || [];
     return {
       clave: 'talleres',
+      datos: taller.data,
       ruta: profilePath(activo ? 'diagnostico' : 'planes'),
       plan: activo ? taller.data.planCodigo : planTallerActivo && taller.data ? 'TALLER_GRATIS' : null,
       sinPlan: !activo,

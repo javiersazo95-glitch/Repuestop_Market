@@ -14,6 +14,9 @@ import { avisoPrestado } from '../../utils/cupos';
 import { VistaPerfil, usePerfil } from '../vista';
 import PremiosTaller from '../workshop/PremiosTaller';
 import CatalogoPlanes from './CatalogoPlanes';
+import ResumenPlan from './ResumenPlan';
+import { resumenGratis } from '../../utils/resumenPlan';
+import { loQueIncluye } from '../../utils/planesPerfil';
 
 /**
  * «Planes y precios» dentro de la cuenta: los planes de su perfil. Quien ya tiene uno pasa directo a «Mi plan» y llega aquí solo para
@@ -74,6 +77,7 @@ export default function PlanesCuenta() {
       accion={(garagePagado || (cuenta?.puedeCambiar && !sinPlan)) && <button type="button" className="vp-boton" onClick={irMiPlan}>Ver mi plan</button>}
       consejo={{ texto: consejo }}>
       {!esTaller && <ExtraPlanes />}
+      {sinPlan && !prestado && actual && <ResumenPlan resumen={resumenGratis()} incluye={loQueIncluye(perfil, actual)} />}
       <div className="pl es-cuenta">
         {/* El mes gratis se ofrece solo si el servidor lo confirma: el taller no paga nada al activar y la tienda contrata su primer plan. */}
         <CatalogoPlanes perfil={perfil} actual={prestado ? null : actual} tarjetasPrimero={esTaller} accionDe={accionDe}

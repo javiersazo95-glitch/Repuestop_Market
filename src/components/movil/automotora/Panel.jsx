@@ -7,6 +7,7 @@ import { cifraCorta, diasPublicadoTexto, fichaCortaFlota, selloSalud, tituloSinA
 import { shareLink } from '../../../utils/shareLink';
 import { enPrecio, precioAvisoTexto } from '../../../utils/ventas';
 import { CuposAutomotora, sinFotos } from '../../automotora/flota';
+import ChipPlan from '../../planes/ChipPlan';
 import TarjetaPlanes from '../../planes/TarjetaPlanes';
 import { Boton, Cargando, Contador, Estado, Fallo, Ico, IconoApp, PantallaApp, Tocable, Txt } from '../ui';
 import { BuscarFlota, Carta, ControlesFlota, Dato, Encabezado, EstadoSolicitud, Foto, Menu, SinCoincidencias, opcionesDeAuto, useFlota } from './comunes';
@@ -14,13 +15,13 @@ import { BuscarFlota, Carta, ControlesFlota, Dato, Encabezado, EstadoSolicitud, 
 const MAX_EN_PANEL = 3;
 const miles = (n) => n.toLocaleString('es-CL');
 
-/** El local de la automotora con su foto, su nombre y el acceso a su perfil público. */
+/** El local de la automotora con su foto, su nombre, su plan y el acceso a su perfil público. */
 function Portada({ cuenta, foto }) {
   const [rota, setRota] = useState(null);
   return (
     <section className="am-portada">
       <span className="am-logo">{foto && rota !== foto ? <img src={foto} alt="" referrerPolicy="no-referrer" onError={() => setRota(foto)} /> : <Ico n="m:storefront" s={32} />}</span>
-      <div><span><Txt v="h2" c="inverse" l={2}>{cuenta.nombreFantasia}</Txt>{cuenta.estado === 'APROBADO' && <i role="img" aria-label="Automotora verificada"><Ico n="m:check-decagram" s={20} /></i>}</span><Txt v="caption">Cuenta de automotora</Txt></div>
+      <div><span><Txt v="h2" c="inverse" l={2}>{cuenta.nombreFantasia}</Txt>{cuenta.estado === 'APROBADO' && <i role="img" aria-label="Automotora verificada"><Ico n="m:check-decagram" s={20} /></i>}</span><Txt v="caption">Cuenta de automotora</Txt><ChipPlan className="am-plan" /></div>
       <Tocable to={personPath(cuenta.usuarioId)} className="am-perfil" aria-label="Ver mi perfil público"><Ico n="m:account-outline" s={16} /><Txt v="label">Mi perfil</Txt><Ico n="m:chevron-right" s={16} /></Tocable>
     </section>
   );

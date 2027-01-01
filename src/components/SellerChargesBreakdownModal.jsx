@@ -3,7 +3,7 @@ import { Percent, Landmark, CreditCard, RotateCcw } from 'lucide-react';
 import { HojaVista } from './vista';
 import '../styles/vista-pedidos.css';
 
-import { founderOfferLabel, standardRateLabel } from '../utils/pricing';
+import { standardRateLabel } from '../utils/pricing';
 import { useRemoteData } from '../remoteConfig/hooks';
 
 function formatCLP(value) {
@@ -120,8 +120,7 @@ export default function SellerChargesBreakdownModal({
         <summary>Cómo se calcula la tarifa</summary>
         <p>
           Tu tarifa de servicio de RepuesTop es {standardRateLabel()} + IVA sobre cada venta, según tu plan, sin tramos ni tope.
-          Las Tiendas Fundadoras tienen una marcha blanca con tarifa 0% desde su aprobación ({founderOfferLabel()} si postularon desde el 11 de noviembre de 2026; 2 meses si postularon antes)
-          (solo pagan Flow); después rige el {standardRateLabel()} + IVA.
+          Ser Tienda Fundadora no la cambia; la que ya tenía la tarifa de 0% la conserva hasta su fecha de término.
         </p>
       </details>
     </HojaVista>

@@ -9,15 +9,16 @@ export function diaAntes(iso) {
   return new Date(Date.UTC(anio, mes - 1, dia - 1)).toISOString().slice(0, 10);
 }
 
-/** El próximo cobro solo se sabe durante el mes sin mensualidad; después `primerCobro` ya pasó. */
-const corteDe = (datos) => (datos.estadoSuscripcion === 'PRUEBA' && datos.primerCobro ? fechaLarga(datos.primerCobro) : null);
+/** Hasta cuándo llega lo que ya pagó: el primer mes, la primera mensualidad (antes puede pagar la diferencia de un plan mayor). */
+const finDeLoPagado = (datos) => (datos.estadoSuscripcion === 'PRUEBA' && datos.primerCobro) || datos.proximoCobro || '';
 
 /**
  * Qué pasa y cuánto se paga al cambiar de plan. Repite lo que hace el servidor: subir rige hoy y cobra la diferencia con lo ya
  * pagado; bajar, desde el próximo cobro. `destino`: { nombre, precio }.
  */
 export function explicarCambio({ datos, destino, sube, cargo }) {
-  const corte = corteDe(datos);
+  const fin = finDeLoPagado(datos);
+  const corte = fin && fechaLarga(fin);
   const cuando = corte ? `Desde el ${corte}` : 'Desde tu próximo cobro';
   const hasta = corte ? `el ${corte}` : 'tu próximo cobro';
   return {
@@ -29,8 +30,9 @@ export function explicarCambio({ datos, destino, sube, cargo }) {
 
 /** Qué pasa con la tienda al cancelar: nada se borra. */
 export function explicarCancelacion(datos, gratis) {
+  const fin = finDeLoPagado(datos);
   return {
-    hasta: datos.estadoSuscripcion === 'PRUEBA' && datos.primerCobro ? diaAntes(datos.primerCobro) : '',
+    hasta: fin && diaAntes(fin),
     puntos: [
       gratis?.tope && `Quedan a la vista hasta ${gratis.tope.toLocaleString('es-CL')} repuestos. El resto se pausa, no se borra.`,
       'Si vuelves a contratar, pagas la mensualidad ese mismo día y tus repuestos vuelven solos.',

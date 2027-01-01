@@ -86,6 +86,23 @@ describe('cancelar y volver a activar', () => {
     expect(mantener).toHaveBeenCalledTimes(2);
   });
 
+  it('taller en pausa: llega hasta el fin de lo último que pagó', async () => {
+    const cobros = [{ id: 1, estado: 'PAGADO', monto: 9990, periodoDesde: '2098-12-21', periodoHasta: '2099-01-20' }, { id: 2, estado: 'RECHAZADO', monto: 9990, periodoHasta: '2099-02-20' }];
+    await pintar(h(PlanTallerActivo, { datos: { planCodigo: 'TALLER_BASICO', planes: [], plan: { mensualidadMonto: 9990 }, estadoSuscripcion: 'PAUSADA', aprobado: true, cobros, proximoCobro: null }, onCambiado: vi.fn(), onCancelar: vi.fn() }));
+    await tocar('Cancelar plan');
+    await act(async () => { document.querySelector('[role="dialog"] input').click(); });
+    await tocar('Continuar');
+    expect(texto()).toContain('Lo sigues usando hasta el 20 de enero de 2099');
+  });
+
+  it('Garage que solo cambia de pago mensual a anual: lo dice así', async () => {
+    const datos = { perfil: 'GARAGE', planCodigo: 'GARAGE_MEDIO', periodicidad: 'MENSUAL', estado: 'ACTIVA', proximoCobro: '2027-01-21', proximoMonto: 109890, usos: [], cobros: [], planes: [], pendiente: { planCodigo: 'GARAGE_MEDIO', periodicidad: 'ANUAL', desde: '2027-01-21' } };
+    await pintar(h(PlanGarageActivo, { datos, onMantener: vi.fn() }));
+    expect(texto()).toContain('Pasas a pago anual el');
+    expect(texto()).toContain('Seguir con pago mensual');
+    expect(texto()).not.toContain('Sin mensualidad');
+  });
+
   it('sin fecha conocida no la inventa, y con un pago pendiente pasa hoy al Gratis', async () => {
     const abrir = async (estadoSuscripcion) => {
       await pintar(h(MiPlanCambio, { key: estadoSuscripcion, datos: { plan: { codigo: 'MEDIO', nombre: 'Medio', mensualidadMonto: 49990 }, estadoSuscripcion }, sellerId: 5, inicial: 'GRATIS' }));

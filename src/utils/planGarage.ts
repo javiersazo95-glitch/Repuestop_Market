@@ -15,6 +15,12 @@ export const nombrePlanGarage = (codigo: string | null | undefined) =>
 /** Lo que trae un plan, de la misma tabla de «Planes y precios». `claves`: solo esos permisos. */
 export const beneficiosPlanGarage = (codigo: string, claves?: string[]): string[] => loQueIncluye(tablaDe(codigo), codigo, claves);
 
+/** El Gratis del comprador no trae nada del Garage: dice lo que igual puede hacer. */
+export const queTraePlanGarage = (codigo: string): string[] => {
+  const suyos = beneficiosPlanGarage(codigo);
+  return suyos.length ? suyos : planesDe('garage').enTodos ?? [];
+};
+
 const NOMBRES_USO: Record<string, string> = {
   'vehiculos.max': 'Autos en tu Garage',
   'venta.avisos': 'Autos a la venta',

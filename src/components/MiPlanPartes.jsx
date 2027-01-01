@@ -37,21 +37,6 @@ export function PlanIncluye({ incluye, etiqueta }) {
   );
 }
 
-/** Los datos del cobro en cifras grandes. `datos`: { etiqueta, valor, detalle, icono }. */
-export function PlanDatos({ datos }) {
-  return (
-    <dl className="vd-hechos">
-      {datos.filter(Boolean).map(({ etiqueta, valor, detalle, icono: Icono }) => (
-        <div key={etiqueta}>
-          <dt><Icono size={18} aria-hidden="true" /> {etiqueta}</dt>
-          <dd>{valor}</dd>
-          {detalle && <dd className="is-detalle">{detalle}</dd>}
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 /**
  * Los planes lado a lado, con su comisión en grande. `planes`: { codigo, nombre, precio, comision, recomendado, puntos, frenteA,
  * elegido, marca }; `frenteA` es el plan con que se comparan los puntos y `marca`, lo que dice en vez del botón (el que ya tiene).

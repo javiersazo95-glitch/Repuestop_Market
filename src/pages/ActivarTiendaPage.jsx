@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Store } from 'lucide-react';
-import { acceptSellerAdhesionApi, activarTiendaApi, cambiarTarjetaTiendaApi, elegirPlanTiendaApi, getActivacionTiendaApi, getDocumentoCobroTiendaApi, getSellerAdhesionPreviewApi, getStoreDocumentUrlApi } from '../services/api';
+import { acceptSellerAdhesionApi, activarTiendaApi, cambiarTarjetaTiendaApi, elegirPlanTiendaApi, getActivacionTiendaApi, getDocumentoCobroTiendaApi, getSellerAdhesionPreviewApi, getSellerStoreApi, getStoreDocumentUrlApi } from '../services/api';
+import { qk } from '../services/queryKeys';
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../routes/paths';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
@@ -16,6 +17,7 @@ import { PlanMarco } from '../components/MiPlanPartes';
 import { Cargando, ErrorVista, Vacio } from '../components/vista';
 import { useParametro } from '../remoteConfig/hooks';
 import { conPlanActivo } from '../utils/activacionTienda';
+import { sinComisionHasta } from '../utils/fundadora';
 import { PLAN_TIENDA_GRATIS } from '../utils/planesTienda';
 
 /** Lo que Flow o el backend informan al volver (`?resultado=`). Los mismos textos de la app. */
@@ -52,6 +54,13 @@ export default function ActivarTiendaPage() {
   const [abriendoDocumento, setAbriendoDocumento] = useState(null);
   const [abriendoContrato, setAbriendoContrato] = useState(false);
   useDocumentTitle('Mi plan');
+  // Solo para decir hasta cuándo no paga comisión la Fundadora que aún tiene ese beneficio. Misma clave que usa el perfil.
+  const { data: ficha } = useQuery({
+    queryKey: qk.sellerStore(sellerId),
+    queryFn: ({ signal }) => getSellerStoreApi(sellerId, { signal }),
+    enabled: Boolean(sellerId),
+    staleTime: 5 * 60 * 1000,
+  });
   // Días para pagar una mensualidad antes de pasar al Gratis (parámetro del mantenedor).
   const plazoDias = useParametro('tienda.suscripcion.plazo.dias', 7);
 
@@ -200,6 +209,7 @@ export default function ActivarTiendaPage() {
   }
 
   const tienda = user?.storeName;
+  const sinComision = sinComisionHasta(ficha);
   const conPlan = conPlanActivo(datos);
   if (conPlan || datos.bajaEnCurso) {
     return (
@@ -207,6 +217,7 @@ export default function ActivarTiendaPage() {
         tienda={tienda}
         datos={datos}
         sellerId={sellerId}
+        sinComision={sinComision}
         pedido={pedido}
         recien={resultado === 'activada'}
         aviso={AVISOS[resultado]}
@@ -270,6 +281,7 @@ export default function ActivarTiendaPage() {
       tienda={tienda}
       datos={datos}
       sellerId={sellerId}
+      sinComision={sinComision}
       aviso={AVISOS[resultado]}
       error={error}
       onElegir={puedeContratar ? () => { setEligiendo(true); window.scrollTo(0, 0); } : undefined}

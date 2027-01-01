@@ -16,9 +16,9 @@ const ELEGIR = 'elegir';
 /**
  * «Cambiar de plan» y «Cancelar plan», más el aviso de un cambio ya pedido y el botón para arrepentirse. Subir rige hoy y
  * cobra la diferencia; bajar rige desde el próximo cobro; y cancelar es pasar al Gratis al terminar lo ya pagado. `inicial`: el
- * plan que ya eligió en «Planes y precios» o en un candado.
+ * plan que ya eligió en «Planes y precios» o en un candado. `children`: otro botón, entre cambiar y cancelar.
  */
-export default function MiPlanCambio({ datos, sellerId, inicial, onCambio }) {
+export default function MiPlanCambio({ datos, sellerId, inicial, onCambio, children }) {
   const actual = datos.plan.codigo;
   const { perfil, planDe, gratis, incluye, otros } = usePlanTienda(actual);
   // Nulo, `elegir` o el código del plan que está por confirmar.
@@ -76,6 +76,7 @@ export default function MiPlanCambio({ datos, sellerId, inicial, onCambio }) {
         </div>
       )}
       {puedeCambiar && <button type="button" className="vp-boton" onClick={() => setPaso(ELEGIR)}>Cambiar de plan</button>}
+      {children}
       {puedeCancelar && <button type="button" className="vp-enlace is-peligro" onClick={() => setPaso(PLAN_TIENDA_GRATIS)}>Cancelar plan</button>}
       {/* Sin ventana abierta, o si el plan que confirmaba ya no se puede elegir. */}
       {!cancela && !destino && alerta}

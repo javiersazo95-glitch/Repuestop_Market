@@ -1,20 +1,24 @@
 import React from 'react';
-import { AlertCircle, ArrowRight, CheckCircle2, Info } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AlertCircle, ArrowRight, Info } from 'lucide-react';
+import { compararPlanesPath } from '../routes/paths';
 import { usePlanTienda } from '../hooks/usePlanTienda';
-import { fechaLarga, historialCobros } from '../utils/activacionTienda';
+import { historialCobros } from '../utils/activacionTienda';
+import { resumenTienda } from '../utils/resumenPlan';
 import MiPlanBaja from './MiPlanBaja';
 import MiPlanHistorial from './MiPlanHistorial';
-import { PlanIncluye, PlanMarco } from './MiPlanPartes';
+import { PlanMarco } from './MiPlanPartes';
 import ComisionGrande from './planes/ComisionGrande';
 import LoQueQueda, { CONTABLES_TIENDA } from './planes/LoQueQueda';
-import { Aviso, Estado } from './vista';
+import ResumenPlan from './planes/ResumenPlan';
+import { Aviso } from './vista';
 import VisitasTienda from './VisitasTienda';
 
 /**
  * «Mi plan» de quien no paga mensualidad: la tienda en el Gratis, o la que ya estaba en RepuesTop y sigue por un plazo con sus
  * condiciones de siempre (`LEGADO`), que después pasa sola al Gratis.
  */
-export default function MiPlanGratis({ tienda, datos, sellerId, aviso, error, onElegir, onCambio, onVerDocumento, abriendoDocumento }) {
+export default function MiPlanGratis({ tienda, datos, sellerId, sinComision, aviso, error, onElegir, onCambio, onVerDocumento, abriendoDocumento }) {
   const { gratis, incluye } = usePlanTienda();
   const antigua = datos.modelo === 'LEGADO';
   const historial = historialCobros(datos.cobros);
@@ -24,22 +28,21 @@ export default function MiPlanGratis({ tienda, datos, sellerId, aviso, error, on
   return (
     <PlanMarco consejo={consejo}>
       {aviso && <div role="status"><Aviso tono="ambar" icono={Info}>{aviso}</Aviso></div>}
-      <section className="vp-caja vd-plan-caja">
-        <header>
-          <div>
-            {tienda && <small>{tienda}</small>}
-            <h3>{antigua ? (datos.finGratis ? 'Sigues con tus condiciones de hoy' : 'Tu tienda no tiene mensualidad') : 'Plan Gratis'}{!antigua && <Estado tono="verde" icono={CheckCircle2}>Activo</Estado>}</h3>
-            <p>
-              {!antigua ? 'Sin mensualidad ni tarjeta. Tu tienda se ve en RepuesTop y puede vender.'
-                : datos.finGratis ? `Hasta el ${fechaLarga(datos.finGratis)} no cambia nada. Después tu tienda pasa sola al plan Gratis, sin pagar mensualidad. Si quieres más, contrata un plan cuando quieras.`
-                  : 'Mantienes las condiciones con las que te incorporaste.'}
-            </p>
-          </div>
-        </header>
+      <ResumenPlan
+        resumen={resumenTienda(datos)}
+        sobre={tienda}
+        aviso={antigua && datos.finGratis ? 'Hasta esa fecha no cambia nada. Después tu tienda pasa sola al plan Gratis, sin pagar mensualidad.' : ''}
+        incluye={antigua ? [] : incluye(gratis?.codigo)}
+        sinComision={sinComision}
+        acciones={onElegir && (
+          <>
+            <button type="button" className="vp-boton" onClick={onElegir}>Elegir un plan <ArrowRight size={18} aria-hidden="true" /></button>
+            <Link className="vp-boton is-suave" to={compararPlanesPath()}>Ver los demás planes</Link>
+          </>
+        )}
+      >
         {!antigua && <ComisionGrande porcentaje={gratis?.comision} />}
-        {!antigua && <PlanIncluye incluye={incluye(gratis?.codigo)} etiqueta="Lo que incluye tu plan" />}
-        {onElegir && <button type="button" className="vp-boton vd-elegir" onClick={onElegir}>Elegir un plan <ArrowRight size={18} aria-hidden="true" /></button>}
-      </section>
+      </ResumenPlan>
       {!antigua && <LoQueQueda claves={CONTABLES_TIENDA} />}
       {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
       {!antigua && (

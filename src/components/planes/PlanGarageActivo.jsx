@@ -1,9 +1,12 @@
 import React from 'react';
-import { ChevronDown, CreditCard, Crown, Loader2, ReceiptText } from 'lucide-react';
+import { ChevronDown, CreditCard, Loader2, ReceiptText } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { compararPlanesPath } from '../../routes/paths';
 import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
-import { avisoSinCupo, barraDeUso, enDiasGratis, nombrePlanGarage, planCompletoDesde, ultimoDia } from '../../utils/planGarage';
-import { Estado } from '../vista';
+import { avisoSinCupo, barraDeUso, enDiasGratis, nombrePlanGarage, planCompletoDesde, queTraePlanGarage, ultimoDia } from '../../utils/planGarage';
+import { resumenGarage } from '../../utils/resumenPlan';
 import CancelarPlan, { textoCancelado } from './CancelarPlan';
+import ResumenPlan from './ResumenPlan';
 
 const CONCEPTOS = { ACTIVACION: 'Plan contratado', RENOVACION: 'Renovación', DIFERENCIA: 'Cambio de plan' };
 const ESTADOS = { PAGADO: 'Pagado', PENDIENTE: 'En proceso', RECHAZADO: 'Sin pagar', ANULADO: 'Anulado' };
@@ -19,50 +22,29 @@ export function UsosDelPlan({ usos }) {
   );
 }
 
-/** Qué pasa con el plan y, si hace falta, el botón que lo resuelve. */
-function Situacion({ datos, onMantener, ocupado }) {
-  const monto = montoCLP(datos.proximoMonto || 0);
-  const mantener = (texto, clase = 'vp-boton') => (
-    <button type="button" className={clase} onClick={onMantener} disabled={ocupado}>{ocupado && <Loader2 size={18} className="spin-icon" aria-hidden="true" />}{texto}</button>
-  );
-  if (datos.estado === 'IMPAGA') {
-    return (
-      <>
-        <p>No pudimos cobrar tu renovación. Paga hasta el {fechaLarga(datos.plazoHasta)} para conservar tu plan.</p>
-        {datos.pagoUrl && <a className="pg-boton" href={datos.pagoUrl} target="_blank" rel="noopener noreferrer">Pagar {monto}</a>}
-      </>
-    );
-  }
-  if (datos.terminaEl) return <><p>{textoCancelado(ultimoDia(datos.terminaEl))}</p>{mantener('Volver a activar')}</>;
-  if (datos.pendiente) {
-    return (
-      <>
-        <p>Desde el {fechaLarga(datos.pendiente.desde)} pasas al {nombrePlanGarage(datos.pendiente.planCodigo)}: {monto} {datos.pendiente.periodicidad === 'ANUAL' ? 'al año' : 'al mes'}.</p>
-        {mantener('No cambiar', 'vp-boton is-suave')}
-      </>
-    );
-  }
-  const { pruebaHasta, mitadMeses, montoNormal } = datos.automotora || {};
-  const gratis = pruebaHasta && datos.proximoCobro && !datos.cobros.some((c) => c.estado === 'PAGADO');
-  return (
-    <>
-      <p>{gratis && `Gratis hasta el ${fechaLarga(pruebaHasta)}. `}{datos.proximoCobro ? `Se cobran ${monto} el ${fechaLarga(datos.proximoCobro)}.` : 'Estamos procesando tu renovación.'}</p>
-      {mitadMeses > 0 && <p>{mitadMeses === 1 ? 'Te queda 1 cobro' : `Te quedan ${mitadMeses} cobros`} a mitad de precio. Después pagas {montoCLP(montoNormal)} al mes.</p>}
-    </>
-  );
-}
-
-/** El plan contratado: en qué está, cuánto lleva usado, la tarjeta y cómo cambiarlo. */
-export function PlanGarageActivo({ datos, ocupado, onMantener, onTarjeta, onCambiar }) {
+/** El plan contratado: el resumen con sus botones, cuánto lleva usado y la tarjeta. */
+export function PlanGarageActivo({ datos, ocupado, onMantener, onTarjeta, onCambiar, onCancelar }) {
   const impaga = datos.estado === 'IMPAGA';
   const completoDesde = planCompletoDesde(datos);
+  const soloPeriodo = datos.pendiente?.planCodigo === datos.planCodigo;
   return (
-    <div className="vg-dos">
-      <section className="vp-caja" aria-label="Tu plan">
-        <h3><Crown size={20} aria-hidden="true" /> Plan {nombrePlanGarage(datos.planCodigo)} <Estado tono={impaga ? 'rojo' : 'verde'}>{impaga ? 'Sin pagar' : 'Activo'}</Estado></h3>
-        <Situacion datos={datos} onMantener={onMantener} ocupado={ocupado} />
-        {!impaga && datos.proximoCobro && !datos.terminaEl && <button type="button" className="vp-boton" onClick={onCambiar}>Cambiar de plan</button>}
-      </section>
+    <>
+      <ResumenPlan
+        resumen={resumenGarage(datos)}
+        aviso={datos.terminaEl && !impaga ? textoCancelado(ultimoDia(datos.terminaEl)) : undefined}
+        incluye={queTraePlanGarage(datos.planCodigo)}
+        acciones={(
+          <>
+            {impaga && datos.pagoUrl && <a className="pg-boton" href={datos.pagoUrl} target="_blank" rel="noopener noreferrer">Pagar {montoCLP(datos.proximoMonto || 0)}</a>}
+            {!impaga && (datos.terminaEl || datos.pendiente) && (
+              <button type="button" className="vp-boton" onClick={onMantener} disabled={ocupado}>{ocupado && <Loader2 size={18} className="spin-icon" aria-hidden="true" />}{datos.terminaEl ? 'Volver a activar' : `Seguir con ${soloPeriodo ? `pago ${datos.periodicidad === 'ANUAL' ? 'anual' : 'mensual'}` : nombrePlanGarage(datos.planCodigo)}`}</button>
+            )}
+            {!impaga && datos.proximoCobro && !datos.terminaEl && <button type="button" className={`vp-boton ${datos.pendiente ? 'is-suave' : ''}`} onClick={onCambiar}>Cambiar de plan</button>}
+            <Link className="vp-boton is-suave" to={compararPlanesPath()}>Ver los demás planes</Link>
+            {!datos.terminaEl && <CancelarPlanGarage datos={datos} onCancelar={onCancelar} />}
+          </>
+        )}
+      />
       <section className="vp-caja" aria-label="Lo que llevas usado">
         <h3>Lo que llevas usado</h3>
         <UsosDelPlan usos={datos.usos} />
@@ -72,7 +54,7 @@ export function PlanGarageActivo({ datos, ocupado, onMantener, onTarjeta, onCamb
             <button type="button" className="vp-enlace" onClick={onTarjeta} disabled={ocupado}>Cambiar tarjeta</button></p>
         )}
       </section>
-    </div>
+    </>
   );
 }
 
@@ -95,5 +77,5 @@ export function CobrosPlanGarage({ cobros, onDocumento }) {
 
 /** Con la renovación impaga no hay nada pagado que terminar de usar: pasa hoy al Gratis. */
 export const CancelarPlanGarage = ({ datos, onCancelar }) => (
-  <p className="pg-cancelar"><CancelarPlan perfil={datos.perfil === 'AUTOMOTORA' ? 'automotora' : 'garage'} impago={datos.estado === 'IMPAGA'} hasta={datos.proximoCobro ? ultimoDia(datos.proximoCobro) : ''} onCancelar={onCancelar} /></p>
+  <CancelarPlan perfil={datos.perfil === 'AUTOMOTORA' ? 'automotora' : 'garage'} impago={datos.estado === 'IMPAGA'} hasta={datos.proximoCobro ? ultimoDia(datos.proximoCobro) : ''} onCancelar={onCancelar} />
 );

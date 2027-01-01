@@ -298,6 +298,7 @@ export default function StorePublicProfileView({
         logo={<LogoHistoria historias={historias} nombre={currentStore.nombre}>{logo}</LogoHistoria>}
         reels={historias.reels.length > 0 && <Destacadas historias={historias} nombre={currentStore.nombre} />}
         destacada={esDestacada ? 'Promocionada' : null}
+        fundadora={currentStore.fundador}
         nombre={currentStore.nombre}
         verificada={isVerified}
         rating={rating}

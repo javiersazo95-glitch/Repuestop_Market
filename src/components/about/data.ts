@@ -171,7 +171,7 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: '¿Cómo sumo mi casa de repuestos?',
-    a: 'Postulas como Tienda Fundadora y accedes a {fundadorMeses} de marcha blanca con tarifa de servicio RepuesTop 0% desde la aprobación (primeras {fundadorCupo} tiendas aprobadas; después {tarifa} + IVA por venta, Flow se mantiene), carga de catálogo desde Excel y el distintivo de tienda verificada.',
+    a: 'Creas tu cuenta y subes tus documentos. Cuando aprobamos tu tienda, cargas tu catálogo desde Excel y llevas el distintivo de tienda verificada. Las primeras {fundadorCupo} tiendas aprobadas llevan además la corona de Tienda Fundadora. Publicar no tiene costo: se cobra una comisión solo por cada venta concretada.',
   },
 ];
 

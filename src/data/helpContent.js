@@ -181,8 +181,8 @@ export const HELP_CATEGORIES = [
         topicId: 'seller-orders',
       },
       {
-        q: '¿Qué es la marcha blanca de Tienda Fundadora?',
-        a: 'Es el beneficio de las primeras {fundadorCupo} tiendas aprobadas en RepuesTop: tarifa de servicio 0% (gratis) durante {fundadorMeses} desde la aprobación (las tiendas que postularon hasta el 10 de noviembre de 2026 conservan 2 meses). En ese período solo pagas la pasarela Flow ({flow} + IVA). Después rige la tarifa estándar de {tarifa} + IVA por venta; el costo de Flow se mantiene. Si tu cuenta lo tiene activo, verás la insignia con los días que te quedan en la cabecera de tu perfil y tus pedidos de ese período se liquidan sin tarifa RepuesTop.',
+        q: '¿Qué es una Tienda Fundadora?',
+        a: 'Es una de las primeras {fundadorCupo} tiendas aprobadas en RepuesTop. Lleva la corona de Fundadora en su perfil, y no vence. No cambia la comisión: pagas la misma que las demás tiendas. Si tu tienda ya tenía la tarifa de 0%, la conservas hasta su fecha de término y la ves en «Mi plan».',
         roles: [HELP_ROLES.SELLER],
         topicId: 'seller-orders',
       },

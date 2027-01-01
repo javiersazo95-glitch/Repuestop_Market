@@ -1,8 +1,8 @@
 import { remoteConfig } from '../remoteConfig/remoteConfig';
-import { flowRateLabel, founderMonthsLabel, founderOfferLabel, founderQuota, planRatesText, standardRateLabel } from './pricing';
+import { flowRateLabel, founderMonthsLabel, founderQuota, planRatesText, standardRateLabel } from './pricing';
 
 /**
- * Completa las marcas `{tarifa}`, `{flow}`, `{fundadorMeses}` y `{fundadorCupo}` con los valores vigentes.
+ * Completa las marcas `{tarifa}`, `{flow}` y `{fundadorCupo}` con los valores vigentes.
  *
  * Los archivos de contenido (ayuda, preguntas frecuentes) no pueden importar `pricing`:
  * `vite.config.js` los carga al compilar y ahi no existe la configuracion del navegador. Por eso
@@ -12,7 +12,6 @@ export function conTarifas(texto) {
   return String(texto)
     .replaceAll('{tarifa}', standardRateLabel())
     .replaceAll('{flow}', flowRateLabel())
-    .replaceAll('{fundadorMeses}', founderOfferLabel())
     .replaceAll('{fundadorCupo}', String(founderQuota()));
 }
 

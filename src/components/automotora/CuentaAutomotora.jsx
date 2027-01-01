@@ -27,6 +27,7 @@ import CompraLista from '../tiendita/CompraLista';
 import ProfileSupportPanel from '../ProfileSupportPanel';
 import RepuesTopLogo from '../RepuesTopLogo';
 import { Cargando } from '../vista';
+import ChipPlan from '../planes/ChipPlan';
 import MiAutomotora from './MiAutomotora';
 import '../../styles/automotora.css';
 
@@ -130,6 +131,7 @@ export default function CuentaAutomotora({ tab, onTabChange, onBackToStore, tick
               <span className={`store-status-chip ${estado === 'APROBADO' ? 'chip-approved' : ['RECHAZADO', 'SUSPENDIDO'].includes(estado) ? 'chip-rejected' : 'chip-pending'}`}><span>{texto.titulo}</span></span>
             </div>
             <p className="facebook-hero-email">{user?.email}</p>
+            <div className="profile-hero-tags"><ChipPlan className="hero-tag member-tag-contrast" /></div>
           </div>
           {!isBlocked && <AccesosComunidad esAutomotora activa={activa} />}
           {activa === 'resumen' && <button type="button" className="btn-hero-cta" onClick={() => onTabChange('flota')}><CarFront size={16} /><span>Ver mi flota</span></button>}

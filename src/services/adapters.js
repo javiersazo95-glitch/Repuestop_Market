@@ -13,6 +13,7 @@ import { isNoReturnCategory } from '../utils/noReturnProducts';
 import { APPOINTMENT_STATUSES } from '../data/talleresData';
 import { resolveMediaUrl, toMediaPath } from './api';
 import { compatibilidadLinea } from '../data/compatibilityLine.js';
+import { esFundadora } from '../utils/fundadora';
 import { isGenericProductImage } from '../utils/genericImage.js';
 
 /**
@@ -420,7 +421,7 @@ export function adaptStore(dto, index = 0) {
     marcasVehiculoDisponibles: Array.isArray(dto.marcasVehiculoDisponibles)
       ? dto.marcasVehiculoDisponibles.filter(Boolean)
       : [],
-    fundador: Boolean(dto.founder),
+    fundador: esFundadora(dto),
     verificada: Boolean(dto.verified ?? dto.isVerified ?? true),
     // El logo NO cae a `/tiensoft_logo.jpg`: una tienda sin logo aparecia con la marca
     // de otra empresa. Sin logo se pinta `.store-avatar-fallback`, que son las iniciales.

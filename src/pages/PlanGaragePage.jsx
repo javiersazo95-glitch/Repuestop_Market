@@ -4,8 +4,9 @@ import { Crown } from 'lucide-react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { AutosDelPlan } from '../components/garage/AutosEnPausa';
 import { Volver } from '../components/garage/comun';
-import { CancelarPlanGarage, CobrosPlanGarage, PlanGarageActivo, UsosDelPlan } from '../components/planes/PlanGarageActivo';
-import { CambiarPlanGarage, ConfirmarPlanGarage, ElegirPlanGarage, IncluyePlanGarage } from '../components/planes/PlanGaragePasos';
+import { CobrosPlanGarage, PlanGarageActivo, UsosDelPlan } from '../components/planes/PlanGarageActivo';
+import { CambiarPlanGarage, ConfirmarPlanGarage, ElegirPlanGarage } from '../components/planes/PlanGaragePasos';
+import ResumenPlan from '../components/planes/ResumenPlan';
 import { Aviso, Cargando, ErrorVista, VistaPerfil } from '../components/vista';
 import { useAlVolver } from '../hooks/useAlVolver';
 import { useAutomotora } from '../hooks/useAutomotora';
@@ -18,7 +19,8 @@ import {
   cambiarPlanGarage, cambiarTarjetaPlanGarage, cancelarPlanGarage, contratarPlanGarage, obtenerPlanGarage, urlDocumentoPlanGarage, verCambioPlanGarage,
 } from '../services/garagePlanApi';
 import { fechaLarga } from '../utils/activacionTienda';
-import { planCompletoDesde, planQueSigue } from '../utils/planGarage';
+import { planCompletoDesde, planQueSigue, queTraePlanGarage } from '../utils/planGarage';
+import { resumenGarage } from '../utils/resumenPlan';
 import '../styles/zona-comunidad.css';
 import '../styles/vista-agenda.css';
 import '../styles/plan-garage.css';
@@ -135,10 +137,10 @@ export default function PlanGaragePage() {
       <>
         {alerta}
         {!eligiendo && (
-          <PlanGarageActivo datos={datos} ocupado={ocupado} onTarjeta={cambiarTarjeta} onMantener={() => aplicar(datos.planCodigo, datos.periodicidad, 0)}
+          <PlanGarageActivo datos={datos} ocupado={ocupado} onTarjeta={cambiarTarjeta} onCancelar={cancelar} onMantener={() => aplicar(datos.planCodigo, datos.periodicidad, 0)}
             onCambiar={() => { setElegido(planQueSigue(datos.planCodigo, esAutomotora)?.codigo ?? null); setPeriodicidad(datos.periodicidad); setCambiando(true); }} />
         )}
-        {!eligiendo && <IncluyePlanGarage codigo={datos.planCodigo} />}
+        {!contratado && datos.enVenta && datos.planCodigo && <ResumenPlan resumen={resumenGarage(datos)} incluye={queTraePlanGarage(datos.planCodigo)} />}
         {eligiendo && !datos.enVenta && <Aviso>{esAutomotora ? 'Los planes de automotora aún no están disponibles. Por ahora publicas sin plan.' : 'Los planes del Garage aún no están disponibles. Por ahora lo usas sin plan.'}</Aviso>}
         {eligiendo && plazo && <Aviso>Tus autos siguen a la vista hasta el {fechaLarga(plazo)}. Elige un plan antes para que no se pausen.</Aviso>}
         {eligiendo && datos.enVenta && contratado && (
@@ -152,7 +154,6 @@ export default function PlanGaragePage() {
         {comprados.length > 0 && <section className="vp-caja" aria-label="Lo que compraste"><h3>Lo que compraste</h3><UsosDelPlan usos={comprados} /></section>}
         {!esAutomotora && <AutosDelPlan plan={datos} onCambio={recibir} />}
         <CobrosPlanGarage cobros={datos.cobros} onDocumento={verDocumento} />
-        {contratado && !eligiendo && !datos.terminaEl && <CancelarPlanGarage datos={datos} onCancelar={cancelar} />}
       </>
     );
   }

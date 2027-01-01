@@ -22,8 +22,8 @@ describe('textos con valores configurados', () => {
     expect(textoFaq(faq, null)).toBe('No tiene costo.');
   });
 
-  it('toma el plazo y el cupo de Fundador', () => {
-    configurar({ 'fundador.meses': 3, 'fundador.cupo': 40 });
-    expect(conTarifas('{fundadorMeses} para {fundadorCupo}')).toBe('3 meses para 40');
+  it('toma el cupo de Fundador', () => {
+    configurar({ 'fundador.cupo': 40 });
+    expect(conTarifas('Las primeras {fundadorCupo}')).toBe('Las primeras 40');
   });
 });

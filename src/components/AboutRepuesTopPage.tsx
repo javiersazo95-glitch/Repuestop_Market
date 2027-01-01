@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import Reveal from './about/Reveal';
 import './about/about.css';
-import { founderOfferLabel, founderQuota, planRatesText, standardRateLabel } from '../utils/pricing';
+import { founderQuota, planRatesText, standardRateLabel } from '../utils/pricing';
 import { conPlan } from '../utils/textoTarifas';
 import { useParametro } from '../remoteConfig/hooks';
 import { usePlanComercial } from '../hooks/usePlanComercial';
@@ -115,7 +115,7 @@ function faqGroups(plan: PlanPublico = null): FaqGroup[] {
     height: 782,
     caption: 'Monedero de Monedas RepuesTop',
     items: [
-      ['¿Cuánto cuesta usar RepuesTop?', plan ? conPlan(`Para quien compra, nada: buscar por patente, comparar, pedir cotizaciones y comprar es gratis. Las casas de repuestos parten en el plan Gratis, sin mensualidad, y pueden contratar un plan desde {mensualidad} al mes con IVA incluido. El primer plan pagado tiene un ingreso de {implementacion}, una sola vez, y {meses} sin mensualidad. Por cada venta concretada se cobra una comisión ${planRatesText()}, más el costo de la pasarela Flow.`, plan) : `Nada. Buscar por patente, comparar, pedir cotizaciones y comprar es gratis para cualquier persona, y publicar tu catálogo como casa de repuestos tampoco tiene costo. La plataforma cobra una tarifa de servicio solo sobre las ventas concretadas: ${standardRateLabel()} + IVA por venta. Las primeras ${founderQuota()} tiendas aprobadas como Fundadoras tienen ${founderOfferLabel()} gratis (0%) desde su aprobación y después pasan al ${standardRateLabel()} + IVA; el costo de la pasarela Flow se mantiene en ambos casos.`],
+      ['¿Cuánto cuesta usar RepuesTop?', plan ? conPlan(`Para quien compra, nada: buscar por patente, comparar, pedir cotizaciones y comprar es gratis. Las casas de repuestos parten en el plan Gratis, sin mensualidad, y pueden contratar un plan desde {mensualidad} al mes con IVA incluido. El primer plan pagado tiene un ingreso de {implementacion}, una sola vez, y {meses} sin mensualidad. Por cada venta concretada se cobra una comisión ${planRatesText()}, más el costo de la pasarela Flow.`, plan) : `Nada. Buscar por patente, comparar, pedir cotizaciones y comprar es gratis para cualquier persona, y publicar tu catálogo como casa de repuestos tampoco tiene costo. La plataforma cobra una tarifa de servicio solo sobre las ventas concretadas: ${standardRateLabel()} + IVA por venta. El costo de la pasarela Flow va aparte.`],
       ['¿Cuándo se cobra la tarifa de servicio?', plan ? conPlan('Solo cuando una venta se concreta, y se descuenta de esa misma venta: si no vendes, no la pagas. En el plan Gratis no hay mensualidad; los planes pagados se cobran cada mes a la tarjeta de la tienda.', plan) : 'Solo cuando una venta se concreta, y se descuenta de esa misma venta. No hay suscripción, ni cobro por publicar, ni costo por recibir cotizaciones: si no vendes, no pagas nada.'],
       ['¿Qué son las Monedas RepuesTop?', 'Son el saldo interno de la plataforma y son totalmente opcionales. Cada Moneda equivale a $50 CLP y sirven para impulsar un repuesto al primer lugar de las búsquedas. Tus 2 primeros repuestos promocionados no cuestan Monedas.'],
       ['¿Qué formas de pago están disponibles?', 'Pagas con tarjeta de crédito, débito o Redcompra a través de Flow, con la opción de simular cuotas antes de confirmar. Los datos de tu tarjeta se ingresan solo en la pasarela, nunca en RepuesTop.'],
@@ -323,7 +323,7 @@ function pricingCards(plan: PlanPublico = null): { Icon: LucideIcon; tag: string
       : 'Publicar tu catálogo es gratis. La tarifa de servicio se cobra únicamente sobre las ventas concretadas.',
     points: plan
       ? [`Comisión ${planRatesText()}`, conPlan('Primer plan pagado: ingreso de {implementacion} y {meses} sin mensualidad', plan), 'Cancelas cuando quieras y sigues en el Gratis']
-      : [`Fundadoras: ${founderOfferLabel()} gratis desde la aprobación (primeras ${founderQuota()} tiendas)`, `Después, ${standardRateLabel()} + IVA por venta`, 'Si no vendes, no pagas nada'],
+      : [`${standardRateLabel()} + IVA por venta`, `Las primeras ${founderQuota()} tiendas aprobadas llevan la corona de Fundadora`, 'Si no vendes, no pagas nada'],
   },
   {
     Icon: Coins,
@@ -770,7 +770,7 @@ export default function AboutRepuesTopPage({
               <h2 id="rt-pricing-title">Buscar y comprar es <span>gratis</span></h2>
               <p>{plan
                 ? <>Para el público no cuesta nada: buscar, comparar, cotizar y comprar.<span className="rt-pricing__linea">Casas de repuestos: plan Gratis sin mensualidad, o planes desde {pesosPlan(plan.mensualidad)} al mes (IVA incluido). Comisión por venta {planRatesText()}.</span></>
-                : <>Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Y para las casas de repuestos, publicar el catálogo tampoco. La plataforma se financia con la tarifa de servicio de cada venta ({standardRateLabel()} + IVA; las primeras {founderQuota()} tiendas Fundadoras tienen {founderOfferLabel()} gratis desde su aprobación) y con las Monedas, que son opcionales.</>}{costoTaller}</p>
+                : <>Para el público no cuesta nada: ni buscar, ni comparar, ni cotizar, ni comprar. Y para las casas de repuestos, publicar el catálogo tampoco. La plataforma se financia con la tarifa de servicio de cada venta ({standardRateLabel()} + IVA) y con las Monedas, que son opcionales.</>}{costoTaller}</p>
             </Reveal>
 
             <div className="rt-pricing__grid">

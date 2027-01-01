@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { CalendarClock, Check, Loader2, X } from 'lucide-react';
 import { cambiarPlanTallerApi } from '../../services/workshopApi';
-import { diasHasta, fechaLarga, montoCLP, proximoCobroTaller } from '../../utils/activacionTienda';
+import { diasHasta, fechaLarga, montoCLP } from '../../utils/activacionTienda';
 import { diferenciasEntre, loQueIncluye } from '../../utils/planesPerfil';
 import { Aviso, HojaVista } from '../vista';
 import { usePlanesTaller } from './planesRegistro';
@@ -131,8 +131,8 @@ export function PlanTallerCambio({ datos, pedido, onCambiado }) {
     setOcupado(false);
   };
 
-  // El mismo cálculo del backend: fin del periodo sin mensualidad o del último mes pagado.
-  const proximoCobro = () => proximoCobroTaller(datos);
+  // Hasta cuándo llega lo que ya pagó.
+  const proximoCobro = datos.estadoSuscripcion === 'PRUEBA' ? datos.primerCobro : datos.proximoCobro;
   const alerta = error && <Aviso tono="rojo">{error}</Aviso>;
 
   return (
@@ -167,7 +167,7 @@ export function PlanTallerCambio({ datos, pedido, onCambiado }) {
           )}
         >
           {elegido
-            ? <Cambio actual={actual} nuevo={elegido} desde={elegido.sube ? null : proximoCobro()} descuento={descuento(elegido)} />
+            ? <Cambio actual={actual} nuevo={elegido} desde={elegido.sube ? null : proximoCobro} descuento={descuento(elegido)} />
             : <Tarjetas planes={planes} actual={actual.codigo} marca="Tu plan" programado={pendiente?.codigo} descuento={descuento} onElegir={setElegido} />}
           {alerta}
         </HojaVista>

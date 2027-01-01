@@ -98,6 +98,8 @@
 @keyframes vd-aura { 0%, 100% { filter: drop-shadow(0 8px 16px rgba(201, 138, 0, .35)); } 50% { filter: drop-shadow(0 0 22px rgba(255, 201, 60, .85)); } }
 .tp-identidad-texto h1 .tp-chip-destacada svg { vertical-align: 0; color: #c98a00; fill: #ffc93c; }
 .tp-chip-destacada { display: inline-flex; align-items: center; gap: .3rem; margin-left: .2rem; padding: .2rem .6rem; border-radius: 999px; background: #fff6d6; color: #8a5d00; font-size: .78rem; font-weight: 900; letter-spacing: .02em; vertical-align: middle; box-shadow: inset 0 0 0 1px #ffd76a; }
+.tp-chip-destacada.is-fundadora { background: #0b2a66; color: #ffe08a; }
+.tp-identidad-texto h1 .tp-chip-destacada.is-fundadora svg { color: #ffc93c; }
 .tp-destacada .tp-cifras { box-shadow: inset 0 3px 0 var(--oro), 0 18px 36px -26px rgba(201, 138, 0, .6); }
 .tp-destacada .tp-cifras svg { color: var(--oro-hondo); }
 

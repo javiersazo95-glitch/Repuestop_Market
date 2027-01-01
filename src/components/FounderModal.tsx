@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Crown, X, Clock, ShieldCheck, CheckCircle2, Sparkles, ArrowRight, Percent, Award, Radar, Rocket } from 'lucide-react';
+import { Crown, X, Clock, ShieldCheck, CheckCircle2, Sparkles, ArrowRight, Award, Radar, Rocket } from 'lucide-react';
 // Sus reglas `founder-modal-*` estan en esta hoja; se importa aqui para no
 // depender de que la vista que lo monta la haya cargado antes.
 import '../styles/founder.css';
-import { flowRateLabel, founderOfferLabel, founderQuota, standardRateLabel } from '../utils/pricing';
+import { founderQuota, standardRateLabel } from '../utils/pricing';
 import { useRemoteData } from '../remoteConfig/hooks';
 
 const BENEFITS = [
-  { icon: Percent, gradient: 'linear-gradient(135deg, #0066ff, #10c8e8)', get title() { return `Servicio gratis por ${founderOfferLabel()}`; }, get text() { return `Tarifa de servicio RepuesTop 0% durante tu marcha blanca de ${founderOfferLabel()} desde la aprobación: solo pagas Flow (${flowRateLabel()} + IVA). Después: ${standardRateLabel()} + IVA por venta.`; } },
+  { icon: Crown, gradient: 'linear-gradient(135deg, #0066ff, #10c8e8)', title: 'La corona de Fundadora', get text() { return `La llevan solo las primeras ${founderQuota()} tiendas aprobadas, y no vence.`; } },
   { icon: Award, gradient: 'linear-gradient(135deg, #071b45, #0066ff)', title: 'Distintivo en publicaciones', text: 'Un sello oficial de "Fundador" que destaca tu tienda y genera mayor confianza con compradores.' },
   { icon: Radar, gradient: 'linear-gradient(135deg, #7257ff, #10c8e8)', title: 'Mayor visibilidad en RepuesTop', text: 'Tus repuestos aparecen destacados en las búsquedas por patente dentro de la plataforma web.' },
   { icon: Rocket, gradient: 'linear-gradient(135deg, #ffb800, #ff8a00)', title: 'Panel de gestión en tiempo real', text: 'Gestiona stock masivo, cotizaciones y pedidos desde tu panel de vendedor, sincronizado al instante con la vitrina pública.' }
@@ -56,9 +56,9 @@ export default function FounderModal({ isOpen, onClose, onApply }: { isOpen: boo
           <span className="founder-modal-ribbon"><Sparkles size={13} /> Cupos limitados · Primera etapa</span>
           <div className="founder-modal-icon"><Crown size={30} strokeWidth={2.5} /></div>
           <h2>Sé una Tienda <em>Fundadora</em> RepuesTop</h2>
-          <p>Estamos eligiendo a los primeros proveedores de repuestos del país. Súmate ahora y asegura beneficios exclusivos que no volverán a repetirse.</p>
+          <p>Estamos eligiendo a los primeros proveedores de repuestos del país. Súmate ahora y lleva la corona de las primeras tiendas.</p>
           <div className="founder-modal-stats">
-            <div><strong>0%</strong><span>Tarifa de servicio · {founderOfferLabel()}</span></div>
+            <div><strong>{founderQuota()}</strong><span>Tiendas con la corona</span></div>
             <div><strong>0$</strong><span>Costo de inscripción</span></div>
             <div><strong>24h</strong><span>Respuesta del equipo</span></div>
           </div>
@@ -78,7 +78,7 @@ export default function FounderModal({ isOpen, onClose, onApply }: { isOpen: boo
           </div>
 
           <div className="founder-modal-cta">
-            <div className="founder-modal-cta-urgency"><Clock size={15} /> Solo para las primeras {founderQuota()} tiendas aprobadas · Después: {standardRateLabel()} + IVA por venta</div>
+            <div className="founder-modal-cta-urgency"><Clock size={15} /> Solo para las primeras {founderQuota()} tiendas aprobadas · Comisión de {standardRateLabel()} + IVA por venta</div>
             <button
               className="button"
               onClick={() => { onClose(); onApply(); }}

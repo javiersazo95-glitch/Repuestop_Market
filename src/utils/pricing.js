@@ -8,46 +8,24 @@ export const MAX_CATALOG_PRICE = 99999999;
 export const FLOW_RATE_BASE = 0.0289;
 export const FLOW_IVA = 0.19;
 export const FLOW_RATE_WITH_IVA = FLOW_RATE_BASE * (1 + FLOW_IVA);
-// Marcha blanca de Tienda Fundadora (2026-10-18): tarifa de servicio RepuesTop 0% (gratis)
-// durante la marcha blanca desde la aprobacion (1 mes; 2 si postulo hasta el 10-nov), para las primeras 100 tiendas aprobadas.
-// En ese periodo el vendedor solo paga la pasarela Flow. Antes era 5% fijo por 3 meses.
+// Tarifa de las tiendas que conservan el 0 % de Fundadora hasta su fecha: solo pagan la pasarela Flow. Desde el 1-ene-2027 ser
+// Fundadora es solo la corona y las nuevas pagan la tarifa de su plan o la estandar.
 export const FOUNDER_APP_RATE = 0;
 // Tarifa estandar pareja para tiendas verificadas (7 % + IVA, sin tramos ni tope; 2026-10-18).
-// Antes 8%. Es la que rige cuando termina la marcha blanca de Fundador.
+// Antes 8%. Es la que rige cuando termina el 0 % de una Fundadora.
 export const STANDARD_APP_RATE = 0.07;
 // IVA de la tarifa RepuesTop. Antes se reutilizaba FLOW_IVA (mismo 19 %); el mantenedor los
 // separa (`comision.iva` y `pasarela.iva`).
 export const COMMISSION_IVA = 0.19;
-// Constantes de copy: las pantallas que explican el beneficio las usan para no repetir numeros
-// escritos a mano (modal/postulacion de fundador, ayuda, perfil del vendedor).
-// 2026-11-10: la marcha blanca dura 1 mes para quien postula desde el 11-nov y 2 para quien postulo
-// hasta el 10-nov. Las pantallas de una tienda usan founderFreeMonths() con sus fechas; esta
-// constante es el plazo que se ofrece a las tiendas nuevas y el respaldo sin fechas.
-export const FOUNDER_FREE_MONTHS = 1;
 
 /** "1 mes" / "2 meses". */
 export function founderMonthsLabel(months) {
   return months === 1 ? '1 mes' : `${months} meses`;
 }
 
-/** Meses de marcha blanca de UNA tienda segun sus fechas; sin ellas, FOUNDER_FREE_MONTHS. */
-export function founderFreeMonths(founderSince, founderUntil) {
-  const desde = founderSince ? new Date(founderSince).getTime() : NaN;
-  const hasta = founderUntil ? new Date(founderUntil).getTime() : NaN;
-  if (Number.isNaN(desde) || Number.isNaN(hasta) || hasta <= desde) return FOUNDER_FREE_MONTHS;
-  return Math.max(1, Math.round((hasta - desde) / (1000 * 60 * 60 * 24 * 30.44)));
-}
 export const FOUNDER_STORE_QUOTA = 100;
 
-/** Plazo y cupo de Fundador que se ofrecen hoy (los entrega el bootstrap); las constantes son el respaldo. */
-export function founderOfferMonths() {
-  return Number(remoteConfig.parametro('fundador.meses', FOUNDER_FREE_MONTHS)) || FOUNDER_FREE_MONTHS;
-}
-
-export function founderOfferLabel() {
-  return founderMonthsLabel(founderOfferMonths());
-}
-
+/** Cuantas tiendas llevan la corona de Fundadora (lo entrega el bootstrap); la constante es el respaldo. */
 export function founderQuota() {
   return Number(remoteConfig.parametro('fundador.cupo', FOUNDER_STORE_QUOTA)) || FOUNDER_STORE_QUOTA;
 }
@@ -121,7 +99,7 @@ export function planRatesText() {
   return `según tu plan: del ${percentLabel(primero.comision / 100)} + IVA en el ${primero.nombre} al ${percentLabel(ultimo.comision / 100)} + IVA en el ${ultimo.nombre}`;
 }
 
-/** Comisión de las fundadoras en su marcha blanca como texto ("0%"). */
+/** Comisión de las fundadoras que conservan su 0 %, como texto ("0%"). */
 export function founderRateLabel() {
   return percentLabel(pricingRates().founderRate);
 }

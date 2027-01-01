@@ -1,4 +1,3 @@
-import { founderOfferLabel } from '../../utils/pricing';
 import { ArrowRight, Calculator, Crown, LockKeyhole, Package, Search, ShoppingBag, Store, Truck, Users, FileSpreadsheet } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import Reveal from './Reveal';
@@ -46,7 +45,7 @@ const COMMUNITIES: Community[] = [
     Icon: Store,
     tag: 'Para casas de repuestos',
     founderTag: 'Tienda fundadora',
-    get title() { return `Vende ${founderOfferLabel()} sin tarifa de servicio`; },
+    title: 'Vende tus repuestos en todo Chile',
     line: 'Subes tu Excel, ves cuánto recibes antes de publicar y cobras puntual.',
     perks: [
       { Icon: FileSpreadsheet, label: 'Carga por Excel' },

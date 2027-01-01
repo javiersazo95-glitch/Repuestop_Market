@@ -27,13 +27,13 @@ export function TiendaPortada({ nombre, verificada, imagen, especialidad, rubro 
   );
 }
 
-/** Logo, nombre, nota y los botones (que llegan como hijos). `detalle`: una línea más bajo la nota. `reels`: sus destacadas, si tiene. */
-export function TiendaIdentidad({ logo, nombre, verificada, rating, opiniones, onOpiniones, lema, detalle, destacada, reels, children }) {
+/** Logo, nombre, nota y los botones (que llegan como hijos). `detalle`: una línea más bajo la nota. `fundadora`: lleva la corona. `reels`: sus destacadas, si tiene. */
+export function TiendaIdentidad({ logo, nombre, verificada, rating, opiniones, onOpiniones, lema, detalle, destacada, fundadora, reels, children }) {
   return (
     <div className={`container tp-identidad ${reels ? 'con-reels' : ''}`}>
       {logo}
       <div className="tp-identidad-texto">
-        <h1>{nombre} {verificada && <BadgeCheck size={22} aria-label="Verificado por RepuesTop" />}{destacada && <span className="tp-chip-destacada"><Crown size={13} aria-hidden="true" /> {destacada}</span>}</h1>
+        <h1>{nombre} {verificada && <BadgeCheck size={22} aria-label="Verificado por RepuesTop" />}{destacada && <span className="tp-chip-destacada"><Crown size={13} aria-hidden="true" /> {destacada}</span>}{fundadora && <span className="tp-chip-destacada is-fundadora" title="De las primeras tiendas de RepuesTop"><Crown size={13} aria-hidden="true" /> Fundadora</span>}</h1>
         <p>{lema || (verificada ? 'Tienda verificada en RepuesTop' : 'Casa de repuestos en RepuesTop')}</p>
         <button type="button" onClick={onOpiniones} title="Ver las opiniones">
           {opiniones > 0 ? (

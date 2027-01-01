@@ -118,8 +118,8 @@ import { ROUTES, storePath } from '../routes/paths';
 import { seccionTallerPath } from '../utils/estudioTaller';
 import { situacionRepuesto } from '../utils/situacionRepuesto';
 import { deliveryTermsLabel, isConversationPaused, quoteChargeBase, quoteShippingCost } from '../utils/quoteFlow';
-import { founderChipLabel, founderDaysLeft, tieneDistintivoFundador } from '../utils/founderBenefit';
-import FounderBenefitInfo from './FounderBenefitInfo';
+import { esFundadora } from '../utils/fundadora';
+import ChipPlan from './planes/ChipPlan';
 import { useParametro, useRemoteData } from '../remoteConfig/hooks';
 import { readFlag } from '../remoteConfig/remoteConfig';
 
@@ -1289,9 +1289,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   }, 0);
 
   const openOrdersCount = (orders || []).filter((o) => !ORDER_CLOSED_STATES.has(normalizeOrderStatus(o))).length;
-  const fundador = isSeller && tieneDistintivoFundador(storeInfo) && !storeInfo.conSuscripcion
-    ? { desde: storeInfo.founderSince ?? user?.founderSince ?? null, hasta: storeInfo.founderUntil ?? user?.founderUntil ?? null }
-    : null;
+  const fundadora = isSeller && esFundadora(storeInfo);
   const hasActiveVehicle = Boolean(activeVehicle?.marca || activeVehicle?.patente);
 
   // Checklist de puesta a punto de la cuenta. El vendedor completa su tienda;
@@ -1531,27 +1529,8 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
 
             <div className="profile-hero-tags">
               {memberSinceShort && <span className="hero-tag member-tag-contrast">Miembro desde {memberSinceShort}</span>}
-              {/* Solo las tiendas marcadas como fundadoras en el backoffice
-                  (`PATCH /backoffice/founders/{id}` -> `Proveedor.fundador`, que viaja
-                  en `TiendaResponseDTO.founder`). Antes salía para TODO vendedor, así
-                  que cualquiera creía tener el beneficio.
-                  Marcha blanca (2026-10-18): servicio 0% desde la aprobación (2 meses si postulo hasta el 10-nov, 1 mes desde el 11-nov);
-                  `founderUntil` (puede venir null) alimenta el contador de días. Con 7 días
-                  o menos el chip sube un poco el tono (`is-ending`). */}
-              {isSeller && tieneDistintivoFundador(storeInfo) && !storeInfo.conSuscripcion && (() => {
-                const founderUntil = storeInfo.founderUntil ?? user?.founderUntil ?? null;
-                const founderSince = storeInfo.founderSince ?? user?.founderSince ?? null;
-                const { daysLeft, endsAt, isExpired } = founderDaysLeft(founderUntil);
-                const isEnding = Boolean(endsAt) && !isExpired && daysLeft !== null && daysLeft <= 7;
-                // 19-oct: el "i" abre el detalle del servicio gratis (en que consiste, comision,
-                // de cuanto es, cuando empieza y termina); la corona queda para verlo de un vistazo.
-                return (
-                  <span className={`hero-tag founder-tag-contrast${isEnding ? ' is-ending' : ''}`}>
-                    {founderChipLabel(founderUntil)}
-                    <FounderBenefitInfo founderSince={founderSince} founderUntil={founderUntil} />
-                  </span>
-                );
-              })()}
+              {/* El plan con los días que le quedan; la corona, si la tienda es Fundadora. */}
+              <ChipPlan corona={fundadora} className={`hero-tag ${fundadora ? 'founder-tag-contrast' : 'member-tag-contrast'}`} />
             </div>
           </div>
 
@@ -1649,11 +1628,11 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   nombre={isSeller ? (storeInfo?.storeName || user?.storeName || displayName) : isWorkshop ? (user?.workshopName || user?.businessName || displayName) : displayName}
                   foto={resolveMediaUrl(user?.userProfileUrl || storeInfo?.logoUrl || '')}
                   iniciales={initialsFromName(displayName)}
-                  etiquetas={isSeller && (
+                  etiquetas={(
                     <span className="vp-etiquetas">
-                      {storeInfo?.status && <span>{STORE_STATUS_CHIP[storeInfo.status]?.label || 'Tienda en revisión'}</span>}
-                      {(storeInfo?.isOpen ?? storeInfo?.abierto) != null && <span>{(storeInfo.isOpen ?? storeInfo.abierto) ? 'Abierta ahora' : 'Cerrada ahora'}</span>}
-                      {fundador && <span>{founderChipLabel(fundador.hasta)} <FounderBenefitInfo founderSince={fundador.desde} founderUntil={fundador.hasta} /></span>}
+                      {isSeller && storeInfo?.status && <span>{STORE_STATUS_CHIP[storeInfo.status]?.label || 'Tienda en revisión'}</span>}
+                      {isSeller && (storeInfo?.isOpen ?? storeInfo?.abierto) != null && <span>{(storeInfo.isOpen ?? storeInfo.abierto) ? 'Abierta ahora' : 'Cerrada ahora'}</span>}
+                      <ChipPlan corona={fundadora} />
                     </span>
                   )}
                   userId={effectiveUserId}

@@ -145,7 +145,7 @@ button.vp-contador:hover { border-color: var(--t); transform: translateY(-2px); 
 .vp-aviso strong { display: block; color: var(--t); font-weight: 750; line-height: 1.35; }
 .vp-aviso p { overflow-wrap: anywhere; color: #334155; font-size: var(--l-apoyo); line-height: 1.45; }
 .vp-etiquetas { display: flex; flex-wrap: wrap; gap: .4rem; }
-.vp-etiquetas > span { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; padding: .28rem .7rem; border-radius: 999px; background: #eef3fb; color: #334155; font-size: var(--l-mini); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.vp-etiquetas > :is(span, a) { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; padding: .28rem .7rem; border-radius: 999px; background: #eef3fb; color: #334155; font-size: var(--l-mini); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
 .vp-etiquetas svg { flex: 0 0 auto; color: #5674a8; }
 
 /* En qué va */

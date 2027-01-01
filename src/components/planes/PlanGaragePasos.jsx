@@ -5,9 +5,8 @@ import { ArrowLeft, Check, CreditCard, Loader2, Lock, Wallet } from 'lucide-reac
 import { CONDICIONES_PLAN_AUTOMOTORA } from '../../data/condicionesPlanAutomotora';
 import { CONDICIONES_PLAN_GARAGE } from '../../data/condicionesPlanGarage';
 import { fechaLarga, montoCLP } from '../../utils/activacionTienda';
-import { planesDe } from '../../data/planes';
 import { esPlanGratis } from '../../utils/planesServidor';
-import { beneficiosPlanGarage, cupoDePrueba, esPlanAutomotora, primerCobroTras, proximoCobroDesde } from '../../utils/planGarage';
+import { beneficiosPlanGarage, cupoDePrueba, esPlanAutomotora, primerCobroTras, proximoCobroDesde, queTraePlanGarage } from '../../utils/planGarage';
 import { HojaVista } from '../vista';
 
 const cada = (periodicidad) => (periodicidad === 'ANUAL' ? 'cada año' : 'cada mes');
@@ -19,15 +18,8 @@ const Periodo = ({ periodicidad, onPeriodo }) => (
     <button type="button" aria-pressed={periodicidad === 'ANUAL'} onClick={() => onPeriodo('ANUAL')}>Anual <em>1 mes gratis</em></button>
   </div>
 );
-/** El Gratis del comprador no trae nada del Garage: dice lo que igual puede hacer. */
-const queTrae = (codigo) => { const suyos = beneficiosPlanGarage(codigo); return suyos.length ? suyos : planesDe('garage').enTodos; };
-const Puntos = ({ codigo }) => <ul className="pg-puntos">{queTrae(codigo).map((b) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" />{b}</li>)}</ul>;
+const Puntos = ({ codigo }) => <ul className="pg-puntos">{queTraePlanGarage(codigo).map((b) => <li key={b}><Check size={18} strokeWidth={3} aria-hidden="true" />{b}</li>)}</ul>;
 const alPeriodo = (periodicidad) => (periodicidad === 'ANUAL' ? 'al año' : 'al mes');
-
-/** «Lo que incluye» el plan que ya tiene. */
-export const IncluyePlanGarage = ({ codigo }) => (
-  <section className="vp-caja" aria-label="Lo que incluye tu plan"><h3><Check size={20} aria-hidden="true" /> Lo que incluye</h3><Puntos codigo={codigo} /></section>
-);
 
 /**
  * «Cambiar de plan»: arriba el que tiene, marcado «Tu plan», y debajo solo los otros. Con pago anual a la venta, el suyo se puede
