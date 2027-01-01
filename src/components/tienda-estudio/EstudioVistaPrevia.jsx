@@ -12,7 +12,7 @@ import { Vacio, VistaMarco, Zona } from '../estudio/VistaZona';
 export default function EstudioVistaPrevia({ tienda, logo, datos, borrador, detalles, promociones, plantillas, borradorPromocion, abierta, onAbrir }) {
   const nombre = tienda.nombre.trim();
   const etiquetaDe = (lista, valor) => lista?.find((x) => x.valor === valor)?.etiqueta;
-  const destacados = borrador.destacados.map((id) => detalles[id]).filter((p) => p && p.activo !== false);
+  const destacados = borrador.destacados.slice(0, datos.maximoDestacados ?? undefined).map((id) => detalles[id]).filter((p) => p && p.activo !== false);
   const zona = { abierta, onAbrir };
 
   const banners = promociones.filter((p) => p.vigente && p.id !== borradorPromocion?.id)

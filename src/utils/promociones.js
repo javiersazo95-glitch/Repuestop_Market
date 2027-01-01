@@ -26,6 +26,9 @@ export function precioConRebaja(precio, porcentaje) {
 }
 
 /** Atajos de descuento que se ofrecen al poner en oferta un repuesto. */
+/** «Elegiste 4 de 10 repuestos»: cuántos caben en una promoción. */
+export const elegisteDe = (n, maximo) => `Elegiste ${n} de ${maximo} ${maximo === 1 ? 'repuesto' : 'repuestos'}${n >= maximo ? ': es el máximo por promoción' : ''}`;
+
 export const REBAJAS = [10, 15, 20, 30];
 
 export const GRUPOS_PLANTILLA = [

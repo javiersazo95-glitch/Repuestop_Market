@@ -13,6 +13,7 @@ import { resolveMediaUrl } from '../../services/api';
 import { priceRange, timeSince } from '../../services/faultApi';
 import { formatDistanceKm } from '../../utils/geoDistance';
 import TallerAvatar from '../TallerAvatar';
+import Candado from '../planes/Candado';
 import { workshopPath } from '../../routes/paths';
 import { citaTexts, citaDayLabel } from '../../utils/faultAppointments';
 import '../../styles/app-kit.css';
@@ -253,7 +254,7 @@ export default function FaultDetailMobile({
         {isWorkshop && fault.vigente && !myDiagnosis && fault.diagnosticoAceptado && <p className="ft-edit-note" role="note"><Lock size={14} aria-hidden="true" /> El cliente ya aceptó un diagnóstico: esta falla no recibe diagnósticos nuevos.</p>}
         {isWorkshop && fault.vigente && (myDiagnosis || !fault.diagnosticoAceptado) && (
           <button type="button" className="ftd-primary" aria-label={!myDiagnosis && sinDiagnosticos ? 'Registrar diagnóstico, no incluido en tu plan' : undefined} onClick={() => onOpenDiagnosis(myDiagnosis ? myDiagnosis.id : 'new')}>
-            {!myDiagnosis && sinDiagnosticos ? <Lock size={18} aria-hidden="true" /> : <Wrench size={18} />} {myDiagnosis ? 'Ver mi diagnóstico' : 'Diagnosticar'}
+            <Wrench size={18} /> {myDiagnosis ? 'Ver mi diagnóstico' : <>Diagnosticar <Candado clave="diagnosticos.registrar" /></>}
           </button>
         )}
 

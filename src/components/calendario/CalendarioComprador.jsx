@@ -15,6 +15,7 @@ import { Aviso, Cargando } from '../vista';
 import Evento, { Marca } from './Evento';
 import Franja, { Faltantes } from './Franja';
 import MesCalendario from './MesCalendario';
+import NotaGarage from '../garage/NotaGarage';
 
 const BookingModal = lazy(() => import('../talleres/BookingModal'));
 const minuscula = (texto) => texto.charAt(0).toLowerCase() + texto.slice(1);
@@ -111,6 +112,7 @@ export default function CalendarioComprador({ fechaInicial, onCerrar }) {
             <button type="button" aria-pressed={!solo} onClick={() => setSolo(null)}>Todo</button>
             {tipos.map((t) => <button key={t.id} type="button" aria-pressed={solo === t.id} onClick={() => setSolo(solo === t.id ? null : t.id)}><Marca tipo={t.id} tam={12} /> {t.texto}</button>)}
           </div>
+          <NotaGarage texto="Suma las fechas de tu auto: papeles y mantenciones" />
           <dl className="ca-resumen" aria-label="Resumen del mes">
             <div><dt>{cifras.citas === 1 ? 'Cita' : 'Citas'} del mes</dt><dd>{cifras.citas}</dd></div>
             <div><dt>{cifras.compras === 1 ? 'Compra' : 'Compras'} del mes</dt><dd>{cifras.compras}</dd></div>

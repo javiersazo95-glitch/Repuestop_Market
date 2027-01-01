@@ -13,6 +13,7 @@ import { nombreVista } from '../data/guiasPerfil';
 import { useMiPlan } from '../hooks/useMiPlan';
 import { usePermisosCuenta } from '../hooks/usePermisosCuenta';
 import { PERMISO_DE_VISTA, permisoMirarGarage, SE_ENTRA_IGUAL } from '../utils/permisosTienda';
+import Candado from './planes/Candado';
 import '../styles/inquiry.css';
 import '../styles/candado-plan.css';
 
@@ -179,12 +180,13 @@ export default function ProfileMoreMenu({
     .map(([title, items]) => [title, items.map((item) => (item === PLANES && miPlan) || item).filter((item) => !item.tab || availableTabs.has(item.tab))])
     .filter(([, items]) => items.length > 0);
 
-  const permisoDe = (item) => (item.to === ROUTES.garageConsult ? permisoMirarGarage(clave) : PERMISO_DE_VISTA[item.tab]);
+  const vistaDe = (item) => (item.to === ROUTES.faults ? 'mural_fallas' : item.tab);
+  const permisoDe = (item) => (item.to === ROUTES.garageConsult ? permisoMirarGarage(clave) : PERMISO_DE_VISTA[vistaDe(item)]);
   const cerrado = (item) => Boolean(permisoDe(item)) && !permitido(permisoDe(item));
 
   const open = (item) => {
     onClose();
-    if (cerrado(item) && !SE_ENTRA_IGUAL.includes(item.tab)) conCandado(permisoDe(item)).onClick();
+    if (cerrado(item) && !SE_ENTRA_IGUAL.includes(vistaDe(item))) conCandado(permisoDe(item)).onClick();
     else if (item.action === 'feedback') onFeedback();
     else if (item.to) onTo(item.to);
     else onTab(item.tab);
@@ -249,7 +251,7 @@ export default function ProfileMoreMenu({
                   return (
                     <button key={`${title}-${item.label}`} type="button" className={active ? 'is-active' : ''} onClick={() => open(item)} aria-label={label}>
                       <span className="pmm-tile-icon" style={{ background: `${item.color}1F`, color: item.color }}><Icon size={20} />
-                        {conCierre ? <em className="pmm-tile-hint con-candado"><Lock size={12} aria-hidden="true" /></em> : count > 0
+                        {conCierre ? <em className="pmm-tile-hint con-candado"><Candado clave={permisoDe(item)} corto /></em> : count > 0
                           ? <em className="pmm-tile-count">{count > 99 ? '99+' : count}</em>
                           : item.tab && hints[item.tab] && <em className="pmm-tile-hint">{hints[item.tab]}</em>}
                       </span>

@@ -72,7 +72,7 @@ export default function TallerVistaPrevia({ taller, vitrina, valores, activo, co
           <Zona {...zona} id="horario" nombre="horario" className="tv-tarjeta tv-datos">
             <p><Clock size={13} aria-hidden="true" /> <span>{horario || 'Tu horario'}</span></p>
             {valores.horario.atiende24Horas && !solo24 && <p><Zap size={13} aria-hidden="true" /> <span>Urgencias 24/7</span></p>}
-            {valores.reservas && !solo24 && horario && <p><CalendarCheck size={13} aria-hidden="true" /> <span>Agenda en línea</span></p>}
+            {valores.reservas && !solo24 && horario && permitido('citas.max_mes') && <p><CalendarCheck size={13} aria-hidden="true" /> <span>Agenda en línea</span></p>}
           </Zona>
           <Zona {...zona} id="direccion" nombre="dirección" className="tv-tarjeta tv-datos">
             <p><MapPin size={13} aria-hidden="true" /> <span>{[taller.address, taller.commune].filter(Boolean).join(', ') || 'Tu dirección'}</span></p>

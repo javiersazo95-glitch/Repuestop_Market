@@ -6,16 +6,20 @@ import { garagePath, profilePath, vehicleSalePath } from '../../routes/paths';
 import { ESTADO_SOLICITUD } from '../../hooks/useAutomotora';
 import { panelDeAutomotora } from '../../services/automotoraApi';
 import { agregarAlGarage } from '../../services/garageApi';
-import { cifraCorta, cupoLleno, diasPublicadoTexto, fichaCortaFlota, mensajeCupo, selloSalud, tituloSinAnio } from '../../utils/automotora';
-import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
+import { cifraCorta, cupoLleno, diasPublicadoTexto, fichaCortaFlota, selloSalud, tituloSinAnio } from '../../utils/automotora';
+import { useContador, usePermisosCuenta } from '../../hooks/usePermisosCuenta';
+import { abrirCandado } from '../../utils/permisosTienda';
 import { TONO } from '../../utils/garage/base';
 import { kmTexto, precioAvisoTexto } from '../../utils/ventas';
 import FotoAuto from '../garage/FotoAuto';
+import Candado from '../planes/Candado';
+import Contador from '../planes/Contador';
 import OfertaPermiso from '../planes/OfertaPermiso';
 import { Aviso, Estado, HojaVista, useInclinar } from '../vista';
 import { EstadoAviso, plural } from '../ventas/comun';
 
 const FLOTA = 'flota.max';
+const AVISOS = 'autos.max';
 
 export const usePanel = () => useQuery({ queryKey: ['automotora', 'panel'], queryFn: panelDeAutomotora });
 
@@ -25,10 +29,28 @@ export const sinFotos = ({ aviso: a }) => Boolean(a && a.estado !== 'VENDIDO' &&
 
 /** La cuenta está en revisión, su plan no trae autos o ya los llenó. Sin un plan que rija vale el tope de siempre, sin candado. */
 export function useFlotaCerrada(cupos) {
-  const { plan, permitido, porAprobar } = usePermisosCuenta();
+  const { permitido, porAprobar } = usePermisosCuenta();
+  const cupo = useContador(FLOTA);
   const lleno = Boolean(cupos && cupoLleno(cupos.vehiculos, cupos.vehiculosMax));
-  const rige = Boolean(plan && !plan.sinRestricciones);
-  return { lleno, porAprobar, cerrada: porAprobar || (rige && (!permitido(FLOTA) || lleno)), mensaje: mensajeCupo(cupos?.vehiculosMax, 'en tu flota') };
+  return { lleno, cupo, porAprobar, cerrada: porAprobar || !permitido(FLOTA) || Boolean(cupo?.lleno), mensaje: cupo ? `${cupo.texto}.` : undefined };
+}
+
+/** Publicar uno de la flota (o elegir cuál, sin `garageId`): primero cuántas publicaciones quedan. `avisado`: el formulario no lo repite. */
+export function usePublicarDeFlota(abrir) {
+  const { porAprobar, conCupo } = usePermisosCuenta();
+  const cupo = useContador(AVISOS);
+  return (garageId) => (porAprobar ? abrirCandado(AVISOS) : conCupo(AVISOS, {
+    titulo: '¿Publicar este vehículo?', boton: 'Seguir con el aviso', nota: 'Se descuenta recién cuando lo publicas.', seguir: () => abrir({ garageId, avisado: Boolean(cupo) }),
+  }));
+}
+
+/** Lo que queda de publicaciones y de lugares en la flota, arriba del panel y de la flota. Sin un plan que rija no se ve. */
+export function CuposAutomotora() {
+  const avisos = useContador(AVISOS);
+  const flota = useContador(FLOTA);
+  const { permitido } = usePermisosCuenta();
+  if (!avisos && !flota && permitido(AVISOS) && permitido(FLOTA)) return null;
+  return <div className="ctd-par"><Contador clave={AVISOS} /><Contador clave={FLOTA} /></div>;
 }
 
 /** Agregar un auto con su patente: la consulta trae marca, modelo y año. */
@@ -42,15 +64,18 @@ export function AgregarAuto({ cupos, onCerrar, onPublicar }) {
     mutationFn: () => agregarAlGarage(limpia),
     onSuccess: () => Promise.all(['ventas', 'automotora', 'garage'].map((clave) => cliente.invalidateQueries({ queryKey: [clave] }))),
   });
-  const { lleno, cerrada, mensaje } = useFlotaCerrada(cupos);
+  const { conCupo } = usePermisosCuenta();
+  const { lleno, cupo, cerrada, mensaje } = useFlotaCerrada(cupos);
+  const agregar = () => conCupo(FLOTA, { titulo: '¿Agregar este vehículo?', boton: 'Agregar a mi flota', seguir: () => mutate() });
   if (cerrada && !auto && !isPending) return <OfertaPermiso clave={FLOTA} mensaje={mensaje} onCerrar={onCerrar} />;
   return (
     <HojaVista titulo={auto ? 'Auto agregado' : 'Agregar un auto'} bajada={auto ? undefined : 'Con la patente traemos la marca, el modelo y el año.'} onCerrar={onCerrar} fijo={isPending}
       pie={auto ? <><button type="button" className="vp-boton is-suave" onClick={() => { onCerrar(); navigate(garagePath(auto.id)); }}>Completar su historial</button><button type="button" className="vp-boton" onClick={() => onPublicar(auto.id)}><Megaphone size={18} aria-hidden="true" /> Publicarlo</button></> : <button type="submit" form="au-agregar" className="vp-boton" disabled={!valida || isPending || lleno}>{isPending ? <Loader2 className="spin" size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />} Agregar a mi flota</button>}>
       {auto ? <div className="ve-publicar-auto"><FotoAuto auto={auto} /><div><b>{[auto.marca, auto.modelo, auto.anio].filter(Boolean).join(' ')}</b><small>{[auto.version, auto.color, auto.combustible].filter(Boolean).join(' · ')}</small></div></div> : (
-        <form id="au-agregar" className="au-agregar" onSubmit={(e) => { e.preventDefault(); if (valida && !lleno) mutate(); }}>
+        <form id="au-agregar" className="au-agregar" onSubmit={(e) => { e.preventDefault(); if (valida && !lleno) agregar(); }}>
+          <Contador clave={FLOTA} />
           <label className="vp-campo">Patente<input className="au-patente" autoFocus autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ABCD12" maxLength={8} value={limpia} onChange={(e) => setPatente(e.target.value)} /><small>Sin puntos ni guiones.</small></label>
-          {lleno && <Aviso tono="ambar" titulo="Tu flota está completa">Tienes {cupos.vehiculos} de {cupos.vehiculosMax} autos.</Aviso>}
+          {lleno && !cupo && <Aviso tono="ambar" titulo="Tu flota está completa">Tienes {cupos.vehiculos} de {cupos.vehiculosMax} autos.</Aviso>}
           {error && <Aviso tono="rojo" titulo="No pudimos agregarlo">{error.message}</Aviso>}
         </form>
       )}
@@ -95,7 +120,7 @@ export function TarjetaFlota({ auto, orden = 0, completa, ocupado, puedePublicar
       {sinFotos(auto) && <button type="button" className="au-auto-fotos" onClick={() => onEditar(a.id)}><ImageOff size={17} aria-hidden="true" /> Agrégale fotos tuyas: se ve más confiable</button>}
       <div className="au-auto-acciones">
         {!a ? (
-          <><button type="button" className="vp-boton" disabled={!puedePublicar} onClick={() => onPublicar(auto.garageVehiculoId)}><Megaphone size={18} aria-hidden="true" /> Publicar</button><button type="button" className="vp-boton is-suave" onClick={() => navigate(garagePath(auto.garageVehiculoId))}><CarFront size={18} aria-hidden="true" /> Su ficha</button></>
+          <><button type="button" className="vp-boton" disabled={!puedePublicar} onClick={() => onPublicar(auto.garageVehiculoId)}><Megaphone size={18} aria-hidden="true" /> Publicar <Candado clave={AVISOS} /></button><button type="button" className="vp-boton is-suave" onClick={() => navigate(garagePath(auto.garageVehiculoId))}><CarFront size={18} aria-hidden="true" /> Su ficha</button></>
         ) : (
           <>
             {a.estado !== 'VENDIDO' && <button type="button" className="vp-boton is-suave" onClick={() => onEditar(a.id)}><Pencil size={17} aria-hidden="true" /> Editar</button>}

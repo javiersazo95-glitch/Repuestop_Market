@@ -16,6 +16,15 @@ export function textoSaldo(s: SaldoInformes): string {
   return total === 1 ? 'Tienes 1 informe por usar' : `Tienes ${total} informes por usar`;
 }
 
+/** «Ya tienes este informe, del 12 de enero. Verlo o descargarlo no descuenta.» */
+export function textoYaTengo(iso?: string | null): string {
+  const del = iso ? `, del ${new Date(iso).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })}` : '';
+  return `Ya tienes este informe${del}. Verlo o descargarlo no descuenta.`;
+}
+
+/** Para pedir otra vez el mismo auto: «Pedir uno nuevo (usa 1 de 3)»; sin ninguno por usar, hay que pagarlo. */
+export const textoNuevo = (s: SaldoInformes) => (porUsar(s) ? `Pedir uno nuevo (usa 1 de ${porUsar(s)})` : 'Pedir uno nuevo');
+
 export function fechaInforme(iso: string | null | undefined): string {
   return iso ? new Date(iso).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 }

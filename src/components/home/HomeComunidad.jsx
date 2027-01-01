@@ -14,6 +14,7 @@ import '../../styles/comunidad.css';
 import '../../styles/home-comunidad.css';
 import useTieneGarage from '../../hooks/useTieneGarage';
 import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
+import Candado from '../planes/Candado';
 import { garageDirecto } from '../../hooks/useEntradaDirecta';
 
 /** El concurso abierto que cierra antes. Sin sesión el servidor no los entrega. */
@@ -48,7 +49,7 @@ const puertas = (esAutomotora, tieneGarage, garageCerrado) => [
     : !tieneGarage
       ? { id: 'garage', titulo: 'Consultar un Garage', texto: 'El historial de un auto', foto: '/garage/agregar-auto.webp', ruta: ROUTES.garageConsult, dice: 'Si su dueño te deja, verás sus piezas, mantenciones y arreglos.' }
     : garageCerrado
-      ? { id: 'garage', titulo: 'Conoce el plan Garage', texto: 'La salud de tu auto, al día', foto: '/garage/agregar-auto.webp', ruta: compararPlanesPath(), dice: 'Guarda tu auto con sus mantenciones, viajes y documentos, y véndelo con su historial.' }
+      ? { id: 'garage', titulo: 'Conoce el plan Garage', texto: 'La salud de tu auto, al día', foto: '/garage/agregar-auto.webp', ruta: compararPlanesPath(), pide: 'garage.acceso', dice: 'Guarda tu auto con sus mantenciones, viajes y documentos, y véndelo con su historial.' }
     : { id: 'garage', titulo: 'Mi Garage', texto: 'La salud de tu auto, al día', foto: '/garage/agregar-auto.webp', ruta: garageDirecto(profilePath('garage')), dice: 'Te aviso qué pieza toca cambiar antes de que te deje botado.' },
 ];
 
@@ -75,10 +76,10 @@ export default function HomeComunidad() {
         <Link className="hc-boton" to={ROUTES.community}>Entrar a la Comunidad <ArrowRight size={20} aria-hidden="true" /></Link>
       </div>
       <nav className="hc-puertas" aria-label="Secciones de la Comunidad" onMouseLeave={() => setMirando(null)}>
-        {lista.map(({ id, titulo, texto, foto, icono, ruta }) => (
+        {lista.map(({ id, titulo, texto, foto, icono, ruta, pide }) => (
           <Link key={id} to={ruta} className={`is-${id}`} onMouseEnter={() => setMirando(id)} onFocus={() => setMirando(id)}>
             <img src={foto} alt="" loading="lazy" className={icono ? 'es-icono' : ''} />
-            <span><b>{titulo}</b><small>{texto}</small></span>
+            <span><b>{titulo}</b><small>{texto}</small>{pide && <Candado clave={pide} />}</span>
             <i><ArrowRight size={20} aria-hidden="true" /></i>
           </Link>
         ))}

@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Gauge, Plus, Wrench } from 'lucide-react';
 import { useAutomotora } from '../../hooks/useAutomotora';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { garagePath, profilePath, ROUTES } from '../../routes/paths';
 import { actualizarGarageVehiculo, agregarAlGarage, marcarMantencion, quitarDelGarage, registrarKilometraje } from '../../services/garageApi';
 import { formatKm, hoyISO, vehiculoTitulo } from '../../utils/garage/garage';
 import { MAX_VEHICULOS_GARAGE } from '../../utils/garage/limites';
 import { isValidPlate, normalizePlate, sanitizePlateInput } from '../../utils/vehicleLookup';
 import ConfirmDialog from '../ConfirmDialog';
+import Contador from '../planes/Contador';
 import { Aviso, HojaVista } from '../vista';
 import { conPuntos, Opciones, soloDigitos, useAccion, useRefrescar } from './comun';
 
@@ -39,9 +41,12 @@ export function CampoPatente({ valor, onCambiar, error, autoFocus, etiqueta = 'P
 
 export const AVISO_PATENTE = 'Esa patente no es válida. Ejemplos: ABCD12 o AB1234.';
 
-/** Agregar un auto con su patente. */
+/** Agregar un auto con su patente. Arriba, cuántos lugares quedan; antes de guardarlo, la ventana con lo que quedará. */
 export function HojaAgregar({ patenteInicial = '', cuantos = 0, onCerrar }) {
   const ir = useNavigate();
+  const { conCupo } = usePermisosCuenta();
+  const { esAutomotora } = useAutomotora();
+  const cupo = esAutomotora ? 'flota.max' : 'vehiculos.max';
   const refrescar = useRefrescar();
   const [patente, setPatente] = useState(patenteInicial);
   const { ocupado, error, correr, setError } = useAccion();
@@ -50,11 +55,12 @@ export function HojaAgregar({ patenteInicial = '', cuantos = 0, onCerrar }) {
     e.preventDefault();
     const limpia = normalizePlate(patente);
     if (!isValidPlate(limpia)) { setError(AVISO_PATENTE); return; }
-    correr(async () => {
+    const guardar = () => correr(async () => {
       const auto = await agregarAlGarage(limpia);
       refrescar(auto.id);
       ir(garagePath(auto.id, 'bienvenida'));
     });
+    conCupo(cupo, { titulo: esAutomotora ? '¿Agregar este vehículo?' : '¿Agregar este auto?', boton: esAutomotora ? 'Agregar a mi flota' : 'Agregar al Garage', seguir: guardar });
   };
   return (
     <HojaVista titulo="Agregar un auto" bajada="Con la patente completamos casi todo." fijo={ocupado} onCerrar={onCerrar}
@@ -62,6 +68,7 @@ export function HojaAgregar({ patenteInicial = '', cuantos = 0, onCerrar }) {
       {lleno ? <Aviso tono="ambar" titulo={`Tu Garage está lleno (${MAX_VEHICULOS_GARAGE} autos)`}>Quita uno que ya no tengas para agregar otro.</Aviso> : (
         <form id="ga-agregar" className="ga-agregar" onSubmit={enviar}>
           <img src="/garage/agregar-auto.webp" alt="" />
+          <Contador clave={cupo} />
           <CampoPatente valor={patente} onCambiar={(v) => { setPatente(v); setError(''); }} error={error} />
           <p className="ga-nota"><Plus size={18} aria-hidden="true" /> Traemos la marca, el modelo, el año, la versión y, si está, el kilometraje de la revisión técnica. Nadie ve tu patente sin tu permiso.</p>
           <p className="ga-nota"><Wrench size={18} aria-hidden="true" /> ¿Lo compraste usado a alguien de RepuesTop? <button type="button" className="vp-enlace" onClick={() => ir(ROUTES.garageReceive)}>Recíbelo con su historial</button></p>

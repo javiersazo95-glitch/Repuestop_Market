@@ -4,14 +4,14 @@ import { useNavigate } from 'react-router-dom';
 import AccesosComunidad from '../comunidad/AccesosComunidad';
 import { personPath, profilePath, ROUTES, vehicleSalePath } from '../../routes/paths';
 import { useAutomotora } from '../../hooks/useAutomotora';
-import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
+import { useContador, usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { cifraCorta, cupoTexto } from '../../utils/automotora';
 import FotoAuto from '../garage/FotoAuto';
 import { Anillo, BarraVida, Cargando, CifraViva, Contadores, ErrorVista, VistaPerfil } from '../vista';
 import TarjetaPlanes from '../planes/TarjetaPlanes';
 import PublicarVehiculo from '../ventas/PublicarVehiculo';
 import { plural } from '../ventas/comun';
-import { AgregarAuto, Bloqueo, TarjetaFlota, pendientesDe, sinFotos, usePanel } from './flota';
+import { AgregarAuto, Bloqueo, CuposAutomotora, TarjetaFlota, pendientesDe, sinFotos, usePanel, usePublicarDeFlota } from './flota';
 
 /** La portada de la automotora: primero lo que espera respuesta, después cómo van sus autos. `onIr(pestaña)`. */
 export default function PanelAutomotora({ onIr }) {
@@ -20,6 +20,11 @@ export default function PanelAutomotora({ onIr }) {
   const [ventana, setVentana] = useState(null);
   const { data: p, isPending, isError, refetch } = usePanel();
   const { porAprobar } = usePermisosCuenta();
+  const publicar = usePublicarDeFlota(setVentana);
+  // Con un plan rigiendo, avisos y flota ya se cuentan arriba.
+  const cupoAvisos = useContador('autos.max');
+  const cupoFlota = useContador('flota.max');
+  const contados = Boolean(cupoAvisos || cupoFlota);
   if (isPending) return <VistaPerfil vista="resumen" icono={Gauge}><Cargando texto="Cargando tu panel…" /></VistaPerfil>;
   if (isError) return <VistaPerfil vista="resumen" icono={Gauge}><ErrorVista onReintentar={refetch} /></VistaPerfil>;
 
@@ -52,9 +57,10 @@ export default function PanelAutomotora({ onIr }) {
   else consejo = { texto: `Todo respondido. Tus autos tuvieron ${plural(t.vistas7d, 'vista')} esta semana.`, boton: 'Ver mi flota', alTocar: () => onIr('flota') };
 
   return (
-    <VistaPerfil vista="resumen" icono={Gauge} consejo={consejo} accion={<button type="button" className="vp-boton" onClick={() => setVentana(puede && conteos.sinPublicar ? {} : 'agregar')}><Plus size={18} aria-hidden="true" /> {puede && conteos.sinPublicar ? 'Publicar un auto' : 'Agregar un auto'}</button>}>
+    <VistaPerfil vista="resumen" icono={Gauge} consejo={consejo} accion={<button type="button" className="vp-boton" onClick={() => (puede && conteos.sinPublicar ? publicar() : setVentana('agregar'))}><Plus size={18} aria-hidden="true" /> {puede && conteos.sinPublicar ? 'Publicar un auto' : 'Agregar un auto'}</button>}>
       <AccesosComunidad enFila esAutomotora />
       <Bloqueo cuenta={cuenta} />
+      <CuposAutomotora />
       <Contadores etiqueta="Tu automotora en números" items={[
         { id: 'venta', valor: <CifraViva valor={conteos.publicados} />, texto: 'en venta', icono: CarFront, tono: 'azul', alTocar: () => irFlota('PUBLICADOS') },
         { id: 'vistas', valor: <CifraViva valor={t.vistas30d ?? t.vistas} formato={cifraCorta} />, texto: t.vistas30d == null ? 'vistas' : 'vistas este mes', icono: Eye, tono: 'morado', detalle: `${cifraCorta(t.vistas7d)} esta semana` },
@@ -72,7 +78,7 @@ export default function PanelAutomotora({ onIr }) {
         </section>
         <section className="vp-caja au-cupo">
           <h3><Store size={21} aria-hidden="true" /> Tu espacio</h3>
-          <div>{cupos.avisosMax != null && <Anillo valor={Math.round((cupos.avisos / Math.max(1, cupos.avisosMax)) * 100)} color="#8f1d35" tamano={104} etiqueta={`${cupos.avisos} avisos de ${cupos.avisosMax}`} texto="% usado" />}<dl className="vp-cuentas"><div><dt>Avisos</dt><dd>{cupoTexto(cupos.avisos, cupos.avisosMax)}</dd></div><div><dt>Autos en la flota</dt><dd>{cupoTexto(cupos.vehiculos, cupos.vehiculosMax)}</dd></div><div><dt>Vendidos</dt><dd>{conteos.vendidos}</dd></div></dl></div>
+          <div>{!contados && cupos.avisosMax != null && <Anillo valor={Math.round((cupos.avisos / Math.max(1, cupos.avisosMax)) * 100)} color="#8f1d35" tamano={104} etiqueta={`${cupos.avisos} avisos de ${cupos.avisosMax}`} texto="% usado" />}<dl className="vp-cuentas">{!contados && <><div><dt>Avisos</dt><dd>{cupoTexto(cupos.avisos, cupos.avisosMax)}</dd></div><div><dt>Autos en la flota</dt><dd>{cupoTexto(cupos.vehiculos, cupos.vehiculosMax)}</dd></div></>}<div><dt>Vendidos</dt><dd>{conteos.vendidos}</dd></div></dl></div>
           <button type="button" className="vp-enlace" onClick={() => navigate(personPath(cuenta.usuarioId))}>Ver cómo me ven los compradores <ArrowRight size={17} aria-hidden="true" /></button>
         </section>
       </div>
@@ -86,7 +92,7 @@ export default function PanelAutomotora({ onIr }) {
       {destacados.length > 0 && (
         <>
           <div className="vp-subtitulo"><h3>Tus autos</h3><button type="button" className="vp-enlace" onClick={() => onIr('flota')}>Ver toda la flota <ArrowRight size={17} aria-hidden="true" /></button></div>
-          <div className="au-flota">{destacados.map((auto, i) => <TarjetaFlota key={auto.garageVehiculoId} auto={auto} orden={i} puedePublicar={puede} onEditar={(ventaId) => setVentana({ ventaId })} onPublicar={(garageId) => setVentana({ garageId })} />)}</div>
+          <div className="au-flota">{destacados.map((auto, i) => <TarjetaFlota key={auto.garageVehiculoId} auto={auto} orden={i} puedePublicar={puede} onEditar={(ventaId) => setVentana({ ventaId })} onPublicar={publicar} />)}</div>
         </>
       )}
 
@@ -95,7 +101,7 @@ export default function PanelAutomotora({ onIr }) {
         <button type="button" onClick={() => navigate(ROUTES.garageConsult)}><Eye size={24} aria-hidden="true" /><span><b>Revisar el historial de un auto</b><small>Antes de recibirlo en parte de pago</small></span></button>
         <button type="button" onClick={() => navigate(ROUTES.contests)}><Trophy size={24} aria-hidden="true" /><span><b>Concursos</b><small>Mira los que están abiertos</small></span></button>
       </nav>
-      {ventana === 'agregar' && <AgregarAuto cupos={cupos} onCerrar={() => setVentana(null)} onPublicar={(garageId) => setVentana({ garageId })} />}
+      {ventana === 'agregar' && <AgregarAuto cupos={cupos} onCerrar={() => setVentana(null)} onPublicar={publicar} />}
       {ventana && ventana !== 'agregar' && <PublicarVehiculo {...ventana} onCerrar={() => setVentana(null)} />}
     </VistaPerfil>
   );

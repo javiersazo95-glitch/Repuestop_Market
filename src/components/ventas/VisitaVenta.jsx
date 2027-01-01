@@ -7,6 +7,7 @@ import { fichaDeOferta, obtenerVenta } from '../../services/ventasApi';
 import { precioAvisoTexto } from '../../utils/ventas';
 import { useVisitaVenta } from '../../hooks/useVisitaVenta';
 import FichaInvitado from '../garage/FichaInvitado';
+import { AntesDeEntrar } from '../planes/ConsultasGarage';
 import { Cargando, ErrorVista, Vacio, VistaPerfil } from '../vista';
 
 function Espera({ consulta, volver }) {
@@ -14,7 +15,7 @@ function Espera({ consulta, volver }) {
   const boton = <button type="button" className="vp-boton is-suave" onClick={volver.alTocar}><ArrowLeft size={18} aria-hidden="true" /> {volver.texto}</button>;
   return (
     <VistaPerfil vista="garage_visita" perfil="buyer" icono={KeyRound} titulo="Garage del auto" bajada="Su estado y su historia, para que decidas con calma." accion={boton}>
-      {isPending ? <Cargando texto="Abriendo el Garage…" /> : isError ? <ErrorVista onReintentar={refetch}>{error.message}</ErrorVista> : !data.ficha && <Vacio icono={Lock} titulo="Su Garage está cerrado" accion={boton}>Puedes pedirle acceso a quien lo vende.</Vacio>}
+      {consulta.porAvisar ? <AntesDeEntrar onAbrir={consulta.abrir} /> : isPending ? <Cargando texto="Abriendo el Garage…" /> : isError ? <ErrorVista onReintentar={refetch}>{error.message}</ErrorVista> : !data.ficha && <Vacio icono={Lock} titulo="Su Garage está cerrado" accion={boton}>Puedes pedirle acceso a quien lo vende.</Vacio>}
     </VistaPerfil>
   );
 }
@@ -23,8 +24,9 @@ function Espera({ consulta, volver }) {
 export default function VisitaVenta({ id }) {
   const navigate = useNavigate();
   const ventaId = Number(id);
-  const { data: venta } = useQuery({ queryKey: ['ventas', 'aviso', ventaId], queryFn: () => obtenerVenta(ventaId), retry: 1 });
-  const consulta = useVisitaVenta(ventaId);
+  const aviso = useQuery({ queryKey: ['ventas', 'aviso', ventaId], queryFn: () => obtenerVenta(ventaId), retry: 1 });
+  const venta = aviso.data;
+  const consulta = useVisitaVenta(ventaId, aviso);
   const volver = { texto: 'Volver al aviso', alTocar: () => navigate(vehicleSalePath(ventaId)) };
   if (!consulta.data?.ficha) return <Espera consulta={consulta} volver={volver} />;
   const r = venta?.resumen;

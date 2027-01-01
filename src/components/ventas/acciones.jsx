@@ -3,6 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import ConfirmDialog from '../ConfirmDialog';
 import { cambiarEstadoVenta, eliminarVenta } from '../../services/ventasApi';
 import { Aviso, Confeti } from '../vista';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { useRefrescarVentas } from './comun';
 
 const PREGUNTAS = {
@@ -10,9 +11,11 @@ const PREGUNTAS = {
   ELIMINAR: { titulo: '¿Eliminar este aviso?', texto: 'Dejará de verse para todos. Tu auto sigue en el Garage.', si: 'Sí, eliminar', tono: 'danger' },
 };
 
-/** Pausar, reactivar, marcar vendido o eliminar mis avisos. `hacer(ventaId, 'PAUSADO')`; vendido y eliminar preguntan antes. `Pregunta`: otra ventana con las mismas propiedades. */
+/** Pausar, reactivar, marcar vendido o eliminar mis avisos. `hacer(ventaId, 'PAUSADO')`; vendido y eliminar preguntan antes, y reactivar
+ * le dice a una automotora cuántas publicaciones le quedan (al comprador, el pausado ya le contaba). `Pregunta`: otra ventana con las mismas propiedades. */
 export function useAccionesAviso({ alEliminar, Pregunta = ConfirmDialog } = {}) {
   const refrescar = useRefrescarVentas();
+  const { conCupo } = usePermisosCuenta();
   const [pregunta, setPregunta] = useState(null);
   const [fiesta, setFiesta] = useState(null);
   const { mutate, isPending, variables, error } = useMutation({
@@ -27,7 +30,11 @@ export function useAccionesAviso({ alEliminar, Pregunta = ConfirmDialog } = {}) 
   const p = pregunta && PREGUNTAS[pregunta.accion];
   return {
     ocupado: isPending ? variables.id : null,
-    hacer: (id, accion) => (PREGUNTAS[accion] ? setPregunta({ id, accion }) : mutate({ id, accion })),
+    hacer: (id, accion) => {
+      if (PREGUNTAS[accion]) setPregunta({ id, accion });
+      else if (accion === 'ACTIVO') conCupo('autos.max', { titulo: '¿Reactivar este aviso?', boton: 'Reactivar', seguir: () => mutate({ id, accion }) });
+      else mutate({ id, accion });
+    },
     dialogo: (
       <>
         <Confeti clave={fiesta} />

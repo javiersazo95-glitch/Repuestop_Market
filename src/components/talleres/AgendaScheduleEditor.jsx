@@ -5,6 +5,9 @@ import {
   buildAgendaPreview, getAgendaRangeDays, getAgendaSummaryText,
   getAgendaWeeklySlotsCount, validateAgendaConfig
 } from '../../data/agendaConfig';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
+import { abrirCandado } from '../../utils/permisosTienda';
+import Candado from '../planes/Candado';
 
 /**
  * Editor del horario con el que el taller recibe citas (su "Horario principal").
@@ -16,8 +19,12 @@ import {
  * La vista previa no es decorativa: el backend acepta un bloque solo si empieza en la hora de
  * apertura y avanza de a `slotMinutes` exactos, asi que los horarios reservables casi nunca son
  * las horas redondas que uno esperaria. Mostrarlos evita la sorpresa.
+ *
+ * Los días y las horas son del perfil y van con cualquier plan. La duración de cada hora y los bloques son de las
+ * reservas: con un plan sin citas en línea quedan con candado.
  */
 export default function AgendaScheduleEditor({ config, onChange, disabled = false }) {
+  const conReservas = usePermisosCuenta().permitido('citas.max_mes');
   const preview = useMemo(() => buildAgendaPreview(config), [config]);
   const rangeDays = useMemo(() => getAgendaRangeDays(config), [config]);
   const errors = useMemo(() => validateAgendaConfig(config), [config]);
@@ -64,15 +71,19 @@ export default function AgendaScheduleEditor({ config, onChange, disabled = fals
 
         <div className="booking-field">
           <label><Timer size={12} /> Duración de cada hora</label>
-          <select
-            value={config.slotMinutes}
-            disabled={disabled}
-            onChange={(e) => patch({ slotMinutes: Number(e.target.value) })}
-          >
-            {SLOT_MINUTE_OPTIONS.map((minutes) => (
-              <option key={minutes} value={minutes}>{minutes} minutos</option>
-            ))}
-          </select>
+          {conReservas ? (
+            <select
+              value={config.slotMinutes}
+              disabled={disabled}
+              onChange={(e) => patch({ slotMinutes: Number(e.target.value) })}
+            >
+              {SLOT_MINUTE_OPTIONS.map((minutes) => (
+                <option key={minutes} value={minutes}>{minutes} minutos</option>
+              ))}
+            </select>
+          ) : (
+            <button type="button" className="tt-cerrado" onClick={() => abrirCandado('citas.max_mes')}><span>Con citas</span><Candado clave="citas.max_mes" /></button>
+          )}
         </div>
       </div>
 
@@ -194,7 +205,7 @@ export default function AgendaScheduleEditor({ config, onChange, disabled = fals
       <div className="agenda-preview">
         <div className="agenda-preview-head">
           <strong>Así queda tu semana</strong>
-          <span>{getAgendaSummaryText(config)} · {weeklySlots} horas reservables</span>
+          <span>{getAgendaSummaryText(config, conReservas)}{conReservas && ` · ${weeklySlots} horas reservables`}</span>
         </div>
         <div className="agenda-preview-grid">
           {preview.map((day) => (
@@ -204,7 +215,7 @@ export default function AgendaScheduleEditor({ config, onChange, disabled = fals
                 ? (
                   <>
                     <span className="agenda-preview-hours">{day.hours.start}–{day.hours.end}</span>
-                    <span className="agenda-preview-slots">{day.slots.length} horas</span>
+                    {conReservas && <span className="agenda-preview-slots">{day.slots.length} horas</span>}
                   </>
                 )
                 : <span className="agenda-preview-hours is-off">Cerrado</span>}
@@ -213,7 +224,7 @@ export default function AgendaScheduleEditor({ config, onChange, disabled = fals
         </div>
 
         {/* Los bloques del primer dia habil, tal como los va a ver el cliente. */}
-        {(() => {
+        {conReservas && (() => {
           const firstOpen = preview.find((day) => day.isWorking && day.slots.length > 0);
           if (!firstOpen) return null;
           return (

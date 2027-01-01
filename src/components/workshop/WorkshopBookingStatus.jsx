@@ -3,6 +3,7 @@ import { AlertTriangle, CalendarCheck, CalendarClock } from 'lucide-react';
 import { fetchMiTaller } from '../../services/talleresStorage';
 import { daysLeft, getDiagnosticStatus } from '../../services/workshopApi';
 import { useParametro } from '../../remoteConfig/hooks';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { Aviso } from '../vista';
 
 /**
@@ -13,6 +14,7 @@ import { Aviso } from '../vista';
 export default function WorkshopBookingStatus({ onOpenWorkshop, onOpenService }) {
   const [state, setState] = useState(null); // { enabled, days, activo }
   const plan = useParametro('taller.plan.activo', false);
+  const { permitido } = usePermisosCuenta();
 
   useEffect(() => {
     let active = true;
@@ -24,8 +26,8 @@ export default function WorkshopBookingStatus({ onOpenWorkshop, onOpenService })
 
   if (!state) return null;
   const { enabled, days, activo } = state;
-  // Sin plan activo lo dice PlanTallerAviso, con su boton.
-  if (plan && !activo) return null;
+  // Sin plan activo, o con uno sin citas, lo dice PlanTallerAviso, con su boton.
+  if ((plan && !activo) || !permitido('citas.max_mes')) return null;
   // Con plan, el servicio vigente lo dice el backend (el plan no tiene días que contar); sin plan, los días que ganó.
   const vigente = plan ? activo : days > 0;
   const daysText = days === 1 ? '1 día' : `${days} días`;

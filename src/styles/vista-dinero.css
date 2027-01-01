@@ -222,6 +222,8 @@
 .vd-filas :is(strong, small) { display: block; }
 .vd-filas small { overflow: hidden; color: var(--gris); font-size: var(--l-apoyo); text-overflow: ellipsis; white-space: nowrap; }
 .vd-filas em { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .25rem; color: var(--azul); font-style: normal; font-weight: 700; }
+.vd-filas button > .cnd { flex: none; }
+.vd-filas .vd-quitar-red { flex: 0 0 auto; justify-content: center; width: 44px; min-height: 44px; padding: 0; border-radius: 50%; color: #b91c1c; }
 .vd-filas a { display: grid; flex: 0 0 auto; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #e9f1ff; color: var(--azul); }
 .vd-interruptor { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 56px; padding: .6rem 1rem; border-radius: 14px; background: #eef4fd; font-weight: 700; cursor: pointer; }
 .vd-interruptor input { position: relative; flex: 0 0 auto; width: 52px; height: 30px; margin: 0; border-radius: 999px; background: #b8c4d6; appearance: none; cursor: pointer; transition: background .18s; }

@@ -60,7 +60,6 @@
 
 .pt-banner { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 12px; }
 .pt-banner-acciones { display: flex; gap: 8px; }
-.aviso-cupo { padding: 8px 12px; border: 1px solid #0F4EC2; border-radius: 10px; font-size: 13px; }
 
 /* Promociones: etiqueta, precio de oferta y fecha. */
 .pt-bloque h3 svg { vertical-align: -0.15em; color: #0F4EC2; }

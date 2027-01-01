@@ -712,7 +712,9 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
   } = useSellerBlocked();
   const { plan: planGarage } = usePlanGarage();
   const { isBlocked: isBuyerBlocked, blockReason: buyerBlockReason, suspension: buyerSuspension } = useBuyerBlocked();
-  const { permitido, conCandado } = usePermisosCuenta();
+  const { permitido, conCandado, conCupo } = usePermisosCuenta();
+  // El logo de la tienda es parte de «Editar tu perfil».
+  const cambiarFoto = () => (isSeller ? conCandado('perfil.editar', () => handleOpenMediaModal('avatar')).onClick() : handleOpenMediaModal('avatar'));
   const cerrado = (id) => Boolean(PERMISO_DE_VISTA[id]) && !permitido(PERMISO_DE_VISTA[id]);
   // «Que Repuestín te recomiende» (como el layout de la app): la tienda que aún no registra qué trabaja ve el aviso
   // «Estás perdiendo clientes» una vez y después un ícono de advertencia junto a la campana, hasta que registre.
@@ -1333,7 +1335,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
       const tieneLogo = Boolean(user?.userProfileUrl || storeInfo?.logoUrl);
       const acciones = {
         // Primero el logo (ventana de imagen); con el logo puesto, la portada se sube en «Mi tienda: datos y diseño».
-        LOGO_PORTADA: () => (tieneLogo ? abrirEstudio('portada') : handleOpenMediaModal('avatar')),
+        LOGO_PORTADA: () => (tieneLogo ? abrirEstudio('portada') : cambiarFoto()),
         PRODUCTOS: () => openNewProductModalRef.current(),
         ENVIO: () => setActiveTab('tienda_envios'),
         RETIROS: () => setActiveTab('retiros'),
@@ -1352,7 +1354,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         id: 'logo',
         label: 'Subir logo de la tienda',
         completed: Boolean(user?.userProfileUrl || storeInfo?.logoUrl),
-        action: () => handleOpenMediaModal('avatar')
+        action: cambiarFoto
       },
       {
         id: 'shipping',
@@ -1373,7 +1375,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
         action: () => openNewProductModalRef.current()
       },
     ];
-  }, [isSeller, user, storeInfo, bankAccountQuery.data, inventorySummary, sellerProducts, orders, guiaInicio]);
+  }, [isSeller, user, storeInfo, bankAccountQuery.data, inventorySummary, sellerProducts, orders, guiaInicio, permitido]);
 
   if (workshopPendingApproval) {
     return (
@@ -1503,7 +1505,7 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
             </div>
             <button
               className="btn-change-avatar-camera"
-              onClick={() => handleOpenMediaModal('avatar')}
+              onClick={cambiarFoto}
               title="Cambiar Foto de Perfil / Logo"
             >
               <Camera size={13} />
@@ -1788,7 +1790,12 @@ export default function ProfileDashboard({ onBackToStore, initialTab = 'resumen'
                   onAddProduct={openNewProductModal}
                   onToggleTop={handleToggleProductTop}
                   updatingTopProductId={updatingTopProductId}
-                  onTogglePause={handleToggleProductPause}
+                  onTogglePause={(product, pause) => {
+                    const retomar = () => handleToggleProductPause(product, pause);
+                    // Sin unidades no ocupa cupo hasta que las tenga.
+                    if (pause || !(Number(product.stock) > 0)) retomar();
+                    else conCupo('productos.max', { titulo: 'Retomar esta publicación', boton: 'Retomar', seguir: retomar });
+                  }}
                   updatingPauseProductId={updatingPauseProductId}
                   onDeleteProduct={handleDeleteProduct}
                   deletingProductId={deletingProductId}

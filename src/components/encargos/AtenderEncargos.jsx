@@ -16,6 +16,7 @@ import ListPager from '../ListPager';
 import Casillas from './Casillas';
 import { BarraBuscar, Cargando, Contadores, Elegir, ErrorVista, Estado, Ficha, FiltroOpciones, SinResultados, Vacio, VistaPerfil } from '../vista';
 import ChapaPrioridad from '../ChapaPrioridad';
+import Contador from '../planes/Contador';
 import { recientesConPrioridad } from '../../utils/prioridad';
 import '../../styles/vista-repuestos.css';
 
@@ -115,6 +116,7 @@ export default function AtenderEncargos() {
       consejo={consejo && { ...consejo, alTocar: () => setFiltro(consejo.filtro) }}
       accion={esTienda ? <button type="button" className="vp-boton is-suave" onClick={() => navigate(profilePath('gestion_subastas'))}><Send size={17} aria-hidden="true" /> Mis ofertas{enCurso > 0 && ` en curso (${enCurso})`}</button> : null}
     >
+      {esTienda && <Contador clave="encargos.ofertar" />}
       {!encargos ? (error ? <ErrorVista onReintentar={cargar}>{error}</ErrorVista> : <Cargando texto="Cargando encargos" />)
         : !encargos.length ? <Vacio icono={PackageSearch} titulo="Hoy no hay encargos">Cuando alguien pida un repuesto, aparecerá aquí.</Vacio>
           : (

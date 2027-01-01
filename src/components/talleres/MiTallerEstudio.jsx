@@ -17,10 +17,11 @@ import {
   destacarServiciosTallerApi, getDiagnosticStatus, getTallerInfo, getTallerPersonalizacion, saveTallerInfo, saveTallerPersonalizacion,
 } from '../../services/workshopApi';
 import {
-  avanceTaller, cambiosDe, consejoTaller, errorDeSeccion, estadoSecciones, GRUPOS, guardadosDe, primeraPorCompletar, SECCIONES, seccionDelError,
+  avanceTaller, cambiosDe, consejoTaller, errorDeSeccion, estadoSecciones, GRUPOS, guardadosDe, primeraPorCompletar, SECCIONES, seccionDelCampo, seccionDelError,
   solo24Horas, textosSecciones,
 } from '../../utils/estudioTaller';
 import { desplazamiento } from '../../utils/estudioTienda';
+import { campoDelError } from '../../utils/limitePlan';
 import ConfirmDialog from '../ConfirmDialog';
 import MiTiendaCompartir from '../MiTiendaCompartir';
 import { EditorCompras, EditorCuenta, FichaAcreditacion } from '../taller-estudio/EditoresCuenta';
@@ -73,6 +74,8 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
   const [seccion, setSeccion] = useState('identidad');
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
+  // Lo que el servidor pidió corregir en un campo: { campo, texto }.
+  const [malo, setMalo] = useState(null);
   const [fiesta, setFiesta] = useState(null);
   const [descartando, setDescartando] = useState(false);
   const [viendoHoja, setViendoHoja] = useState(false);
@@ -139,7 +142,11 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
   }, [listo]);
 
   const guardados = datos ? guardadosDe(user, datos) : {};
-  const cambios = datos ? cambiosDe(borrador, guardados) : {};
+  // Lo que quedó escrito con un plan que lo traía no se guarda con uno que ya no; vaciarlo o apagarlo, sí.
+  const escrito = { ...borrador };
+  if (escrito.whatsapp && !permitido('contacto.whatsapp')) delete escrito.whatsapp;
+  if (escrito.reservas && !permitido('citas.max_mes')) delete escrito.reservas;
+  const cambios = datos ? cambiosDe(escrito, guardados) : {};
   const porGuardar = SECCIONES.filter(({ campos = [] }) => campos.some((campo) => campo in cambios)).map(({ id }) => id);
   const pendientes = porGuardar.length;
 
@@ -162,10 +169,10 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
   }
 
   const { taller, vitrina, expediente, opciones } = datos;
-  const valores = { ...guardados, ...borrador };
+  const valores = { ...guardados, ...escrito };
   const situacion = { valores, taller, vitrina, maximoFotos };
   const estados = estadoSecciones(situacion);
-  const textos = textosSecciones(situacion);
+  const textos = textosSecciones({ ...situacion, conWhatsapp: permitido('contacto.whatsapp') });
   const actual = seccionDe(seccion);
   const { Icono } = actual;
   const bloqueada = estados[seccion] === 'bloqueada';
@@ -178,7 +185,7 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
     setFiesta({ n: Date.now(), texto });
     raizRef.current?.scrollIntoView({ behavior: desplazamiento(), block: 'start' });
   };
-  const onCampos = (campos) => { setBorrador((antes) => ({ ...antes, ...campos })); setError(''); };
+  const onCampos = (campos) => { setBorrador((antes) => ({ ...antes, ...campos })); setError(''); setMalo(null); };
   const onTaller = (nuevo, mensaje) => {
     setDatos((antes) => ({ ...antes, taller: nuevo }));
     refrescarPublica();
@@ -228,6 +235,7 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
     }
     setOcupado(true);
     setError('');
+    setMalo(null);
     const hechos = [];
     let fallo = null;
     for (const [campos, accion] of partes) {
@@ -247,13 +255,19 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
       setBorrador((antes) => Object.fromEntries(Object.entries(antes).filter(([campo]) => !hechos.includes(campo))));
       refrescarPublica();
     }
-    if (fallo) setError(fallo.message || 'No pudimos guardar los cambios.');
+    const suSeccion = fallo && seccionDelCampo(campoDelError(fallo));
+    if (suSeccion) {
+      abrir(suSeccion);
+      setMalo({ campo: campoDelError(fallo), texto: fallo.message });
+    } else if (fallo) setError(fallo.message || 'No pudimos guardar los cambios.');
     else {
       setVuelta((n) => n + 1);
       celebrar(publicado ? '¡Guardado! Ya se ve en tu perfil.' : '¡Guardado! Se verá en tu perfil cuando lo publiques.');
     }
     setOcupado(false);
   };
+
+  const errorDe = (campo) => (malo?.campo === campo ? malo.texto : '');
 
   const atenderConsejo = ({ ir }) => {
     if (ir === 'guardar') { guardar(); return; }
@@ -272,7 +286,7 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
     cargar().catch(() => undefined);
   };
 
-  const sugerido = consejoTaller({ estados, valores, activo, conPlan, pendientes, conWhatsapp: permitido('contacto.whatsapp') });
+  const sugerido = consejoTaller({ estados, valores, activo, conPlan, pendientes, conWhatsapp: permitido('contacto.whatsapp'), conCitas: permitido('citas.max_mes') });
   // Ya está en la sección que propone: el botón queda solo si además hace algo.
   const consejo = sugerido.ir === seccion && !['servicios', 'identidad'].includes(seccion) ? { texto: sugerido.texto } : sugerido;
   const vistaPrevia = (
@@ -307,12 +321,12 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
           </header>
 
           <div key={`contenido-${seccion}-${vuelta}`} className="te-contenido">
-            {bloqueada && <div className="te-bloqueo"><Lock size={26} aria-hidden="true" /><DesdePlan plan="Medio" /></div>}
+            {bloqueada && <div className="te-bloqueo"><Lock size={26} aria-hidden="true" /><DesdePlan clave={seccion === 'fotos' ? 'fotos.max' : 'pagina.color_aviso'} /></div>}
 
             {seccion === 'identidad' && <EditorIdentidad taller={taller} onCambiarLogo={onCambiarLogo} />}
             {seccion === 'direccion' && <EditorDireccion taller={taller} valores={valores} onCampos={onCampos} />}
             {seccion === 'contacto' && <EditorContacto valores={valores} activo={activo} conPlan={conPlan} onCampos={onCampos} />}
-            {seccion === 'horario' && <EditorHorario valores={valores} onCampos={onCampos} />}
+            {seccion === 'horario' && <EditorHorario valores={valores} onCampos={onCampos} error={errorDe('servicios24Horas')} />}
 
             {seccion === 'servicios' && (
               <ProfileWorkshopServicesPanel destacados={destacados} maximoDestacados={vitrina.maximoDestacados} onDestacar={destacar}
@@ -320,8 +334,8 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
             )}
             {seccion === 'portada' && <EditorPortada taller={taller} onTaller={onTaller} />}
             {seccion === 'fotos' && !bloqueada && <EditorFotos taller={taller} maximo={maximoFotos} onTaller={onTaller} />}
-            {seccion === 'sobre' && <EditorSobre valores={valores} garantias={opciones.opcionesGarantia} onCampos={onCampos} />}
-            {seccion === 'distingue' && <EditorDistingue valores={valores} vitrina={vitrina} equipos={opciones.opcionesEquipamiento} onCampos={onCampos} />}
+            {seccion === 'sobre' && <EditorSobre valores={valores} garantias={opciones.opcionesGarantia} onCampos={onCampos} error={errorDe('descripcion')} />}
+            {seccion === 'distingue' && <EditorDistingue valores={valores} vitrina={vitrina} equipos={opciones.opcionesEquipamiento} onCampos={onCampos} error={errorDe('equipamiento')} />}
             {seccion === 'aviso' && !bloqueada && <EditorAviso valores={valores} vitrina={vitrina} onCampos={onCampos} onVitrina={onVitrina} />}
             {seccion === 'compartir' && <MiTiendaCompartir taller={taller} />}
 
@@ -375,7 +389,7 @@ export default function MiTallerEstudio({ onIr, onCambiarLogo }) {
 
       <ConfirmDialog isOpen={descartando} title="¿Descartar los cambios?" message="Tu taller queda como estaba y se pierde lo que editaste."
         confirmLabel="Sí, descartar" cancelLabel="Seguir editando"
-        onConfirm={() => { setBorrador({}); setVuelta((n) => n + 1); setError(''); setDescartando(false); }} onCancel={() => setDescartando(false)} />
+        onConfirm={() => { setBorrador({}); setVuelta((n) => n + 1); setError(''); setMalo(null); setDescartando(false); }} onCancel={() => setDescartando(false)} />
     </div>
   );
 }

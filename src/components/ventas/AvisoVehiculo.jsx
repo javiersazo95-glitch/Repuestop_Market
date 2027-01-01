@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import ConfirmDialog from '../ConfirmDialog';
-import { garagePath, offerGaragePath, personPath, profilePath, ROUTES, vehicleGaragePath } from '../../routes/paths';
+import { garagePath, offerGaragePath, personPath, profilePath, ROUTES } from '../../routes/paths';
 import { resolveMediaUrl } from '../../services/api';
 import { metricasDeVenta, obtenerVenta, ofertasRecibidasDeVenta, pedirAccesoInforme, registrarVisitaDeVenta } from '../../services/ventasApi';
 import { diasPublicadoTexto, selloSalud } from '../../utils/automotora';
@@ -16,6 +16,8 @@ import { enPrecio, kmTexto, precioAvisoTexto, precioTexto } from '../../utils/ve
 import { FUENTE_KM, saludTexto, usoDeclarado } from '../../utils/ventaValor';
 import FotoAuto from '../garage/FotoAuto';
 import AccesoInforme from '../informes/AccesoInforme';
+import Candado from '../planes/Candado';
+import ConsultasGarage from '../planes/ConsultasGarage';
 import { Anillo, Aviso, Cargando, CifraViva, Contadores, ErrorVista, Estado, VistaPerfil } from '../vista';
 import { HojaChat } from './Chats';
 import { COLOR_TONO, FichaRecibida, MiOferta, useDecidir } from './Ofertas';
@@ -23,6 +25,7 @@ import Preguntas from './Preguntas';
 import PublicarVehiculo from './PublicarVehiculo';
 import { Corazon } from './TarjetaVehiculo';
 import { useAccionesAviso } from './acciones';
+import useVerGarage from './useVerGarage';
 import { Cara, EstadoAviso, MedidorPrecio, Reportar, SelloPrecio, mayuscula, plural, useRefrescarVentas } from './comun';
 
 const SISTEMA = {
@@ -96,14 +99,15 @@ function Informacion({ venta: v }) {
 }
 
 /** Ver su historial: depende de si el dueño lo tiene abierto, cerrado o ya me respondió. */
-function Historial({ venta: v, onVer }) {
+function Historial({ venta: v }) {
+  const { permiso, abrir, descuenta } = useVerGarage(v);
   const automotora = v.resumen.vendedorTipo === 'AUTOMOTORA';
   const refrescar = useRefrescarVentas();
   const [preguntar, setPreguntar] = useState(false);
   const pedir = useMutation({ mutationFn: () => pedirAccesoInforme(v.resumen.id), onSuccess: () => { setPreguntar(false); return refrescar(); } });
   const acceso = v.mecanica ? v.acceso : 'NO_DISPONIBLE';
   if (acceso === 'PROPIO') return null;
-  if (acceso === 'ABIERTO' || acceso === 'CON_PERMISO') return <button type="button" className="ve-historial is-verde" onClick={onVer}><LockOpen size={24} aria-hidden="true" /><span><b>{automotora ? 'Revisar informe completo' : 'Visitar Garage'}</b><small>Míralo en 3D, sus piezas, su historia y sus papeles</small></span><ChevronRight size={20} aria-hidden="true" /></button>;
+  if (acceso === 'ABIERTO' || acceso === 'CON_PERMISO') return <><ConsultasGarage descuenta={descuenta} /><button type="button" className="ve-historial is-verde" onClick={abrir}><LockOpen size={24} aria-hidden="true" /><span><b>{automotora ? 'Revisar informe completo' : 'Visitar Garage'}</b><small>Míralo en 3D, sus piezas, su historia y sus papeles</small></span><Candado clave={permiso} /><ChevronRight size={20} aria-hidden="true" /></button></>;
   if (acceso === 'EN_REVISION') return <p className="ve-historial is-ambar"><KeyRound size={24} aria-hidden="true" /><span><b>{automotora ? 'Pediste ver el informe' : 'Pediste visitar su Garage'}</b><small>Te avisamos cuando respondan</small></span></p>;
   if (acceso === 'CERRADO') {
     return (
@@ -266,7 +270,7 @@ export default function AvisoVehiculo({ id }) {
               <span><small>{automotora ? 'Lo vende una automotora' : 'Lo vende su dueño'}</small><b>{vendedor}{v.vendedorInfo?.verificado && <BadgeCheck size={17} aria-label="Verificada" />}</b><small>{[v.vendedorInfo?.comuna, v.vendedorInfo?.avisosActivos > 1 && plural(v.vendedorInfo.avisosActivos, 'auto en venta', 'autos en venta')].filter(Boolean).join(' · ')}</small></span><ChevronRight size={20} aria-hidden="true" />
             </button>
           )}
-          {!r.propio && <Historial venta={v} onVer={() => navigate(vehicleGaragePath(r.id))} />}
+          {!r.propio && <Historial venta={v} />}
         </aside>
 
         <div className="ve-cuerpo">

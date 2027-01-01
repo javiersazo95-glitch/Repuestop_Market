@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CircleCheck, ClipboardPaste, Hourglass, KeyRound } from 'lucide-react';
 import { useAutomotora } from '../../hooks/useAutomotora';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
+import Contador from '../planes/Contador';
 import { garagePath, profilePath } from '../../routes/paths';
 import { leerEnlaceTraspaso, listarGarage, recibirTraspaso } from '../../services/garageApi';
 import { formatearCodigoEntrega, LARGO_CODIGO_ENTREGA, nombreVehiculo } from '../../utils/garage/garage';
@@ -15,7 +17,10 @@ import { AVISO_PATENTE, CampoPatente } from './Hojas';
 const REVISION_MS = 5000;
 const REVISIONES = 120;
 
-/** Pedir un auto con su patente y su código de entrega, que pueden venir en el enlace del vendedor. */
+/**
+ * Pedir un auto con su patente y su código de entrega, que pueden venir en el enlace del vendedor. A la automotora le ocupa un lugar
+ * de su flota y se le avisa; al comprador recibirlo no le pide plan.
+ */
 export function useRecibir() {
   const { esAutomotora } = useAutomotora();
   const [parametros] = useSearchParams();
@@ -23,6 +28,7 @@ export function useRecibir() {
   const [codigo, setCodigo] = useState(formatearCodigoEntrega(parametros.get('codigo') || ''));
   const [pedido, setPedido] = useState(null);
   const { ocupado, error, correr, setError } = useAccion();
+  const { conCupo } = usePermisosCuenta();
   const lista = profilePath(esAutomotora ? 'flota' : 'garage');
   // Apenas el vendedor acepta, el auto aparece en la lista y la página lo dice sola.
   const buscar = (autos) => (pedido ? autos?.find((v) => normalizePlate(v.patente) === normalizePlate(pedido.patente || patente)) : undefined);
@@ -38,7 +44,7 @@ export function useRecibir() {
     const limpio = codigo.replace(/[^A-Z0-9]/g, '');
     if (!isValidPlate(normalizePlate(patente))) { setError(AVISO_PATENTE); return; }
     if (limpio.length !== LARGO_CODIGO_ENTREGA) { setError('El código de entrega tiene 10 letras y números.'); return; }
-    correr(async () => setPedido(await recibirTraspaso(normalizePlate(patente), limpio)));
+    conCupo('flota.max', { titulo: '¿Recibir este vehículo?', boton: 'Pedir el vehículo', nota: 'Ocupa su lugar cuando quien te lo entrega acepta.', seguir: () => correr(async () => setPedido(await recibirTraspaso(normalizePlate(patente), limpio))) });
   };
   return { esAutomotora, lista, patente, escribirPatente: (v) => { setPatente(v); setError(''); }, codigo, escribirCodigo, pedido, llegado, enviar, ocupado, error, setError };
 }
@@ -66,6 +72,7 @@ export default function Recibir() {
         </section>
       ) : (
         <form className="vp-caja ga-recibir" onSubmit={enviar}>
+          <Contador clave="flota.max" />
           <CampoPatente valor={patente} onCambiar={escribirPatente} etiqueta="Patente del auto" />
           <label className="vp-campo ga-campo-codigo"><span>Código de entrega</span><input value={codigo} onChange={(e) => escribirCodigo(e.target.value)} placeholder="ABCDE-23456" autoCapitalize="characters" autoComplete="off" spellCheck="false" /><small><ClipboardPaste size={15} aria-hidden="true" /> También puedes pegar el enlace que te mandó.</small></label>
           {error && <Aviso tono="rojo">{error}</Aviso>}

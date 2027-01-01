@@ -4,6 +4,7 @@ import { avanceConfiguracion, consejoConfiguracion, FUNCIONES, funcionesQueFalta
 import { desplazamiento } from '../utils/estudioTienda';
 import { PERMISO_DE_VISTA } from '../utils/permisosTienda';
 import OfertaPermiso from './planes/OfertaPermiso';
+import { QuitarEspecialidades, QuitarMarcas } from './seller/QuitarDeMiTienda';
 import SellerSettingsScreen from './seller/SellerSettingsScreen';
 import EstudioRepuestin from './tienda-estudio/EstudioRepuestin';
 import EstudioSecciones from './tienda-estudio/EstudioSecciones';
@@ -12,6 +13,8 @@ import '../styles/tienda-personalizada.css';
 import '../styles/tienda-estudio.css';
 import '../styles/tienda-configuracion.css';
 
+/** Lo que ya había guardado en una función que su plan de hoy no trae: se puede quitar. */
+const QUITAR = { tienda_marcas: QuitarMarcas, tienda_asistente: QuitarEspecialidades };
 const DURA_FIESTA = 5000;
 /** Siguen montadas al cambiar de función: no se pierde lo que se escribía ni el código pedido. */
 const SE_CONSERVAN = ['tienda_envios', 'tienda_marcas', 'cambiar_clave'];
@@ -52,6 +55,7 @@ export default function MiTiendaConfiguracion({ abierta, visibles, estados, guia
   // La que el plan no trae muestra qué hace y con cuál se tiene, también al llegar por un enlace.
   const cerrada = actual && estados[actual.id].estado === 'bloqueada';
   const propia = actual && !cerrada && propias[actual.id];
+  const Quitar = cerrada && QUITAR[actual.id];
   const faltan = funcionesQueFaltan(estados).filter((id) => visibles.includes(id));
   const siguiente = funciones.find(({ id }) => id === faltan.find((falta) => falta !== abierta));
   // Ya está en la función que Repuestín propone: el botón no llevaría a ninguna parte.
@@ -88,7 +92,7 @@ export default function MiTiendaConfiguracion({ abierta, visibles, estados, guia
             )}
           </header>
         )}
-        {cerrada && <div className="te-contenido"><OfertaPermiso clave={PERMISO_DE_VISTA[actual.id]} /></div>}
+        {cerrada && <div className="te-contenido"><OfertaPermiso clave={PERMISO_DE_VISTA[actual.id]}>{Quitar && <Quitar sellerId={sellerId} storeInfo={storeInfo} />}</OfertaPermiso></div>}
         {ajustes.map((id) => (
           <div key={id} hidden={id !== abierta} className="te-contenido">
             <SellerSettingsScreen section={id} user={user} storeInfo={storeInfo} sellerId={sellerId} sinCabecera />

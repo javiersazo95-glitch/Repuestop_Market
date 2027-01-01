@@ -1,4 +1,5 @@
 import { avisarSiEsLimite } from '../utils/limitePlan';
+import { avisarGuardado } from '../utils/permisosTienda';
 import { fijarPlanes } from '../utils/planesServidor';
 import { LEGAL_VERSION_CODE } from '../data/legalTexts';
 import { compressImageFile } from '../utils/imageCompression';
@@ -187,6 +188,7 @@ export async function fetchApi(endpoint, options = {}) {
       throw new ApiError(errorMessage, response.status, data);
     }
 
+    if (!['', 'GET'].includes(String(options.method || '').toUpperCase())) avisarGuardado();
     return data;
   } catch (error) {
     if (error instanceof ApiError) {

@@ -22,8 +22,12 @@ export type PreviaInforme = {
   recall: FilaInforme | null;
   incluye: string[];
   saldo: SaldoInformes;
-  /** El informe de este auto que la misma persona compró hace menos de 8 días. */
+  /** El informe de este auto que se abre sin descontar: el de este mes o el de los últimos 7 días. */
   yaTengo: number | null;
+  /** Cuándo lo pidió. Ausente en un servidor antiguo. */
+  yaTengoAt?: string | null;
+  /** Ya pasaron sus 7 días: puede pedir otro, que sí descuenta. */
+  puedeNuevo?: boolean;
   /** Si el dueño deja ver el estado y el valor; si no, esa parte no va y se avisa antes de pagar. */
   estadoCompartido: boolean;
 };
@@ -47,6 +51,8 @@ export type InformeOtro = {
   filas: FilaInforme[];
   /** Solo en el detalle: si esta persona puede ver hoy el estado y el valor del auto. */
   estadoCompartido: boolean;
+  /** Solo en el detalle: verlos usaría una de las consultas a Garage de su plan. */
+  estadoDescuenta?: boolean;
 };
 
 /** De qué auto: el de un aviso (sin conocer su patente) o una patente escrita. */
@@ -67,8 +73,9 @@ export const verPreviaInforme = (auto: AutoDelInforme) => pedir<PreviaInforme>(`
 
 export const saldoInformes = () => pedir<SaldoInformes>('/saldo', 'No pudimos ver tus informes.');
 
-export const pedirInforme = (auto: AutoDelInforme) =>
-  pedir<InformeOtro>('', 'No pudimos pedir el informe.', { method: 'POST', body: JSON.stringify(auto) });
+/** `nuevo`: quiere datos de hoy de un auto que ya revisó, y ese sí descuenta. */
+export const pedirInforme = (auto: AutoDelInforme, nuevo = false) =>
+  pedir<InformeOtro>('', 'No pudimos pedir el informe.', { method: 'POST', body: JSON.stringify(nuevo ? { ...auto, nuevo } : auto) });
 
 export const listarInformes = () => pedir<InformeOtro[]>('', 'No pudimos cargar tus informes.');
 

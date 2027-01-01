@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import ConfirmDialog from './ConfirmDialog';
 import EncargoTimeNotice from './EncargoTimeNotice';
+import Candado from './planes/Candado';
 import { FotoVista, Aviso, Etapas, HojaVista, Palabra } from './vista';
 import { Cara, Cerrada, Escribir, FotoGrande, Globo, Hilo, QueSigue, Respuesta, fechaHora, pesos } from './conversacion/Conversacion';
 import EditorPrecio from './cotizacion/EditorPrecio';
@@ -81,7 +82,7 @@ export default function QuoteDetailModal({ quote, mode = 'seller', isFounder = f
   const sinProducto = !quote.productoId && sigue.boton === 'Ver el repuesto';
   const boton = sigue.boton && !sinProducto && (
     <button type="button" className={`vp-boton ${puedePagar ? 'is-verde' : sigue.clave === 'pausada' && !esTienda ? 'is-peligro' : sigue.clave === 'respondida' || sigue.boton === 'Ver el repuesto' ? 'is-suave' : ''}`} disabled={c.isCancellingModification} onClick={abrir(hacer)}>
-      {puedePagar && <CreditCard size={18} aria-hidden="true" />}{sigue.boton}
+      {puedePagar && <CreditCard size={18} aria-hidden="true" />}{sigue.boton}{esTienda && ['pausada', 'vencida', 'respondida', 'pendiente'].includes(sigue.clave) && <Candado clave="cotizaciones.usar" />}
     </button>
   );
 
@@ -100,7 +101,7 @@ export default function QuoteDetailModal({ quote, mode = 'seller', isFounder = f
       <nav className="vc-opciones" aria-label="Más opciones">
         <h4>Más opciones</h4>
         {puedePedirCambio && <button type="button" onClick={abrir(c.cambio.abrir)}><Pencil size={18} aria-hidden="true" /><span>Pedir un cambio<small>Otra cantidad, entrega o vehículo</small></span></button>}
-        {esTienda && !c.closed && !c.paused && q && sigue.clave !== 'respondida' && sigue.clave !== 'vencida' && <button type="button" onClick={abrir(() => c.editor.abrir(true))}><Pencil size={18} aria-hidden="true" /><span>Cambiar el precio</span></button>}
+        {esTienda && !c.closed && !c.paused && q && sigue.clave !== 'respondida' && sigue.clave !== 'vencida' && <button type="button" onClick={abrir(() => c.editor.abrir(true))}><Pencil size={18} aria-hidden="true" /><span>Cambiar el precio</span><Candado clave="cotizaciones.usar" /></button>}
         <button type="button" onClick={c.openHelp}><CircleHelp size={18} aria-hidden="true" /><span>Ayuda con cotizaciones</span></button>
         {esTienda && q && !c.closed && <button type="button" className="is-peligro" disabled={c.isDeletingQuote} onClick={abrir(() => c.setConfirmar('eliminar'))}><Trash2 size={18} aria-hidden="true" /><span>Eliminar este precio<small>El cliente dejará de verlo y no podrá pagarlo</small></span></button>}
         <button type="button" className="is-peligro" onClick={abrir(() => c.reporte.abrir(true))}><Flag size={18} aria-hidden="true" /><span>Reportar {esTienda ? 'al cliente' : 'a la tienda'}<small>Si no respeta las normas</small></span></button>

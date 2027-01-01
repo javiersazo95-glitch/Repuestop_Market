@@ -32,7 +32,7 @@ describe('plan del Garage', () => {
   });
 
   it('muestra lo usado y calcula el próximo cobro como el servidor', () => {
-    expect(barraDeUso({ clave: 'viajes.km_mes', usado: 750, total: 1500, unaVez: false })).toMatchObject({ texto: '750 de 1.500', avance: 0.5 });
+    expect(barraDeUso({ clave: 'viajes.km_mes', usado: 750, total: 1500, unaVez: false })).toMatchObject({ texto: 'Te quedan 750 de 1.500', avance: 0.5 });
     expect(barraDeUso({ clave: 'viajes.mes', usado: 10, total: 10, unaVez: false, comprado: 'Más 3 viajes comprados, hasta 180 km' }).comprado).toContain('180 km');
     expect(proximoCobroDesde(new Date(2027, 0, 31), 'MENSUAL')).toBe('2027-02-28');
     expect(proximoCobroDesde(new Date(2028, 1, 29), 'ANUAL')).toBe('2029-02-28');
@@ -47,7 +47,7 @@ describe('plan de automotora', () => {
     const medio = beneficiosPlanGarage('AUTOMOTORA_MEDIO');
     expect(medio).toEqual(['20 autos', '40 vehículos en tu flota', '20 informes de vehículos al mes', '15 consultas a Garage al mes']);
     expect(beneficiosPlanGarage('AUTOMOTORA_MEDIO', ['informes.mes'])).toEqual(['20 informes de vehículos al mes']);
-    expect(barraDeUso({ clave: 'autos.max', usado: 3, total: 10, unaVez: true })).toMatchObject({ nombre: 'Autos publicados', texto: '3 de 10' });
+    expect(barraDeUso({ clave: 'autos.max', usado: 3, total: 10, unaVez: true })).toMatchObject({ nombre: 'Autos publicados', texto: 'Te quedan 7 de 10' });
   });
 
   it('sin plan ofrece el primero y con plan, el que sigue', () => {

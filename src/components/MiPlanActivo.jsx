@@ -7,6 +7,7 @@ import MiPlanHistorial from './MiPlanHistorial';
 import MiPlanIntegracion from './MiPlanIntegracion';
 import { PlanDatos, PlanIncluye, PlanMarco } from './MiPlanPartes';
 import ComisionGrande from './planes/ComisionGrande';
+import LoQueQueda, { CONTABLES_TIENDA } from './planes/LoQueQueda';
 import { Aviso, Estado } from './vista';
 import VisitasTienda from './VisitasTienda';
 import { usePlanTienda } from '../hooks/usePlanTienda';
@@ -87,6 +88,8 @@ export default function MiPlanActivo({
         <PlanIncluye incluye={incluye(plan.codigo)} etiqueta="Lo que incluye tu plan" />
         {!sinCobros && <MiPlanCambio datos={datos} sellerId={sellerId} key={pedido.llegada} inicial={pedido.plan} onCambio={onCambio} />}
       </section>
+
+      <LoQueQueda claves={CONTABLES_TIENDA} />
 
       <PlanDatos
         datos={[

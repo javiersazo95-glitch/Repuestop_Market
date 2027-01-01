@@ -24,6 +24,9 @@
 .rc-accesos button { display: flex; align-items: center; gap: .8rem; min-height: 78px; padding: .75rem .9rem; border: 1.5px solid var(--borde); border-radius: 16px; background: #fff; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; transition: border-color .18s, background .18s; }
 .rc-accesos button:hover { border-color: #9dbff5; background: #f7faff; }
 .rc-accesos button > span { min-width: 0; }
+/* El candado va sobre la esquina del ícono: al costado le quitaba ancho al título y partía la palabra. */
+.rc-accesos i { position: relative; }
+.rc-accesos i .cnd { position: absolute; right: -7px; bottom: -7px; padding: .3rem; border: 2px solid #fff; }
 .rc-actividad { display: grid; border: 1.5px solid var(--borde); border-radius: 16px; background: #fff; overflow: hidden; }
 .rc .rc-actividad li + li { border-top: 1px solid var(--borde); }
 .rc-actividad button { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 60px; padding: .6rem 1rem; border: 0; background: none; color: var(--tinta); font: inherit; text-align: left; cursor: pointer; }

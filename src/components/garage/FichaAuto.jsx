@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, Car, CheckCheck, ChevronRight, Gauge, Pencil, Search, Sparkles } from 'lucide-react';
 import { useAnchoMinimo } from '../../hooks/useAnchoMinimo';
 import { useAdmiteBienvenida } from '../../hooks/usePlanGarage';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { garagePath, profilePath } from '../../routes/paths';
 import { obtenerTasacion } from '../../services/garageApi';
 import { AYUDA_FUNCIONES, AYUDA_SALUD } from '../../utils/garage/ayudas';
@@ -13,6 +14,7 @@ import { ordenarPorUrgencia, saludDePiezas, vehiculoTitulo } from '../../utils/g
 import { colorPorVida, zonasDelVehiculo } from '../../utils/garage/piezas';
 import { misiones, saludoRepuestin } from '../../utils/garage/repuestin';
 import { Anillo, Aviso, Cargando, CifraViva, Confeti, HojaVista, useInclinar, VistaPerfil } from '../vista';
+import Candado from '../planes/Candado';
 import TarjetaPlanes from '../planes/TarjetaPlanes';
 import { AutoNoEsta, Ayuda, K, Placa, useAuto, Volver } from './comun';
 import { AvisoAutoEnPausa } from './AutosEnPausa';
@@ -45,6 +47,7 @@ function Portada({ vehiculo, mantenciones, salud, tasacion, onKm, onEditar, onZo
   const escritorio = useAnchoMinimo(1100);
   const t = tasacion;
   const valores = valoresDe(t);
+  const valor = usePermisosCuenta().conCandado('valor.estimado', onValores);
   return (
     <section className="ga-ficha">
       {escritorio
@@ -58,7 +61,8 @@ function Portada({ vehiculo, mantenciones, salud, tasacion, onKm, onEditar, onZo
           <div><Anillo valor={salud} color={colorPorVida(salud)} tamano={92} etiqueta={salud == null ? 'Salud: falta información' : `Salud ${salud} de 100`} /><span><small className="ga-titulo-ayuda">Salud <Ayuda seccion="misiones" titulo="Salud y misiones de tu auto" parrafos={AYUDA_SALUD} /></small><strong>{salud == null ? 'Falta información' : salud >= 70 ? 'Está bien' : salud >= 40 ? 'Necesita cariño' : 'Necesita taller'}</strong></span></div>
           <button type="button" onClick={onKm}><Gauge size={28} aria-hidden="true" /><span><small>Kilometraje</small><strong>{vehiculo.kmActual == null ? 'Anótalo' : <><CifraViva valor={Math.round(vehiculo.kmActual)} /> km</>}</strong><em>Actualizar</em></span></button>
         </div>
-        {valores.length > 0 && <button type="button" className="ga-referencia ga-valor" onClick={onValores}><span>{t?.precioVenta ? <>Hoy vale entre <strong>{formatCLP(t.precioVentaMin ?? t.precioVenta)} y {formatCLP(t.precioVentaMax ?? t.precioVenta)}</strong></> : <>{valores[0][0]}: <strong>{formatCLP(valores[0][1])}</strong></>}</span><em>Ver detalle <ChevronRight size={16} aria-hidden="true" /></em></button>}
+        {valor.candado ? <button type="button" className="ga-referencia ga-valor" onClick={valor.onClick}><span>Valor de tu auto</span><Candado clave="valor.estimado" /></button>
+          : valores.length > 0 && <button type="button" className="ga-referencia ga-valor" onClick={valor.onClick}><span>{t?.precioVenta ? <>Hoy vale entre <strong>{formatCLP(t.precioVentaMin ?? t.precioVenta)} y {formatCLP(t.precioVentaMax ?? t.precioVenta)}</strong></> : <>{valores[0][0]}: <strong>{formatCLP(valores[0][1])}</strong></>}</span><em>Ver detalle <ChevronRight size={16} aria-hidden="true" /></em></button>}
       </div>
     </section>
   );

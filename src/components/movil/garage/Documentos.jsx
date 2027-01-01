@@ -5,6 +5,8 @@ import { obtenerDocumentacion } from '../../../services/garageApi';
 import { armarPuntos, consultadoEl, FILAS, PUNTOS, resumirPuntos } from '../../../utils/garage/documentacion';
 import { K, useAccion, useAuto } from '../../garage/comun';
 import { descargarInforme } from '../../garage/informePdf';
+import useAvisosCerrados from '../../garage/useAvisosCerrados';
+import { avisarGuardado } from '../../../utils/permisosTienda';
 import TambienRevisamos from '../../informes/TambienRevisamos';
 import { Boton, Cargando, Fallo, Ico, PantallaApp, Txt } from '../ui';
 import { AutoDocumentos, HistorialDocumentos, HojaPunto, MisDocumentos, ResumenLegal, TarjetaPunto } from './documentosPiezas';
@@ -23,7 +25,9 @@ const Hero = ({ onAbrir }) => (
 
 function Papeles({ id, auto }) {
   const intentos = useRef(0);
-  const { data, error, isPending, refetch } = useQuery({ queryKey: K.de(id, 'documentacion'), queryFn: () => obtenerDocumentacion(id) });
+  const cierre = useAvisosCerrados();
+  // Leerla revisa el auto la primera vez, y eso usa un cupo del mes.
+  const { data, error, isPending, refetch } = useQuery({ queryKey: K.de(id, 'documentacion'), queryFn: () => obtenerDocumentacion(id).finally(avisarGuardado) });
   const [pestana, setPestana] = useState('estado');
   const [abierto, setAbierto] = useState(null);
   const bajar = useAccion();
@@ -45,7 +49,7 @@ function Papeles({ id, auto }) {
       <div className="af-pestanas" role="tablist" aria-label="Documentación">{PESTANAS.map(([p, texto, icono]) => <button key={p} type="button" role="tab" aria-selected={p === pestana} onClick={() => setPestana(p)}><Ico n={icono} s={16} /><Txt v="label">{texto}</Txt></button>)}</div>
       {pestana === 'estado' && (
         <>
-          <div className="af-puntos">{FILAS.flat().map((p) => <TarjetaPunto key={p} punto={puntos[p]} onClick={() => setAbierto(p)} />)}</div>
+          <div className="af-puntos">{FILAS.flat().map((p) => <TarjetaPunto key={p} punto={puntos[p]} cerrado={cierre(p)} onClick={() => setAbierto(p)} />)}</div>
           <TambienRevisamos id={id} />
           <ResumenLegal resumen={resumen} />
           {consulta && <Txt v="caption" c="muted" as="p" centro>Multas y antecedentes consultados el {consulta}.</Txt>}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  AlertCircle, AlertTriangle, CalendarDays, CheckCircle2, Clock, Eye, EyeOff, HelpCircle, History, Info, Landmark, Loader2, Lock, Package,
+  AlertCircle, AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Clock, Eye, EyeOff, HelpCircle, History, Info, Landmark, Loader2, Package,
   RotateCcw, ShieldCheck, Wallet, X,
 } from 'lucide-react';
 import { sellerCodeShort } from '../data/orderIdentity';
@@ -242,6 +242,8 @@ function DetalleRetiro({ retiro, cargando, onCerrar }) {
   );
 }
 
+const diaYMes = (iso) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' });
+
 /** «Retirar dinero» de la tienda: cuánto puede retirar hoy, cuánto se libera pronto y qué se descuenta. */
 export default function SellerWithdrawalsPanel({ sellerId, sellerEmail }) {
   const r = useRetiros(sellerId);
@@ -249,7 +251,9 @@ export default function SellerWithdrawalsPanel({ sellerId, sellerEmail }) {
   const [monto, setMonto] = useState('ahora');
   const [venta, setVenta] = useState(null);
   const [ayuda, setAyuda] = useState(null);
-  const espera = usePermisosTienda().permiso('retiros.dias_minimos');
+  const { plan, permiso } = usePermisosTienda();
+  const espera = plan?.sinRestricciones ? undefined : permiso('retiros.dias_minimos');
+  const diasDeEspera = Number(espera?.valor) || 0;
   const desde = fechaLarga(pending.proximoRetiroDesde);
 
   const disponible = Math.max(0, pending.totalARetirar);
@@ -331,9 +335,8 @@ export default function SellerWithdrawalsPanel({ sellerId, sellerEmail }) {
                 <button type="button" className="vp-boton is-verde" onClick={r.startWithdrawal} disabled={!puedePedir}>
                   <Wallet size={18} aria-hidden="true" /> {enCurso ? 'Retiro en curso' : desde ? `Disponible el ${desde}` : 'Solicitar retiro'}
                 </button>
-                {espera?.abreEn?.length > 0 && (
-                  <button type="button" className="vp-enlace" onClick={() => abrirCandado('retiros.dias_minimos')}><Lock size={15} aria-hidden="true" /> Tu plan permite un retiro cada {espera.valor} días. Retirar más seguido</button>
-                )}
+                {diasDeEspera > 0 && <p><Clock size={18} aria-hidden="true" /><span>Tu plan permite un retiro cada {diasDeEspera} días.{pending.proximoRetiroDesde && ` El próximo, desde el ${diaYMes(pending.proximoRetiroDesde)}.`}</span></p>}
+                {espera?.abreEn?.length > 0 && <button type="button" className="vp-enlace" onClick={() => abrirCandado('retiros.dias_minimos')}>Retirar más seguido <ArrowRight size={16} aria-hidden="true" /></button>}
               </aside>
               <section className="vd-ventas">
                 <div className="vp-subtitulo"><h3>Pedidos para retirar ahora</h3>{verAyuda('ahora', 'Cómo funciona')}</div>

@@ -1,6 +1,8 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { Lock, MessageSquare, Trash2 } from 'lucide-react';
+import { MessageSquare, Trash2 } from 'lucide-react';
 import { nombreVista } from '../data/guiasPerfil';
+import { PERMISO_DE_VISTA } from '../utils/permisosTienda';
+import Candado from './planes/Candado';
 import '../styles/profile-sidebar.css';
 import '../styles/candado-plan.css';
 
@@ -58,7 +60,7 @@ export default function ProfileSidebar({ perfil, grupos, activa, conteos = {}, p
         {conteos[id] > 0 && (
           <em className="inq-menu-count" aria-label={perfil === 'dealer' ? `${conteos[id]} sin atender` : `${conteos[id]} preguntas de disponibilidad nuevas`}>{conteos[id] > 99 ? '99+' : conteos[id]}</em>
         )}
-        {cerrado(id) && <Lock className="con-candado" size={15} role="img" aria-label="No está en tu plan" />}
+        {cerrado(id) && <Candado clave={PERMISO_DE_VISTA[id]} corto />}
         {falta > 0 && <em className="ps-falta" aria-label={`falta completar ${falta}`}>{falta}</em>}
       </button>
     );

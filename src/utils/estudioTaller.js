@@ -12,18 +12,18 @@ export const GRUPOS = [
   { id: 'cuenta', titulo: 'Tu cuenta y tus compras', detalle: 'Solo lo ves tú' },
 ];
 
-/** `campos`: lo que se guarda con «Guardar cambios»; `alMomento`: se publica al instante. */
+/** `campos`: lo que se guarda con «Guardar cambios»; `alMomento`: se publica al instante; `permiso`: el del plan que la abre completa. */
 export const SECCIONES = [
   { id: 'identidad', grupo: 'datos', titulo: 'Nombre y logo', Icono: Store, tono: '#0F4EC2', alMomento: true, detalle: 'Cómo se llama tu taller y la imagen con que te reconocen.' },
   { id: 'direccion', grupo: 'datos', titulo: 'Dirección', Icono: MapPin, tono: '#d6161d', campos: ['domicilio'], detalle: 'Aquí llegan tus clientes. Sale en tu perfil con el mapa.' },
-  { id: 'contacto', grupo: 'datos', titulo: 'Teléfono y WhatsApp', Icono: Phone, tono: '#0e7a4b', campos: ['telefono', 'whatsapp'], detalle: 'Por aquí te llaman y te escriben tus clientes. Es también el teléfono de tu cuenta.' },
-  { id: 'horario', grupo: 'datos', titulo: 'Horario y citas', Icono: Clock, tono: '#7c3aed', campos: ['horario', 'reservas'], detalle: 'Cuándo atiendes, si recibes urgencias y las horas que se pueden agendar.' },
+  { id: 'contacto', grupo: 'datos', titulo: 'Teléfono y WhatsApp', Icono: Phone, tono: '#0e7a4b', campos: ['telefono', 'whatsapp'], permiso: 'contacto.whatsapp', detalle: 'Por aquí te llaman y te escriben tus clientes. Es también el teléfono de tu cuenta.' },
+  { id: 'horario', grupo: 'datos', titulo: 'Horario y citas', Icono: Clock, tono: '#7c3aed', campos: ['horario', 'reservas'], permiso: 'citas.max_mes', detalle: 'Cuándo atiendes, si recibes urgencias y las horas que se pueden agendar.' },
   { id: 'servicios', grupo: 'perfil', titulo: 'Servicios y precios', Icono: Wrench, tono: '#c2410c', alMomento: true, detalle: 'Lo que haces, desde cuánto y las marcas en que eres especialista. Sin servicios no apareces en el buscador.' },
   { id: 'portada', grupo: 'perfil', titulo: 'Portada', Icono: Image, tono: '#0F4EC2', alMomento: true, detalle: 'Lo primero que ve el cliente, en tu perfil y en el buscador.' },
-  { id: 'fotos', grupo: 'perfil', titulo: 'Fotos', Icono: Camera, tono: '#0e7490', alMomento: true, detalle: 'Tu taller, tu equipo y trabajos terminados.' },
+  { id: 'fotos', grupo: 'perfil', titulo: 'Fotos', Icono: Camera, tono: '#0e7490', alMomento: true, permiso: 'fotos.max', detalle: 'Tu taller, tu equipo y trabajos terminados.' },
   { id: 'sobre', grupo: 'perfil', titulo: 'Sobre tu taller', Icono: BookOpen, tono: '#7c3aed', campos: ['descripcion', 'anios', 'garantia'], detalle: 'Quién eres, tu experiencia y tu garantía. Se publica cuando están las tres.' },
   { id: 'distingue', grupo: 'perfil', titulo: 'Lo que te distingue', Icono: BadgeCheck, tono: '#0e7a4b', campos: ['atributos', 'equipamiento'], detalle: 'Por qué elegirte. Marca solo lo que cumples.' },
-  { id: 'aviso', grupo: 'perfil', titulo: 'Aviso y promociones', Icono: Megaphone, tono: '#d6161d', campos: ['aviso'], detalle: 'Una cinta en movimiento sobre tu perfil y un banner con tus ofertas.' },
+  { id: 'aviso', grupo: 'perfil', titulo: 'Aviso y promociones', Icono: Megaphone, tono: '#d6161d', campos: ['aviso'], permiso: 'pagina.color_aviso', detalle: 'Una cinta en movimiento sobre tu perfil y un banner con tus ofertas.' },
   { id: 'compartir', grupo: 'perfil', titulo: 'Compartir', Icono: Share2, tono: '#be185d', detalle: 'Lleva clientes a tu perfil con el enlace o un cartel con código QR.' },
   { id: 'acreditacion', grupo: 'cuenta', titulo: 'Acreditación', Icono: ShieldCheck, tono: '#0e7a4b', detalle: 'RepuesTop revisó tus documentos. Estos datos son los que verificamos.' },
   { id: 'cuenta', grupo: 'cuenta', titulo: 'Cuenta y seguridad', Icono: UserCog, tono: '#475569', campos: ['responsable'], detalle: 'Quién responde por el taller, su contraseña y los avisos que recibe.' },
@@ -100,11 +100,11 @@ export function estadoSecciones({ valores, taller, vitrina, maximoFotos }) {
 }
 
 /** Lo que dice cada mosaico cuando hay un dato que mostrar; los demás muestran su estado. */
-export function textosSecciones({ valores, taller, vitrina }) {
+export function textosSecciones({ valores, taller, vitrina, conWhatsapp = true }) {
   return {
     identidad: taller.name,
     ...(taller.address && { direccion: taller.address }),
-    ...(valores.telefono.length === 9 && { contacto: valores.whatsapp ? telefonoLegible(valores.telefono) : 'Sin WhatsApp' }),
+    ...(valores.telefono.length === 9 && { contacto: valores.whatsapp || !conWhatsapp ? telefonoLegible(valores.telefono) : 'Sin WhatsApp' }),
     ...(textoHorario(valores) && { horario: textoHorario(valores) }),
     ...(taller.services.length > 0 && { servicios: cuantos(taller.services.length, 'servicio', 'servicios') }),
     portada: taller.cover === DEFAULT_TALLER_COVER ? 'La de RepuesTop' : 'Elegida',
@@ -146,13 +146,14 @@ export const primeraPorCompletar = (estados) => (
 
 /**
  * Lo único que dice Repuestín ahora: { texto, boton, ir }. `ir` es la sección que abre, 'guardar' o 'plan'; sin botón es solo
- * un consejo. `activo`: el taller ya sale en el buscador; `null` si no se pudo saber.
+ * un consejo. `activo`: el taller ya sale en el buscador; `null` si no se pudo saber. `conWhatsapp` y `conCitas`: su plan los trae.
  */
-export function consejoTaller({ estados, valores, activo, conPlan, pendientes, conWhatsapp = true }) {
+export function consejoTaller({ estados, valores, activo, conPlan, pendientes, conWhatsapp = true, conCitas = true }) {
   const consejo = ([texto, boton], ir) => ({ texto, boton, ir });
   if (pendientes > 0) return consejo(['¡Va quedando muy bien! Guarda los cambios para que los vean tus clientes.', 'Guardar ahora'], 'guardar');
   const falta = (grupo) => Object.keys(grupo).find((id) => estados[id] === 'falta');
   const antes = falta(ANTES_DEL_PLAN);
+  if (antes === 'horario' && !conCitas) return consejo(['Dime cuándo atiendes: tus clientes lo ven en tu perfil.', ANTES_DEL_PLAN.horario[1]], antes);
   if (antes) return consejo(ANTES_DEL_PLAN[antes], antes);
   if (activo === false) {
     return consejo(conPlan
@@ -200,6 +201,9 @@ export function errorDeSeccion(seccion, valores, cambios) {
   if (seccion === 'compras' && valores.facturaRut && !isValidRut(valores.facturaRut)) return 'El RUT de la factura no es válido. Revisa el dígito verificador.';
   return '';
 }
+
+/** En qué sección está el campo que el servidor pidió corregir. */
+export const seccionDelCampo = (campo) => ({ descripcion: 'sobre', equipamiento: 'distingue', servicios24Horas: 'horario' }[campo]);
 
 /** Dónde se corrige el error de una sección. */
 export const seccionDelError = (seccion, valores) => (

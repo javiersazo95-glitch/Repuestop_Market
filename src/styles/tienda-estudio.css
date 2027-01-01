@@ -38,6 +38,10 @@
 .te-mosaicos .is-falta small { color: #b45309; font-weight: 700; }
 .te-marca { position: absolute; top: 7px; right: 7px; padding: 2px; border-radius: 50%; background: #0e7a4b; color: #fff; }
 .is-bloqueada .te-marca { background: #64748b; }
+/* Con algo cerrado por el plan, el candado va en vez del visto de «listo». */
+.te-mosaicos button:has(.cnd) .te-marca { display: none; }
+.te-mosaicos .cnd { display: inline-flex; justify-self: start; margin-top: .15rem; }
+.tc.is-abierta .te-mosaicos .cnd { justify-self: center; } .tc.is-abierta .te-mosaicos .cnd b { display: none; }
 
 /* Sección abierta y vista previa */
 .te-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 1rem; }

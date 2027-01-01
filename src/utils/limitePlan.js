@@ -16,7 +16,8 @@ const PEDIDA = 'garage.consultas_mes';
 
 /** Solo por algo que la persona hizo: el resto de las lecturas que no caben en el plan no interrumpen. */
 export function avisarSiEsLimite(metodo, estado, datos) {
-  const clave = estado === 422 ? claveDe(datos) : null;
+  // Si es por lo que escribió en un campo (`campo`), la pantalla lo dice junto a él.
+  const clave = estado === 422 && !datos?.campo ? claveDe(datos) : null;
   if (clave && (clave === PEDIDA || String(metodo || 'GET').toUpperCase() !== 'GET')) avisarLimitePlan(clave, String(datos.message || ''));
 }
 
@@ -24,7 +25,10 @@ export function avisarSiEsLimite(metodo, estado, datos) {
 export const permisoDelLimite = (error) => (error?.status === 422 ? claveDe(error.data) : undefined);
 
 /** El tope del plan ya se explica en su ventana: quien muestra errores propios no lo repite. */
-export const yaSeAvisoDelPlan = (error) => Boolean(permisoDelLimite(error));
+export const yaSeAvisoDelPlan = (error) => Boolean(permisoDelLimite(error)) && !campoDelError(error);
+
+/** El campo que el servidor pidió corregir, o '' si el error no es de uno. */
+export const campoDelError = (error) => String(error?.data?.campo || '');
 
 export function alLlegarAlLimite(alAvisar) {
   const oir = ({ detail }) => alAvisar(detail);

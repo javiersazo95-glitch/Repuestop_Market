@@ -201,7 +201,7 @@ export function consejoFallas({ total = 0, respuestas = 0 }, esTaller) {
 
 /* ---------- Taller ---------- */
 
-export function consejoCitas({ porConfirmar = 0, hoy = 0, proximas = 0, sinResultado = 0, total = 0 }, esTaller) {
+export function consejoCitas({ porConfirmar = 0, hoy = 0, proximas = 0, sinResultado = 0, total = 0, conCitas = true }, esTaller) {
   if (!esTaller) {
     if (hoy) return { texto: 'Hoy tienes hora en el taller. Llega unos minutos antes; si te atrasas, avísale con un mensaje.' };
     if (proximas > porConfirmar) return { texto: 'Si no puedes ir, cancela o cambia la hora aquí. Se puede hasta 24 horas antes.' };
@@ -212,6 +212,7 @@ export function consejoCitas({ porConfirmar = 0, hoy = 0, proximas = 0, sinResul
   if (sinResultado) return { texto: `${plural(sinResultado, 'cita terminó', 'citas terminaron')} sin resultado. Anota qué le hiciste al auto: queda en el historial y tu cliente podrá calificarte.` };
   if (hoy) return { texto: `Hoy recibes ${plural(hoy, 'cliente', 'clientes')}. Revisa qué auto traen para tener todo listo.` };
   if (proximas) return { texto: `Tienes ${plural(proximas, 'cita', 'citas')} por delante y nada pendiente de confirmar.` };
+  if (!conCitas) return { texto: 'Con un plan que trae citas en línea, tus clientes reservan su hora desde tu perfil.', boton: 'Ver mi plan', destino: 'diagnostico' };
   return { texto: `${total ? 'No tienes citas por delante' : 'Aún no tienes citas'}. Comparte tu enlace con tus clientes para que te pidan hora en línea.`, boton: 'Invitar clientes', destino: 'invitar_compradores' };
 }
 

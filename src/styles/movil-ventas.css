@@ -44,6 +44,7 @@
 .ap .av-banner button { position: absolute; top: 54.3%; left: 3.1%; width: 31.8%; height: 18.9%; border-radius: var(--r-pill); } .ap .av-banner button + button { left: 35.9%; width: 31.9%; } .av-banner button:active { background: rgba(0, 86, 191, .14); } .av-banner button::after { content: ''; position: absolute; inset: -5px 0; } .av-banner button:focus-visible { outline-color: #fff; }
 .av-cabecera { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px 0 12px; } .av-cabecera .ap-fila { margin-block: -4px; }
 .ap .av-filtrar { position: relative; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--borde); border-radius: var(--r-md); background: #fff; } .ap .av-filtrar[data-activo] { border-color: var(--p-borde); background: var(--p-luz); color: var(--p); } .ap .av-filtrar .ap-contador { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; border: 0; border-radius: 10px; background: var(--p); font-size: 11px; line-height: 14px; }
+.ap .av-mas .cnd { position: absolute; top: -4px; right: -4px; }
 .ap .av-mas { position: fixed; z-index: 50; right: 16px; bottom: calc(var(--pub-tab-h, 0px) + 16px); display: grid; width: 52px; height: 52px; place-items: center; border-radius: 50%; background: var(--p); box-shadow: var(--s-flota); color: #fff; } .ap .av-mas:active { background: var(--p-osc); }
 
 /* ---------------------------------------------------------------- Tarjeta de un vehículo */

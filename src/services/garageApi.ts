@@ -484,6 +484,9 @@ export type ConsultaHistorial = {
   imagenUrl?: string | null;
   via: Vista['via'];
   fecha: string;
+  vehiculoId?: number;
+  /** Ya usó una consulta en este auto este mes: volver a verlo no descuenta. */
+  esteMes?: boolean;
 };
 
 /** Una coincidencia de la búsqueda por nombre: "Ana P.", su foto y cuántos vehículos tiene. */

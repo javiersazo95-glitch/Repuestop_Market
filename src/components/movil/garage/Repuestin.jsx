@@ -10,6 +10,7 @@ import { lineasRepuestin, saludoCorto } from '../../../utils/garage/texto-repues
 import { FUNCIONES_REPUESTIN, PREGUNTAS_EJEMPLO } from '../../../utils/garage/intenciones';
 import { consejoPieza, saludoRepuestin } from '../../../utils/garage/repuestin';
 import { RepuestinAvatar } from '../../assistant/AssistantBits';
+import Contador from '../../planes/Contador';
 import { K, mensajeDe, plural, useAccion } from '../../garage/comun';
 import { useChatRepuestin } from '../../garage/Repuestin';
 import { useAcciones } from '../../garage/useAcciones';
@@ -111,6 +112,7 @@ function Chat({ id, detalle }) {
   return (
     <>
       <Banner imagen="repuestin-banner" alto={857} alt="Repuestín, tu mecánico de confianza" />
+      <Contador clave="repuestin.mes" chico />
       {!conversando && (
         <>
           {chat}

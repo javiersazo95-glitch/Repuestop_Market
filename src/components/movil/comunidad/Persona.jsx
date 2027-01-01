@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { usePermisosCuenta } from '../../../hooks/usePermisosCuenta';
 import { postPath, profilePath, ROUTES, storePath, tallerPath, vehicleSalePath } from '../../../routes/paths';
 import { obtenerPerfilComunidad } from '../../../services/comunidadApi';
 import { comentariosDeUsuarioEnComunidad, ventasDeUsuario } from '../../../services/ventasApi';
 import { haceCuanto, perfilPorDefecto } from '../../../utils/comunidad';
+import { permisoMirarGarage } from '../../../utils/permisosTienda';
 import { useDecir } from '../../comunidad/Piezas';
 import { useCuentaId, useMiComunidad, useSeguir } from '../../comunidad/usarComunidad';
 import { Boton, Cargando, Fallo, Hoja, Ico, PantallaApp, Txt, Vacio } from '../ui';
@@ -15,6 +17,7 @@ import Muro from './Muro';
 import { HojaAlias } from './Normas';
 import { Bloquear, Cara, Etiqueta } from './piezas';
 import useGarageDePersona from './useGarageDePersona';
+import Candado from '../../planes/Candado';
 
 /** Una lista que carga, que falló o que está vacía; con datos, los muestra. */
 function Lista({ de, icono, vacio, children }) {
@@ -49,6 +52,10 @@ export default function Persona({ id }) {
   const comentarios = useQuery({ queryKey: clave('comentarios-de'), queryFn: () => comentariosDeUsuarioEnComunidad(numero), enabled: visible });
   const autos = useQuery({ queryKey: clave('ventas-de'), queryFn: () => ventasDeUsuario(numero), enabled: visible && !p.automotora });
   const garage = useGarageDePersona({ autor, activo: conGarage && !esMio, viendo: params.get('ver') === 'garage', onVer: (si) => poner(si ? { ver: 'garage' } : {}), decir });
+  // Un taller mira el Garage de otro según su plan; una automotora, con las consultas del mes.
+  const { clave: miPerfil, conCandado } = usePermisosCuenta();
+  const suPermiso = permisoMirarGarage(miPerfil);
+  const { onClick: verSuGarage } = conCandado(suPermiso, garage.entrar);
 
   const chat = Number(params.get('chat'));
   if (chat > 0 && p?.automotora && !esMio) return <PantallaChat key={chat} ventaId={chat} onVolver={() => poner({})} />;
@@ -76,13 +83,13 @@ export default function Persona({ id }) {
       ) : (
         <>
           <section className="ac-ficha">
-            {conGarage && !esMio ? <button type="button" className="ac-ficha-cara" aria-label={`Ver el Garage de ${nombre}`} onClick={garage.entrar}><Cara autor={autor} s={104} /></button>
+            {conGarage && !esMio ? <button type="button" className="ac-ficha-cara" aria-label={`Ver el Garage de ${nombre}`} onClick={verSuGarage}><Cara autor={autor} s={104} /></button>
               : conGarage ? <Link to={profilePath('garage')} className="ac-ficha-cara" aria-label="Ir a mi Garage"><Cara autor={autor} s={104} /></Link> : <Cara autor={autor} s={72} />}
             <Txt v="h2" centro>{nombre}</Txt>
             <p className="ac-etiquetas">{p.perfiles.filter((x) => x.perfil !== 'COMPRADOR' || p.perfiles.length === 1).map((x) => <Etiqueta key={x.perfil} perfil={x.perfil} />)}</p>
             <Txt v="caption" c="muted" as="p">{p.publicaciones} {p.publicaciones === 1 ? 'publicación' : 'publicaciones'} · {p.seguidores ?? 0} {p.seguidores === 1 ? 'seguidor' : 'seguidores'}</Txt>
             {!esMio && !p.bloqueado && <Boton alto="sm" tipo={p.siguiendo ? 'tonal' : 'primario'} aria-pressed={Boolean(p.siguiendo)} cargando={seguir.isPending} onClick={alternar}>{p.siguiendo ? 'Siguiendo' : 'Seguir'}</Boton>}
-            {conGarage && (esMio ? <Boton alto="sm" to={profilePath('garage')}>Ir a mi Garage</Boton> : <Boton alto="sm" cargando={garage.cargando} onClick={garage.entrar}>Ver su Garage</Boton>)}
+            {conGarage && (esMio ? <Boton alto="sm" to={profilePath('garage')}>Ir a mi Garage <Candado clave="garage.acceso" corto /></Boton> : <Boton alto="sm" cargando={garage.cargando} onClick={verSuGarage}>Ver su Garage <Candado clave={suPermiso} /></Boton>)}
             {visible && deTienda && <Boton alto="sm" to={storePath({ id: deTienda.tiendaId, nombre: deTienda.nombre })}>Ver la tienda</Boton>}
             {visible && deTaller && <Boton alto="sm" to={tallerPath({ id: deTaller.tallerId, name: deTaller.nombre })}>Ver el taller y agendar</Boton>}
             {esMio && yo?.perfiles.length === 1 && yo.perfiles[0].perfil === 'COMPRADOR' && <Boton tipo="plano" alto="sm" onClick={() => setHoja('alias')}>Cambiar mi alias</Boton>}

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle, Bell, Building2, CarFront, CheckCircle2, Copy, CreditCard, ExternalLink, FolderOpen, Landmark, Link2,
-  Loader2, Lock, Mail, MapPin, MessageCircle, MessagesSquare, PencilLine, Plus, Send, Share2, Truck,
+  Loader2, Lock, Mail, MapPin, MessageCircle, MessagesSquare, PencilLine, Plus, Send, Share2, Trash2, Truck,
 } from 'lucide-react';
 import SocialIcon, { SOCIAL_COLORS } from '../SocialIcon';
 import ShippingMethodsPicker from '../ShippingMethodsPicker';
@@ -11,6 +11,8 @@ import SellerVerificationCard from '../SellerVerificationCard';
 import StoreDocumentsList, { SellerVerificationSummary } from './StoreDocumentsList';
 import CertificadoCumplimientoCard from '../CertificadoCumplimientoCard';
 import ChangePasswordCard from '../ChangePasswordCard';
+import ConfirmDialog from '../ConfirmDialog';
+import Candado from '../planes/Candado';
 import BuyerAddressBook from '../BuyerAddressBook';
 import NotificationPreferencesPanel from '../NotificationPreferencesPanel';
 import { BankAccountModal } from '../retiros/CuentaBancaria';
@@ -83,8 +85,26 @@ function SocialSection({ sellerId, storeInfo, onSaved }) {
   };
   const { conCandado } = usePermisosTienda();
   const abrir = () => { setDraft({ ...links }); setErrors({}); setFormError(''); setModalOpen(true); };
-  // Agregar es editar el perfil y lo decide el plan; quitar las que ya tiene se puede siempre.
-  const { candado, onClick: openModal } = registered.length > 0 ? { candado: false, onClick: abrir } : conCandado('perfil.editar', abrir);
+  // Agregar y cambiar es editar el perfil y lo decide el plan; quitar las que ya tiene se puede siempre.
+  const { candado, onClick: openModal } = conCandado('perfil.editar', abrir);
+  const [porQuitar, setPorQuitar] = useState(null);
+  const guardarRedes = async (nuevas) => {
+    const payload = socialLinksPayload(nuevas);
+    await updateStoreSocialLinksApi(sellerId, payload);
+    setLinks({ ...payload, enabled: Object.values(payload).some(Boolean) });
+    onSaved();
+  };
+  const quitar = async () => {
+    setSaving(true);
+    setFormError('');
+    try {
+      await guardarRedes({ ...links, [porQuitar.key]: '' });
+    } catch (err) {
+      setFormError(err?.message || 'No pudimos quitar el enlace.');
+    }
+    setPorQuitar(null);
+    setSaving(false);
+  };
   const save = async () => {
     const nextErrors = validateSocialLinks(draft);
     setErrors(nextErrors);
@@ -92,11 +112,8 @@ function SocialSection({ sellerId, storeInfo, onSaved }) {
     setSaving(true);
     setFormError('');
     try {
-      const payload = socialLinksPayload(draft);
-      await updateStoreSocialLinksApi(sellerId, payload);
-      setLinks({ ...payload, enabled: Object.values(payload).some(Boolean) });
+      await guardarRedes(draft);
       setModalOpen(false);
-      onSaved();
     } catch (err) {
       if (!yaSeAvisoDelPlan(err)) setFormError(err?.message || 'No se pudieron guardar tus redes sociales.');
     } finally {
@@ -129,7 +146,7 @@ function SocialSection({ sellerId, storeInfo, onSaved }) {
       <section className="vd-bloque">
         <div className="vp-subtitulo">
           <h3>Redes de tu tienda</h3>
-          <button type="button" className="vp-boton is-suave" onClick={openModal}>{candado ? <Lock size={17} aria-hidden="true" /> : <PencilLine size={17} aria-hidden="true" />} {registered.length > 0 ? 'Editar mis redes' : 'Agregar mis redes'}</button>
+          <button type="button" className="vp-boton is-suave" onClick={openModal}><PencilLine size={17} aria-hidden="true" /> {registered.length > 0 ? 'Editar mis redes' : 'Agregar mis redes'} <Candado clave="perfil.editar" /></button>
         </div>
         <ul className="vd-filas">
           {SOCIAL_NETWORKS.map((network) => {
@@ -139,14 +156,19 @@ function SocialSection({ sellerId, storeInfo, onSaved }) {
                 <button type="button" onClick={openModal} aria-label={url ? `${network.label}: ${url}. Editar` : `Agregar ${network.label}`}>
                   <i style={{ background: SOCIAL_COLORS[network.key] }}><SocialIcon network={network.key} size={22} colored={false} /></i>
                   <span><strong>{network.label}</strong><small>{url ? url.replace(/^https?:\/\//, '') : 'Sin enlace'}</small></span>
-                  {!url && <em>{candado ? <Lock size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />} Agregar</em>}
+                  {candado ? <Candado clave="perfil.editar" /> : !url && <em><Plus size={16} aria-hidden="true" /> Agregar</em>}
                 </button>
+                {candado && url && <button type="button" className="vd-quitar-red" onClick={() => setPorQuitar(network)} aria-label={`Quitar ${network.label}`}><Trash2 size={18} aria-hidden="true" /></button>}
                 {url && <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${network.label}`}><ExternalLink size={18} /></a>}
               </li>
             );
           })}
         </ul>
       </section>
+
+      {!modalOpen && formError && <Aviso tono="rojo" icono={AlertCircle}>{formError}</Aviso>}
+      <ConfirmDialog isOpen={Boolean(porQuitar)} title={`Quitar ${porQuitar?.label}`} message="Deja de mostrarse en tu tienda. Para volver a ponerla necesitas un plan que lo incluya."
+        confirmLabel="Sí, quitar" cancelLabel="Cancelar" isBusy={saving} onConfirm={quitar} onCancel={() => setPorQuitar(null)} />
 
       {modalOpen && (
         <HojaVista

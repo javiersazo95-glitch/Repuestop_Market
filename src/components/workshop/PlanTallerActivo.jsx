@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, CalendarClock, Check, ChevronLeft, ChevronRight, Clock, CreditCard, Loader2, ReceiptText, Search, Wallet } from 'lucide-react';
 import { cambiarPlanTallerApi, cambiarTarjetaTallerApi, getDocumentoCobroTallerApi } from '../../services/workshopApi';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { seccionTallerPath } from '../../utils/estudioTaller';
 import { diasHasta, fechaLarga, historialCobros, montoCLP, proximoCobroTaller } from '../../utils/activacionTienda';
 import { sumarDias } from '../../utils/calendarioCuenta';
@@ -52,6 +53,7 @@ function Linea({ pasos }) {
  */
 export default function PlanTallerActivo({ datos, resultado, pedido, sinServicios, onOpenAds, onCambiado, onCancelar }) {
   const citas = useCitasDelPlan();
+  const { permitido } = usePermisosCuenta();
   const { perfil } = usePlanesTaller();
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState('');
@@ -163,7 +165,7 @@ export default function PlanTallerActivo({ datos, resultado, pedido, sinServicio
                 detalle={sinServicios ? 'Falta que agregues al menos un servicio.' : 'Los compradores te encuentran por comuna y servicio.'}>
                 {sinServicios && <Link className="vp-boton" to={seccionTallerPath('servicios', '&nuevo=1')}>Agregar servicios</Link>}
               </Fila>
-              {citas.estado && (
+              {citas.estado && permitido('citas.max_mes') && (
                 <Fila listo={citas.estado === 'encendidas'} Icono={citas.estado === 'horario' ? Clock : CalendarClock}
                   titulo={citas.estado === 'encendidas' ? 'Recibes citas en línea' : citas.estado === 'horario' ? 'Falta tu horario para recibir citas' : 'Tus citas en línea están apagadas'}
                   detalle={citas.error || (citas.estado === 'encendidas' ? 'Tus clientes piden hora dentro de tu horario.' : citas.estado === 'horario' ? 'De ahí salen las horas que puede pedir un cliente.' : 'Van incluidas en tu plan: enciéndelas.')}>

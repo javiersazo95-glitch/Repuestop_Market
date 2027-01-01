@@ -28,13 +28,13 @@ const NOMBRES_USO: Record<string, string> = {
   'garage.consultas_mes': 'Consultas a Garage',
 };
 
-/** Una barra de «Mi plan»: nombre, «3 de 10» y cuánto se llenó (0 a 1). */
+/** Una barra de «Mi plan»: nombre, «Te quedan 7 de 10», igual que los contadores, y cuánto se llenó (0 a 1). */
 export function barraDeUso(uso: UsoPlanGarage) {
-  const usado = uso.usado.toLocaleString('es-CL');
+  const quedan = uso.total == null ? 0 : Math.max(0, uso.total - uso.usado);
   return {
     clave: uso.clave,
     nombre: NOMBRES_USO[uso.clave] ?? uso.clave,
-    texto: uso.total == null ? usado : `${usado} de ${uso.total.toLocaleString('es-CL')}`,
+    texto: uso.total == null ? uso.usado.toLocaleString('es-CL') : uso.total === 0 ? 'No incluido' : `${quedan === 1 ? 'Te queda' : 'Te quedan'} ${quedan.toLocaleString('es-CL')} de ${uso.total.toLocaleString('es-CL')}`,
     avance: !uso.total ? 0 : Math.min(1, uso.usado / uso.total),
     comprado: uso.comprado ?? null,
   };
@@ -87,6 +87,8 @@ export function primerCobroTras(hoy: Date, dias: number): string {
   const dos = (n: number) => String(n).padStart(2, '0');
   return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
 }
+
+export const AUTO_EN_PAUSA = 'Este auto está en pausa: no cabe en tu plan.';
 
 /** Mientras el servidor no responda no se sabe: ningún auto se muestra en pausa. */
 export const estaEnPausa = (plan: Pick<PlanGarage, 'enPausa'> | null, vehiculoId: number) => plan?.enPausa.includes(vehiculoId) ?? false;

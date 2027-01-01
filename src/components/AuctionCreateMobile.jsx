@@ -13,6 +13,7 @@ import { MAX_PRICE, MAX_QUANTITY, onlyDigits } from '../utils/inputLimits';
 import '../styles/auction-app-mobile.css';
 import ConfirmDialog from './ConfirmDialog';
 import { activeOffersCount, discardOffersMessage, editDiscardsOffers } from '../utils/auctionEditImpact';
+import NotaGarage from './garage/NotaGarage';
 
 // Mismas opciones que la app y el formulario de escritorio.
 const PLAZO_OPTIONS = ['Mismo día / Inmediato', '24 horas', '48 horas', '3 a 5 días hábiles', 'A convenir'];
@@ -285,6 +286,7 @@ export default function AuctionCreateMobile({ onClose, onSuccess, auction = null
             </>
           ) : (
             <>
+              {!plateVehicle && <NotaGarage />}
               {!plateVehicle && (
                 <div className="am-tabs" role="tablist" aria-label="Cómo indicar el vehículo">
                   <button type="button" role="tab" aria-selected={vehicleMode === 'plate'} className={vehicleMode === 'plate' ? 'is-active' : ''} onClick={() => setVehicleMode('plate')}>Por patente<RecommendedBadge /></button>

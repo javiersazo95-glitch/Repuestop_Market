@@ -4,7 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { ROUTES, vehicleSalePath } from '../../../routes/paths';
 import { fichaDeOferta, obtenerVenta } from '../../../services/ventasApi';
 import { useVisitaVenta } from '../../../hooks/useVisitaVenta';
-import Invitado from '../garage/Invitado';
+import { AntesDeEntrar } from '../../planes/ConsultasGarage';
+import Invitado, { PantallaConsulta } from '../garage/Invitado';
 import { Boton, Vacio } from '../ui';
 
 const hayAntes = () => window.history.state?.idx > 0;
@@ -13,9 +14,11 @@ const hayAntes = () => window.history.state?.idx > 0;
 export default function Visita({ id }) {
   const ir = useNavigate();
   const ventaId = Number(id);
-  const { data: venta } = useQuery({ queryKey: ['ventas', 'aviso', ventaId], queryFn: () => obtenerVenta(ventaId), retry: 1 });
-  const consulta = useVisitaVenta(ventaId);
+  const aviso = useQuery({ queryKey: ['ventas', 'aviso', ventaId], queryFn: () => obtenerVenta(ventaId), retry: 1 });
+  const venta = aviso.data;
+  const consulta = useVisitaVenta(ventaId, aviso);
   const alAviso = () => ir(vehicleSalePath(ventaId), { replace: true });
+  if (consulta.porAvisar) return <PantallaConsulta nombre="Garage del vehículo" volver={vehicleSalePath(ventaId)}><AntesDeEntrar onAbrir={consulta.abrir} /></PantallaConsulta>;
   return (
     <Invitado consulta={consulta} nombre="Garage del vehículo" sinLegal onVolver={() => (hayAntes() ? ir(-1) : alAviso())} otro={{ texto: 'Volver al aviso', alTocar: alAviso }}
       venta={venta && { id: ventaId, precio: venta.resumen.precio, valor: venta.valor, mecanica: venta.mecanica, tipo: venta.resumen.vendedorTipo }}

@@ -4,12 +4,15 @@ import { CalendarCheck, Camera, Clock, Eye, EyeOff, Home, Lock, MapPin, Store } 
 import { needsRegularHours } from '../../data/workshopHours';
 import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { helpContactPath, profilePath } from '../../routes/paths';
-import { conHorario, nueveDigitos, solo24Horas } from '../../utils/estudioTaller';
+import { conHorario, nueveDigitos, solo24Horas, telefonoLegible } from '../../utils/estudioTaller';
 import { abrirCandado } from '../../utils/permisosTienda';
+import Candado from '../planes/Candado';
+import ErrorDeCampo from '../ErrorDeCampo';
 import WorkshopHoursSection from '../talleres/WorkshopHoursSection';
 
 const TELEFONO = 'contacto.telefono';
 const WHATSAPP = 'contacto.whatsapp';
+const CITAS = 'citas.max_mes';
 
 export function Interruptor({ titulo, detalle, Icono, valor, disabled, onCambio }) {
   return (
@@ -60,7 +63,10 @@ export function EditorDireccion({ taller, valores, onCampos }) {
   );
 }
 
-/** `permiso`: con un plan que no lo trae, el número se guarda igual pero nadie lo ve. */
+/**
+ * `permiso`: con un plan que no lo trae, el número se guarda pero nadie lo ve. Así va el teléfono, que es también el de la cuenta;
+ * el WhatsApp se cierra completo (`WhatsappCerrado`).
+ */
 function CampoTelefono({ etiqueta, permiso, valor, disabled, onCambio }) {
   const { permitido } = usePermisosCuenta();
   return (
@@ -68,16 +74,30 @@ function CampoTelefono({ etiqueta, permiso, valor, disabled, onCambio }) {
       {etiqueta}
       <span className="tt-telefono"><b>+56</b><input type="text" inputMode="tel" autoComplete="tel-national" placeholder="9 1234 5678" value={valor} disabled={disabled}
         maxLength={16} onChange={(e) => onCambio(nueveDigitos(e.target.value))} /></span>
-      {!permitido(permiso) && <small className="tt-oculto"><Lock size={15} aria-hidden="true" /> No se ve en tu perfil con tu plan <button type="button" className="vp-enlace" onClick={() => abrirCandado(permiso)}>Ver planes</button></small>}
+      {!permitido(permiso) && <small className="tt-oculto">No se ve en tu perfil con tu plan <button type="button" className="vp-enlace" onClick={() => abrirCandado(permiso)}>Ver planes <Candado clave={permiso} /></button></small>}
     </label>
+  );
+}
+
+/** El WhatsApp con un plan que no lo trae: no se escribe y al tocarlo abre los planes. El que quedó de antes se puede quitar. */
+function WhatsappCerrado({ valor, onQuitar }) {
+  return (
+    <div className="pt-campo">
+      WhatsApp
+      <button type="button" className="tt-cerrado" onClick={() => abrirCandado(WHATSAPP)}><span>{telefonoLegible(valor) || 'Tus clientes te escriben directo'}</span><Candado clave={WHATSAPP} /></button>
+      {valor && <small className="tt-oculto">No se ve en tu perfil con tu plan <button type="button" className="vp-enlace" onClick={onQuitar}>Quitar este número</button></small>}
+    </div>
   );
 }
 
 /** «Teléfono y WhatsApp». `activo`: el taller ya sale en el buscador (sin eso, nadie ve su contacto). */
 export function EditorContacto({ valores, activo, conPlan, onCampos }) {
   const { permitido } = usePermisosCuenta();
-  const segunPlan = !permitido(TELEFONO) || !permitido(WHATSAPP);
-  const [mismo, setMismo] = useState(Boolean(valores.whatsapp) && valores.whatsapp === valores.telefono);
+  const conWhatsapp = permitido(WHATSAPP);
+  const segunPlan = !permitido(TELEFONO) || !conWhatsapp;
+  const [igual, setMismo] = useState(Boolean(valores.whatsapp) && valores.whatsapp === valores.telefono);
+  // Con el WhatsApp cerrado, cambiar el teléfono no lo cambia a él.
+  const mismo = igual && conWhatsapp;
   return (
     <>
       {activo !== null && !segunPlan && (
@@ -89,25 +109,45 @@ export function EditorContacto({ valores, activo, conPlan, onCampos }) {
       )}
       <div className="td-fila">
         <CampoTelefono etiqueta="Teléfono del taller" permiso={TELEFONO} valor={valores.telefono} onCambio={(telefono) => onCampos({ telefono, ...(mismo && { whatsapp: telefono }) })} />
-        <CampoTelefono etiqueta="WhatsApp" permiso={WHATSAPP} valor={valores.whatsapp} disabled={mismo} onCambio={(whatsapp) => onCampos({ whatsapp })} />
+        {conWhatsapp
+          ? <CampoTelefono etiqueta="WhatsApp" permiso={WHATSAPP} valor={valores.whatsapp} disabled={mismo} onCambio={(whatsapp) => onCampos({ whatsapp })} />
+          : <WhatsappCerrado valor={valores.whatsapp} onQuitar={() => onCampos({ whatsapp: '' })} />}
       </div>
-      <label className="tt-casilla">
-        <input type="checkbox" checked={mismo} onChange={(e) => { setMismo(e.target.checked); onCampos({ whatsapp: e.target.checked ? valores.telefono : '' }); }} />
-        Mi WhatsApp es el mismo número
-      </label>
-      <p className="te-nota">RepuesTop también usa este teléfono para contactarte. Si dejas el WhatsApp vacío, no aparece.</p>
+      {conWhatsapp && (
+        <label className="tt-casilla">
+          <input type="checkbox" checked={mismo} onChange={(e) => { setMismo(e.target.checked); onCampos({ whatsapp: e.target.checked ? valores.telefono : '' }); }} />
+          Mi WhatsApp es el mismo número
+        </label>
+      )}
+      <p className="te-nota">RepuesTop también usa este teléfono para contactarte.{conWhatsapp && ' Si dejas el WhatsApp vacío, no aparece.'}</p>
     </>
   );
 }
 
-/** «Horario y citas»: cuándo atiende, urgencias y lo que se puede agendar. */
-export function EditorHorario({ valores, onCampos }) {
+/** Las citas en línea con un plan que no las trae. Si quedaron encendidas con otro plan, se pueden apagar. */
+function CitasCerradas({ encendidas, onApagar }) {
+  return (
+    <div>
+      <button type="button" className="tt-interruptor" onClick={() => abrirCandado(CITAS)}>
+        <i><CalendarCheck size={20} aria-hidden="true" /></i>
+        <span><strong>Recibir citas en línea</strong><small>Tus clientes reservan su hora desde tu perfil.</small></span>
+        <Candado clave={CITAS} />
+      </button>
+      {encendidas && <button type="button" className="vp-enlace" onClick={onApagar}>Apagar las citas en línea</button>}
+    </div>
+  );
+}
+
+/** «Horario y citas»: cuándo atiende y urgencias, que son gratis, y lo que se puede agendar, según el plan. */
+export function EditorHorario({ valores, onCampos, error = '' }) {
+  const { permitido } = usePermisosCuenta();
   const { horario, reservas } = valores;
   const solo24 = solo24Horas(valores);
   const sinHorario = needsRegularHours(horario) && !horario.horario;
   return (
     <>
       <WorkshopHoursSection value={horario} onChange={(nuevo) => onCampos({ horario: nuevo })} idPrefix="taller-horario" />
+      <ErrorDeCampo texto={error} />
       {sinHorario && (
         <div className="te-bloqueo">
           <Clock size={26} aria-hidden="true" />
@@ -115,9 +155,11 @@ export function EditorHorario({ valores, onCampos }) {
           <button type="button" className="pt-boton principal" onClick={() => onCampos({ horario: conHorario(horario) })}>Definir mi horario</button>
         </div>
       )}
-      <Interruptor titulo="Recibir citas en línea" Icono={CalendarCheck} valor={reservas && !solo24 && !sinHorario} disabled={solo24 || sinHorario}
-        detalle={solo24 ? 'Un taller que atiende solo 24/7 se contacta directo, sin agenda.' : 'Tus clientes reservan una hora dentro de tu horario.'}
-        onCambio={(valor) => onCampos({ reservas: valor })} />
+      {!permitido(CITAS) && !solo24 ? <CitasCerradas encendidas={reservas} onApagar={() => onCampos({ reservas: false })} /> : (
+        <Interruptor titulo="Recibir citas en línea" Icono={CalendarCheck} valor={reservas && !solo24 && !sinHorario} disabled={solo24 || sinHorario}
+          detalle={solo24 ? 'Un taller que atiende solo 24/7 se contacta directo, sin agenda.' : 'Tus clientes reservan una hora dentro de tu horario.'}
+          onCambio={(valor) => onCampos({ reservas: valor })} />
+      )}
     </>
   );
 }

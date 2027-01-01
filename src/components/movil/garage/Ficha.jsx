@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAbiertos } from '../../../hooks/useAbiertos';
 import { useAdmiteBienvenida } from '../../../hooks/usePlanGarage';
+import { usePermisosCuenta } from '../../../hooks/usePermisosCuenta';
 import { diagnosisPath, garagePath, profilePath } from '../../../routes/paths';
 import { listarDiagnosticos, obtenerDocumentos, obtenerTasacion, quitarDelGarage } from '../../../services/garageApi';
 import { misVentas } from '../../../services/ventasApi';
@@ -14,6 +15,7 @@ import { misiones as calcularMisiones } from '../../../utils/garage/repuestin';
 import { K, mensajeDe, plural, useAccion, useAuto, useRefrescar } from '../../garage/comun';
 import { AvisoAutoEnPausa } from '../../garage/AutosEnPausa';
 import FotoAuto from '../../garage/FotoAuto';
+import Candado from '../../planes/Candado';
 import TarjetaPlanes from '../../planes/TarjetaPlanes';
 import { useGestiones } from '../../garage/Gestiones';
 import { HojaCambie, HojaEditar, HojaKm } from '../../garage/Hojas';
@@ -32,6 +34,7 @@ const MISION = { urgente: ['flame', 'red'], pronto: ['time', 'amber'], dato: ['h
 /** Sobre el fondo del taller: nombre, datos, kilometraje y patente; a la derecha, el auto; al pie, cuánto vale. */
 function Cabecera({ auto, tasacion, onEditar, onKm }) {
   const [valores, setValores] = useState(false);
+  const valor = usePermisosCuenta().conCandado('valor.estimado', () => setValores(true));
   const t = tasacion;
   const lista = [['trending-up-outline', 'Venta promedio', t?.precioVenta], ['document-text-outline', t?.anioFiscal ? `Tasación fiscal ${t.anioFiscal}` : 'Tasación fiscal', t?.tasacionFiscal], ['business-outline', 'En automotora', t?.precioAutomotora]].filter(([, , monto]) => monto != null);
   return (
@@ -47,7 +50,8 @@ function Cabecera({ auto, tasacion, onEditar, onKm }) {
           <Patente>{auto.patente}</Patente>
         </div>
       </div>
-      {lista.length > 0 && <button type="button" className="ag-cabecera-valor" onClick={() => setValores(true)}><Txt v="caption">Valor aprox.</Txt><Txt v="strong" c="inverse">{formatCLP(lista[0][2])}</Txt><Txt v="label">Ver detalle</Txt><Ico n="chevron-forward" s={16} /></button>}
+      {valor.candado ? <button type="button" className="ag-cabecera-valor" onClick={valor.onClick}><Txt v="caption">Valor de tu auto</Txt><Candado clave="valor.estimado" /></button>
+        : lista.length > 0 && <button type="button" className="ag-cabecera-valor" onClick={valor.onClick}><Txt v="caption">Valor aprox.</Txt><Txt v="strong" c="inverse">{formatCLP(lista[0][2])}</Txt><Txt v="label">Ver detalle</Txt><Ico n="chevron-forward" s={16} /></button>}
       {valores && (
         <Hoja titulo="Valor de tu auto" onCerrar={() => setValores(false)}>
           <ul className="ag-valores">{lista.map(([icono, nombre, monto]) => <li key={nombre}><Ico n={icono} s={20} c="var(--p)" /><Txt>{nombre}</Txt><Txt v="strong" as="b">{formatCLP(monto)}</Txt></li>)}</ul>

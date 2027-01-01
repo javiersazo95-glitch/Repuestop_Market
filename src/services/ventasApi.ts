@@ -136,6 +136,8 @@ export type DetalleVenta = {
   valor?: ValorVenta | null;
   mecanica?: MecanicaVenta | null;
   acceso?: AccesoVenta;
+  /** A esta automotora, abrir su Garage le usaría una consulta del mes. */
+  garageDescuenta?: boolean;
   informeLegal?: InformeLegalVenta | null;
   /** Fecha del certificado de anotaciones que subió la automotora; null si no lo hizo. */
   papelesRevisados?: string | null;

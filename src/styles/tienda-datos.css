@@ -29,6 +29,7 @@
 .td .pt-campo :disabled { background: #f5f7fb; color: #64748b; }
 .td-fijo { display: flex; align-items: center; gap: .5rem; min-height: 48px; margin: 0; padding: .6rem .8rem; border-radius: 14px; background: #f1f5fb; color: #475569; font-size: var(--l-texto); font-weight: 600; overflow-wrap: anywhere; }
 .td-fijo svg { flex: 0 0 auto; }
+.td-cerrado { justify-content: space-between; width: 100%; border: 0; font-family: inherit; text-align: left; cursor: pointer; } .td-cerrado > span:first-child { min-width: 0; }
 .td .te-nota a { color: var(--azul); font-weight: 700; }
 
 .td-identidad-editor { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.2rem; }
@@ -63,6 +64,8 @@
   .td-grupos .te-mosaicos span { width: 100%; }
   .td-grupos .te-mosaicos strong { font-size: var(--l-mini); line-height: 1.2; hyphens: auto; overflow-wrap: anywhere; }
   .td-grupos .te-mosaicos small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .td-grupos .te-mosaicos .cnd { width: auto; max-width: 100%; gap: .15rem; padding: .1rem .3rem; font-size: .7rem; }
+  .td-grupos .te-mosaicos .cnd-lector { width: 1px; }
   .td .te-mosaicos .te-marca, .td .te-mosaicos .is-pendiente::after { top: 3px; right: 3px; }
   .td .te-hero { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: .3rem .9rem; padding: .7rem; }
   .td .te-hero-cara img { width: 60px !important; height: 60px !important; }

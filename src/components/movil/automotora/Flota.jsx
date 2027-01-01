@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { cupoTexto, fichaCortaFlota, tituloSinAnio } from '../../../utils/automotora';
 import { precioAvisoTexto } from '../../../utils/ventas';
 import { Boton, Cargando, Estado, Fallo, Ico, PantallaApp, Tocable, Txt } from '../ui';
+import { CuposAutomotora } from '../../automotora/flota';
+import Candado from '../../planes/Candado';
 import { BuscarFlota, Carta, ControlesFlota, Foto, Menu, Nada, SinCoincidencias, opcionesDeAuto, useFlota } from './comunes';
 
 const ESTADO = { ACTIVO: ['green', 'Publicado'], PAUSADO: ['amber', 'Pausado'], VENDIDO: ['neutral', 'Vendido'] };
@@ -37,7 +39,7 @@ function TarjetaAuto({ auto, f }) {
       </div>
       <div className="am-flota-botones">
         <Tocable to={ruta} aria-label={`Ver detalle: ${auto.titulo}`}><Ico n="m:eye-outline" s={20} /><Txt v="label" w={700}>Ver detalle</Txt></Tocable>
-        {!a && <button type="button" className="es-relleno" disabled={!f.puede} aria-label={`Publicar: ${auto.titulo}`} onClick={() => f.publicar(auto.garageVehiculoId)}><Ico n="m:bullhorn-outline" s={20} /><Txt v="label" w={700}>Publicar</Txt></button>}
+        {!a && <button type="button" className="es-relleno" disabled={!f.puede} aria-label={`Publicar: ${auto.titulo}`} onClick={() => f.publicar(auto.garageVehiculoId)}><Ico n="m:bullhorn-outline" s={20} /><Txt v="label" w={700}>Publicar</Txt><Candado clave="autos.max" corto /></button>}
         {a && a.estado !== 'VENDIDO' && <button type="button" className="es-relleno" disabled={ocupado} aria-label={`Gestionar: ${auto.titulo}`} onClick={() => f.editar(a.id)}><Ico n="m:pencil-outline" s={20} /><Txt v="label" w={700}>Gestionar</Txt></button>}
       </div>
     </Carta>
@@ -55,12 +57,13 @@ export default function Flota({ onIr }) {
     <PantallaApp marca titulo="Mi flota" className="am">
       <section className="am-portada es-flota"><span className="am-logo"><Ico n="m:car-multiple" s={40} /></span><u /><div><Txt v="h1" as="h2" c="inverse" l={1}>Mi Flota</Txt><Txt as="p">Tus vehículos en venta y por publicar</Txt><i /></div></section>
       <div className="am-controles">
-        <button type="button" className="am-publicar" aria-label={f.cupo.porAprobar ? 'Publicar vehículo, cuando aprobemos tu cuenta' : f.cupo.cerrada ? 'Publicar vehículo, tu plan no tiene más espacio' : 'Publicar vehículo'} onClick={f.agregar}><i><Ico n="m:plus" s={16} /></i><Txt v="label" w={700} className="am-ancho">Publicar vehículo</Txt><Txt v="label" w={700} className="am-angosto">Publicar</Txt></button>
+        <button type="button" className="am-publicar" aria-label={f.cupo.porAprobar ? 'Publicar vehículo, cuando aprobemos tu cuenta' : f.cupo.cerrada ? 'Publicar vehículo, tu plan no tiene más espacio' : 'Publicar vehículo'} onClick={f.agregar}><i><Ico n="m:plus" s={16} /></i><Txt v="label" w={700} className="am-ancho">Publicar vehículo</Txt><Txt v="label" w={700} className="am-angosto">Publicar</Txt><Candado clave="flota.max" corto /></button>
         {!vacia && <ControlesFlota f={f} titulo="Mostrar" />}
       </div>
       {cuenta.bloqueo && <button type="button" className="am-bloqueo" onClick={() => onIr('mi_automotora')}><Ico n="m:shield-lock-outline" s={20} /><Txt v="caption">{cuenta.bloqueo}<span className="sr-only"> Ver mi acreditación</span></Txt><Ico n="m:chevron-right" s={20} /></button>}
+      <CuposAutomotora />
       <BuscarFlota f={f} />
-      <header className="am-flota-titulo"><div><Txt v="h1" as="h2" className="am-marino">{titulo}</Txt><Txt c="muted" as="p">{bajada}</Txt></div><Txt v="caption" c="muted">{cupoTexto(cupos.vehiculos, cupos.vehiculosMax)} vehículos{f.puede && <><br />{cupoTexto(cupos.avisos, cupos.avisosMax)} avisos</>}</Txt></header>
+      <header className="am-flota-titulo"><div><Txt v="h1" as="h2" className="am-marino">{titulo}</Txt><Txt c="muted" as="p">{bajada}</Txt></div>{!f.cupo.cupo && <Txt v="caption" c="muted">{cupoTexto(cupos.vehiculos, cupos.vehiculosMax)} vehículos{f.puede && <><br />{cupoTexto(cupos.avisos, cupos.avisosMax)} avisos</>}</Txt>}</header>
       {vacia ? <Nada grande icono="car-outline" titulo="Tu flota está vacía" accion={<Boton onClick={f.agregar}>Agregar vehículo</Boton>}>Agrega cada vehículo por su patente: Repuestín completa la ficha, la imagen y el historial para el aviso.</Nada>
         : !f.visibles.length ? <SinCoincidencias />
           : f.visibles.map((auto) => <TarjetaAuto key={auto.aviso?.id ?? `g${auto.garageVehiculoId}`} auto={auto} f={f} />)}

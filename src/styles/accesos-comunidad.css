@@ -12,6 +12,8 @@
 @media (max-width: 768px) {
   .accesos-portada.is-fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
   .accesos-portada.is-fila .is-planes { grid-column: 1 / -1; order: 3; border-color: #cbd8ea !important; background: #fff !important; }
+  /* Con candado no caben el auto y el texto en media pantalla: queda el candado. */
+  .accesos-portada.is-fila .is-garage:has(.cnd) { gap: .35rem; font-size: .9rem; } .accesos-portada.is-fila .is-garage:has(.cnd) > svg { display: none; }
   .accesos-portada.is-fila a { min-height: 50px; padding-inline: .5rem; backdrop-filter: none; } .accesos-portada.is-fila a:not(.is-garage) { border-color: #06307A; background: #06307A; }
 }
 @media (max-width: 370px) { .accesos-portada.is-fila a { gap: .35rem; padding-inline: .3rem; font-size: .92rem; } }

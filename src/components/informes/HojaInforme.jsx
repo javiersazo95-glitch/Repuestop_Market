@@ -7,7 +7,7 @@ import { useAutomotora } from '../../hooks/useAutomotora';
 import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { informePath, profilePath } from '../../routes/paths';
 import { pedirInforme, saldoInformes, verPreviaInforme } from '../../services/informesApi';
-import { guardarAutoPendiente, olvidarAutoPendiente, porUsar } from '../../utils/informes';
+import { guardarAutoPendiente, olvidarAutoPendiente, porUsar, textoNuevo, textoYaTengo } from '../../utils/informes';
 import { abrirCandado } from '../../utils/permisosTienda';
 import { useAccion } from '../garage/comun';
 import CajaTiendita from '../tiendita/CajaTiendita';
@@ -15,14 +15,16 @@ import { dinero, ofertasDe } from '../tiendita/catalogo';
 import { consultaCatalogo } from '../tiendita/useOfertas';
 import { Aviso, Cargando, HojaVista } from '../vista';
 import { CLAVE_INFORMES } from './claves';
+import ContadorInformes from './ContadorInformes';
 import FilasInforme, { AutoInforme } from './FilasInforme';
 import '../../styles/plan-garage.css';
 
 /**
- * Pedir el informe de un auto ajeno: muestra gratis qué auto es y qué trae, y ofrece usar uno que ya tiene o pagarlo. Se paga en
- * la caja de la Tiendita; Flow devuelve al perfil y de ahí se vuelve a este mismo auto. `auto`: { ventaId } o { patente }.
+ * Pedir el informe de un auto ajeno: muestra gratis qué auto es y qué trae, y ofrece usar uno que ya tiene o pagarlo. El que ya
+ * pidió de este auto se abre sin descontar; `nuevo`: viene a pedir otro con datos de hoy. Se paga en la caja de la Tiendita; Flow
+ * devuelve al perfil y de ahí se vuelve a este mismo auto. `auto`: { ventaId } o { patente }.
  */
-export default function HojaInforme({ auto, onCerrar }) {
+export default function HojaInforme({ auto, nuevo = false, onCerrar }) {
   const ir = useNavigate();
   const cache = useQueryClient();
   const { user } = useAuth();
@@ -33,14 +35,18 @@ export default function HojaInforme({ auto, onCerrar }) {
   const delPlan = permiso('informes.mes');
   const verPlanes = porAprobar ? '' : sinGarage ? 'Con el plan Garage cuesta menos'
     : !plan || plan.sinRestricciones || !delPlan?.abreEn?.length ? ''
-      : delPlan.maximo > 0 ? `Usaste ${delPlan.maximo === 1 ? 'tu informe' : `tus ${delPlan.maximo} informes`} de este mes. Ver planes con más` : 'Ver planes con informes incluidos';
+      : delPlan.maximo > 0 ? 'Ver planes con más informes' : 'Ver planes con informes incluidos';
   // La vista previa tiene un tope diario por persona: no se vuelve a pedir la del mismo auto.
   const previa = useQuery({ queryKey: [...CLAVE_INFORMES.previa, auto], queryFn: () => verPreviaInforme(auto), staleTime: Infinity, retry: false });
   const saldoQ = useQuery({ queryKey: CLAVE_INFORMES.saldo, queryFn: saldoInformes, enabled: Boolean(previa.data), staleTime: 0 });
   const [bolsa, setBolsa] = useState(null);
+  const [otro, setOtro] = useState(nuevo);
   const { ocupado, error, correr } = useAccion();
   const datos = previa.data;
   const saldo = saldoQ.data || datos?.saldo;
+  /** El que ya tiene, mientras no pida uno nuevo a propósito. */
+  const yaTengo = datos?.yaTengo && !(otro && datos.puedeNuevo) ? datos.yaTengo : null;
+  const pideOtro = Boolean(datos?.yaTengo && !yaTengo);
 
   // Si vuelve de Flow con el botón «Atrás», el navegador muestra esta misma página como quedó: se cierra la caja y se mira el saldo.
   useEffect(() => {
@@ -50,9 +56,9 @@ export default function HojaInforme({ auto, onCerrar }) {
   }, [cache]);
 
   const abrir = (id) => { onCerrar(); ir(informePath(id)); };
-  const usar = () => correr(async () => {
+  const usar = (deNuevo) => correr(async () => {
     try {
-      const { id } = await pedirInforme(auto);
+      const { id } = await pedirInforme(auto, deNuevo);
       olvidarAutoPendiente();
       cache.invalidateQueries({ queryKey: CLAVE_INFORMES.previa, refetchType: 'none' });
       cache.invalidateQueries({ queryKey: CLAVE_INFORMES.lista });
@@ -76,10 +82,16 @@ export default function HojaInforme({ auto, onCerrar }) {
   }
 
   let acciones = null;
-  if (datos?.yaTengo) {
-    acciones = <><p className="inf-nota">Ya tienes el informe de este auto.</p><button type="button" className="pg-boton" onClick={() => abrir(datos.yaTengo)}>Ver mi informe</button></>;
+  if (yaTengo) {
+    acciones = (
+      <>
+        <p className="inf-tengo">{textoYaTengo(datos.yaTengoAt)}</p>
+        <button type="button" className="pg-boton" onClick={() => abrir(yaTengo)}>Ver mi informe</button>
+        {datos.puedeNuevo && <button type="button" className="vp-boton is-suave" disabled={ocupado} onClick={() => (porUsar(saldo) ? usar(true) : setOtro(true))}>{textoNuevo(saldo)}</button>}
+      </>
+    );
   } else if (datos && porUsar(saldo) > 0) {
-    acciones = <><button type="button" className="pg-boton" disabled={ocupado} onClick={usar}>{ocupado ? 'Un momento…' : `Ver informe (usas 1 de ${porUsar(saldo)})`}</button><p className="inf-nota">Si no podemos armarlo, no se descuenta.</p></>;
+    acciones = <><button type="button" className="pg-boton" disabled={ocupado} onClick={() => usar(pideOtro)}>{ocupado ? 'Un momento…' : pideOtro ? textoNuevo(saldo) : `Ver informe (usas 1 de ${porUsar(saldo)})`}</button><p className="inf-nota">{pideOtro && 'Este sí descuenta: trae los datos de hoy. '}Si no podemos armarlo, no se descuenta.</p></>;
   } else if (datos) {
     acciones = (
       <>
@@ -94,9 +106,10 @@ export default function HojaInforme({ auto, onCerrar }) {
     <HojaVista key="informe" titulo="Informe del auto" className="inf-hoja" fijo={ocupado} onCerrar={onCerrar}>
       {previa.isPending && <Cargando filas={1} texto="Revisando el auto…" />}
       {datos && <div className="inf-cabeza"><AutoInforme imagenUrl={datos.imagenUrl} /><div><strong>{datos.titulo}</strong>{datos.patente && <small>{datos.patente}</small>}</div></div>}
+      {datos && <ContadorInformes saldo={saldo} />}
       {datos?.recall && <FilasInforme filas={[datos.recall]} />}
-      {datos && !datos.yaTengo && <p className="inf-nota">{datos.estadoCompartido ? 'Gratis: mantenciones, estado de las piezas y valor. El dueño los comparte.' : 'No incluye mantenciones ni valor: el dueño no los comparte.'}</p>}
-      {datos && !datos.yaTengo && <section className="inf-incluye"><h4>Este informe trae</h4><ul>{datos.incluye.map((t) => <li key={t}><Check size={16} strokeWidth={3} aria-hidden="true" />{t}</li>)}</ul></section>}
+      {datos && !yaTengo && <p className="inf-nota">{datos.estadoCompartido ? 'Gratis: mantenciones, estado de las piezas y valor. El dueño los comparte.' : 'No incluye mantenciones ni valor: el dueño no los comparte.'}</p>}
+      {datos && !yaTengo && <section className="inf-incluye"><h4>Este informe trae</h4><ul>{datos.incluye.map((t) => <li key={t}><Check size={16} strokeWidth={3} aria-hidden="true" />{t}</li>)}</ul></section>}
       {(previa.error || error) && <Aviso tono="rojo">{error || previa.error.message}</Aviso>}
       {acciones}
       <button type="button" className="vp-enlace" disabled={ocupado} onClick={onCerrar}>{previa.error ? 'Cerrar' : 'Ahora no'}</button>

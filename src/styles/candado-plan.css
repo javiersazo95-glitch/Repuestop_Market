@@ -38,6 +38,10 @@
 .op-accesos { display: grid; overflow: hidden; margin: 0; padding: 0; border: 1px solid #dfe7f2; border-radius: 16px; background: #fff; list-style: none; } .op-accesos li + li { border-top: 1px solid #e8eef7; }
 .op-accesos a { display: flex; align-items: center; gap: .7rem; min-height: 52px; padding: .5rem .9rem; color: #0b1736; font-size: var(--l-apoyo); font-weight: 600; text-decoration: none; transition: background .18s; } .op-accesos a:hover { background: #f3f8ff; } .op-accesos svg { flex: none; color: #0F4EC2; } .op-accesos svg:last-child { margin-left: auto; }
 .tt-oculto { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .4rem; color: #475569; font-size: var(--l-mini); font-weight: 600; } .tt-oculto > svg { flex: none; }
+/* Un campo que el plan no trae: ocupa su lugar, con el candado. */
+.tt-cerrado { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; min-height: 48px; padding: .5rem .9rem; border: 1px solid #cbd5e1; border-radius: 14px; background: #f8fafc; color: #475569; font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: background .18s; } .tt-cerrado:hover { background: #f3f8ff; }
+.tt-cerrado > span:first-child { min-width: 0; }
+.tt-cupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .6rem; margin: .6rem 0; } .tt-cupos:empty { display: none; }
 
 /* «Repuestín te explica»: el botón de la tarjeta de un plan y su ventana. */
 .pe-boton { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: 50px; padding: .4rem .8rem; border: 1.5px solid #c9dafb; border-radius: 16px; background: #f1f6ff; color: #0F4EC2; font: inherit; font-size: var(--l-apoyo); text-align: left; cursor: pointer; transition: border-color .18s, background .18s; }
@@ -64,3 +68,34 @@
 
 /* Un acceso o botón cerrado por el plan: se ve igual, con su candado. */
 .con-candado { flex: none; color: #8a5200; } .ps-item:not([aria-current]) .con-candado { color: #ffd84d; } .vp-enlace > svg, .vp-boton > svg { flex: none; }
+
+/* Las consultas a Garage de la automotora y sus dos contadores en el panel. */
+.ctd-nota { margin: 0; color: #475569; font-size: var(--l-apoyo, .92rem); }
+.ctd-puerta { display: grid; gap: .8rem; max-width: 560px; } .ctd-puerta p, .ctd-puerta h3 { margin: 0; }
+.ctd-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: .8rem; }
+.inf-tengo { margin: 0; font-weight: 700; }
+.inf-linea small { display: block; color: #475569; font-weight: 500; }
+
+/* El candado al costado de una función (cnd), con su aviso al pasar por encima; el contador de lo que queda (ctd) y su ventana (cup). */
+.cnd { display: inline-flex; flex: none; align-items: center; gap: .25rem; padding: .15rem .5rem; border-radius: 999px; background: #fff4d6; color: #6b4000; font-size: var(--l-mini, .78rem); line-height: 1.3; white-space: nowrap; }
+.cnd svg { flex: none; } /* Va dentro de botones y filas de otros módulos, que dan tamaño y color a sus `span` y `b`. */
+.cnd.cnd.cnd { display: inline-flex; flex: none; width: auto; } .cnd.cnd.cnd b { display: inline; padding: 0; background: none; color: inherit; font-size: inherit; font-weight: 700; }
+.pmm-tile-hint .cnd { padding: 0; background: none; }
+.cnd-lector { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; }
+.cnd-globo { position: fixed; z-index: 100030; width: max-content; max-width: 260px; padding: .55rem .8rem; border-radius: 12px; background: #0b1736; color: #fff; font-size: .82rem; font-weight: 600; line-height: 1.35; text-align: center; pointer-events: none; transform: translate(-50%, -100%); }
+.cnd-globo.es-abajo { transform: translate(-50%, 0); }
+.ctd { display: grid; gap: .45rem; width: 100%; padding: .75rem .95rem; border: 1px solid #dfe7f2; border-radius: 16px; background: #fff; color: #0b1736; font: inherit; font-size: var(--l-apoyo, .92rem); line-height: 1.35; text-align: left; }
+.ctd.es-chico { padding: .5rem .8rem; }
+.ctd p { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .8rem; margin: 0; }
+.ctd i { display: block; overflow: hidden; height: 7px; border-radius: 999px; background: #e3eaf5; }
+.ctd i span { display: block; height: 100%; border-radius: inherit; background: #0F4EC2; transition: width .3s; }
+.ctd small { color: #475569; font-size: var(--l-mini, .78rem); }
+.ctd.es-cerca i span { background: #d98a00; } .ctd.es-lleno { border-color: #f3b4b4; } .ctd.es-lleno i span { background: #b91c1c; }
+button.ctd.es-cerrado { display: flex; align-items: center; justify-content: space-between; gap: .8rem; cursor: pointer; transition: background .18s; } button.ctd.es-cerrado:hover { background: #f3f8ff; }
+.vp-caja.lq { display: grid; gap: .7rem; } .lq h3 { margin: 0; color: #0b1736; font-size: var(--l-seccion); font-weight: 800; }
+.cup-hoja .vp-hoja-cuerpo { display: grid; gap: .8rem; } .cup-hoja .vp-enlace { justify-self: center; } .cup-hoja p { margin: 0; }
+.vp-velo:has(> .cup-hoja) { z-index: 100020; }
+.vp-caja.qg { display: grid; gap: .5rem; text-align: left; } .qg h3, .qg p { margin: 0; } .qg h3 { color: #0b1736; font-size: var(--l-seccion); font-weight: 800; }
+.qg ul { margin: 0; padding: 0; list-style: none; } .qg li { display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 48px; }
+.qg li span { min-width: 0; overflow-wrap: anywhere; } .qg li + li { border-top: 1px solid #e3eaf5; } .qg-error { color: #b91c1c; }
+.qg li button { display: grid; flex: 0 0 auto; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: #b91c1c; cursor: pointer; } .qg li button:hover { background: #fdecec; }

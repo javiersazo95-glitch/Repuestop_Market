@@ -27,6 +27,7 @@ import { useIsMobile } from '../hooks/useIsMobile';
 import '../styles/auction-mobile.css';
 import ShareLinkButton from '../components/ShareLinkButton';
 import AuctionAvatar from '../components/AuctionAvatar';
+import Candado from '../components/planes/Candado';
 import { useAuth } from '../context/AuthContext';
 import { usePaymentDeadline } from '../utils/paymentDeadline';
 import { useDocumentTitle } from '../routes/useDocumentTitle';
@@ -284,7 +285,7 @@ export default function AuctionDetailPage() {
   const canQuote = isSeller && !esCreador && isOpen && itemsPendientes > 0 && !miCotizacion?.aceptada && !quoteLocked;
   const quoteLabel = miCotizacion?.editable ? 'Modificar oferta' : miCotizacion ? 'Enviar nueva oferta' : 'Enviar oferta';
   const ofertar = conCandado('encargos.ofertar', () => setIsQuoteModalOpen(true));
-  const QuoteIcon = ofertar.candado ? Lock : miCotizacion?.editable ? Pencil : Gavel;
+  const QuoteIcon = miCotizacion?.editable ? Pencil : Gavel;
   const acceptedCount = cotizaciones.filter((quote) => quote.aceptada).length;
   const paidOffers = auction?.ofertasPagadas ?? 0;
   // Oferta aceptada y sin pagar: el pago se retoma desde aquí, sin pasar por el popup de ofertas.
@@ -423,7 +424,7 @@ export default function AuctionDetailPage() {
                     <div className="av-title-side">
                       {canQuote && (
                         <button type="button" className="av-send-offer-btn" onClick={ofertar.onClick}>
-                          <QuoteIcon size={16} /> {quoteLabel}
+                          <QuoteIcon size={16} /> {quoteLabel} <Candado clave="encargos.ofertar" />
                         </button>
                       )}
                       {esCreador && <p className="av-code">Código: <strong>{auctionTrackingCode(auction.id)}</strong></p>}
@@ -533,7 +534,7 @@ export default function AuctionDetailPage() {
                     aria-label={quoteLabel}
                     title={quoteLabel}
                   >
-                    <QuoteIcon size={16} />
+                    {ofertar.candado ? <Candado clave="encargos.ofertar" corto /> : <QuoteIcon size={16} />}
                   </button>
                 )}
                 {cotizaciones.length > 1 && (
@@ -625,7 +626,7 @@ export default function AuctionDetailPage() {
         <MobileStickyBar label={isOpen ? 'Tiempo restante' : 'Encargo'} value={isOpen ? formatRemaining(remainingMs) : statusLabel} hint={`${cotizaciones.length} ${cotizaciones.length === 1 ? 'oferta' : 'ofertas'}`} ariaLabel="Acciones del encargo de repuestos">
           {canQuote && (
             <button type="button" className="mobile-sticky-bar__btn" onClick={ofertar.onClick}>
-              <QuoteIcon size={17} /> {quoteLabel}
+              <QuoteIcon size={17} /> {quoteLabel} <Candado clave="encargos.ofertar" />
             </button>
           )}
           {esCreador && hasPaymentPending && (

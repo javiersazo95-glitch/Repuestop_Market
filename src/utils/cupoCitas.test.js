@@ -1,5 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
-import { fetchCupoCitas } from '../services/talleresStorage';
+import { describe, expect, it } from 'vitest';
 import { talleresParaReservar } from './cupoCitas';
 
 const t = (id, extra = {}) => ({ id, region: 'Ñuble', commune: 'Chillán', hasOnlineBooking: true, agendaConfig: {}, ...extra });
@@ -14,13 +13,4 @@ describe('otros talleres cuando uno completó sus citas', () => {
   it('sin mapa van primero los de su comuna, y muestra tres', () => {
     expect(ids(talleresParaReservar([t(2, { commune: 'Bulnes' }), t(3), t(4), t(5)], t(1)))).toEqual([3, 4, 5]);
   });
-});
-
-it('el cupo del taller se pide al servidor', async () => {
-  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} });
-  const pedir = vi.fn(async () => new Response(JSON.stringify({ activo: true, usadas: 12, tope: 15 }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
-  vi.stubGlobal('fetch', pedir);
-  await expect(fetchCupoCitas()).resolves.toMatchObject({ usadas: 12, tope: 15 });
-  expect(String(pedir.mock.calls[0][0])).toContain('/agendamientos/cupo');
-  vi.unstubAllGlobals();
 });

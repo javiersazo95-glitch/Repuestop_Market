@@ -15,6 +15,7 @@ import { notificationTargetPath } from '../../data/notificationTargets';
 import { ROUTES, auctionDetailPath, compararPlanesPath } from '../../routes/paths';
 import { timeSince } from '../../services/faultApi';
 import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
+import Candado from '../planes/Candado';
 import { useResumenCuenta } from '../../hooks/useResumenCuenta';
 import { consejoResumen, pendientesComprador, pendientesTaller, pendientesTienda } from '../../utils/consejosPerfil';
 import '../../styles/resumen-cuenta.css';
@@ -106,13 +107,13 @@ export default function ResumenCuenta({
 
   const accesos = tienda ? [
     [Plus, 'Publicar un repuesto', 'Foto, precio y listo', onPublicar],
-    [PackageSearch, 'Atender encargos', 'Gente que busca ahora', () => onIr('buscan')],
+    [PackageSearch, 'Atender encargos', 'Gente que busca ahora', () => onIr('buscan'), 'encargos.ofertar'],
     [Wallet, 'Retirar dinero', 'Pide tu depósito', () => onIr('retiros')],
     [Store, 'Mi tienda', 'Datos y diseño', () => onIr('tienda_datos')],
     [PlayCircle, 'Aprende a vender aquí', 'Video corto', onVideo],
     [Headphones, 'Centro de ayuda', 'Dudas frecuentes', () => navigate(ROUTES.support)],
   ] : taller ? [
-    [EngineIcon, 'Diagnosticar fallas', 'Consigue clientes', () => navigate(ROUTES.faults)],
+    [EngineIcon, 'Diagnosticar fallas', 'Consigue clientes', () => navigate(ROUTES.faults), 'diagnosticos.registrar'],
     [CalendarClock, 'Mi plan', 'Buscador y citas', () => onIr('diagnostico')],
     [Wrench, 'Mi taller', 'Datos y diseño', () => onIr('mi_taller')],
     [PackageSearch, 'Encargar repuesto', 'Recibe ofertas', () => onIr('subastas')],
@@ -130,7 +131,7 @@ export default function ResumenCuenta({
   // Comunidad para las tres cuentas, justo antes de la ayuda; el Garage es solo del comprador.
   if (COMUNIDAD_ACTIVA) {
     accesos.splice(-1, 0,
-      ...(tienda || taller ? [] : [conGarage ? [CarFront, 'Mi Garage', 'Cómo está tu auto', () => onIr('garage')] : [CarFront, 'Conoce el plan Garage', 'La salud de tu auto, al día', () => navigate(compararPlanesPath())]]),
+      ...(tienda || taller ? [] : [conGarage ? [CarFront, 'Mi Garage', 'Cómo está tu auto', () => onIr('garage')] : [CarFront, 'Conoce el plan Garage', 'La salud de tu auto, al día', () => navigate(compararPlanesPath()), 'garage.acceso']]),
       [MessagesSquare, 'Comunidad', 'Pregunta y concursa', () => navigate(ROUTES.community)],
       [Tags, 'Autos en venta', tienda || taller ? 'De personas y automotoras' : 'Compra o vende uno', () => navigate(ROUTES.vehicles)]);
   }
@@ -191,8 +192,8 @@ export default function ResumenCuenta({
           <section>
             <div className="vp-subtitulo"><h3>¿Qué quieres hacer?</h3></div>
             <div className="rc-accesos">
-              {accesos.map(([Icono, titulo, detalle, alTocar]) => (
-                <button key={titulo} type="button" onClick={alTocar}><i><Icono size={22} aria-hidden="true" /></i><span><strong>{titulo}</strong><small>{detalle}</small></span></button>
+              {accesos.map(([Icono, titulo, detalle, alTocar, pide]) => (
+                <button key={titulo} type="button" onClick={alTocar}><i><Icono size={22} aria-hidden="true" />{pide && <Candado clave={pide} corto />}</i><span><strong>{titulo}</strong><small>{detalle}</small></span></button>
               ))}
             </div>
           </section>

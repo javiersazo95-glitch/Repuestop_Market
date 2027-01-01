@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Check, Lock } from 'lucide-react';
 import { desplazamiento, SECCIONES } from '../../utils/estudioTienda';
+import Candado from '../planes/Candado';
 
 const TEXTO_ESTADO = { listo: 'Listo', falta: 'Por completar', opcional: 'Opcional', bloqueada: 'No está en tu plan' };
 
@@ -18,13 +19,13 @@ export default function EstudioSecciones({ secciones = SECCIONES, abierta, estad
   return (
     <nav ref={barraRef} className="te-mosaicos" aria-label={etiqueta}>
       {inicio}
-      {secciones.map(({ id, titulo, Icono, tono }, i) => (
+      {secciones.map(({ id, titulo, Icono, tono, permiso }, i) => (
         <button key={id} type="button" className={`is-${estados[id]}`} aria-current={abierta === id ? 'true' : undefined}
           style={{ '--tono': tono, '--i': i }} onClick={() => onAbrir(id)}>
           <i><Icono size={21} aria-hidden="true" /></i>
-          <span><strong>{titulo}</strong><small>{textos?.[id] ?? TEXTO_ESTADO[estados[id]]}</small></span>
+          <span><strong>{titulo}</strong>{!(permiso && estados[id] === 'bloqueada') && <small>{textos?.[id] ?? TEXTO_ESTADO[estados[id]]}</small>}{permiso && <Candado clave={permiso} />}</span>
           {estados[id] === 'listo' && <Check className="te-marca" size={15} aria-hidden="true" />}
-          {estados[id] === 'bloqueada' && <Lock className="te-marca" size={14} aria-hidden="true" />}
+          {estados[id] === 'bloqueada' && !permiso && <Lock className="te-marca" size={14} aria-hidden="true" />}
         </button>
       ))}
     </nav>

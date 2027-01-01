@@ -18,6 +18,7 @@ import { PlateBenefitHint, RecommendedBadge } from '../PlateRecommended';
 import { maskPlate } from '../../utils/usePlateLookup';
 import { Aviso, FormularioVista, HojaVista } from '../vista';
 import { useAutosDelComprador } from '../../hooks/useAutosDelComprador';
+import NotaGarage from '../garage/NotaGarage';
 import '../../styles/faults.css';
 import '../../styles/vista-repuestos.css';
 
@@ -496,6 +497,7 @@ export default function CreateFaultModal({ isOpen, onClose, onCreated, onUpdated
           </div>
         ) : (
           <div className="ft-vehicle-step">
+            <NotaGarage />
             <div className="ft-field">
               <div className="ft-tabs" role="tablist" aria-label="Cómo indicar el vehículo">
                 <button type="button" role="tab" aria-selected={mode === 'plate'} className={`ft-tab ${mode === 'plate' ? 'is-active' : ''}`} onClick={() => setMode('plate')}>Por patente<RecommendedBadge /></button>

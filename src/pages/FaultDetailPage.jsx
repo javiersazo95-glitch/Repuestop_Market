@@ -31,6 +31,7 @@ import { onlyDigits } from '../utils/inputLimits';
 import { maskPlate } from '../utils/usePlateLookup';
 import CharCount from '../components/faults/CharCount';
 import FaultDetailMobile from '../components/faults/FaultDetailMobile';
+import Candado from '../components/planes/Candado';
 import DiagnosticoDesglose from '../components/tracking/DiagnosticoDesglose';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { usePermisosCuenta } from '../hooks/usePermisosCuenta';
@@ -537,7 +538,7 @@ export default function FaultDetailPage() {
                 </div>
               )}
               {isWorkshop && fault.vigente && !myDiagnosis && fault.diagnosticoAceptado && <p className="fdt-closed-note" role="note"><Lock size={14} aria-hidden="true" /> El cliente ya aceptó un diagnóstico: esta falla no recibe diagnósticos nuevos.</p>}
-              {isWorkshop && fault.vigente && (myDiagnosis || !fault.diagnosticoAceptado) && <button type="button" className="fdt-cta" onClick={() => abrirDiagnostico(myDiagnosis ? myDiagnosis.id : 'new')}>{!myDiagnosis && sinDiagnosticos && <Lock size={16} aria-hidden="true" />}{myDiagnosis ? 'Ver mi diagnóstico' : 'Agregar diagnóstico'}</button>}
+              {isWorkshop && fault.vigente && (myDiagnosis || !fault.diagnosticoAceptado) && <button type="button" className="fdt-cta" onClick={() => abrirDiagnostico(myDiagnosis ? myDiagnosis.id : 'new')}>{myDiagnosis ? 'Ver mi diagnóstico' : <>Agregar diagnóstico <Candado clave="diagnosticos.registrar" /></>}</button>}
             </section>
           </div>
         </div>

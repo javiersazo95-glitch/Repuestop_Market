@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import useConsultaGarage from '../../hooks/useConsultaGarage';
 import useTieneGarage from '../../hooks/useTieneGarage';
 import { garagePath } from '../../routes/paths';
 import { abrirDeFlota, abrirGarageConPin, consultarGarage, listarConsultas, listarGarage, listarSolicitudesEnviadas, pedirAcceso } from '../../services/garageApi';
 import { agruparPorAuto, unirHistorial } from '../../utils/garage/historial';
 import { cargarRecientes, estadoDeConsulta, guardarReciente } from '../../utils/garage/recientes';
+import { avisarGuardado } from '../../utils/permisosTienda';
 import { isValidPlate, normalizePlate } from '../../utils/vehicleLookup';
 import { useAccion } from './comun';
 import { AVISO_PATENTE } from './Hojas';
 
-/** Lo que miré y lo que pedí ver: `autos`, uno por vehículo; `todo`, cada consulta por separado. */
+/** Lo que miré y lo que pedí ver: `autos`, uno por vehículo; `todo`, cada consulta por separado; `vistos`: las patentes que ya usaron una consulta este mes. */
 export const useHistorialConsultas = () => useQuery({
   queryKey: ['garage', 'consultas'], staleTime: 0,
   queryFn: async () => {
     const [consultas, enviadas, recientes] = await Promise.all([listarConsultas().catch(() => []), listarSolicitudesEnviadas().catch(() => []), cargarRecientes()]);
     const todo = unirHistorial(consultas, enviadas, recientes);
-    return { autos: agruparPorAuto(todo), todo, locales: recientes.length };
+    return { autos: agruparPorAuto(todo), todo, locales: recientes.length, vistos: consultas.filter((c) => c.esteMes).map((c) => c.patente) };
   },
 });
 
@@ -36,6 +38,7 @@ export default function useConsulta({ conTarjeta = false } = {}) {
   const [directo] = useState(() => (state?.directo && state.patente ? state : null));
   const [ficha, setFicha] = useState(() => (directo && cache.getQueryData(['garage', 'visita', directo.patente])) || null);
   const yaAbrio = useRef(false);
+  const { antesDeAbrir } = useConsultaGarage();
   const { ocupado, error, correr, setError } = useAccion();
 
   const recordar = async (consulta, auto, extra = {}) => {
@@ -45,22 +48,28 @@ export default function useConsulta({ conTarjeta = false } = {}) {
   };
   const abierto = (consulta, o) => { if (consulta.ficha) setFicha(consulta.ficha); recordar(consulta, o.auto, o.usuario ? { usuario: o.usuario } : {}); };
 
-  /** `alTiro`: con `conTarjeta`, entrar sin pasar por la tarjeta (desde el historial o un perfil). Devuelve la ficha si se abrió. */
+  /**
+   * `alTiro`: con `conTarjeta`, entrar sin pasar por la tarjeta (desde el historial o un perfil). Devuelve la ficha si se abrió; si
+   * se arrepiente en la ventana de lo que le queda, no responde.
+   */
   const porPatente = async (valor = patente, alTiro = !conTarjeta) => {
     const limpia = normalizePlate(valor);
     let abierta = null;
     setObjetivo(null);
     if (!isValidPlate(limpia)) { setError(AVISO_PATENTE); return null; }
     setPatente(limpia);
+    // Si es uno de los míos no hay nada que consultar: se abre mi ficha.
+    const mio = tieneGarage && (await cache.ensureQueryData({ queryKey: ['garage', 'lista'], queryFn: listarGarage }).catch(() => [])).find((v) => v.patente === limpia);
+    if (mio) { ir(garagePath(mio.id)); return null; }
+    // El que llega elegido desde otra pantalla ya pasó por la ventana.
+    if (!directo) await new Promise((seguir) => { antesDeAbrir({ patente: limpia }, seguir); });
     await correr(async () => {
-      // Si es uno de los míos no hay nada que consultar: se abre mi ficha.
-      const mio = tieneGarage && (await cache.ensureQueryData({ queryKey: ['garage', 'lista'], queryFn: listarGarage }).catch(() => [])).find((v) => v.patente === limpia);
-      if (mio) { ir(garagePath(mio.id)); return; }
       const c = await consultarGarage(limpia);
+      if (c.ficha) avisarGuardado();
       const auto = { patente: limpia, ...c.vehiculo };
       if (c.acceso && c.ficha && alTiro) { abierta = c.ficha; abierto(c, { auto }); return; }
       recordar(c, auto);
-      setObjetivo({ auto: c.ficha ? { ...c.ficha, ...auto } : auto, consulta: c.acceso && c.ficha ? c : null, requierePin: c.requierePin, solicitud: c.solicitud, abrir: (pin) => abrirGarageConPin(limpia, pin), pedir: () => pedirAcceso({ patente: limpia }) });
+      setObjetivo({ auto: c.ficha ? { ...c.ficha, ...auto } : auto, consulta: c.acceso && c.ficha ? c : null, requierePin: c.requierePin, solicitud: c.solicitud, antes: (seguir) => antesDeAbrir({ patente: limpia }, seguir), abrir: (pin) => abrirGarageConPin(limpia, pin), pedir: () => pedirAcceso({ patente: limpia }) });
     });
     return abierta;
   };
@@ -73,7 +82,7 @@ export default function useConsulta({ conTarjeta = false } = {}) {
     if (v.via && v.patente) return porPatente(v.patente);
     setError('');
     const ids = { usuarioId: persona.usuarioId, texto, vehiculoId: v.vehiculoId };
-    setObjetivo({ auto: v, requierePin: v.requierePin, solicitud: v.solicitud, usuario: { ...ids, nombre: persona.nombre }, abrir: (pin) => abrirDeFlota(persona.usuarioId, texto, v.vehiculoId, pin), pedir: () => pedirAcceso(ids) });
+    setObjetivo({ auto: v, requierePin: v.requierePin, solicitud: v.solicitud, usuario: { ...ids, nombre: persona.nombre }, antes: (seguir) => antesDeAbrir(v, seguir), abrir: (pin) => abrirDeFlota(persona.usuarioId, texto, v.vehiculoId, pin), pedir: () => pedirAcceso(ids) });
     return null;
   };
 

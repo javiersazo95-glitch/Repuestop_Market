@@ -13,6 +13,7 @@ import StoreProfileLink, { commentStoreId } from './StoreProfileLink';
 import AuctionAvatar from './AuctionAvatar';
 import AuctionImageViewer from './AuctionImageViewer';
 import ShareLinkButton from './ShareLinkButton';
+import Candado from './planes/Candado';
 import '../styles/auction-app-mobile.css';
 
 const HOUR = 60 * 60 * 1000;
@@ -387,7 +388,7 @@ export default function AuctionDetailMobile({
       {/* Acciones */}
       {canQuote && (
         <button type="button" className="am-btn" onClick={onOffer}>
-          {miCotizacion ? <Pencil size={18} /> : <Gavel size={18} />} {miCotizacion?.editable ? 'Modificar mi oferta' : miCotizacion ? 'Enviar nueva oferta' : 'Ofertar ahora'}
+          {miCotizacion ? <Pencil size={18} /> : <Gavel size={18} />} {miCotizacion?.editable ? 'Modificar mi oferta' : miCotizacion ? 'Enviar nueva oferta' : 'Ofertar ahora'} <Candado clave="encargos.ofertar" />
         </button>
       )}
       {esCreador && onOpenPurchase && acceptedCount > (auction?.ofertasPagadas ?? 0) && (

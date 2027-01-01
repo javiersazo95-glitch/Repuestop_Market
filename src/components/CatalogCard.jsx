@@ -7,6 +7,7 @@ import { plural } from '../utils/consejosPerfil';
 import { situacionRepuesto } from '../utils/situacionRepuesto';
 import { shareLink } from '../utils/shareLink';
 import ProductTopBadge from './ProductTopBadge';
+import Candado from './planes/Candado';
 import { Estado, Ficha } from './vista';
 
 const pesos = (valor) => `$${Number(valor || 0).toLocaleString('es-CL')}`;
@@ -89,7 +90,7 @@ export default function CatalogCard({
         <div className="vr-opciones">
           {(falta || pausado) && <button type="button" className="vp-enlace" onClick={() => onSelectProduct?.(product)}><Edit3 size={16} aria-hidden="true" /> Editar todo</button>}
           <button type="button" className="vp-enlace" disabled={isUpdatingTop || pausado} onClick={() => onToggleTop?.(product)} title={pausado ? 'Vuelve a venderlo para poder promocionarlo' : undefined}>
-            {isUpdatingTop ? <Loader2 size={16} className="spin-icon" /> : <Trophy size={16} aria-hidden="true" />} {esTop ? 'Sumar días promocionado' : top.state === 'expired' ? 'Promocionar otra vez' : 'Promocionar'}
+            {isUpdatingTop ? <Loader2 size={16} className="spin-icon" /> : <Trophy size={16} aria-hidden="true" />} {esTop ? 'Sumar días promocionado' : top.state === 'expired' ? 'Promocionar otra vez' : 'Promocionar'} {!esTop && <Candado clave="promocionados.max" />}
           </button>
           {onTogglePause && !pausado && (
             <button type="button" className="vp-enlace" disabled={isUpdatingPause} onClick={() => onTogglePause(product, true)}>

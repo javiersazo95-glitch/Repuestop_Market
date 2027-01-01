@@ -77,6 +77,8 @@ export function estadoSecciones({ datos, borrador, promociones, logo, tienda, pe
     compartir: 'opcional',
   };
   SECCIONES.forEach(({ id, permiso }) => { if (permiso && !permitido(permiso)) estados[id] = 'bloqueada'; });
+  // Sin «Editar tu perfil» no puede subir el logo: no se le reclama.
+  if (estados.identidad === 'falta' && !permitido('perfil.editar')) estados.identidad = 'opcional';
   return estados;
 }
 

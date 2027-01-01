@@ -3,7 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { CheckCircle2, Clock3, HandCoins, Loader2, Lock, MessageSquare, XCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import ConfirmDialog from '../ConfirmDialog';
-import { useVentaCerrada } from '../../hooks/usePermisosCuenta';
+import { usePermisoVender } from '../../hooks/usePermisosCuenta';
 import { offerGaragePath, vehicleSalePath } from '../../routes/paths';
 import { decidirOfertaDeVenta, misOfertasEnviadas, ofertasDeMisAvisos } from '../../services/ventasApi';
 import { haceCuanto } from '../../utils/comunidad';
@@ -12,6 +12,7 @@ import { precioTexto } from '../../utils/ventas';
 import FotoAuto from '../garage/FotoAuto';
 import { Aviso, Cargando, Confeti, ErrorVista, Estado, Vacio } from '../vista';
 import { AutoAdjunto, Quien, conPuntos, soloDigitos, useRefrescarVentas } from './comun';
+import Candado from '../planes/Candado';
 import useMiOferta from './useMiOferta';
 
 export const COLOR_TONO = { green: '#12945a', amber: '#c47a00', red: '#d6161d', blue: '#0F4EC2', neutral: '#64748b' };
@@ -84,7 +85,7 @@ export function FichaRecibida({ oferta: o, aviso, conAviso = true, onDecidir, on
 
 /** Las ofertas por mis autos: primero las que esperan respuesta. */
 export function OfertasRecibidas({ onChats, onPublicar }) {
-  const cerrada = useVentaCerrada();
+  const permiso = usePermisoVender();
   const { data, isPending, isError, refetch } = useQuery({ queryKey: ['ventas', 'ofertas', 'recibidas'], queryFn: ofertasDeMisAvisos });
   const navigate = useNavigate();
   const { pedir, dialogo } = useDecidir();
@@ -93,7 +94,7 @@ export function OfertasRecibidas({ onChats, onPublicar }) {
   return (
     <>
       {data.length ? <div className="vp-lista is-doble">{data.map(({ oferta, aviso }) => <FichaRecibida key={oferta.id} oferta={oferta} aviso={aviso} onDecidir={pedir} onVerFicha={(id) => navigate(offerGaragePath(id))} onChat={onChats && (() => onChats())} />)}</div> : (
-        <Vacio icono={HandCoins} titulo="Aún no te hacen ofertas" accion={onPublicar && <button type="button" className="vp-boton" onClick={onPublicar}>{cerrada && <Lock size={18} aria-hidden="true" />} Vender un auto</button>}>Activa «También recibo ofertas» en tus avisos para que te propongan un precio.</Vacio>
+        <Vacio icono={HandCoins} titulo="Aún no te hacen ofertas" accion={onPublicar && <button type="button" className="vp-boton" onClick={onPublicar}>Vender un auto <Candado clave={permiso} /></button>}>Activa «También recibo ofertas» en tus avisos para que te propongan un precio.</Vacio>
       )}
       {dialogo}
     </>

@@ -5,7 +5,8 @@ import { BarraBuscar, Cargando, CifraViva, Contadores, Elegir, ErrorVista, SinRe
 import PublicarVehiculo from '../ventas/PublicarVehiculo';
 import { useAccionesAviso } from '../ventas/acciones';
 import { plural } from '../ventas/comun';
-import { AgregarAuto, Bloqueo, TarjetaFlota, pendientesDe, sinFotos, usePanel } from './flota';
+import { useContador } from '../../hooks/usePermisosCuenta';
+import { AgregarAuto, Bloqueo, CuposAutomotora, TarjetaFlota, pendientesDe, sinFotos, usePanel, usePublicarDeFlota } from './flota';
 
 const FILTROS = {
   TODOS: () => true,
@@ -28,6 +29,10 @@ export default function FlotaAutomotora() {
   const [ventana, setVentana] = useState(null); // 'agregar' | { garageId } | { ventaId }
   const { data: p, isPending, isError, refetch } = usePanel();
   const { hacer, ocupado, dialogo } = useAccionesAviso();
+  const publicar = usePublicarDeFlota(setVentana);
+  // Con un plan rigiendo, lo que cabe ya se dice arriba.
+  const cupoFlota = useContador('flota.max');
+  const cupoAvisos = useContador('autos.max');
   const filtro = FILTROS[params.get('filtro')] ? params.get('filtro') : 'TODOS';
   const filtrar = (id) => setParams((q) => { if (id === 'TODOS') q.delete('filtro'); else q.set('filtro', id); return q; }, { replace: true });
 
@@ -55,11 +60,12 @@ export default function FlotaAutomotora() {
     <VistaPerfil vista="flota" icono={CarFront} consejo={consejo} accion={<button type="button" className="vp-boton" onClick={() => setVentana('agregar')}><Plus size={18} aria-hidden="true" /> Agregar un auto</button>}>
       {dialogo}
       <Bloqueo cuenta={cuenta} />
+      <CuposAutomotora />
       {flota.length > 0 && (
         <>
           <Contadores activo={filtro} onElegir={(id) => filtrar(filtro === id ? 'TODOS' : id)} items={[
-            { id: 'TODOS', valor: <CifraViva valor={flota.length} />, texto: 'en total', icono: CarFront, tono: 'gris', detalle: cupos.vehiculosMax == null ? 'Sin límite' : `Caben ${cupos.vehiculosMax}` },
-            { id: 'PUBLICADOS', valor: <CifraViva valor={conteos.publicados} />, texto: conteos.publicados === 1 ? 'publicado' : 'publicados', icono: Megaphone, tono: 'verde', detalle: cupos.avisosMax == null ? 'Sin límite' : cupos.avisosMax === 1 ? 'Hasta 1 aviso' : `Hasta ${cupos.avisosMax} avisos` },
+            { id: 'TODOS', valor: <CifraViva valor={flota.length} />, texto: 'en total', icono: CarFront, tono: 'gris', detalle: cupoFlota ? undefined : cupos.vehiculosMax == null ? 'Sin límite' : `Caben ${cupos.vehiculosMax}` },
+            { id: 'PUBLICADOS', valor: <CifraViva valor={conteos.publicados} />, texto: conteos.publicados === 1 ? 'publicado' : 'publicados', icono: Megaphone, tono: 'verde', detalle: cupoAvisos ? undefined : cupos.avisosMax == null ? 'Sin límite' : cupos.avisosMax === 1 ? 'Hasta 1 aviso' : `Hasta ${cupos.avisosMax} avisos` },
             { id: 'SIN_PUBLICAR', valor: <CifraViva valor={conteos.sinPublicar} />, texto: 'sin publicar', icono: Tag, tono: 'azul' },
             conteos.pausados > 0 && { id: 'PAUSADOS', valor: <CifraViva valor={conteos.pausados} />, texto: conteos.pausados === 1 ? 'pausado' : 'pausados', icono: PauseCircle, tono: 'ambar' },
             conEspera > 0 && { id: 'CON_PENDIENTES', valor: <CifraViva valor={conEspera} />, texto: 'por atender', icono: Inbox, tono: 'rojo' },
@@ -70,8 +76,8 @@ export default function FlotaAutomotora() {
       )}
       {!flota.length ? <Vacio icono={CarFront} titulo="Aún no tienes autos" accion={<button type="button" className="vp-boton" onClick={() => setVentana('agregar')}><Plus size={18} aria-hidden="true" /> Agregar mi primer auto</button>}>Agrégalo con su patente y publícalo cuando quieras.</Vacio>
         : !autos.length ? <SinResultados que="autos así" onLimpiar={() => { setBusqueda(''); filtrar('TODOS'); }} />
-          : <div className="au-flota">{autos.map((auto, i) => <TarjetaFlota key={auto.aviso?.id ?? `g${auto.garageVehiculoId}`} auto={auto} orden={i} completa ocupado={ocupado} puedePublicar={puede} onAccion={hacer} onEditar={(ventaId) => setVentana({ ventaId })} onPublicar={(garageId) => setVentana({ garageId })} />)}</div>}
-      {ventana === 'agregar' && <AgregarAuto cupos={cupos} onCerrar={() => setVentana(null)} onPublicar={(garageId) => setVentana({ garageId })} />}
+          : <div className="au-flota">{autos.map((auto, i) => <TarjetaFlota key={auto.aviso?.id ?? `g${auto.garageVehiculoId}`} auto={auto} orden={i} completa ocupado={ocupado} puedePublicar={puede} onAccion={hacer} onEditar={(ventaId) => setVentana({ ventaId })} onPublicar={publicar} />)}</div>}
+      {ventana === 'agregar' && <AgregarAuto cupos={cupos} onCerrar={() => setVentana(null)} onPublicar={publicar} />}
       {ventana && ventana !== 'agregar' && <PublicarVehiculo {...ventana} onCerrar={() => setVentana(null)} />}
     </VistaPerfil>
   );

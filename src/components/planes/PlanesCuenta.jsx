@@ -7,8 +7,10 @@ import { PLANES_DE_CUENTA } from '../../data/planes';
 import { useCuentaConPlan } from '../../hooks/useCuentaConPlan';
 import { usePerfilPlanes } from '../../hooks/usePerfilPlanes';
 import { useAutomotora } from '../../hooks/useAutomotora';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { usePlanAutomotora, usePlanGarage } from '../../hooks/usePlanGarage';
 import { elegirPlanTiendaPath, pagarPlanGaragePath, pagarPlanTallerPath, ROUTES } from '../../routes/paths';
+import { avisoPrestado } from '../../utils/cupos';
 import { VistaPerfil, usePerfil } from '../vista';
 import PremiosTaller from '../workshop/PremiosTaller';
 import CatalogoPlanes from './CatalogoPlanes';
@@ -33,6 +35,7 @@ export default function PlanesCuenta() {
   const garagePagado = garage.plan?.periodicidad != null;
   const esGarage = perfil.clave === 'garage';
   const esTaller = perfil.clave === 'talleres';
+  const { plan: permisos } = usePermisosCuenta();
   const sinPlan = Boolean(esTaller && cuenta?.sinPlan);
   // Quien no paga un plan está en el Gratis de su perfil.
   const actual = esGarage ? garage.plan?.planCodigo || 'GARAGE_BASICO' : esAutomotora ? garage.plan && (garage.plan.planCodigo || 'AUTOMOTORA_GRATIS') : cuenta?.plan;
@@ -46,7 +49,7 @@ export default function PlanesCuenta() {
     if (esAutomotora && !aprobada) return { texto: 'Al aprobar tu automotora' };
     // El Gratis no se contrata: se vuelve a él al cancelar en «Mi plan».
     if (perfil.clave !== 'tiendas' && !plan.precio) {
-      return garagePagado || cuenta?.conPlan ? { texto: 'Pasar al Gratis', alTocar: irMiPlan } : plan.codigo === actual && { texto: 'Es el que usas hoy' };
+      return garagePagado || cuenta?.conPlan ? { texto: 'Pasar al Gratis', alTocar: irMiPlan } : plan.codigo === actual && { texto: prestado ? 'El que tendrás después' : 'Es el que usas hoy' };
     }
     if (esGarage || esAutomotora) {
       if (garagePagado && plan.codigo === actual) return { texto: 'Ver mi plan', alTocar: irMiPlan };
@@ -62,8 +65,9 @@ export default function PlanesCuenta() {
     return { texto: !plan.precio ? 'Pasar al Gratis' : `${cuenta.conPlan ? 'Cambiar al' : 'Elegir el'} ${plan.nombre}`, alTocar: () => navigate(elegirPlanTiendaPath(plan.codigo)) };
   };
 
-  const consejo = nombreActual ? `Hoy tienes el plan ${nombreActual}. Mueve la barra y te digo cuál te conviene.`
-      : 'Mueve la barra y te digo qué plan te conviene.';
+  const prestado = avisoPrestado(permisos);
+  const consejo = prestado || (nombreActual ? `Hoy tienes el plan ${nombreActual}. Mueve la barra y te digo cuál te conviene.`
+      : 'Mueve la barra y te digo qué plan te conviene.');
 
   return (
     <VistaPerfil vista="planes" icono={Crown} titulo={sinPlan ? 'Elige tu plan' : 'Planes y precios'} bajada={`${perfil.tituloPlanes}.`.replace('..', '.')}
@@ -72,7 +76,7 @@ export default function PlanesCuenta() {
       {!esTaller && <ExtraPlanes />}
       <div className="pl es-cuenta">
         {/* El mes gratis se ofrece solo si el servidor lo confirma: el taller no paga nada al activar y la tienda contrata su primer plan. */}
-        <CatalogoPlanes perfil={perfil} actual={actual} tarjetasPrimero={esTaller} accionDe={accionDe}
+        <CatalogoPlanes perfil={perfil} actual={prestado ? null : actual} tarjetasPrimero={esTaller} accionDe={accionDe}
           esCuenta={esAutomotora ? garage.plan != null && !garage.plan.automotora?.pruebaDias : esTaller ? !cuenta?.mesGratis : perfil.clave === 'tiendas' && !cuenta?.primerPlan} />
       </div>
       {sinPlan && <PremiosTaller conDias />}

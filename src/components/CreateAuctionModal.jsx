@@ -24,6 +24,7 @@ import { Aviso, FormularioVista, HojaVista } from './vista';
 import '../styles/vista-repuestos.css';
 import { activeOffersCount, discardOffersMessage, editDiscardsOffers } from '../utils/auctionEditImpact';
 import { useAutosDelComprador } from '../hooks/useAutosDelComprador';
+import NotaGarage from './garage/NotaGarage';
 
 const MAX_ITEMS = 20;
 let itemSeq = 0;
@@ -418,6 +419,7 @@ function CreateAuctionModalContent({ enPerfil = false, embebido = false, onClose
           </div>
         ) : (
           <>
+            {!plateVehicle && <NotaGarage />}
             {!plateVehicle && (
               <div className="ft-tabs" role="tablist" aria-label="Cómo indicar el vehículo">
                 <button type="button" role="tab" aria-selected={vehicleMode === 'plate'} className={`ft-tab ${vehicleMode === 'plate' ? 'is-active' : ''}`} onClick={() => setVehicleMode('plate')}>Por patente<RecommendedBadge /></button>

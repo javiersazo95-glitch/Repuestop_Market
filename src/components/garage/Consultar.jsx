@@ -15,6 +15,7 @@ import { borrarRecientes } from '../../utils/garage/recientes';
 import { Anillo, Aviso, Cargando, CifraViva, Contadores, ErrorVista, Estado, Vacio, VistaPerfil, sinMovimiento, useInclinar, usePerfil } from '../vista';
 import { AYUDA_CONSULTAR } from '../../utils/garage/ayudas';
 import AccesoInforme from '../informes/AccesoInforme';
+import ConsultasGarage from '../planes/ConsultasGarage';
 import LectorQr from './LectorQr';
 import { Ayuda, mensajeDe, Pestanas, Placa, plural, soloDigitos, useAccion, Volver } from './comun';
 import FichaInvitado from './FichaInvitado';
@@ -32,7 +33,7 @@ function Cerrado({ objetivo, onAbierto, onCambio }) {
   const { auto, requierePin, solicitud } = objetivo;
   const [pin, setPin] = useState('');
   const { ocupado, error, correr } = useAccion();
-  const enviar = (e) => { e.preventDefault(); correr(async () => onAbierto(await objetivo.abrir(pin), objetivo)); };
+  const enviar = (e) => { e.preventDefault(); objetivo.antes(() => correr(async () => onAbierto(await objetivo.abrir(pin), objetivo))); };
   const pedir = () => correr(async () => { await objetivo.pedir(); onCambio({ ...objetivo, solicitud: 'EN_REVISION' }); });
   return (
     <section className="ga-cerrado" aria-live="polite">
@@ -64,7 +65,7 @@ function PorPersona({ onElegir }) {
   return (
     <div className="ga-formulario">
       <form className="ga-buscar-persona" onSubmit={(e) => { e.preventDefault(); setPersona(null); setBuscado(texto.trim()); }}>
-        <label className="vp-campo"><span>Nombre o correo</span><input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Al menos 3 letras" autoComplete="off" /></label>
+        <label className="vp-campo"><span>Nombre o correo</span><input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Al menos 3 letras" autoComplete="off" maxLength={60} /></label>
         <button type="submit" className="vp-boton" disabled={texto.trim().length < 3}><Search size={18} aria-hidden="true" /> Buscar</button>
       </form>
       {gente.isFetching ? <Cargando filas={1} /> : gente.error ? <Aviso tono="rojo">{mensajeDe(gente.error)}</Aviso> : gente.data?.length === 0 ? <Vacio icono={User} titulo="No encontramos a nadie">Puede que esa persona prefiera no aparecer en las búsquedas. Prueba con la patente.</Vacio>
@@ -86,7 +87,7 @@ function ConCodigo() {
   return (
     <>
     <form className="ga-buscar-persona" onSubmit={(e) => { e.preventDefault(); abrir(texto); }}>
-      <label className="vp-campo"><span>Enlace o código que te mandaron</span><input value={texto} onChange={(e) => { setTexto(e.target.value); setMal(false); }} placeholder="Pégalo aquí" autoComplete="off" aria-invalid={mal} />{mal ? <small className="is-mal" role="alert">Ese código no es de un auto de RepuesTop. Cópialo completo.</small> : <small>Si tienes el QR delante, escanéalo con la cámara de tu teléfono: se abre solo.</small>}</label>
+      <label className="vp-campo"><span>Enlace o código que te mandaron</span><input value={texto} onChange={(e) => { setTexto(e.target.value); setMal(false); }} placeholder="Pégalo aquí" autoComplete="off" maxLength={500} aria-invalid={mal} />{mal ? <small className="is-mal" role="alert">Ese código no es de un auto de RepuesTop. Cópialo completo.</small> : <small>Si tienes el QR delante, escanéalo con la cámara de tu teléfono: se abre solo.</small>}</label>
       <button type="submit" className="vp-boton" disabled={!texto.trim()}><QrCode size={18} aria-hidden="true" /> Abrir</button>
     </form>
     <LectorQr onLeido={(leido) => { setTexto(leido); setMal(false); abrir(leido); }} />
@@ -227,6 +228,7 @@ export default function Consultar() {
       <div className="gc-visor" ref={visor}>
         <section className="gc-buscar" aria-label="Buscar un auto">
           <Pestanas etiqueta="Cómo buscarlo" activa={modo} onElegir={(m) => { setModo(m); setObjetivo(null); setError(''); }} items={[{ id: 'patente', texto: 'Por patente' }, { id: 'persona', texto: 'Por persona' }, { id: 'codigo', texto: 'Con código' }]} />
+          <ConsultasGarage descuenta={modo === 'patente' && historial.data?.vistos.includes(patente) ? false : undefined} />
           <div className="gc-modo" key={modo}>
             {modo === 'patente' && <form className="gc-patente" onSubmit={(e) => { e.preventDefault(); porPatente(); }}><CampoPatente etiqueta="Escribe la patente del auto" valor={patente} error={error} onCambiar={(v) => { setPatente(v); setError(''); }} /><button type="submit" className="gc-ir" disabled={ocupado || !patente}>{ocupado ? <Loader2 size={20} aria-hidden="true" /> : <Search size={20} aria-hidden="true" />} {ocupado ? 'Buscando…' : 'Ver su Garage'}</button></form>}
             {modo === 'patente' && autos.some((i) => i.patente) && <div className="gc-rapidos"><span>Últimos:</span>{autos.filter((i) => i.patente).slice(0, 4).map((i) => <button key={i.clave} type="button" disabled={ocupado} onClick={() => porPatente(i.patente)} aria-label={`Consultar ${i.detalle}, patente ${i.patente}`}>{i.patente}</button>)}</div>}

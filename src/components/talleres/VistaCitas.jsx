@@ -10,10 +10,12 @@ import { profilePath, ROUTES } from '../../routes/paths';
 import { rateAppointmentWorkshop, updateAppointmentStatus } from '../../services/talleresStorage';
 import { apiErrorMessage } from '../../services/walletStorage';
 import { usePerfilCalendario } from '../../hooks/useCalendarioCuenta';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import usePagedList from '../../hooks/usePagedList';
 import ListPager from '../ListPager';
 import { Aviso, BarraBuscar, Cargando, Contadores, Elegir, ErrorVista, FiltroOpciones, SinResultados, Vacio, VistaPerfil } from '../vista';
 import { abrirCalendario } from '../calendario/CalendarioBoton';
+import { useConfirmarConCupo } from '../taller/useCitasTaller';
 import { CupoCitas } from './CupoCitas';
 import AppointmentChatDialog from './AppointmentChatDialog';
 import AppointmentDetailDialog from './AppointmentDetailDialog';
@@ -153,6 +155,8 @@ export default function VistaCitas({
     { titulo: 'Próximas', items: resto.filter((a) => a.date !== todayIso) },
   ]).filter((seccion) => seccion.items.length > 0);
 
+  const { permitido } = usePermisosCuenta();
+  const antesDeConfirmar = useConfirmarConCupo();
   const respond = async (appointment, status) => {
     setBusyId(appointment.id);
     setActionError('');
@@ -195,7 +199,7 @@ export default function VistaCitas({
       al={{
         ver: () => setDetalle({ id: cita.id, recibida }),
         mensaje: setChatTarget,
-        aceptar: () => respond(cita, 'accepted'),
+        aceptar: () => antesDeConfirmar(cita, () => respond(cita, 'accepted')),
         rechazar: () => setReasonTarget({ kind: 'reject', appointment: cita }),
         cancelar: () => setReasonTarget({ kind: recibida ? 'provider-cancel' : 'customer-cancel', appointment: cita }),
         cambiarHora: onRebook,
@@ -207,7 +211,7 @@ export default function VistaCitas({
   const listo = !cargando && !error && segment !== null;
   const sinCitas = citas.length === 0;
   const consejo = listo ? consejoCitas({
-    porConfirmar: summary.pending, hoy: summary.today, proximas: summary.current, sinResultado: porCerrar.length, total: citas.length,
+    porConfirmar: summary.pending, hoy: summary.today, proximas: summary.current, sinResultado: porCerrar.length, total: citas.length, conCitas: permitido('citas.max_mes'),
   }, recibidas) : null;
   // «Invitar clientes» y «Mis clientes» son de la cuenta Taller: una tienda con taller no las tiene.
   if (consejo?.destino === 'invitar_compradores' && !onOpenClient) consejo.boton = null;

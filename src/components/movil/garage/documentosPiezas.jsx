@@ -6,6 +6,7 @@ import { nombreVehiculo } from '../../../utils/garage/garage';
 import { useAccion } from '../../garage/comun';
 import { actualizarDocumento, eliminarArchivoDocumento, enlaceArchivoDocumento, obtenerInformeExterno, subirArchivoDocumento } from '../../../services/garageApi';
 import FotoAuto from '../../garage/FotoAuto';
+import Candado from '../../planes/Candado';
 import { Aviso, Boton, Campo, Confirmar, Estado, Hoja, Ico, Txt, Vacio } from '../ui';
 import { Ayuda } from './comunes';
 
@@ -44,9 +45,10 @@ export function AutoDocumentos({ auto, resumen }) {
   );
 }
 
-/** Un punto legal: icono, nombre, estado y su fecha o monto. */
-export function TarjetaPunto({ punto: p, onClick }) {
+/** Un punto legal: icono, nombre, estado y su fecha o monto. `cerrado`: el plan no lo trae; va su candado y no se inventa un estado. */
+export function TarjetaPunto({ punto: p, cerrado, onClick }) {
   const info = PUNTOS[p.id];
+  if (cerrado) return <button type="button" className="af-punto es-neutral" onClick={cerrado.onClick}><span className="af-punto-titulo"><Ico n={`m:${info.icono}`} s={24} /><Txt v="overline" w={800}>{info.titulo}</Txt></span><Candado clave={cerrado.clave} /></button>;
   return (
     <button type="button" className={`af-punto es-${p.tono}`} aria-label={`${info.titulo}: ${p.etiqueta}${p.pie ? `, ${p.pie.rotulo} ${p.pie.valor}` : ''}`} onClick={onClick}>
       <span className="af-punto-titulo"><Ico n={`m:${info.icono}`} s={24} /><Txt v="overline" w={800}>{info.titulo}</Txt></span>

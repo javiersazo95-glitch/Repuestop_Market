@@ -30,7 +30,9 @@ describe('lo que el plan no trae no se le pide a la tienda', () => {
   it('sin editar perfil quedan abiertos los datos, el horario y compartir', () => {
     const estados = secciones((clave) => !['perfil.editar', 'promociones.max'].includes(clave));
     expect(Object.keys(estados).filter((id) => estados[id] === 'bloqueada').sort()).toEqual(['aviso', 'confianza', 'destacados', 'fotos', 'historia', 'portada', 'promociones']);
+    expect(estados.identidad).toBe('opcional');
     expect(avanceTienda(estados)).toBeGreaterThanOrEqual(0);
+    expect(secciones(() => true).identidad).toBe('falta');
     expect(Object.values(secciones(() => true))).not.toContain('bloqueada');
   });
 

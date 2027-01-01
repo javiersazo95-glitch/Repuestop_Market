@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ROUTES, garagePath, personPath, profilePath, vehicleGaragePath } from '../../../routes/paths';
+import { ROUTES, garagePath, personPath, profilePath } from '../../../routes/paths';
 import { resolveMediaUrl } from '../../../services/api';
 import { metricasDeVenta, obtenerVenta, pedirAccesoInforme, registrarVisitaDeVenta } from '../../../services/ventasApi';
 import { diasPublicadoTexto } from '../../../utils/automotora';
@@ -9,8 +9,11 @@ import { fechaCorta } from '../../../utils/garage/documentacion';
 import { enPrecio, kmTexto, precioAvisoTexto, precioTexto } from '../../../utils/ventas';
 import FotoAuto from '../../garage/FotoAuto';
 import AccesoInforme from '../../informes/AccesoInforme';
+import Candado from '../../planes/Candado';
+import ConsultasGarage from '../../planes/ConsultasGarage';
 import PublicarVehiculo from '../../ventas/PublicarVehiculo';
 import { useAccionesAviso } from '../../ventas/acciones';
+import useVerGarage from '../../ventas/useVerGarage';
 import { Reportar, mayuscula, useFavorito, useRefrescarVentas } from '../../ventas/comun';
 import { Aviso as Nota, Boton, Cargando, Confirmar, Estado, Fallo, Ico, PantallaApp, Tocable, Txt } from '../ui';
 import PantallaChat from './Chats';
@@ -75,10 +78,10 @@ function Rendimiento({ m, automotora, vendido, irA }) {
   );
 }
 
-function Acceso({ icono, tono, titulo, texto, to, onClick }) {
+function Acceso({ icono, tono, titulo, texto, clave, to, onClick }) {
   const activo = to || onClick;
   const Caja = activo ? Tocable : 'div';
-  return <Caja className={`av-acceso es-${tono}`} {...(activo ? { to, onClick } : {})}><span><i><Ico n={icono} s={20} /></i>{activo && <Ico n="chevron-forward" s={16} c="var(--marino)" />}</span><Txt v="strong" l={1} className="av-marino">{titulo}</Txt><Txt v="caption" c="muted" l={2}>{texto}</Txt></Caja>;
+  return <Caja className={`av-acceso es-${tono}`} {...(activo ? { to, onClick } : {})}><span><i><Ico n={icono} s={20} /></i>{clave && <Candado clave={clave} />}{activo && <Ico n="chevron-forward" s={16} c="var(--marino)" />}</span><Txt v="strong" l={1} className="av-marino">{titulo}</Txt><Txt v="caption" c="muted" l={2}>{texto}</Txt></Caja>;
 }
 
 /** El Garage y el informe, lado a lado: los dos cambian según el acceso que dio el dueño. */
@@ -87,8 +90,9 @@ function GarageEInforme({ venta: v }) {
   const [preguntar, setPreguntar] = useState(false);
   const pedir = useMutation({ mutationFn: () => pedirAccesoInforme(v.resumen.id), onSuccess: () => { setPreguntar(false); return refrescar(); } });
   const acceso = v.mecanica ? v.acceso : 'NO_DISPONIBLE';
-  const ver = vehicleGaragePath(v.resumen.id);
-  const abierto = { garage: ['m:garage-open-variant', 'verde', 'Garage abierto', 'Revisa su historial y mantenimientos', ver], informe: ['azul', 'Previsualízalo o descárgalo en PDF', ver] };
+  const { permiso, abrir, descuenta } = useVerGarage(v);
+  const seAbre = acceso === 'ABIERTO' || acceso === 'CON_PERMISO';
+  const abierto = { garage: ['m:garage-open-variant', 'verde', 'Garage abierto', 'Revisa su historial y mantenimientos'], informe: ['azul', 'Previsualízalo o descárgalo en PDF'] };
   const { garage, informe } = {
     NO_DISPONIBLE: { garage: ['m:garage-variant', 'gris', 'Sin Garage', 'Este aviso ya no muestra su historial'], informe: ['gris', 'No disponible para este aviso'] },
     PROPIO: { garage: ['m:garage-open-variant', 'verde', 'Tu Garage', 'Revisa tu historial y mantenimientos', garagePath(v.resumen.garageVehiculoId)], informe: ['azul', 'Quien compre podrá verlo y descargarlo en PDF'] },
@@ -96,13 +100,17 @@ function GarageEInforme({ venta: v }) {
     EN_REVISION: { garage: ['m:garage-variant', 'ojo', 'Acceso solicitado', 'Te avisamos cuando el dueño responda'], informe: ['gris', 'Lo verás cuando el dueño dé acceso'] },
     RECHAZADA: { garage: ['m:garage-lock', 'gris', 'Garage privado', 'El dueño no dio acceso por ahora'], informe: ['gris', 'No disponible para este aviso'] },
   }[acceso] || { garage: ['m:garage-lock', 'ojo', 'Garage privado', 'Pide acceso a su historial'], informe: ['azul', 'Pide acceso al Garage para verlo'] };
-  const alTocar = acceso === 'CERRADO' ? () => setPreguntar(true) : undefined;
+  const alTocar = seAbre ? abrir : acceso === 'CERRADO' ? () => setPreguntar(true) : undefined;
+  const clave = seAbre ? permiso : undefined;
   return (
+    <>
+    {seAbre && <ConsultasGarage descuenta={descuenta} />}
     <div className="av-accesos">
-      <Acceso icono={garage[0]} tono={garage[1]} titulo={garage[2]} texto={garage[3]} to={garage[4]} onClick={alTocar} />
-      <Acceso icono="m:file-document-outline" tono={informe[0]} titulo="Informe del auto" texto={informe[1]} to={informe[2]} onClick={alTocar} />
+      <Acceso icono={garage[0]} tono={garage[1]} titulo={garage[2]} texto={garage[3]} clave={clave} to={garage[4]} onClick={alTocar} />
+      <Acceso icono="m:file-document-outline" tono={informe[0]} titulo="Informe del auto" texto={informe[1]} clave={clave} onClick={alTocar} />
       {preguntar && <Confirmar icono="key-outline" titulo="¿Pedir acceso al Garage?" texto="Le avisamos al dueño en la app y por correo. Si acepta, verás su historial completo." confirmar="Pedir acceso" ocupado={pedir.isPending} error={pedir.error?.message} onCerrar={() => setPreguntar(false)} onConfirmar={() => pedir.mutate()} />}
     </div>
+    </>
   );
 }
 

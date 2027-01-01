@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Loader2, Pencil, Plus, Search, Star, Trash2, Wrench, X } from 'lucide-react';
 import {
   createWorkshopService, deleteWorkshopService, getDiagnosticStatus, getWorkshopServiceCategories, getWorkshopServices, updateWorkshopService,
@@ -9,9 +9,13 @@ import { MAX_PRICE, MAX_SEARCH_LENGTH } from '../../utils/inputLimits';
 import ConfirmDialog from '../ConfirmDialog';
 import SheetSelect from '../SheetSelect';
 import SpecialistBrandsManager from '../SpecialistBrandsManager';
-import { useTopesTaller } from '../../hooks/useTopesTaller';
-import { ROUTES } from '../../routes/paths';
+import { useContador, usePermisosCuenta } from '../../hooks/usePermisosCuenta';
+import { abrirCandado } from '../../utils/permisosTienda';
+import Candado from '../planes/Candado';
+import Contador from '../planes/Contador';
 import EditDialog from '../talleres/EditDialog';
+import ErrorDeCampo from '../ErrorDeCampo';
+import { campoDelError } from '../../utils/limitePlan';
 import '../../styles/faults.css';
 import '../talleres/taller-editor.css';
 
@@ -47,6 +51,9 @@ function toPayload(form) {
   };
 }
 
+/** Los campos con su propio aviso; el de cualquier otro va sobre el botón. */
+const CAMPOS_CON_AVISO = ['nombre', 'incluye', 'marcasEspecialistas'];
+
 /**
  * Catálogo de servicios del taller, con la misma organización de `mobile/components/workshop/WorkshopServicesManager.tsx`:
  * lista con búsqueda y filtro, y alta o edición en una ventana. El nombre se elige de las subcategorías del catálogo para
@@ -64,6 +71,7 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
   const [includeText, setIncludeText] = useState('');
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
+  const [campoMalo, setCampoMalo] = useState('');
   const [notice, setNotice] = useState('');
   const [brandOptions, setBrandOptions] = useState([]);
   const [selectedBrands, setSelectedBrands] = useState([]);
@@ -74,8 +82,8 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
   const [starring, setStarring] = useState(false);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
-  const { topes, hayMayor } = useTopesTaller();
-  const lleno = Boolean(topes) && services.length >= topes.servicios;
+  const { permitido, conCupo } = usePermisosCuenta();
+  const cupoDestacados = useContador('servicios.destacados');
 
   const load = useCallback(async () => {
     setLoadError('');
@@ -118,10 +126,13 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
     setFormError('');
   };
 
+  /** Cada servicio usa uno de los del plan: antes dice cuántos quedan. */
+  const agregar = () => conCupo('servicios.max', { titulo: 'Agregar un servicio', boton: 'Continuar', nota: 'Se descuenta al guardarlo.', seguir: () => open('new') });
+
   // «Agregar servicio» llega con `?nuevo=1`: se consume una sola vez.
   useEffect(() => {
     if (searchParams.get('nuevo') !== '1') return;
-    open('new');
+    agregar();
     const next = new URLSearchParams(searchParams);
     next.delete('nuevo');
     setSearchParams(next, { replace: true });
@@ -151,12 +162,13 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
   // Al registrar un servicio se recuerda que las citas en línea dependen de su plan.
   const announceDiagnostic = async () => {
     const status = await getDiagnosticStatus().catch(() => null);
-    setNotice(status?.activo
+    setNotice(!permitido('citas.max_mes') ? 'Servicio registrado. Ya se ve en tu perfil.' : status?.activo
       ? 'Servicio registrado. Ya recibes citas en línea: también puedes ofrecerlas en tus comentarios de fallas.'
       : 'Servicio registrado. Mira en «Mi plan» cómo recibir citas en línea y ofrecerlas en tus comentarios de fallas.');
   };
 
   const save = async () => {
+    setCampoMalo('');
     if (!form.nombre.trim()) return setFormError('Elige el servicio de la lista, o usa «Otro» para escribir su nombre.');
     if (!form.categoria) return setFormError('Elige la categoría del servicio (usa «Otros» si ninguna calza).');
     if (!form.cotizar) {
@@ -179,11 +191,14 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
       if (isNew) await announceDiagnostic();
     } catch (err) {
       setFormError(err?.message || 'No pudimos guardar el servicio.');
+      setCampoMalo(campoDelError(err));
     } finally {
       setSaving(false);
     }
     return undefined;
   };
+
+  const errorDe = (campo) => campo === campoMalo && <ErrorDeCampo texto={formError} />;
 
   const confirmDelete = async () => {
     if (!pendingDelete) return;
@@ -228,20 +243,15 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
       <div className="ft-shell" style={{ padding: 0 }}>
         <div className="ft-head">
           <p>{maximoDestacados > 0
-            ? `Marca con la estrella los que van primero en tu perfil (${destacados.length} de ${maximoDestacados}).`
-            : <>Tu plan no incluye destacar servicios. <Link to={`${ROUTES.profile}/diagnostico`}>Ver mi plan</Link></>}</p>
-          <button type="button" className="ft-btn ft-btn-primary" disabled={lleno} onClick={() => open('new')}><Plus size={16} /> Nuevo servicio</button>
+            ? `Marca con la estrella los que van primero en tu perfil${cupoDestacados ? '' : ` (${destacados.length} de ${maximoDestacados})`}.`
+            : <button type="button" className="vp-enlace" onClick={() => abrirCandado('servicios.destacados')}>Destacar servicios <Candado clave="servicios.destacados" /></button>}</p>
+          <button type="button" className="ft-btn ft-btn-primary" onClick={agregar}><Plus size={16} /> Nuevo servicio</button>
         </div>
 
         {starError && <p className="pt-mensaje error" role="alert">{starError}</p>}
         {notice && <div className="taller-editor__ok" role="status"><CheckCircle2 size={15} /> {notice}</div>}
 
-        {topes && !loading && !loadError && (
-          <p className="ft-sub" role="status">
-            {services.length} de {topes.servicios} servicios de tu plan.
-            {lleno && hayMayor('servicios') && <> <Link to={`${ROUTES.profile}/diagnostico`}>Cambiar de plan</Link></>}
-          </p>
-        )}
+        <div className="tt-cupos"><Contador clave="servicios.max" chico />{maximoDestacados > 0 && services.length > 0 && <Contador clave="servicios.destacados" chico />}</div>
 
         {services.length > 0 && (
           <div className="taller-editor__list-tools">
@@ -300,7 +310,7 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
           title={editing === 'new' ? 'Nuevo servicio' : 'Editar servicio'}
           subtitle="Lo que elijas es el título que ven tus clientes."
           busy={saving}
-          error={formError}
+          error={CAMPOS_CON_AVISO.includes(campoMalo) ? '' : formError}
           saveLabel="Guardar servicio"
           onClose={() => setEditing(null)}
           onSave={save}
@@ -324,6 +334,7 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
               </div>
             </div>
           )}
+          {errorDe('nombre')}
           {!customName && categorySelected && <p className="ft-sub">Categoría: {categorySelected.nombre}</p>}
 
           <div className="form-group">
@@ -373,6 +384,7 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
                 ))}
               </div>
             )}
+            {errorDe('incluye')}
           </div>
 
           <div className="form-group">
@@ -383,6 +395,7 @@ export default function ProfileWorkshopServicesPanel({ destacados, maximoDestaca
               initialBrands={selectedBrands}
               onBrandsChange={(brands) => setForm((current) => ({ ...current, marcas: brands.map((brand) => brand.nombre).slice(0, MAX_BRANDS) }))}
             />
+            {errorDe('marcasEspecialistas')}
           </div>
         </EditDialog>
       )}

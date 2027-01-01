@@ -51,9 +51,8 @@ export default function GaragePage() {
   const Vista = aparte?.[2] || Funcion?.Vista || Ficha;
   // En el celular cada vista es la de la app, con su propia barra; mientras una no exista, va la de siempre.
   const Movil = celular && VISTAS_GARAGE[aparte ? aparte[0] : funcion || 'ficha'];
-  // Lo propio se abre con el plan Garage; mirar el de otro depende del plan solo si quien mira es un negocio. Un código que le
-  // dieron a una automotora no gasta sus consultas: lo revisa el servidor.
-  const permisoAjeno = aparte?.[0] === ROUTES.garageConsult ? permisoMirarGarage(clave) : aparte?.[0] === ROUTES.garageShared ? 'garage.clientes' : null;
+  // Lo propio se abre con el plan Garage; mirar el de otro, también con un código, depende del plan solo si quien mira es un negocio.
+  const permisoAjeno = [ROUTES.garageConsult, ROUTES.garageShared].includes(aparte?.[0]) ? permisoMirarGarage(clave) : null;
   // Recibir un auto, entregarlo o decidir quién lo ve no pide plan.
   const propio = aparte ? aparte[0] === ROUTES.garageTips : !funcionSinPlan(funcion, new URLSearchParams(search).get('ver'));
   const conPlan = (contenido) => (permisoAjeno ? <CandadoPantalla clave={permisoAjeno}>{contenido}</CandadoPantalla> : propio ? <PuertaGarage>{contenido}</PuertaGarage> : contenido);

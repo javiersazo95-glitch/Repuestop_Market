@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { alLlegarAlLimite, avisarSiEsLimite, permisoDelLimite, yaSeAvisoDelPlan } from './limitePlan';
+import { alLlegarAlLimite, avisarSiEsLimite, campoDelError, permisoDelLimite, yaSeAvisoDelPlan } from './limitePlan';
 import { leerPermisos, pedirPermisos } from './permisosTienda';
 
 const limite = { error: 'LIMITE_PLAN_TIENDA:promociones.max', message: 'Tu plan Medio permite 1 promoción a la vez.' };
@@ -31,6 +31,16 @@ describe('el tope del plan', () => {
     // Mirar el Garage de un auto sí: la persona lo pidió y gasta una consulta.
     avisarSiEsLimite('GET', 422, { error: 'LIMITE_PLAN_AUTOMOTORA:garage.consultas_mes', message: 'Ya usaste tus consultas.' });
     expect(tienda).toEqual([{ clave: 'garage.consultas_mes', mensaje: 'Ya usaste tus consultas.' }]);
+  });
+
+  it('si es por lo que escribió en un campo no abre la ventana: la pantalla lo dice junto a él', () => {
+    const vistos = oir();
+    const data = { error: 'LIMITE_PLAN_TALLER:contacto.telefono', message: 'La descripción no puede incluir un número de teléfono.', campo: 'descripcion' };
+    avisarSiEsLimite('PUT', 422, data);
+    expect(vistos).toEqual([]);
+    expect(yaSeAvisoDelPlan({ status: 422, data })).toBe(false);
+    expect(campoDelError({ status: 422, data })).toBe('descripcion');
+    expect(campoDelError(new Error('x'))).toBe('');
   });
 
   it('quien muestra errores propios no repite el de ningún plan', () => {

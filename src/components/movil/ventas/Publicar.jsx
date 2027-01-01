@@ -10,11 +10,12 @@ import { TRACCIONES, kmTexto, precioTexto } from '../../../utils/ventas';
 import { celularValido, correoValido } from '../../../utils/ventaValor';
 import { PAPELES_BAJADA, PAPELES_FALTA, PAPELES_TITULO } from '../../../utils/garage/papeles';
 import { usePermisosCuenta } from '../../../hooks/usePermisosCuenta';
-import { abrirCandado, permisoVender } from '../../../utils/permisosTienda';
+import { abrirCandado } from '../../../utils/permisosTienda';
 import FotosSubir from '../../comunidad/FotosSubir';
 import PapelesAuto, { usePapeles } from '../../garage/PapelesAuto';
-import { conPuntos, soloDigitos, topeDeAvisos } from '../../ventas/comun';
+import { conPuntos, soloDigitos } from '../../ventas/comun';
 import usePublicar, { EQUIPAMIENTO, celular } from '../../ventas/usePublicar';
+import Contador from '../../planes/Contador';
 import { Boton, Campo, Cargando, Chip, Fallo, Hoja, Ico, Interruptor, Txt, Vacio } from '../ui';
 import { Encabezado, Foto, Medidor, Normas, Plegable } from './piezas';
 
@@ -33,17 +34,17 @@ const Tarjeta = ({ icono, titulo, bajada, tono, children }) => <section classNam
  * Publicar o editar un aviso en el celular (`app/comunidad/vender.tsx`): una pantalla completa sobre la que esté abierta. Mismas propiedades que
  * `PublicarVehiculo`, que la carga sola bajo 769 px. Al guardar lleva al aviso.
  */
-export default function Publicar({ ventaId, garageId, onCerrar, onListo }) {
+export default function Publicar({ ventaId, garageId, avisado, onCerrar, onListo }) {
   const navigate = useNavigate();
   const puedeVender = useTieneGarage();
   const { esAutomotora } = useAutomotora();
-  const { clave, permiso } = usePermisosCuenta();
-  const conMas = permiso(permisoVender(clave))?.abreEn?.length > 0;
+  const { permiso } = usePermisosCuenta();
   const [subiendo, setSubiendo] = useState(false);
   const ir = (ruta, opcion) => { onCerrar?.(); navigate(ruta, opcion); };
-  const { f, poner, editando, yo, venta, b, autoId, llenado, regiones, comunas, elegir, nombre, precio, posicion, diferencia, sinCupo, guardar, guardando, error, fallo, reintentar } = usePublicar({
-    ventaId, garageId, onListo: (detalle) => { onListo?.(detalle); ir(vehicleSalePath(detalle.resumen.id), { replace: true }); },
+  const { f, poner, editando, yo, venta, b, autoId, llenado, regiones, comunas, elegir, nombre, precio, posicion, diferencia, sinCupo, clave, cupo, guardar, guardando, error, fallo, reintentar } = usePublicar({
+    ventaId, garageId, avisado, onListo: (detalle) => { onListo?.(detalle); ir(vehicleSalePath(detalle.resumen.id), { replace: true }); },
   });
+  const conMas = permiso(clave)?.abreEn?.length > 0;
   const papeles = usePapeles(autoId, b?.vendedorTipo === 'AUTOMOTORA');
   const eligiendo = !editando && garageId == null;
   const flota = useQuery({ queryKey: ['ventas', 'garage'], queryFn: listarGarage, enabled: eligiendo && puedeVender });
@@ -101,7 +102,7 @@ export default function Publicar({ ventaId, garageId, onCerrar, onListo }) {
     if (!llenado) return <Cargando filas={2} alto={150} />;
     if (!editando && b.yaPublicado) return <Tarjeta icono="m:tag-check-outline" titulo="Este auto ya está a la venta" bajada="Puedes editar el aviso que ya tienes publicado.">{b.ventaId && <Boton tipo="borde" onClick={() => ir(vehicleSalePath(b.ventaId))}>Ver mi aviso</Boton>}</Tarjeta>;
     if (!editando && b.bloqueo) return <Tarjeta icono="m:shield-lock-outline" tono="ojo" titulo="Aún no puedes publicar" bajada={b.bloqueo}><Boton tipo="borde" onClick={() => ir(profilePath('mi_automotora'))}>Ver mi acreditación</Boton></Tarjeta>;
-    if (sinCupo) return <Tarjeta icono="m:alert-circle-outline" tono="ojo" titulo="Llegaste al máximo de avisos" bajada={`Tienes ${b.avisosVivos ?? 0} de ${b.avisosMax} avisos publicados. Pausa o marca como vendido uno para publicar otro.`}>{conMas && <Boton tipo="borde" onClick={() => { onCerrar?.(); abrirCandado(permisoVender(clave), topeDeAvisos(clave, b)); }}>Ver planes</Boton>}</Tarjeta>;
+    if (sinCupo) return <Tarjeta icono="m:alert-circle-outline" tono="ojo" titulo="Llegaste al máximo de avisos" bajada={`${cupo ? '' : `Tienes ${b.avisosVivos ?? 0} de ${b.avisosMax} avisos publicados. `}${clave === 'autos.max' ? 'Pausa o marca como vendido uno' : 'Marca como vendido o elimina uno'} para publicar otro.`}>{conMas && <Boton tipo="borde" onClick={() => { onCerrar?.(); abrirCandado(clave, cupo ? `${cupo.texto}.` : undefined); }}>Ver planes</Boton>}</Tarjeta>;
     return formulario();
   };
 
@@ -127,6 +128,7 @@ export default function Publicar({ ventaId, garageId, onCerrar, onListo }) {
 
   return (
     <Hoja titulo={editando ? 'Editar aviso' : 'Vender mi vehículo'} fijo={guardando} onCerrar={onCerrar} className="av-pantalla" icono={<button type="button" className="ap-barra-boton" aria-label="Volver" disabled={guardando} onClick={onCerrar}><Ico n="arrow-back" s={24} /></button>}>
+      {puedeVender && !editando && !b?.bloqueo && !b?.yaPublicado && <Contador clave={clave} />}
       {cuerpo}
     </Hoja>
   );

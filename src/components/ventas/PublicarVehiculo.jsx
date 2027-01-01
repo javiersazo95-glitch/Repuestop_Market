@@ -12,12 +12,13 @@ import { celularValido, correoValido } from '../../utils/ventaValor';
 import { PAPELES_BAJADA, PAPELES_FALTA, PAPELES_TITULO } from '../../utils/garage/papeles';
 import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { abrirCandado, permisoVender } from '../../utils/permisosTienda';
+import Contador from '../planes/Contador';
 import OfertaPermiso from '../planes/OfertaPermiso';
 import FotosSubir from '../comunidad/FotosSubir';
 import FotoAuto from '../garage/FotoAuto';
 import PapelesAuto, { usePapeles } from '../garage/PapelesAuto';
 import { Aviso, Cargando, Confeti, ErrorVista, Etapas, HojaVista, Vacio } from '../vista';
-import { AceptarNormas, MedidorPrecio, conPuntos, soloDigitos, topeDeAvisos } from './comun';
+import { AceptarNormas, MedidorPrecio, conPuntos, soloDigitos } from './comun';
 import usePublicar, { EQUIPAMIENTO, celular } from './usePublicar';
 
 const PublicarMovil = lazy(() => import('../movil/ventas/Publicar'));
@@ -60,7 +61,7 @@ function ElegirAuto({ onElegir, onCerrar }) {
 }
 
 /**
- * Publicar o editar el aviso de un auto. Con `ventaId` edita; con `garageId` parte de ese auto; sin nada, deja elegir uno. Al terminar avisa con
+ * Publicar o editar el aviso de un auto. Con `ventaId` edita; con `garageId` parte de ese auto; sin nada, deja elegir uno. `avisado`: ya vio cuánto le queda. Al terminar avisa con
  * `onListo(detalle)` y muestra el resultado hasta que se cierra. En el celular es una pantalla completa, como en la app.
  */
 export default function PublicarVehiculo(props) {
@@ -71,15 +72,15 @@ export default function PublicarVehiculo(props) {
   return ancha ? <PorPasos {...props} /> : <Suspense fallback={null}><PublicarMovil {...props} /></Suspense>;
 }
 
-function PorPasos({ ventaId, garageId, onCerrar, onListo }) {
+function PorPasos({ ventaId, garageId, avisado, onCerrar, onListo }) {
   const navigate = useNavigate();
-  const { clave, permiso } = usePermisosCuenta();
-  const conMas = permiso(permisoVender(clave))?.abreEn?.length > 0;
+  const { permiso } = usePermisosCuenta();
   const [paso, setPaso] = useState(0);
   const [mal, setMal] = useState(null);
   const [subiendo, setSubiendo] = useState(false);
   const caja = useRef(null);
-  const { f, poner: cambiar, editando, yo, venta, b, autoId, llenado, regiones, comunas, elegir, nombre, precio, posicion, diferencia, sinCupo, guardar, guardando, error, listo, fallo, reintentar } = usePublicar({ ventaId, garageId, onListo });
+  const { f, poner: cambiar, editando, yo, venta, b, autoId, llenado, regiones, comunas, elegir, nombre, precio, posicion, diferencia, sinCupo, clave, cupo, guardar, guardando, error, listo, fallo, reintentar } = usePublicar({ ventaId, garageId, avisado, onListo });
+  const conMas = permiso(clave)?.abreEn?.length > 0;
   const papeles = usePapeles(autoId, b?.vendedorTipo === 'AUTOMOTORA');
   const poner = (cambio) => { cambiar(cambio); setMal(null); };
 
@@ -122,7 +123,7 @@ function PorPasos({ ventaId, garageId, onCerrar, onListo }) {
   } else if (!editando && b.bloqueo) {
     cuerpo = <Vacio icono={ShieldAlert} titulo="Aún no puedes publicar" accion={<button type="button" className="vp-boton" onClick={() => ir(profilePath('mi_automotora'))}>Ver mi verificación</button>}>{b.bloqueo}</Vacio>;
   } else if (sinCupo) {
-    cuerpo = <Vacio icono={ShieldAlert} titulo="Llegaste al máximo de avisos" accion={<><button type="button" className="vp-boton" onClick={() => ir(profilePath(b.vendedorTipo === 'AUTOMOTORA' ? 'flota' : 'mis_ventas'))}>Ver mis avisos</button>{conMas && <button type="button" className="vp-boton is-suave" onClick={() => { onCerrar(); abrirCandado(permisoVender(clave), topeDeAvisos(clave, b)); }}>Ver planes</button>}</>}>Tienes {b.avisosVivos} de {b.avisosMax}. Pausa uno o márcalo como vendido para publicar otro.</Vacio>;
+    cuerpo = <Vacio icono={ShieldAlert} titulo="Llegaste al máximo de avisos" accion={<><button type="button" className="vp-boton" onClick={() => ir(profilePath(b.vendedorTipo === 'AUTOMOTORA' ? 'flota' : 'mis_ventas'))}>Ver mis avisos</button>{conMas && <button type="button" className="vp-boton is-suave" onClick={() => { onCerrar(); abrirCandado(clave, cupo ? `${cupo.texto}.` : undefined); }}>Ver planes</button>}</>}>{!cupo && `Tienes ${b.avisosVivos} de ${b.avisosMax}. `}{clave === 'autos.max' ? 'Pausa uno o márcalo como vendido' : 'Marca uno como vendido o elimínalo'} para publicar otro.</Vacio>;
   } else {
     cuerpo = (
       <div className="ve-publicar" ref={caja}>
@@ -191,6 +192,7 @@ function PorPasos({ ventaId, garageId, onCerrar, onListo }) {
 
   return (
     <HojaVista titulo={listo ? 'Listo' : editando ? 'Editar mi aviso' : autoId == null ? '¿Qué auto vendes?' : 'Vender mi auto'} bajada={autoId == null && !listo ? 'Elige uno de los que tienes guardados.' : undefined} ancha onCerrar={onCerrar} fijo={guardando} pie={pie} className="ve-hoja">
+      {!editando && !listo && !b?.bloqueo && !b?.yaPublicado && <Contador clave={clave} />}
       {cuerpo}
     </HojaVista>
   );

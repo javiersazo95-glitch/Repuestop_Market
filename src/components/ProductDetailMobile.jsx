@@ -18,6 +18,7 @@ import '../styles/reviews.css';
 import { NO_RETURN_DETAIL, NO_RETURN_TITLE, isNoReturnProduct } from '../utils/noReturnProducts';
 import '../styles/no-return.css';
 import { ConditionBadge, PreOwnedNotice } from './ProductCondition';
+import NotaGarage from './garage/NotaGarage';
 
 // El panel del vendedor ya es un <button>: el acceso a sus opiniones no puede ser otro <button>
 // adentro (HTML invalido), asi que es un span con rol de boton que no deja pasar el clic.
@@ -173,6 +174,7 @@ export default function ProductDetailMobile({
           )}
         </div>
 
+        {!activeVehicle && !isUniversalPart && <NotaGarage texto="Con tu auto en el Garage ves al tiro si este repuesto le sirve" />}
         {compatible && (
           <div className="pdm-match"><CheckCircle2 size={16} /> Compatible con tu {activeVehicle.marca} {activeVehicle.modelo}</div>
         )}

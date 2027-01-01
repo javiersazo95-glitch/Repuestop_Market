@@ -6,7 +6,7 @@ import { resolveMediaUrl } from '../../../services/api';
 import { cifraCorta, diasPublicadoTexto, fichaCortaFlota, selloSalud, tituloSinAnio } from '../../../utils/automotora';
 import { shareLink } from '../../../utils/shareLink';
 import { enPrecio, precioAvisoTexto } from '../../../utils/ventas';
-import { sinFotos } from '../../automotora/flota';
+import { CuposAutomotora, sinFotos } from '../../automotora/flota';
 import TarjetaPlanes from '../../planes/TarjetaPlanes';
 import { Boton, Cargando, Contador, Estado, Fallo, Ico, IconoApp, PantallaApp, Tocable, Txt } from '../ui';
 import { BuscarFlota, Carta, ControlesFlota, Dato, Encabezado, EstadoSolicitud, Foto, Menu, SinCoincidencias, opcionesDeAuto, useFlota } from './comunes';
@@ -109,6 +109,7 @@ export default function Panel({ onIr, pendientes }) {
         <Cifra icono="m:tag-outline" tono="rosa" valor={t.ofertasRecibidas ?? t.ofertasPorResponder} lineas={['Ofertas', 'recibidas']} to={f.bandeja('ofertas')} />
       </nav>
       {cuenta.bloqueo && <EstadoSolicitud estado={cuenta.estado} notas={cuenta.notasRevision} onAccion={() => onIr('mi_automotora')} />}
+      <CuposAutomotora />
       <nav className="am-accesos" aria-label="Accesos rápidos">
         <Acceso texto="Publicar vehículo" onClick={() => (conteos.sinPublicar > 0 ? f.irAFlota('SIN_PUBLICAR') : f.agregar())} />
         <Acceso verde dibujo="vehiculos_venta" texto="Mi flota" bajada={`${conteos.publicados} en venta`} to={enVenta} />

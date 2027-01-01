@@ -1,16 +1,17 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { ROUTES } from '../../../routes/paths';
-import { canjearQrGarage } from '../../../services/garageApi';
 import { Boton, Ico, Txt, Vacio } from '../ui';
-import Invitado from './Invitado';
+import useCompartido from '../../garage/useCompartido';
+import { AntesDeEntrar } from '../../planes/ConsultasGarage';
+import Invitado, { PantallaConsulta } from './Invitado';
 
 /** Alguien me mostró el QR de su auto (`/garage/compartido/:token`). */
 export default function Compartido({ token }) {
   const ir = useNavigate();
-  const consulta = useQuery({ queryKey: ['garage', 'compartido', token], queryFn: () => canjearQrGarage(token), retry: false, staleTime: Infinity });
+  const consulta = useCompartido(token);
   const porPatente = () => ir(ROUTES.garageConsult, { replace: true });
+  if (consulta.porAvisar) return <PantallaConsulta nombre="Garage compartido" volver={ROUTES.garageConsult}><AntesDeEntrar onAbrir={consulta.abrir} /></PantallaConsulta>;
   return (
     <Invitado consulta={consulta} nombre="Garage compartido" icono="qr-code-outline" titulo="No pudimos abrir este código" otro={{ texto: 'Consultar por patente', alTocar: porPatente }}
       onVolver={() => (window.history.state?.idx > 0 ? ir(-1) : porPatente())}

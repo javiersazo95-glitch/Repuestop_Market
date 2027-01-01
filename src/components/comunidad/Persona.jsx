@@ -7,6 +7,7 @@ import { adaptProduct, adaptStore } from '../../services/adapters';
 import { getStoreProductsApi, getStoreProfileApi, resolveMediaUrl } from '../../services/api';
 import { obtenerPerfilComunidad } from '../../services/comunidadApi';
 import { useGarageAbierto } from '../../hooks/usePermisosCuenta';
+import Candado from '../planes/Candado';
 import { listarGarage } from '../../services/garageApi';
 import { fetchTaller } from '../../services/talleresStorage';
 import { comentariosDeUsuarioEnComunidad, ventasDeUsuario } from '../../services/ventasApi';
@@ -204,7 +205,7 @@ export default function Persona({ id }) {
           </div>
         </div>
         <HistoriaAbierta historias={historias} nombre={nombre} logo={resolveMediaUrl(p.automotora?.logoUrl || autor.fotoUrl)} boton="Ver sus autos" alTocar={() => ver('autos')} />
-        {PESTANAS.length > 0 && <div className="cs-pestanas" role="group" aria-label={`Lo de ${nombre}`}>{PESTANAS.map(({ id: cual, texto, icono: Icono, n }) => <button key={cual} type="button" className={`va-${cual}`} aria-pressed={vista === cual} onClick={() => ver(cual)}><i><Icono size={21} aria-hidden="true" /></i><span><b>{n == null ? '·' : <CifraViva valor={n} />}</b>{texto}</span></button>)}</div>}
+        {PESTANAS.length > 0 && <div className="cs-pestanas" role="group" aria-label={`Lo de ${nombre}`}>{PESTANAS.map(({ id: cual, texto, icono: Icono, n }) => <button key={cual} type="button" className={`va-${cual}`} aria-pressed={vista === cual} onClick={() => ver(cual)}><i><Icono size={21} aria-hidden="true" /></i><span><b>{n == null ? '·' : <CifraViva valor={n} />}</b>{texto}</span>{cual === 'garage' && esMio && <Candado clave="garage.acceso" corto />}</button>)}</div>}
       </section>
 
       {p.bloqueado ? <Aviso tono="ambar" icono={Ban} titulo={`Bloqueaste a ${nombre}`}>No ves lo que publica, ni esa persona lo tuyo. Puedes desbloquearla cuando quieras.</Aviso> : (

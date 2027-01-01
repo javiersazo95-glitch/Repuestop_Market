@@ -292,7 +292,7 @@ export function getAgendaWeeklySlotsCount(config) {
 }
 
 /** Resumen de una linea: "Lun a Vie · 09:00-18:00 · bloques de 60 min". */
-export function getAgendaSummaryText(config) {
+export function getAgendaSummaryText(config, conBloques = true) {
   if (!config) return '';
   const workingDays = getAgendaWorkingDays(config);
   if (workingDays.length === 0) return 'Sin días laborales configurados';
@@ -307,7 +307,7 @@ export function getAgendaSummaryText(config) {
     ? `${config.defaultHours.start}-${config.defaultHours.end}`
     : 'horario por día';
 
-  return `${daysText} · ${hoursText} · bloques de ${config.slotMinutes} min`;
+  return `${daysText} · ${hoursText}${conBloques ? ` · bloques de ${config.slotMinutes} min` : ''}`;
 }
 
 /**

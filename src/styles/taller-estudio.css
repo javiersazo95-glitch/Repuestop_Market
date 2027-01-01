@@ -29,6 +29,9 @@
 .tt-interruptor:has(:disabled) { background: #f6f8fb; cursor: default; }
 .tt-interruptor input:disabled { opacity: .55; cursor: default; }
 
+/* Lo que el plan no trae: en el lugar del interruptor, con su candado. */
+button.tt-interruptor { width: 100%; color: inherit; font: inherit; text-align: left; transition: background .18s; } button.tt-interruptor:hover { background: #f3f8ff; }
+
 .tt-direccion { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; padding: 1rem; border-radius: 16px; background: #f1f5fb; }
 .tt-direccion > i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #fff; color: #d6161d; }
 .tt-direccion p { display: grid; flex: 1 1 220px; margin: 0; color: #475569; overflow-wrap: anywhere; }

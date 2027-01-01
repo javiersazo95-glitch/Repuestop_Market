@@ -4,7 +4,8 @@ import { Loader2, Package, X } from 'lucide-react';
 import { getSellerInventoryApi, getSellerInventoryCategoriesApi } from '../services/api';
 import { adaptProduct } from '../services/adapters';
 import { formatCLP } from '../utils/partAssistant';
-import { porcentajeRebaja } from '../utils/promociones';
+import { elegisteDe, porcentajeRebaja } from '../utils/promociones';
+import { MAX_SEARCH_LENGTH } from '../utils/inputLimits';
 import PrecioOfertaCampo from './PrecioOfertaCampo';
 
 const POR_PAGINA = 8;
@@ -76,12 +77,12 @@ export default function MiTiendaSelectorDestacado({ sellerId, elegidos, maximo, 
     <div className="pt-fondo" onClick={onCerrar}>
       <div className="pt-selector" role="dialog" aria-modal="true" aria-label="Elegir repuesto" onClick={(e) => e.stopPropagation()}>
         <header>
-          <h3>Elegir repuesto ({elegidos.length} de {maximo})</h3>
+          <h3>{conOferta ? elegisteDe(elegidos.length, maximo) : `Elegir repuesto (${elegidos.length} de ${maximo})`}</h3>
           <button type="button" className="pt-cerrar" onClick={onCerrar} aria-label="Cerrar"><X size={20} /></button>
         </header>
         <div className="pt-filtros">
           <input type="search" autoFocus value={texto} onChange={(e) => { setTexto(e.target.value); setPagina(0); }}
-            aria-label="Buscar por nombre o SKU" placeholder="Buscar por nombre o SKU" />
+            maxLength={MAX_SEARCH_LENGTH} aria-label="Buscar por nombre o SKU" placeholder="Buscar por nombre o SKU" />
           <select value={categoriaId} onChange={(e) => { setCategoriaId(e.target.value); setPagina(0); }} aria-label="Categoría">
             <option value="">Todas las categorías</option>
             {categorias.map((c) => (

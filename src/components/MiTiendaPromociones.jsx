@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CalendarClock, Check, ChevronLeft, ChevronRight, Loader2, Lock, Package, Percent, Plus, Rocket, Sparkles, Tag, Trash2 } from 'lucide-react';
+import { CalendarClock, Check, ChevronLeft, ChevronRight, Loader2, Package, Percent, Plus, Rocket, Sparkles, Tag, Trash2 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getDestacadosTiendaApi, getProductosPromocionApi, getPromocionesPropiasApi, getPromocionesTiendaApi, guardarPromocionApi, quitarPromocionApi, resolveMediaUrl,
@@ -10,9 +10,10 @@ import { yaSeAvisoDelPlan } from '../utils/limitePlan';
 import { abrirCandado } from '../utils/permisosTienda';
 import { fechaLarga } from '../utils/activacionTienda';
 import {
-  bannerPromocion, fechaEnDias, GRUPOS_PLANTILLA, grupoPlantilla, plantillasDeLaFecha, porcentajeRebaja, precioConRebaja, REBAJAS, textoTermino,
+  bannerPromocion, elegisteDe, fechaEnDias, GRUPOS_PLANTILLA, grupoPlantilla, plantillasDeLaFecha, porcentajeRebaja, precioConRebaja, REBAJAS, textoTermino,
 } from '../utils/promociones';
 import ConfirmDialog from './ConfirmDialog';
+import Contador from './planes/Contador';
 import MiTiendaSelectorDestacado from './MiTiendaSelectorDestacado';
 import PrecioOfertaCampo from './PrecioOfertaCampo';
 
@@ -57,7 +58,7 @@ function Tope({ clave, children }) {
   const conMas = usePermisosTienda().permiso(clave)?.abreEn?.length > 0;
   return (
     <li className="te-nota">
-      {children}{conMas && <> <button type="button" className="vp-enlace" onClick={() => abrirCandado(clave)}><Lock size={15} aria-hidden="true" /> Ver planes con más</button></>}
+      {children}{conMas && <> <button type="button" className="vp-enlace" onClick={() => abrirCandado(clave)}>Ver planes con más</button></>}
     </li>
   );
 }
@@ -126,6 +127,7 @@ function Formulario({ sellerId, panel, inicial, plantillaInicial, onBorrador, on
 
       {paso === 2 && (
         <div className="te-paso">
+          <p className="te-elegidos" role="status">{elegisteDe(repuestos.length, panel.maximoProductos)}</p>
           {repuestos.length > 1 && (
             <div className="te-chips" role="group" aria-label="Mismo descuento para todos">
               <span><Percent size={15} aria-hidden="true" /> Rebajar todos</span>
@@ -153,7 +155,7 @@ function Formulario({ sellerId, panel, inicial, plantillaInicial, onBorrador, on
               <li className="is-libre">
                 <button type="button" onClick={() => setBuscando(true)}><i><Plus size={20} aria-hidden="true" /></i> Agregar repuestos</button>
               </li>
-            ) : <Tope clave="promociones.productos_max">Llegaste al máximo de {panel.maximoProductos} repuestos en una promoción.</Tope>}
+            ) : <Tope clave="promociones.productos_max">No caben más repuestos en esta promoción.</Tope>}
           </ul>
         </div>
       )}
@@ -226,12 +228,16 @@ export default function MiTiendaPromociones({ sellerId, pedido, onPanel, onBorra
 
   useEffect(() => { if (panel) onPanel(panel); }, [panel, onPanel]);
 
-  useEffect(() => {
-    if (!pedido) return;
-    setMensaje(null);
-    setPlantillaPedida(pedido.plantilla || '');
-    setEditando((actual) => actual || pedido.promocion || 'nueva');
-  }, [pedido]);
+  const { conCupo } = usePermisosTienda();
+  /** Abre el armado. Corregir una vigente no ocupa otra promoción; crear o volver a publicar, sí. */
+  const armar = (cual, plantilla = '') => {
+    const abrir = () => { setMensaje(null); setPlantillaPedida(plantilla); setEditando((actual) => actual || cual); };
+    if (cual.vigente) abrir();
+    else conCupo('promociones.max', { titulo: cual === 'nueva' ? 'Crear una promoción' : 'Volver a publicar la promoción', boton: 'Seguir', seguir: abrir });
+  };
+  const alPedir = useRef(armar);
+  alPedir.current = armar;
+  useEffect(() => { if (pedido) alPedir.current(pedido.promocion || 'nueva', pedido.plantilla); }, [pedido]);
 
   useEffect(() => {
     if (!sellerId) return;
@@ -279,6 +285,7 @@ export default function MiTiendaPromociones({ sellerId, pedido, onPanel, onBorra
           }} />
       )}
 
+      {panel && !editando && panel.maximoVigentes > 0 && <Contador clave="promociones.max" />}
       {panel && !editando && (
         <ul className="te-publicadas">
           {panel.promociones.map((p, i) => {
@@ -297,7 +304,7 @@ export default function MiTiendaPromociones({ sellerId, pedido, onPanel, onBorra
                   <span>{p.productos.length} {p.productos.length === 1 ? 'repuesto' : 'repuestos'}</span>
                   {p.vigente && sinOferta > 0 && <small className="pt-alerta">{sinOferta} sin oferta: revisa su precio</small>}
                   <span className="te-publicada-acciones">
-                    <button type="button" className="pt-boton" onClick={() => { setMensaje(null); setEditando(p); }}>{p.vigente ? 'Editar' : 'Volver a publicar'}</button>
+                    <button type="button" className="pt-boton" onClick={() => armar(p)}>{p.vigente ? 'Editar' : 'Volver a publicar'}</button>
                     <button type="button" className="pt-cerrar" aria-label={`Quitar la promoción ${plantilla?.nombre || ''}`} onClick={() => setPorQuitar(p)}><Trash2 size={16} /></button>
                   </span>
                 </div>
@@ -306,7 +313,7 @@ export default function MiTiendaPromociones({ sellerId, pedido, onPanel, onBorra
           })}
           {vigentes < panel.maximoVigentes ? (
             <li className="is-nueva">
-              <button type="button" onClick={() => { setMensaje(null); setPlantillaPedida(''); setEditando('nueva'); }}>
+              <button type="button" onClick={() => armar('nueva')}>
                 <i><Plus size={24} aria-hidden="true" /></i>
                 <strong>{panel.promociones.length ? 'Crear otra promoción' : 'Crear mi primera promoción'}</strong>
                 <small>Elige el banner, rebaja repuestos y publica</small>

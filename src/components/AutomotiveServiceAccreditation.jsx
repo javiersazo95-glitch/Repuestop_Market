@@ -6,6 +6,7 @@ import {
   updateAutomotiveServiceHoursApi, resolveMediaUrl,
 } from '../services/api';
 import WorkshopHoursSection from './talleres/WorkshopHoursSection';
+import { campoDelError } from '../utils/limitePlan';
 import { EMPTY_WORKSHOP_HOURS, hoursFromRecord, toWorkshopHoursPayload, workshopHoursMissing } from '../data/workshopHours';
 import { getAgendaConfigs } from '../services/agendaConfigsStorage';
 import { getAgendaSummaryText, PRINCIPAL_AGENDA_ID } from '../data/agendaConfig';
@@ -237,7 +238,12 @@ export default function AutomotiveServiceAccreditation({ user, onSaved }) {
   const estado = record?.estado || 'SIN_SOLICITUD';
   const editable = EDITABLE_STATES.includes(estado);
 
-  const handleChange = (key, value) => setForm((current) => ({ ...current, [key]: limpiarCampo(key, value) }));
+  // Lo que el servidor pidió corregir en un campo: { campo, texto }.
+  const [malo, setMalo] = useState(null);
+  const handleChange = (key, value) => {
+    setMalo((antes) => (antes?.campo === key ? null : antes));
+    setForm((current) => ({ ...current, [key]: limpiarCampo(key, value) }));
+  };
 
   const handleRegionChange = (regionId) => setForm((current) => ({ ...current, regionId, comunaId: '' }));
 
@@ -270,7 +276,7 @@ export default function AutomotiveServiceAccreditation({ user, onSaved }) {
   const [tocados, setTocados] = useState({});
   const tocar = (campo) => () => setTocados((current) => ({ ...current, [campo]: true }));
   const problemas = problemasCampos(form, isValidRut(form.rutNegocio));
-  const aviso = (campo) => (tocados[campo] || String(form[campo]).trim() ? problemas[campo] : null);
+  const aviso = (campo) => (malo?.campo === campo ? malo.texto : tocados[campo] || String(form[campo]).trim() ? problemas[campo] : null);
   const estadoCampo = (campo) => (aviso(campo) ? 'has-error' : problemas[campo] ? '' : 'has-success');
   const faltaDocumento = REQUIRED_DOCS.find((doc) => !files[doc.key] && !record?.[doc.recordField]);
   const falta = Object.values(problemas).find(Boolean)
@@ -372,6 +378,7 @@ export default function AutomotiveServiceAccreditation({ user, onSaved }) {
       else onSaved?.(saved || null);
     } catch (err) {
       setError(err.message || 'No se pudo enviar la acreditación.');
+      setMalo({ campo: campoDelError(err), texto: err.message });
     } finally {
       setSaving(false);
     }

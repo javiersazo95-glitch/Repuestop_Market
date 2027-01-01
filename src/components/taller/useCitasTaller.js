@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../context/AuthContext';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { APPOINTMENTS_UPDATED_EVENT, fetchMyAppointments, updateAppointmentStatus } from '../../services/talleresStorage';
 import { apiErrorMessage } from '../../services/walletStorage';
 
@@ -22,16 +23,28 @@ export function useCitasTaller(activo = true) {
   return { citas, ahora, yo, cargando: consulta.isPending, error: consulta.error, reintentar: consulta.refetch };
 }
 
+/**
+ * Confirmar una cita usa una de las del mes: antes dice cuántas quedan. Cambiar la hora de una ya confirmada no usa otra, así que
+ * sigue directo y el servidor decide.
+ */
+export function useConfirmarConCupo() {
+  const { conCupo } = usePermisosCuenta();
+  return useCallback((cita, seguir) => (cita.rescheduledFromId ? seguir()
+    : conCupo('citas.max_mes', { titulo: 'Confirmar esta cita', boton: 'Confirmar cita', nota: 'Las que ya confirmaste siguen igual.', seguir })), [conCupo]);
+}
+
 /** Confirmar o rechazar una solicitud. `motivo` es { kind, cita } mientras se pregunta por qué. */
 export function useResponderCita() {
   const [ocupada, setOcupada] = useState(null);
   const [error, setError] = useState('');
   const [motivo, setMotivo] = useState(null);
-  const confirmar = useCallback(async (cita) => {
+  const antes = useConfirmarConCupo();
+  const guardar = useCallback(async (cita) => {
     setOcupada(cita.id);
     setError('');
     try { await updateAppointmentStatus(cita.id, 'accepted'); return true; } catch (e) { setError(apiErrorMessage(e, 'No pudimos confirmar la cita.')); return false; } finally { setOcupada(null); }
   }, []);
+  const confirmar = useCallback((cita) => antes(cita, () => guardar(cita)), [antes, guardar]);
   const cerrarCon = async (texto) => {
     try { await updateAppointmentStatus(motivo.cita.id, motivo.kind === 'reject' ? 'rejected' : 'cancelled', texto); } catch (e) { throw new Error(apiErrorMessage(e, 'No pudimos actualizar la cita.')); }
   };

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { serieOculta } from '../utils/serieVehiculo';
 import { Check, CheckCircle2, Clock, Copy, Gavel, MessageSquareText, Package, X } from 'lucide-react';
 import { itemVehicleLabel } from './AuctionItemsCard';
+import Candado from './planes/Candado';
 import '../styles/auction-items-modal.css';
 
 /** Copia un texto al portapapeles; si el navegador lo bloquea, cae al método antiguo. */
@@ -124,7 +125,7 @@ export default function AuctionItemsModal({ isOpen, onClose, items = [], vehicle
         {canOffer && (
           <footer className="aim-foot">
             <span>¿Tienes alguno de estos repuestos? Puedes ofrecer solo los que tengas.</span>
-            <button type="button" className="aim-offer" onClick={onOffer}><Gavel size={15} /> Tomar encargo y ofertar</button>
+            <button type="button" className="aim-offer" onClick={onOffer}><Gavel size={15} /> Tomar encargo y ofertar <Candado clave="encargos.ofertar" /></button>
           </footer>
         )}
       </div>

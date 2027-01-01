@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Clock, Loader2, Lock, LockOpen, MessageCircle, Pencil, Phone, Plus, ShoppingBag, Trash2, UserRound, X } from 'lucide-react';
 import { toIsoDate } from '../../data/agendaConfig';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import { HORAS_PROPIAS, useAgendaTaller, useComprasCalendario } from '../../hooks/useCalendarioCuenta';
 import { useMesa } from '../taller/useMesa';
 import { createOwnHoursApi, deleteOwnHourApi } from '../../services/api';
@@ -13,6 +14,7 @@ import { servicioDeCita } from '../../utils/textosCita';
 import { autoDeCita } from '../../utils/trabajoTaller';
 import { RepuestinAvatar } from '../assistant/AssistantBits';
 import FotoAuto from '../garage/FotoAuto';
+import Candado from '../planes/Candado';
 import AppointmentChatDialog from '../talleres/AppointmentChatDialog';
 import AppointmentReasonDialog from '../talleres/AppointmentReasonDialog';
 import { useCitasTaller, useResponderCita } from '../taller/useCitasTaller';
@@ -23,12 +25,14 @@ import HojaHoraPropia from './HojaHoraPropia';
 import MesCalendario from './MesCalendario';
 
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const CITAS = 'citas.max_mes';
 const CERRADO = { feriado: ['Es feriado', 'Según tu horario, los feriados no atiendes.'], dia: ['Este día no atiendes', 'Nadie puede pedirte hora. Si lo vas a trabajar, ábrelo en tu horario.'], sinHorario: ['Todavía no tienes horario', 'Dinos qué días y a qué horas atiendes para armar tu calendario.'] };
 
-function fraseDe({ hoy, porResponder, cargando }) {
+function fraseDe({ hoy, porResponder, cargando, sinAgenda }) {
   if (cargando) return 'Estoy armando tu semana…';
   if (porResponder.length) return `${plural(porResponder.length, 'cliente espera', 'clientes esperan')} que le${porResponder.length === 1 ? '' : 's'} confirmes la hora. Respóndele${porResponder.length === 1 ? '' : 's'} aquí mismo.`;
   if (hoy.cerrado === 'sinHorario') return 'Configura tu horario y aquí verás cada hora de tu taller.';
+  if (sinAgenda) return hoy.autos ? `Hoy tienes ${plural(hoy.autos, 'auto', 'autos')}. Revisa qué traen para tener todo listo.` : 'Aquí ves tu semana. Con un plan que trae citas en línea, tus clientes reservan su hora y tú anotas a los que te llaman.';
   if (hoy.autos && hoy.libres) return `Hoy tienes ${plural(hoy.autos, 'auto', 'autos')} y te ${hoy.libres === 1 ? 'queda 1 hora libre' : `quedan ${hoy.libres} horas libres`}. Si te llaman, anótalo aquí.`;
   if (hoy.libres) return `Hoy te ${hoy.libres === 1 ? 'queda 1 hora libre' : `quedan ${hoy.libres} horas libres`}. Si llega un cliente, anótalo para que nadie más tome esa hora.`;
   return hoy.autos ? `Hoy tienes ${plural(hoy.autos, 'auto', 'autos')} y no quedan horas libres.` : 'Elige un día para ver tus horas, anotar a un cliente o bloquear lo que no trabajes.';
@@ -38,6 +42,9 @@ function fraseDe({ hoy, porResponder, cargando }) {
 function Fila({ fila, ocupada, puede, al, onCerrar }) {
   const mesa = useMesa();
   const { clase, inicio, termino, cita, hora } = fila;
+  // Anotar, corregir y bloquear horas son parte de la agenda en línea; quitar y liberar siempre se puede.
+  const { candado: sinAgenda, onClick: anotar } = usePermisosCuenta().conCandado(CITAS, () => (hora ? al.editar(hora) : al.anotar(fila)));
+  const candado = <Candado clave={CITAS} />;
   const [quitando, setQuitando] = useState(false); // los datos del cliente anotado no se recuperan: se pregunta antes
   const horario = <div className="ca-hora"><strong>{inicio}</strong><small>{termino}</small></div>;
   if (clase === 'libre') {
@@ -46,8 +53,8 @@ function Fila({ fila, ocupada, puede, al, onCerrar }) {
         <div className="ca-fila-caja"><span>Libre</span>
           {puede && (
             <div className="ca-fila-acciones">
-              <button type="button" className="es-suave" onClick={() => al.anotar(fila)} aria-label={`Anotar a un cliente a las ${inicio}`}><Plus size={16} aria-hidden="true" /> Anotar <span>cliente</span></button>
-              <button type="button" disabled={ocupada} onClick={() => al.bloquear(fila)} aria-label={`Bloquear la hora de las ${inicio}`}>{ocupada ? <Loader2 size={15} className="spin-icon" aria-hidden="true" /> : <Lock size={15} aria-hidden="true" />} Bloquear</button>
+              <button type="button" className="es-suave" onClick={anotar} aria-label={`Anotar a un cliente a las ${inicio}`}><Plus size={16} aria-hidden="true" /> Anotar <span>cliente</span> {candado}</button>
+              {!sinAgenda && <button type="button" disabled={ocupada} onClick={() => al.bloquear(fila)} aria-label={`Bloquear la hora de las ${inicio}`}>{ocupada ? <Loader2 size={15} className="spin-icon" aria-hidden="true" /> : <Lock size={15} aria-hidden="true" />} Bloquear</button>}
             </div>
           )}
         </div>
@@ -59,7 +66,7 @@ function Fila({ fila, ocupada, puede, al, onCerrar }) {
       <li className="ca-fila es-bloqueada">{horario}
         <div className="ca-fila-caja"><span><Lock size={15} aria-hidden="true" /> Bloqueada{hora.nota && <em>{hora.nota}</em>}</span>
           <div className="ca-fila-acciones">
-            <button type="button" onClick={() => al.editar(hora)} aria-label={`Escribir una nota en el bloqueo de las ${inicio}`}><Pencil size={15} aria-hidden="true" /> Nota</button>
+            <button type="button" onClick={anotar} aria-label={`Escribir una nota en el bloqueo de las ${inicio}`}><Pencil size={15} aria-hidden="true" /> Nota {candado}</button>
             <button type="button" disabled={ocupada} onClick={() => al.quitar(hora)} aria-label={`Liberar la hora de las ${inicio}`}>{ocupada ? <Loader2 size={15} className="spin-icon" aria-hidden="true" /> : <LockOpen size={15} aria-hidden="true" />} Liberar</button>
           </div>
         </div>
@@ -83,7 +90,7 @@ function Fila({ fila, ocupada, puede, al, onCerrar }) {
             ) : (
               <React.Fragment key="acciones">
                 {hora.telefono && <a href={`tel:${hora.telefono.replace(/[^\d+]/g, '')}`}><Phone size={15} aria-hidden="true" /> {hora.telefono}</a>}
-                <button type="button" onClick={() => al.editar(hora)}><Pencil size={15} aria-hidden="true" /> Corregir</button>
+                <button type="button" onClick={anotar}><Pencil size={15} aria-hidden="true" /> Corregir {candado}</button>
                 <button type="button" className="es-peligro" onClick={() => setQuitando(true)} aria-label={`Quitar a ${hora.nombre} del calendario`}><Trash2 size={15} aria-hidden="true" /> Quitar</button>
               </React.Fragment>
             )}
@@ -174,11 +181,12 @@ export default function CalendarioTaller({ fechaInicial, onCerrar }) {
       ),
     };
   };
+  const { candado: sinAgenda, onClick: bloquearDia } = usePermisosCuenta().conCandado(CITAS, () => setHoja({ modo: 'bloquear', bloques: libres }));
   const [tituloCerrado, textoCerrado] = CERRADO[jornada.cerrado] || [];
 
   return (
     <>
-      <Franja frase={fraseDe({ hoy: deHoy, porResponder, cargando: cargandoCitas || agendaHoy.cargando })}>
+      <Franja frase={fraseDe({ hoy: deHoy, porResponder, cargando: cargandoCitas || agendaHoy.cargando, sinAgenda })}>
         <button type="button" className="ca-cifra" onClick={() => elegir(hoy)}><strong>{deHoy.autos}</strong>{deHoy.autos === 1 ? 'auto hoy' : 'autos hoy'}</button>
         <button type="button" className={`ca-cifra ${porResponder.length ? 'es-aviso' : ''}`} disabled={!porResponder.length} onClick={() => elegir(porResponder[0].date)}><strong>{porResponder.length}</strong>por responder</button>
         <button type="button" className="ca-cifra" onClick={() => elegir(hoy)}><strong>{deHoy.libres}</strong><span><i>{deHoy.libres === 1 ? 'hora ' : 'horas '}</i>{deHoy.libres === 1 ? 'libre hoy' : 'libres hoy'}</span></button>
@@ -212,7 +220,7 @@ export default function CalendarioTaller({ fechaInicial, onCerrar }) {
               <section className="ca-mias"><h4>Tus compras y encargos</h4><ol className="ca-linea">{porDia.get(dia).map((e) => <Evento key={e.id} evento={e}><Link to={e.ir} onClick={onCerrar}>{e.tipo === 'encargo' ? 'Ver el encargo' : 'Ver la compra'} <ArrowRight size={15} aria-hidden="true" /></Link></Evento>)}</ol></section>
             )}
           </div>
-          {!cargando && agenda.disponible && libres.length > 1 && <footer className="ca-dia-pie"><button type="button" className="vp-boton is-suave" onClick={() => setHoja({ modo: 'bloquear', bloques: libres })}><Lock size={17} aria-hidden="true" /> {jornada.ocupados || dia === hoy ? 'Bloquear lo que queda del día' : 'Bloquear el día completo'}</button></footer>}
+          {!cargando && agenda.disponible && libres.length > 1 && <footer className="ca-dia-pie"><button type="button" className="vp-boton is-suave" onClick={bloquearDia}>{!sinAgenda && <Lock size={17} aria-hidden="true" />} {jornada.ocupados || dia === hoy ? 'Bloquear lo que queda del día' : 'Bloquear el día completo'} <Candado clave={CITAS} /></button></footer>}
         </div>
       </div>
       {hoja && <HojaHoraPropia {...hoja} dia={dia} onCerrar={() => setHoja(null)} onListo={(que) => { actualizar(); if (!que?.sigue) setHoja(null); }} />}

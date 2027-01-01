@@ -23,6 +23,7 @@ import '../styles/repuesto-vivo.css';
 import { RepuestinDice } from './vivo/PortadaVista';
 import { dichoRepuesto } from '../data/repuestinMarket';
 import { ConditionBadge, PreOwnedNotice } from './ProductCondition';
+import NotaGarage from './garage/NotaGarage';
 
 const formatCLP = (value) => `$${Number(value || 0).toLocaleString('es-CL')}`;
 
@@ -209,6 +210,7 @@ export default function ProductDetailDesktop({
 
         <section className="pdd-card pdd-section" aria-labelledby="pdd-compat-title">
           <h2 id="pdd-compat-title"><Car size={18} /> Compatibilidad</h2>
+          {!activeVehicle && !isUniversalPart && <NotaGarage texto="Con tu auto en el Garage ves al tiro si este repuesto le sirve" />}
           {compatible && (
             <p className="pdd-match"><CheckCircle2 size={16} /> Compatible con tu {activeVehicle.marca} {activeVehicle.modelo}</p>
           )}

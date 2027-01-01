@@ -4,6 +4,7 @@ import { GOOGLE_PLAY_URL } from '../../../config/mobileApp';
 import { garagePath } from '../../../routes/paths';
 import { leerEnlaceTraspaso } from '../../../services/garageApi';
 import { useRecibir } from '../../garage/Recibir';
+import Contador from '../../planes/Contador';
 import { Boton, Campo, Ico, Txt } from '../ui';
 import { Ayuda } from './comunes';
 import { Pantalla } from './piezasLlave';
@@ -65,6 +66,7 @@ export default function Recibir() {
     <Pantalla titulo="Recibir un auto" lisa volver={lista} className="al-recibir">
       {modo === 'codigo' && <div className="al-marca" role="img" aria-label="RepuesTop"><img src="/garage/logo-recibir.webp" alt="" /><Txt v="h1" as="span" w={800}>Repues<b>Top</b></Txt></div>}
       <Txt v="h1" as="h2" w={800} className="al-pregunta">¿Compraste un <mark>auto usado?</mark></Txt>
+      <Contador clave="flota.max" />
       <div className="al-modos es-recto" role="tablist" aria-label="Cómo recibirlo">{[['codigo', 'keypad-outline', 'Por código'], ['qr', 'qr-code-outline', 'Por QR']].map(([id, icono, texto]) => <button key={id} type="button" role="tab" aria-selected={modo === id} onClick={() => elegir(id)}><Ico n={icono} s={20} /><Txt v="label">{texto}</Txt></button>)}</div>
       {modo === 'qr' ? <PorQr onLeido={(texto) => { escribirCodigo(texto); elegir('codigo'); setAviso('Enlace leído. Revisa los datos y toca "Pedir el vehículo".'); }} /> : (
         <form onSubmit={(e) => { setAviso(''); enviar(e); }} noValidate>

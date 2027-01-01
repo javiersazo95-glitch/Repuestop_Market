@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { nombreVehiculo, viaConsultaLabel } from '../../../utils/garage/garage';
 import { useGarageDe, useVisitarGarage } from '../../comunidad/GarageDePersona';
 import FotoAuto from '../../garage/FotoAuto';
+import ConsultasGarage from '../../planes/ConsultasGarage';
 import { Boton, Campo, Cargando, Estado, Fallo, Hoja, Ico, Txt, Vacio } from '../ui';
 import { Cara } from './piezas';
 
@@ -24,7 +25,7 @@ function Fila({ v, cargando, disabled, onElegir }) {
 }
 
 /** Este Garage está cerrado: pedir acceso o abrirlo con su PIN. */
-function Cerrado({ v, pedir, abrir, onCerrar }) {
+function Cerrado({ v, antes, pedir, abrir, onCerrar }) {
   const [pin, setPin] = useState('');
   const enRevision = v.solicitud === 'EN_REVISION';
   const rechazada = v.solicitud === 'RECHAZADA';
@@ -36,7 +37,7 @@ function Cerrado({ v, pedir, abrir, onCerrar }) {
       {error && <Txt v="caption" c="error" as="p" centro role="alert">{error.message}</Txt>}
       {!enRevision && !rechazada && <Boton ancho cargando={pedir.isPending} onClick={() => pedir.mutate(v)}>Solicitar acceso</Boton>}
       {v.requierePin && (
-        <form onSubmit={(e) => { e.preventDefault(); if (pin.length >= 4) abrir.mutate({ v, pin }); }}>
+        <form onSubmit={(e) => { e.preventDefault(); if (pin.length >= 4) antes(v, () => abrir.mutate({ v, pin })); }}>
           <Campo etiqueta="PIN que te dio el dueño"><input type="password" inputMode="numeric" autoComplete="off" maxLength={6} placeholder="4 a 6 dígitos" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} /></Campo>
           <Boton type="submit" tipo="borde" ancho cargando={abrir.isPending} disabled={pin.length < 4}>Abrir con PIN</Boton>
         </form>
@@ -52,18 +53,19 @@ function Cerrado({ v, pedir, abrir, onCerrar }) {
  */
 export default function useGarageDePersona({ autor, activo, viendo, onVer, decir }) {
   const flota = useGarageDe(autor?.usuarioId, activo);
-  const { ver, pedir, abrir } = useVisitarGarage(autor || {});
+  const { antes, ver, pedir, abrir } = useVisitarGarage(autor || {});
   const [cerrado, setCerrado] = useState(null);
   const mostrarCerrado = (v) => { pedir.reset(); abrir.reset(); onVer(false); setCerrado(v.vehiculoId); };
-  const elegir = (v) => (v.patente ? ver.mutate(v, { onSuccess: (c) => { if (!c.acceso || !c.ficha) mostrarCerrado(v); }, onError: (e) => decir(e.message) }) : mostrarCerrado(v));
+  const elegir = (v) => (v.patente ? antes(v, () => ver.mutate(v, { onSuccess: (c) => { if (!c.acceso || !c.ficha) mostrarCerrado(v); }, onError: (e) => decir(e.message) })) : mostrarCerrado(v));
   const entrar = () => {
     if (flota.isError) { decir(flota.error.message); flota.refetch(); } else if (!flota.data?.length) decir(`${autor.nombre} no tiene vehículos visibles en su Garage.`);
     else if (flota.data.length === 1) elegir(flota.data[0]);
     else onVer(true);
   };
   const elCerrado = flota.data?.find((v) => v.vehiculoId === cerrado);
-  const ventanas = !activo ? null : elCerrado ? <Cerrado key={cerrado} v={elCerrado} pedir={pedir} abrir={abrir} onCerrar={() => setCerrado(null)} /> : viendo && (
+  const ventanas = !activo ? null : elCerrado ? <Cerrado key={cerrado} v={elCerrado} antes={antes} pedir={pedir} abrir={abrir} onCerrar={() => setCerrado(null)} /> : viendo && (
     <Hoja titulo={autor.nombre} bajada="Elige el vehículo que quieres consultar" icono={<Cara autor={autor} s={48} />} className="ac-ventana" onCerrar={() => onVer(false)}>
+      <ConsultasGarage />
       {flota.isPending ? <Cargando filas={2} alto={104} /> : flota.isError ? <Fallo onReintentar={flota.refetch}>{flota.error.message}</Fallo> : !flota.data.length ? <Vacio icono="car-sport-outline" titulo="Sin vehículos para mostrar" />
         : <ul className="ap-lista">{flota.data.map((v) => <Fila key={v.vehiculoId} v={v} disabled={ver.isPending} cargando={ver.isPending && ver.variables?.vehiculoId === v.vehiculoId} onElegir={() => elegir(v)} />)}</ul>}
     </Hoja>

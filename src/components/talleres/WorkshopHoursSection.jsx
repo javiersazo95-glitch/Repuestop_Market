@@ -2,6 +2,7 @@ import React from 'react';
 import { AlarmClock, AlertCircle, Clock, Zap } from 'lucide-react';
 import { MAX_HORAS_CITAS_24_7, createDefaultAgendaConfig } from '../../data/agendaConfig';
 import { URGENCY_SERVICE_OPTIONS, horarioDeCitasExcedido, needsRegularHours } from '../../data/workshopHours';
+import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
 import AgendaScheduleEditor from './AgendaScheduleEditor';
 
 /**
@@ -37,6 +38,7 @@ function YesNo({ name, value, onChange, yesLabel = 'Sí', noLabel = 'No', disabl
 export default function WorkshopHoursSection({ value, onChange, disabled = false, idPrefix = 'workshop-hours' }) {
   const patch = (fields) => onChange({ ...value, ...fields });
   const showRegularHours = needsRegularHours(value);
+  const conReservas = usePermisosCuenta().permitido('citas.max_mes');
   const withSchedule = (fields) => {
     const next = { ...value, ...fields };
     // Al pasar a necesitar horario, arranca con Lun a Vie 09:00-18:00 para ajustarlo.
@@ -104,7 +106,7 @@ export default function WorkshopHoursSection({ value, onChange, disabled = false
       {showRegularHours && value.horario && (
         <div className="workshop-hours-question">
           <strong><Clock size={15} /> Horario de atención</strong>
-          <small>Días y horas en que atiendes. Se muestra en tu perfil y es la base de tu agenda de citas.</small>
+          <small>Días y horas en que atiendes. Se muestra en tu perfil{conReservas && ' y es la base de tu agenda de citas'}.</small>
           <AgendaScheduleEditor config={value.horario} onChange={(horario) => patch({ horario })} disabled={disabled} />
           {horarioDeCitasExcedido(value) && (
             <small className="auth-field-error" role="alert"><AlertCircle size={13} /> Indica tu horario real para citas, de hasta {MAX_HORAS_CITAS_24_7} horas al día. Las urgencias te llegan por teléfono o WhatsApp, a toda hora.</small>
@@ -115,7 +117,7 @@ export default function WorkshopHoursSection({ value, onChange, disabled = false
       {value.atiende24Horas && value.tieneHorarioNormal === false && (
         <p className="workshop-hours-notice">
           <Zap size={15} />
-          Tu taller se mostrará como atención 24/7. Si más adelante ofreces servicios con horario normal, agrégalo para recibir citas.
+          Tu taller se mostrará como atención 24/7. Si más adelante ofreces servicios con horario normal, agrégalo{conReservas && ' para recibir citas'}.
         </p>
       )}
     </div>

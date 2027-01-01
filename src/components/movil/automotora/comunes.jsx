@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { garagePath, profilePath, vehicleSalePath } from '../../../routes/paths';
-import { AgregarAuto, pendientesDe, sinFotos, useFlotaCerrada, usePanel } from '../../automotora/flota';
+import { AgregarAuto, pendientesDe, sinFotos, useFlotaCerrada, usePanel, usePublicarDeFlota } from '../../automotora/flota';
 import FotoAuto from '../../garage/FotoAuto';
+import Candado from '../../planes/Candado';
 import PublicarVehiculo from '../../ventas/PublicarVehiculo';
 import { useAccionesAviso } from '../../ventas/acciones';
 import { Boton, Buscador, Ico, Tocable, Txt, Vacio } from '../ui';
@@ -29,7 +30,7 @@ export const Foto = ({ auto, ancho }) => <span className="am-foto" style={{ widt
 export const Nada = ({ grande, ...resto }) => <div className={`am-nada ${grande ? '' : 'es-chica'}`}><Vacio {...resto} /></div>;
 
 /**
- * Menú de 240 px junto a su botón: filtro, orden y el «⋮» de cada auto. `opciones`: { id, texto, icono, cuantos, elegida, peligro, apagada, alTocar }.
+ * Menú de 240 px junto a su botón: filtro, orden y el «⋮» de cada auto. `opciones`: { id, texto, icono, cuantos, elegida, peligro, apagada, clave, alTocar }; `clave`: el permiso del plan que pide.
  * Se abre hacia arriba si el botón está en la mitad de abajo de la pantalla.
  */
 export function Menu({ titulo, etiqueta, opciones, className = '', children }) {
@@ -50,7 +51,7 @@ export function Menu({ titulo, etiqueta, opciones, className = '', children }) {
       {abierto && (
         <div className={`es-${abierto}`} role="group" aria-label={titulo}>
           <Txt v="overline" c="muted">{titulo}</Txt>
-          {opciones.filter(Boolean).map((o) => <button key={o.id} type="button" aria-pressed={o.elegida} disabled={o.apagada} className={o.peligro ? 'es-peligro' : ''} onClick={() => { setAbierto(null); o.alTocar(); }}>{o.icono && <Ico n={o.icono} s={20} />}<Txt l={1} w={o.elegida ? 600 : undefined}>{o.texto}</Txt>{o.cuantos != null && <Txt v="label" c="muted">{o.cuantos}</Txt>}{o.elegida && <Ico n="m:check" s={20} />}</button>)}
+          {opciones.filter(Boolean).map((o) => <button key={o.id} type="button" aria-pressed={o.elegida} disabled={o.apagada} className={o.peligro ? 'es-peligro' : ''} onClick={() => { setAbierto(null); o.alTocar(); }}>{o.icono && <Ico n={o.icono} s={20} />}<Txt l={1} w={o.elegida ? 600 : undefined}>{o.texto}</Txt>{o.clave && <Candado clave={o.clave} />}{o.cuantos != null && <Txt v="label" c="muted">{o.cuantos}</Txt>}{o.elegida && <Ico n="m:check" s={20} />}</button>)}
         </div>
       )}
     </div>
@@ -95,6 +96,7 @@ export function useFlota() {
   if (orden.valor) visibles.sort((a, b) => orden.valor(b) - orden.valor(a));
   const cerrar = () => setVentana(null);
   const cupo = useFlotaCerrada(panel?.cupos);
+  const publicar = usePublicarDeFlota(setVentana);
   return {
     cupo,
     panel, flota, cargando: isPending, error, recargar: refetch, visibles, filtro, orden, busqueda, setBusqueda, buscando, ocupado, hacer,
@@ -104,7 +106,7 @@ export function useFlota() {
     filtros: FILTROS.map((f) => ({ id: f.id, texto: f.texto, cuantos: flota.filter(f.cumple).length, elegida: f === filtro, alTocar: () => setParams((q) => { if (f === FILTROS[0]) q.delete('filtro'); else q.set('filtro', f.id); return q; }, { replace: true, preventScrollReset: true }) })).filter((f) => f.cuantos > 0 || f.elegida || !DE_ATENCION.includes(f.id)),
     ordenes: ORDENES.map((o) => ({ id: o.id, texto: o.texto, elegida: o === orden, alTocar: () => setOrden(o) })),
     agregar: () => setVentana('agregar'),
-    publicar: (garageId) => setVentana({ garageId }),
+    publicar,
     editar: (ventaId) => setVentana({ ventaId }),
     irAFlota: (id) => ir(`${profilePath('flota')}${id === 'TODOS' ? '' : `?filtro=${id}`}`),
     bandeja: (ver) => `${profilePath('bandeja')}?ver=${ver}`,
@@ -112,7 +114,7 @@ export function useFlota() {
     ventanas: (
       <>
         {dialogo}
-        {ventana === 'agregar' && <AgregarAuto cupos={panel?.cupos} onCerrar={cerrar} onPublicar={(garageId) => setVentana({ garageId })} />}
+        {ventana === 'agregar' && <AgregarAuto cupos={panel?.cupos} onCerrar={cerrar} onPublicar={publicar} />}
         {ventana && ventana !== 'agregar' && <PublicarVehiculo {...ventana} onCerrar={cerrar} />}
       </>
     ),
@@ -123,7 +125,7 @@ export function useFlota() {
 export function opcionesDeAuto(auto, f, ir, conEditar) {
   const a = auto.aviso;
   const ficha = auto.enGarage && { id: 'ficha', texto: 'Ver ficha del Garage', icono: 'm:car-info', alTocar: () => ir(garagePath(auto.garageVehiculoId)) };
-  if (!a) return [conEditar && { id: 'publicar', texto: 'Publicar', icono: 'm:bullhorn-outline', apagada: !f.puede, alTocar: () => f.publicar(auto.garageVehiculoId) }, ficha].filter(Boolean);
+  if (!a) return [conEditar && { id: 'publicar', texto: 'Publicar', icono: 'm:bullhorn-outline', clave: 'autos.max', apagada: !f.puede, alTocar: () => f.publicar(auto.garageVehiculoId) }, ficha].filter(Boolean);
   return [
     conEditar && a.estado !== 'VENDIDO' && { id: 'editar', texto: 'Editar aviso', icono: 'm:pencil-outline', alTocar: () => f.editar(a.id) },
     a.estado === 'ACTIVO' && { id: 'pausar', texto: 'Pausar aviso', icono: 'm:pause-circle-outline', alTocar: () => f.hacer(a.id, 'PAUSADO') },

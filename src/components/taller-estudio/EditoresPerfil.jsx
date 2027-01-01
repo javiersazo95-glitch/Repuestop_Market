@@ -1,13 +1,16 @@
 import React, { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { BadgeCheck, ImageUp, LayoutTemplate, Loader2, ShieldCheck, Trash2, Wrench } from 'lucide-react';
 import { selectTallerCoverTemplate, updateMiTallerPerfil, uploadTallerPhotos } from '../../services/talleresStorage';
 import { quitarBannerTallerApi, subirBannerTallerApi } from '../../services/workshopApi';
 import { tallerCoverPosition } from '../../services/adapters';
-import { profilePath } from '../../routes/paths';
+import { useContador, usePermisosCuenta } from '../../hooks/usePermisosCuenta';
+import { abrirCandado } from '../../utils/permisosTienda';
 import ConfirmDialog from '../ConfirmDialog';
 import MiTiendaBanner from '../MiTiendaBanner';
+import Candado from '../planes/Candado';
+import Contador from '../planes/Contador';
 import TallerCoverModal from '../talleres/TallerCoverModal';
+import ErrorDeCampo from '../ErrorDeCampo';
 import { Opciones } from '../tienda-estudio/EstudioConfianza';
 
 // Los topes de `TallerInfoDTOs.Request`.
@@ -16,9 +19,9 @@ const MAX_EQUIPAMIENTO = 10;
 const COMIENZOS = ['Somos un taller familiar con ', 'Nos especializamos en ', 'Antes de cada trabajo entregamos ', 'Atendemos las marcas '];
 const AVISOS = ['Este sábado atendemos hasta las 14:00', 'Revisión de frenos gratis esta semana', 'Cerrado por vacaciones del 1 al 15 de febrero'];
 
-/** Lo que el plan del taller no incluye. */
-export function DesdePlan({ plan }) {
-  return <p>Disponible desde el plan {plan}. <Link to={profilePath('diagnostico')}>Cambiar de plan</Link></p>;
+/** Lo que el plan del taller no incluye: abre los planes que lo traen. */
+export function DesdePlan({ clave }) {
+  return <button type="button" className="tt-cerrado" onClick={() => abrirCandado(clave)}><span>No está en tu plan</span><Candado clave={clave} /></button>;
 }
 
 const comoOpciones = (lista) => (lista || []).map((texto) => ({ valor: texto, etiqueta: texto }));
@@ -61,6 +64,8 @@ export function EditorFotos({ taller, maximo, onTaller }) {
   const [porQuitar, setPorQuitar] = useState(null);
   const [error, setError] = useState('');
   const { photos: fotos } = taller;
+  const { conCupo } = usePermisosCuenta();
+  const cupo = useContador('fotos.max');
 
   const ejecutar = async (accion, mensaje) => {
     setOcupado(true);
@@ -87,7 +92,8 @@ export function EditorFotos({ taller, maximo, onTaller }) {
 
   return (
     <div className="pt-campo">
-      {fotos.length > maximo ? `Tienes ${fotos.length} fotos: tu plan muestra ${maximo}` : `${fotos.length} de ${maximo} fotos`}
+      <Contador clave="fotos.max" chico />
+      {fotos.length > maximo ? `Tienes ${fotos.length} fotos: tu plan muestra ${maximo}` : !cupo && `${fotos.length} de ${maximo} fotos`}
       <input ref={archivoRef} type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={subir} />
       <ul className="pt-fotos">
         {fotos.map((url, posicion) => (
@@ -98,7 +104,8 @@ export function EditorFotos({ taller, maximo, onTaller }) {
         ))}
         {fotos.length < maximo && (
           <li>
-            <button type="button" className="pt-foto-libre" onClick={() => archivoRef.current?.click()} disabled={ocupado}>
+            <button type="button" className="pt-foto-libre" disabled={ocupado}
+              onClick={() => conCupo('fotos.max', { titulo: 'Agregar fotos a tu galería', boton: 'Elegir fotos', nota: 'Puedes elegir varias: cada foto usa una.', seguir: () => archivoRef.current?.click() })}>
               {ocupado ? <Loader2 size={20} className="spin" /> : <ImageUp size={20} />} Agregar fotos
             </button>
           </li>
@@ -112,7 +119,7 @@ export function EditorFotos({ taller, maximo, onTaller }) {
 }
 
 /** «Sobre tu taller»: presentación, experiencia y garantía. Se publican juntas. */
-export function EditorSobre({ valores, garantias, onCampos }) {
+export function EditorSobre({ valores, garantias, onCampos, error = '' }) {
   const textoRef = useRef(null);
   const { descripcion, anios, garantia } = valores;
 
@@ -134,6 +141,7 @@ export function EditorSobre({ valores, garantias, onCampos }) {
           placeholder="Quién eres, en qué te especializas y cómo trabajas" />
         <span className="pt-contador">{descripcion.length}/{MAX_DESCRIPCION}</span>
       </label>
+      <ErrorDeCampo texto={error} />
       <label className="pt-campo tt-anios">
         Años de experiencia
         <input type="text" inputMode="numeric" maxLength={2} placeholder="10" value={anios} onChange={(e) => onCampos({ anios: e.target.value.replace(/\D/g, '') })} />
@@ -145,13 +153,14 @@ export function EditorSobre({ valores, garantias, onCampos }) {
 }
 
 /** «Lo que te distingue»: los atributos del perfil y el equipamiento. */
-export function EditorDistingue({ valores, vitrina, equipos, onCampos }) {
+export function EditorDistingue({ valores, vitrina, equipos, onCampos, error = '' }) {
   return (
     <>
       <Opciones titulo="Por qué elegirte" opciones={vitrina.atributosDisponibles} elegidas={valores.atributos} maximo={vitrina.maximoAtributos}
         Icono={BadgeCheck} onCambio={(atributos) => onCampos({ atributos })} />
       <Opciones titulo="Equipamiento" opciones={comoOpciones(equipos)} elegidas={valores.equipamiento} maximo={MAX_EQUIPAMIENTO}
         Icono={Wrench} onCambio={(equipamiento) => onCampos({ equipamiento })} />
+      <ErrorDeCampo texto={error} />
     </>
   );
 }
@@ -161,7 +170,7 @@ export function EditorAviso({ valores, vitrina, onCampos, onVitrina }) {
   const cinta = valores.aviso.trim() || 'Tu aviso pasará por aquí';
   return (
     <>
-      {vitrina.avisoPermitido === false ? <div className="tt-desde"><h4>Aviso</h4><DesdePlan plan="Medio" /></div> : (
+      {vitrina.avisoPermitido === false ? <div className="tt-desde"><h4>Aviso</h4><DesdePlan clave="pagina.color_aviso" /></div> : (
         <>
           <div className={`te-cinta ${valores.aviso.trim() ? '' : 'is-vacia'}`} aria-hidden="true"><p><span>{cinta}</span><span>{cinta}</span></p></div>
           <label className="pt-campo">
@@ -178,7 +187,7 @@ export function EditorAviso({ valores, vitrina, onCampos, onVitrina }) {
       <div className="te-grupo">
         {vitrina.bannerPermitido
           ? <MiTiendaBanner titulo="Banner de promociones" url={vitrina.banner} hasta={vitrina.bannerHasta} subirApi={subirBannerTallerApi} quitarApi={quitarBannerTallerApi} onCambio={onVitrina} />
-          : <><h4>Banner de promociones</h4><DesdePlan plan="Avanzado" /></>}
+          : <><h4>Banner de promociones</h4><DesdePlan clave="pagina.banner" /></>}
       </div>
     </>
   );

@@ -7,11 +7,14 @@ import { armarPuntos, ARCHIVOS, CAV_TRAMITE, consultadoEl, FILAS, fechaCorta, PU
 import { cuandoLabel, fechaLarga } from '../../utils/garage/fechas';
 import { useAutomotora } from '../../hooks/useAutomotora';
 import ConfirmDialog from '../ConfirmDialog';
+import { avisarGuardado } from '../../utils/permisosTienda';
 import TambienRevisamos from '../informes/TambienRevisamos';
+import Candado from '../planes/Candado';
 import { Anillo, Aviso, Cargando, ErrorVista, HojaVista } from '../vista';
 import { K, MarcoAuto, mensajeDe, useAccion, useRefrescar } from './comun';
 import { ICONO_PUNTO } from './iconos';
 import { descargarInforme } from './informePdf';
+import useAvisosCerrados from './useAvisosCerrados';
 
 const MAX_PDF = 10 * 1024 * 1024;
 const GRUPOS = ['Para circular', 'Multas', 'Antes de vender'];
@@ -94,7 +97,9 @@ function HojaPunto({ id, punto, datos, onCambio, onCerrar }) {
 function Papeles({ id, vehiculo }) {
   const refrescar = useRefrescar();
   const intentos = useRef(0);
-  const { data, error, isPending, refetch } = useQuery({ queryKey: K.de(id, 'documentacion'), queryFn: () => obtenerDocumentacion(id) });
+  const cierre = useAvisosCerrados();
+  // Leerla revisa el auto la primera vez, y eso usa un cupo del mes.
+  const { data, error, isPending, refetch } = useQuery({ queryKey: K.de(id, 'documentacion'), queryFn: () => obtenerDocumentacion(id).finally(avisarGuardado) });
   const [abierto, setAbierto] = useState(null);
   const bajar = useAccion();
   // La primera consulta de un auto se completa en segundo plano: se vuelve a leer unas pocas veces.
@@ -126,6 +131,8 @@ function Papeles({ id, vehiculo }) {
             {fila.map((pid) => {
               const p = puntos[pid];
               const Icono = ICONO_PUNTO[pid];
+              const cerrado = cierre(pid);
+              if (cerrado) return <button key={pid} type="button" className="ga-punto is-gris" onClick={cerrado.onClick}><i><Icono size={22} aria-hidden="true" /></i><span><strong>{PUNTOS[pid].corto}</strong><Candado clave={cerrado.clave} /></span></button>;
               return (
                 <button key={pid} type="button" className={`ga-punto is-${TONO[p.tono]}`} onClick={() => setAbierto(pid)}>
                   <i><Icono size={22} aria-hidden="true" /></i>

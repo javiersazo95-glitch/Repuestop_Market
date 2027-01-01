@@ -8,6 +8,7 @@ import { abrirCandado } from '../utils/permisosTienda';
 import { getProductTopStatus, topExpiryDateLabel } from '../utils/productTop';
 import { coinsToPesos } from '../services/workshopApi';
 import ProductTopBadge from './ProductTopBadge';
+import Contador from './planes/Contador';
 import RepuestopCoin from './wallet/RepuestopCoin';
 import { abrirTiendita } from './tiendita/Tiendita';
 import { Aviso, HojaVista } from './vista';
@@ -118,6 +119,7 @@ export default function ProductTopManagementModal({ product, sellerId, onClose, 
         <span>Tienes <b>{Number(summary.saldoMonedas || 0).toLocaleString('es-CL')} monedas</b></span>
         <button type="button" className={`vp-boton ${missingCoins > 0 && !loading ? '' : 'is-suave'}`} onClick={irATiendita}>Ir a la Tiendita</button>
       </div>}
+      <Contador clave="promocionados.max" chico />
       <h4>{loading ? 'Cómo funciona' : `${summary.activos} de ${summary.maximo} repuestos promocionados activos`}</h4>
       <ul className="vr-reglas">
         {Number(summary.incluidosMes) > 0 && <li>Tu plan trae {summary.incluidosMes} al mes y te quedan {summary.incluidosDisponibles}. No se acumulan.</li>}

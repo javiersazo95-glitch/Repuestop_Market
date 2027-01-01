@@ -12,6 +12,7 @@ import { lineasRepuestin, saludoCorto } from '../../utils/garage/texto-repuestin
 import { AYUDA_REPUESTIN } from '../../utils/garage/ayudas';
 import { RepuestinAvatar, TypingDots } from '../assistant/AssistantBits';
 import ConfirmDialog from '../ConfirmDialog';
+import Contador from '../planes/Contador';
 import { Aviso, Cargando, ErrorVista, HojaVista, sinMovimiento, Vacio } from '../vista';
 import { Ayuda, K, MarcoAuto, mensajeDe, plural, useAccion } from './comun';
 import { ICONO_TEMA } from './iconos';
@@ -106,6 +107,7 @@ function Chat({ id, detalle }) {
       <header><RepuestinAvatar size={46} /><div><strong className="ga-titulo-ayuda">Repuestín <Ayuda seccion="repuestin_asistente" titulo="Repuestín en tu Garage" parrafos={AYUDA_REPUESTIN} /></strong><small>Tu mecánico. Conoce tu {vehiculoTitulo(vehiculo)}.</small></div>
         <button type="button" className="vp-enlace" onClick={() => setAnteriores(true)}><History size={18} aria-hidden="true" /> Anteriores</button>
         {cuantos > 0 && <button type="button" className="vp-enlace" disabled={nueva.ocupado || pensando} onClick={empezar}><MessageSquarePlus size={18} aria-hidden="true" /> Nueva</button>}</header>
+      <Contador clave="repuestin.mes" chico />
       <div className="ga-chat-lista" ref={lista} role="log" aria-live="polite" tabIndex={0}>
         <div className="ga-burbuja is-el"><Respuesta texto={saludo} />
           {!pieza && cuantos === 0 && <div className="ga-botones">{urgente && <button type="button" className="vp-boton is-suave" onClick={() => ejecutar({ tipo: 'inspeccionar', codigo: urgente.codigo })}>{`Ver ${urgente.nombre.toLowerCase()}`}</button>}<button type="button" className="vp-boton is-suave" onClick={() => decir(urgente ? '¿Qué hago primero?' : '¿Cómo ves mi auto?')}>{urgente ? '¿Qué hago primero?' : '¿Cómo ves mi auto?'}</button></div>}

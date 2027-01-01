@@ -1,11 +1,12 @@
-import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../context/AuthContext';
 import useTieneGarage from './useTieneGarage';
 import { perfilDeCuenta } from '../data/guiasPerfil';
 import { PLANES_DE_CUENTA } from '../data/planes';
 import { getPermisosCuentaApi, getPermisosTiendaApi } from '../services/api';
-import { abrirCandado, leerPermisos, pedirPermisos, permisoVender } from '../utils/permisosTienda';
+import { leerCupo } from '../utils/cupos';
+import { abrirCandado, alGuardarAlgo, leerPermisos, pedirCupo, pedirPermisos, permisoVender } from '../utils/permisosTienda';
 import { claveDePerfil } from '../utils/planesServidor';
 import { usarTasaDeLaTienda } from '../utils/pricing';
 
@@ -26,6 +27,8 @@ async function leer(esTienda) {
  * `clave`: sus planes (`planesDe`). `sabidos`: ya se preguntó; para no mostrar por un momento algo que el plan no trae.
  * `porAprobar`: automotora en revisión; hasta aprobarla el servidor la trata como comprador y ningún plan es el suyo.
  * `conCandado(clave, accion)`: para un botón; con la función cerrada abre la ventana en vez de hacer lo suyo.
+ * `conCupo(clave, { titulo, boton, nota, seguir })`: para algo que el plan cuenta; cerrado o lleno abre los planes, con cupo dice
+ * cuánto queda antes de seguir, y sin tope sigue.
  */
 export function usePermisosCuenta() {
   const { user, role, isLoggedIn } = useAuth();
@@ -49,8 +52,32 @@ export function usePermisosCuenta() {
       sabidos: !pregunta || !isPending,
       porAprobar: delRol === 'automotora' && suyos.plan?.perfil === 'GARAGE' && !suyos.permitido('garage.acceso'),
       conCandado: (clave, accion) => (suyos.permitido(clave) ? { candado: false, onClick: accion } : { candado: true, onClick: () => abrirCandado(clave) }),
+      conCupo: (clave, pedido) => {
+        if (!suyos.permitido(clave)) return abrirCandado(clave);
+        const cupo = suyos.plan?.sinRestricciones ? null : leerCupo(suyos.permiso(clave));
+        if (!cupo) return pedido.seguir();
+        return cupo.lleno ? abrirCandado(clave, `${cupo.texto}.`) : pedirCupo({ clave, ...pedido });
+      },
     };
   }, [pregunta, isPending, data, delRol]);
+}
+
+/** Un número de hace rato no sirve en un contador que se abre. */
+const FRESCO = 15 * 1000;
+
+/** Cuánto queda de algo que el plan cuenta, al día mientras está en pantalla. Nulo si no tiene tope o no lo trae. */
+export function useContador(clave) {
+  const cache = useQueryClient();
+  const { plan, permiso } = usePermisosCuenta();
+  useEffect(() => {
+    let espera = null;
+    const leerDeNuevo = () => cache.invalidateQueries({ queryKey: PERMISOS_CUENTA });
+    const vista = cache.getQueriesData({ queryKey: PERMISOS_CUENTA }).map(([k]) => cache.getQueryState(k)?.dataUpdatedAt ?? 0);
+    if (vista.some((t) => t && Date.now() - t > FRESCO)) leerDeNuevo();
+    const quitar = alGuardarAlgo(() => { clearTimeout(espera); espera = setTimeout(leerDeNuevo, 700); });
+    return () => { clearTimeout(espera); quitar(); };
+  }, [cache]);
+  return plan && !plan.sinRestricciones ? leerCupo(permiso(clave)) : null;
 }
 
 /** La cuenta tiene Garage y su plan lo abre: sus autos se pueden elegir. Cerrado, el vehículo se escribe a mano. */
@@ -59,8 +86,5 @@ export function useGarageAbierto() {
   return useTieneGarage() && permitido('garage.acceso');
 }
 
-/** Los «Vender un auto» se ven con candado: al tocarlos, `PublicarVehiculo` ofrece los planes. */
-export function useVentaCerrada() {
-  const { clave, permitido } = usePermisosCuenta();
-  return !permitido(permisoVender(clave));
-}
+/** El permiso con que esta cuenta vende autos, para el candado de los «Vender un auto»: al tocarlos, `PublicarVehiculo` ofrece los planes. */
+export const usePermisoVender = () => permisoVender(usePermisosCuenta().clave);

@@ -1,7 +1,8 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
-import { useVentaCerrada } from '../../../hooks/usePermisosCuenta';
+import { usePermisoVender } from '../../../hooks/usePermisosCuenta';
+import Candado from '../../planes/Candado';
 import { useAutomotora } from '../../../hooks/useAutomotora';
 import useTieneGarage from '../../../hooks/useTieneGarage';
 import { ROUTES } from '../../../routes/paths';
@@ -28,7 +29,7 @@ const porFecha = (a, b) => b.ultimoMensajeEn.localeCompare(a.ultimoMensajeEn);
  * chat abierto en `?chat=`: quien la usa dibuja `PantallaChat` cuando está. `onPublicar` y `onEditar(ventaId)` abren el formulario.
  */
 export default function BandejaVentas({ inicial = 'compro', onPublicar, onEditar }) {
-  const cerrada = useVentaCerrada();
+  const permiso = usePermisoVender();
   const [params, setParams] = useSearchParams();
   const { esAutomotora } = useAutomotora();
   const puedeVender = useTieneGarage();
@@ -67,7 +68,7 @@ export default function BandejaVentas({ inicial = 'compro', onPublicar, onEditar
   else if (isPending) cuerpo = <Cargando filas={2} alto={120} />;
   else if (isError) cuerpo = <Fallo titulo="No pudimos cargar tu bandeja" onReintentar={refetch}>{error.message}</Fallo>;
   else if (ver === 'preguntas') cuerpo = !data.length ? <Vacio icono="help-circle-outline" titulo="Aún no te preguntan">Cuando alguien pregunte en uno de tus avisos, la verás aquí para responderla.</Vacio> : <><Txt v="caption" c="muted" as="p">Tus respuestas quedan públicas bajo cada aviso: les sirven a todos los que lo miran.</Txt>{data.map((x) => <TarjetaPregunta key={x.pregunta.id} {...x} onListo={refetch} />)}</>;
-  else if (ver === 'ofertas') cuerpo = !data.length ? <Vacio icono="cash-outline" titulo="Aún no recibes ofertas" accion={puedeVender && onPublicar && <Boton alto="sm" icono={cerrada ? 'lock-closed' : undefined} onClick={onPublicar}>Publicar un vehículo</Boton>}>Publica con «Recibo ofertas» o «Solo ofertas» para que los interesados te propongan un precio.</Vacio> : <><Txt v="caption" c="muted" as="p">Aceptar no cobra nada: abre un chat con quien ofertó para coordinar la visita y la entrega.</Txt>{data.map((x) => <TarjetaOferta key={x.oferta.id} {...x} ocupado={ocupado === x.oferta.id} onDecidir={pedir} />)}</>;
+  else if (ver === 'ofertas') cuerpo = !data.length ? <Vacio icono="cash-outline" titulo="Aún no recibes ofertas" accion={puedeVender && onPublicar && <Boton alto="sm" onClick={onPublicar}>Publicar un vehículo <Candado clave={permiso} /></Boton>}>Publica con «Recibo ofertas» o «Solo ofertas» para que los interesados te propongan un precio.</Vacio> : <><Txt v="caption" c="muted" as="p">Aceptar no cobra nada: abre un chat con quien ofertó para coordinar la visita y la entrega.</Txt>{data.map((x) => <TarjetaOferta key={x.oferta.id} {...x} ocupado={ocupado === x.oferta.id} onDecidir={pedir} />)}</>;
   else if (ver === 'mis_ofertas') cuerpo = !data.length ? <Vacio icono="cash-outline" titulo="Aún no haces ofertas" accion={verAutos}>En los avisos que reciben ofertas puedes proponer tu precio{puedeVender ? ' y adjuntar uno de tus vehículos' : ''}. Quien vende la ve en privado.</Vacio> : data.map((o) => <TarjetaOfertaEnviada key={o.ventaId} oferta={o} onChat={abrirChat} />);
   else if (ver === 'guardados') cuerpo = !data.length ? <Vacio icono="heart-outline" titulo="Aún no guardas vehículos" accion={verAutos}>Toca el corazón de un vehículo para tenerlo aquí y compararlo después.</Vacio> : data.map((v) => <TarjetaVenta key={v.id} venta={v} />);
   else if (data.length) cuerpo = data.map((c) => <FilaChat key={c.id} chat={c} onAbrir={abrirChat} />);

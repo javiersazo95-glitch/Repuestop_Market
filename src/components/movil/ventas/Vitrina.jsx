@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
-import { useVentaCerrada } from '../../../hooks/usePermisosCuenta';
+import { useContador, usePermisoVender } from '../../../hooks/usePermisosCuenta';
 import useTieneGarage from '../../../hooks/useTieneGarage';
 import { ROUTES } from '../../../routes/paths';
 import { misVentas, opcionesVentas } from '../../../services/ventasApi';
 import { FILTRO_VACIO, contarFiltros } from '../../../utils/ventas';
+import Candado from '../../planes/Candado';
 import PublicarVehiculo from '../../ventas/PublicarVehiculo';
 import { plural } from '../../ventas/comun';
 import useVitrina from '../../ventas/useVitrina';
@@ -29,7 +30,8 @@ export default function Vitrina() {
   const enMias = conMisAvisos && params.get('pestana') === 'mias';
   const poner = (clave, valor, opcion) => setParams((p) => { if (valor) p.set(clave, valor); else p.delete(clave); return p; }, opcion);
   const vender = () => poner('vender', '1');
-  const cerrada = useVentaCerrada();
+  const permiso = usePermisoVender();
+  const cupo = useContador(permiso);
   const activos = contarFiltros(filtro);
   const limpiar = () => setFiltro(FILTRO_VACIO);
   const elegir = (tipo) => { poner('pestana', '', { replace: true }); cambiar({ vendedor: filtro.vendedor === tipo ? 'TODOS' : tipo }); };
@@ -46,7 +48,7 @@ export default function Vitrina() {
       </section>
       <div className="av-cabecera">
         {conMisAvisos && <Pestanas etiqueta="Qué avisos ver" activa={enMias ? 'mias' : 'todos'} onElegir={(id) => poner('pestana', id === 'mias' ? id : '', { replace: true })} items={[{ id: 'todos', texto: 'Todos' }, { id: 'mias', texto: 'Mis avisos' }]} />}
-        {enMias ? <Txt v="caption" c="muted">{vivos === 1 ? '1 aviso publicado' : `${vivos} avisos publicados`}</Txt> : (
+        {enMias ? !cupo && <Txt v="caption" c="muted">{vivos === 1 ? '1 aviso publicado' : `${vivos} avisos publicados`}</Txt> : (
           <>
             <Buscador valor={busqueda} onCambio={setBusqueda} placeholder="Marca, modelo o año" maxLength={80}>
               <button type="button" className="av-filtrar" data-activo={activos > 0 || undefined} aria-label={activos ? `Abrir filtros, ${activos} activos` : 'Abrir filtros'} onClick={() => setFiltrando(true)}><Ico n="options-outline" s={24} /><Contador n={activos} /></button>
@@ -68,7 +70,7 @@ export default function Vitrina() {
         </div>
       )}
 
-      {puedeVender && <button type="button" className="av-mas" aria-label="Vender mi vehículo" onClick={vender}><Ico n={cerrada ? 'lock-closed' : 'add'} s={24} /></button>}
+      {puedeVender && <button type="button" className="av-mas" aria-label="Vender mi vehículo" onClick={vender}><Ico n="add" s={24} /><Candado clave={permiso} corto /></button>}
       {filtrando && <Filtros filtro={filtro} cambiar={cambiar} onLimpiar={limpiar} onCerrar={() => setFiltrando(false)} />}
       {publicar && <PublicarVehiculo {...publicar} onCerrar={() => setPublicar(null)} />}
       {puedeVender && params.has('vender') && !publicar && <PublicarVehiculo onCerrar={() => poner('vender', '', { replace: true })} />}

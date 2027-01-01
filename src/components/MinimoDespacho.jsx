@@ -2,6 +2,7 @@ import React from 'react';
 import { Banknote, CheckCircle2, ChevronRight, PackageSearch, Store, Truck } from 'lucide-react';
 import { usePermisosTienda } from '../hooks/usePermisosTienda';
 import { formatMinimo, minimoVigente, progresoMinimo } from '../utils/minimoDespacho';
+import Candado from './planes/Candado';
 import '../styles/minimo-despacho.css';
 
 /**
@@ -143,13 +144,14 @@ export function MinimoEncargoSlot({ field }) {
   // Un encargo se responde con una cotización: activarlo necesita ese permiso; apagarlo, no.
   const activar = usePermisosTienda().conCandado('cotizaciones.usar', () => setEnabled(true)).onClick;
   return (
-    <div className={`mdp-slot${activo ? ' is-active' : ''}`} data-testid="minimo-encargo-slot">
+    <div className={`mdp-slot${activo ? ' is-active' : ''}`} data-testid="minimo-encargo-slot" data-con-candado>
       <div className="mdp-slot-head">
         <span className="mdp-slot-icon" aria-hidden="true"><PackageSearch size={20} /></span>
         <span className="mdp-slot-copy">
           <strong>Mínimo para encargo</strong>
           <small>Si un repuesto se queda sin stock y su precio llega a este monto, sigue visible con «Consultar por stock» y puedes encargarlo a tu importadora.</small>
         </span>
+        {!activo && <Candado clave="cotizaciones.usar" />}
         <label className="mdp-switch">
           <input
             type="checkbox"

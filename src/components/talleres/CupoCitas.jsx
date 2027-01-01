@@ -1,49 +1,40 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CalendarX2, Lock, Star, Store } from 'lucide-react';
-import { usePermisosCuenta } from '../../hooks/usePermisosCuenta';
-import { ROUTES, profilePath, tallerPath } from '../../routes/paths';
-import { fetchCupoCitas, fetchTalleres } from '../../services/talleresStorage';
+import { ArrowRight, CalendarX2, Star, Store } from 'lucide-react';
+import { useContador, usePermisosCuenta } from '../../hooks/usePermisosCuenta';
+import { ROUTES, tallerPath } from '../../routes/paths';
+import { fetchTalleres } from '../../services/talleresStorage';
 import { talleresParaReservar } from '../../utils/cupoCitas';
 import { abrirCandado } from '../../utils/permisosTienda';
 import { formatDistanceKm } from '../../utils/geoDistance';
+import Candado from '../planes/Candado';
+import Contador from '../planes/Contador';
 import { abrirTiendita } from '../tiendita/Tiendita';
 import '../../styles/cupo-citas.css';
 
 const CITAS = 'citas.max_mes';
+/** Desde aquí se ofrece sumar citas: antes de quedarse sin ninguna. */
+const CERCA = 0.8;
 
-/** Citas del taller · cuántas lleva este mes de las que incluye su plan; con el Gratis, que no las recibe. Sin tope no aparece. */
+/** Citas del taller · cuántas le quedan este mes. Sin tope no aparece; con un plan sin citas en línea, el candado. */
 export function CupoCitas() {
   const { permitido } = usePermisosCuenta();
-  const { data: c } = useQuery({ queryKey: ['citas', 'cupo'], queryFn: fetchCupoCitas, staleTime: 30_000, retry: false });
-  if (!permitido(CITAS) || (c?.activo && c.tope === 0)) {
+  const cupo = useContador(CITAS);
+  if (!permitido(CITAS)) {
     return (
-      <section className="cc" aria-label="Citas en línea">
-        <div>
-          <p><Lock size={18} aria-hidden="true" /> <b>Con el plan Gratis no recibes citas en línea</b></p>
-          <small>Las que ya aceptaste siguen aquí: puedes verlas y terminarlas.</small>
-        </div>
-        <span><button type="button" className="vp-boton" onClick={() => abrirCandado(CITAS)}>Ver planes</button></span>
-      </section>
+      <button type="button" className="cc es-cerrado" onClick={() => abrirCandado(CITAS)}>
+        <span><b>Tu plan no recibe citas en línea</b><small>Las que ya aceptaste siguen aquí: puedes verlas y terminarlas.</small></span>
+        <Candado clave={CITAS} />
+      </button>
     );
   }
-  if (!c?.activo || c.tope == null) return null;
-  const cerca = c.completo || c.usadas * 100 >= c.tope * 80;
-  const renueva = new Date(`${c.renuevaEl}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' });
+  if (!cupo) return null;
   return (
-    <section className={`cc ${c.completo ? 'is-completo' : cerca ? 'is-cerca' : ''}`} aria-label="Citas de este mes">
-      <div>
-        <p><b>{c.usadas} de {c.tope}</b> citas confirmadas este mes</p>
-        <i role="progressbar" aria-valuenow={Math.min(c.usadas, c.tope)} aria-valuemin={0} aria-valuemax={c.tope} aria-label="Citas usadas"><span style={{ width: `${Math.min(100, (c.usadas / c.tope) * 100)}%` }} /></i>
-        <small>{c.completo ? `No recibes reservas nuevas hasta el ${renueva}. Las confirmadas siguen igual.` : `Se renuevan el ${renueva}.`}</small>
-      </div>
-      {cerca && (
-        <span>
-          <button type="button" className="vp-boton" onClick={() => abrirTiendita('extras')}>Sumar 10 citas</button>
-          <Link className="vp-boton is-suave" to={profilePath('mi_plan')}>Ver planes</Link>
-        </span>
-      )}
+    <section className="cc-cupo" aria-label="Citas de este mes">
+      <Contador clave={CITAS} />
+      {cupo.lleno && <small>Hasta entonces no recibes reservas nuevas. Las confirmadas siguen igual.</small>}
+      {cupo.usados >= cupo.maximo * CERCA && <button type="button" className="vp-boton" onClick={() => abrirTiendita('extras')}>Sumar 10 citas</button>}
     </section>
   );
 }

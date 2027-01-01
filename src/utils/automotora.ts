@@ -37,8 +37,6 @@ export function rutaProhibidaAutomotora(pathname: string | null | undefined): bo
 
 /** Lo usado de un cupo: «2 de 8», o solo lo usado si el plan no tiene tope. */
 export const cupoTexto = (usado: number, max?: number | null) => (max == null ? `${usado}` : `${usado} de ${max}`);
-/** Lo que se dice al llegar al tope del plan. Sin autos en el plan no hay tope que contar. */
-export const mensajeCupo = (max: number | null | undefined, donde: string) => (max ? `Tu plan incluye ${max === 1 ? '1 vehículo' : `${max} vehículos`} ${donde}.` : undefined);
 export const cupoLleno = (usado: number, max?: number | null) => max != null && usado >= max;
 
 /** Del detalle de un vehículo del Garage, lo que sirve a quien lo tiene para vender. */

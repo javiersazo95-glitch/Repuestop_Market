@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, ImagePlus, Info, ListChecks, Loader2, Lock, PackagePlus, Plus, Search, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, ImagePlus, Info, ListChecks, Loader2, PackagePlus, Plus, Search, Trash2, X } from 'lucide-react';
 import CommissionSummaryCard from './CommissionSummaryCard';
 import SearchableDropdown from './SearchableDropdown';
 import {
@@ -22,6 +22,9 @@ import { isPreOwned, SELLER_PRE_OWNED_NOTICE, toProductCondition, usePartConditi
 import { useParametro } from '../remoteConfig/hooks';
 import { usePermisosTienda } from '../hooks/usePermisosTienda';
 import { yaSeAvisoDelPlan } from '../utils/limitePlan';
+import { situacionRepuesto } from '../utils/situacionRepuesto';
+import Candado from './planes/Candado';
+import Contador from './planes/Contador';
 import { Aviso, HojaVista, Palabra } from './vista';
 import '../styles/product-condition.css';
 import '../styles/vista-repuestos.css';
@@ -230,7 +233,7 @@ function Campo({ label, opcional, children, field, error, nota }) {
 }
 
 /** Dos o más opciones grandes, con su explicación. `opciones`: { valor, texto, nota }. */
-/** `alTocar` de una opción: el plan de la tienda no la trae y se abre su ventana en vez de elegirla. */
+/** `alTocar` de una opción: el plan de la tienda no trae `clave` y se abre su ventana en vez de elegirla. */
 function Opciones({ etiqueta, valor, opciones, onElegir, error, field }) {
   return (
     <div className="vr-opcion-grupo" data-field={field}>
@@ -238,7 +241,7 @@ function Opciones({ etiqueta, valor, opciones, onElegir, error, field }) {
         {opciones.map((o) => (
           <button key={String(o.valor)} type="button" role="radio" aria-checked={valor === o.valor} onClick={o.alTocar || (() => onElegir(o.valor))}>
             <i aria-hidden="true">{valor === o.valor && <Check size={13} strokeWidth={3.5} />}</i>
-            <span><strong>{o.texto} {o.alTocar && <Lock className="con-candado" size={14} role="img" aria-label="No está en tu plan" />}</strong>{o.nota && <small>{o.nota}</small>}</span>
+            <span><strong>{o.texto} {o.alTocar && <Candado clave={o.clave} />}</strong>{o.nota && <small>{o.nota}</small>}</span>
           </button>
         ))}
       </div>
@@ -251,8 +254,9 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
   // Garantias de la lista `GARANTIA_PRODUCTO` del mantenedor (o las de siempre sin bootstrap).
   const warrantyOptions = useWarrantyOptions();
   // Publicar sin precio o exigir el chasis obliga a cotizar: las dos necesitan el mismo permiso.
-  const cotizar = usePermisosTienda().conCandado('cotizaciones.usar');
-  const cerradaDe = (yaEsta) => (cotizar.candado && !yaEsta ? { alTocar: cotizar.onClick, nota: 'Toca para ver con qué plan la tienes.' } : null);
+  const { conCandado, conCupo } = usePermisosTienda();
+  const cotizar = conCandado('cotizaciones.usar');
+  const cerradaDe = (yaEsta) => (cotizar.candado && !yaEsta ? { alTocar: cotizar.onClick, clave: 'cotizaciones.usar' } : null);
   const [form, setForm] = useState(() => initialForm(product, prefill));
   const [categories, setCategories] = useState([]);
   const [subcategories, setSubcategories] = useState([]);
@@ -524,7 +528,7 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
     irAPaso(paso + 1);
   };
 
-  const submit = async (event) => {
+  const submit = (event) => {
     event.preventDefault();
     // Al crear, Enter avanza de paso; publica solo desde el último.
     if (!isEditing && !ultimo) { siguiente(); return; }
@@ -533,6 +537,13 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
       marcarFaltantes(missingFields);
       return;
     }
+    // Ocupa un cupo el que se empieza a vender, o el agotado que vuelve a tener unidades; en pausa, no.
+    const antes = product && isEditing ? situacionRepuesto(product) : 'out';
+    if (antes !== 'out' || !(Number(form.stock) > 0)) { guardar(); return; }
+    conCupo('productos.max', { titulo: isEditing ? 'Volver a tener stock' : 'Publicar este repuesto', boton: isEditing ? 'Guardar' : 'Publicar', seguir: guardar });
+  };
+
+  const guardar = async () => {
     setSaving(true);
     setError(null);
     // Un repuesto universal no declara vehiculos: la Specification del backend lo rescata
@@ -681,6 +692,7 @@ export default function NewCatalogProductModal({ sellerId, product = null, prefi
         )}
       >
         <form ref={formRef} id={formId} onSubmit={submit} className="vr-form" noValidate>
+          {(isEditing || paso === 0) && <Contador clave="productos.max" chico />}
           <nav className="vr-pasos" aria-label="Pasos del formulario">
             {PASOS.map((item, i) => {
               const conError = item.campos.some((campo) => fieldErrors[campo]);

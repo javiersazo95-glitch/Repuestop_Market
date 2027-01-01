@@ -11,6 +11,7 @@ import DeclaracionIvaPrompt from './components/DeclaracionIvaPrompt';
 import PendingResultsPrompt from './components/talleres/PendingResultsPrompt';
 import SystemErrorPage from './components/SystemErrorPage';
 import CookieConsentBanner from './components/CookieConsentBanner';
+import VentanaCupo from './components/planes/VentanaCupo';
 import VentanaPlan from './components/planes/VentanaPlan';
 import MobileAppNotice from './components/MobileAppNotice';
 import { RemoteConfigProvider } from './remoteConfig/RemoteConfigContext';
@@ -87,6 +88,7 @@ export default function App() {
                 <Feature flag="market.global.aviso-app-movil"><MobileAppNotice /></Feature>
                 <AppRoutes />
                 <VentanaPlan />
+                <VentanaCupo />
                 {/* Va por encima de las rutas: el perfil vive fuera de AppLayout y el aviso
                     tiene que alcanzarlo igual. */}
                 <Feature flag="market.global.modal-reaceptacion-terminos"><TermsReacceptanceModal /></Feature>

@@ -9,6 +9,7 @@ import { estadoDelAvance } from '../../utils/avanceTrabajo';
 import { autoDeCita, borrarBorrador, momentoDeCita } from '../../utils/trabajoTaller';
 import FotoAuto from '../garage/FotoAuto';
 import { Pestanas } from '../garage/comun';
+import Candado from '../planes/Candado';
 import CandadoPantalla from '../planes/CandadoPantalla';
 import AppointmentChatDialog from '../talleres/AppointmentChatDialog';
 import AppointmentReasonDialog from '../talleres/AppointmentReasonDialog';
@@ -109,7 +110,7 @@ function Mesa({ cita, ahora, yo }) {
         <button type="button" className="ga-panel-volver" onClick={salir}><ArrowLeft size={17} aria-hidden="true" /> Espacio de trabajo</button>
         <button type="button" className="ga-panel-foto" onClick={() => ir('auto')} aria-label={`Ver el ${auto.nombre}`}><FotoAuto auto={auto} alt="" perezosa={false} /></button>
         <div className="ga-panel-datos"><span><strong>{auto.nombre} {auto.anio}</strong><small>{cita.customerName || 'Tu cliente'}</small></span>{!cerrada && <Anillo valor={avance} tamano={62} etiqueta={`Trabajo anotado: ${avance}%`} />}</div>
-        <nav aria-label="Qué anotar de este auto"><ul>{funciones.map((f) => <li key={f.id}><button type="button" aria-current={f.id === actual.id ? 'page' : undefined} onClick={() => ir(f.id)}>{f.imagen ? <img src={`/garage/funciones/${f.imagen}.png`} alt="" /> : <f.icono size={21} aria-hidden="true" />}<span>{f.texto}</span>{Boolean(insignia[f.id]) && <em className="mt-insignia">{insignia[f.id]}</em>}</button></li>)}</ul></nav>
+        <nav aria-label="Qué anotar de este auto"><ul>{funciones.map((f) => <li key={f.id}><button type="button" aria-current={f.id === actual.id ? 'page' : undefined} onClick={() => ir(f.id)}>{f.imagen ? <img src={`/garage/funciones/${f.imagen}.png`} alt="" /> : <f.icono size={21} aria-hidden="true" />}<span>{f.texto}</span>{f.id === 'garage' && <Candado clave="garage.clientes" corto />}{Boolean(insignia[f.id]) && <em className="mt-insignia">{insignia[f.id]}</em>}</button></li>)}</ul></nav>
         {!cerrada && <div className="mt-panel-pie"><span><b>{instaladas.length}</b> {instaladas.length === 1 ? 'instalada' : 'instaladas'}</span><span><b>{porComprar.length}</b> por comprar</span></div>}
       </aside>
 

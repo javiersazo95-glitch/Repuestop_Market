@@ -19,6 +19,7 @@ import { getAddressesApi, searchVehicleByPatenteApi } from '../../services/api';
 import { isValidPlate, normalizePlate } from '../../utils/quoteFlow';
 import { errorVehiculoCita, etiquetaAuto } from '../../utils/autoCita';
 import { useAutosDelComprador } from '../../hooks/useAutosDelComprador';
+import NotaGarage from '../garage/NotaGarage';
 import VehiculoCita from './VehiculoCita';
 import MotivoCita, { RepuestosDeLaCita } from './MotivoCita';
 import { datosDelMotivo, diagnosticosAbiertos, etiquetaMotivo, MOTIVO_REPUESTOS, motivoListo } from '../../utils/motivoCita';
@@ -711,6 +712,7 @@ export default function BookingModal({ taller, onClose, onBooked, isRescheduling
                   {/* El vehículo primero: del Garage o ya consultado viene puesto; si no, se consulta por patente. */}
                   <section className="bk-card">
                     <h5 className="bk-section-title"><Car size={17} /> Tu vehículo</h5>
+                    {modoAuto === 'patente' && <NotaGarage />}
                     <VehiculoCita
                       modo={modoAuto}
                       auto={autoElegido}

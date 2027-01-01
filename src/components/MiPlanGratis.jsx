@@ -6,6 +6,7 @@ import MiPlanBaja from './MiPlanBaja';
 import MiPlanHistorial from './MiPlanHistorial';
 import { PlanIncluye, PlanMarco } from './MiPlanPartes';
 import ComisionGrande from './planes/ComisionGrande';
+import LoQueQueda, { CONTABLES_TIENDA } from './planes/LoQueQueda';
 import { Aviso, Estado } from './vista';
 import VisitasTienda from './VisitasTienda';
 
@@ -39,6 +40,7 @@ export default function MiPlanGratis({ tienda, datos, sellerId, aviso, error, on
         {!antigua && <PlanIncluye incluye={incluye(gratis?.codigo)} etiqueta="Lo que incluye tu plan" />}
         {onElegir && <button type="button" className="vp-boton vd-elegir" onClick={onElegir}>Elegir un plan <ArrowRight size={18} aria-hidden="true" /></button>}
       </section>
+      {!antigua && <LoQueQueda claves={CONTABLES_TIENDA} />}
       {error && <Aviso tono="rojo" icono={AlertCircle}>{error}</Aviso>}
       {!antigua && (
         <>

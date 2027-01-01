@@ -25,6 +25,7 @@ import MiTiendaPromociones from './MiTiendaPromociones';
 import MiTiendaSobre from './MiTiendaSobre';
 import FueraDelPlan from './planes/FueraDelPlan';
 import OfertaPermiso from './planes/OfertaPermiso';
+import QuitarGuardado from './planes/QuitarGuardado';
 import EditorDireccion from './tienda-datos/EditorDireccion';
 import EditorHorario from './tienda-datos/EditorHorario';
 import { EditorIdentidad, EditorRepresentante } from './tienda-datos/EditorIdentidad';
@@ -59,7 +60,8 @@ const seccionDe = (id) => SECCIONES.find((s) => s.id === id);
  */
 export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, portadaPerfil, seccionInicial, disponibles, onIr, onCambiarLogo, onCambiarPlantilla, onPortadaSubida }) {
   const { updateProfile } = useAuth();
-  const { permitido } = usePermisosTienda();
+  const { permitido, conCandado } = usePermisosTienda();
+  const perfil = conCandado('perfil.editar', onCambiarLogo);
   const queryClient = useQueryClient();
   const archivoRef = useRef(null);
   const raizRef = useRef(null);
@@ -241,7 +243,7 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
     if (ir === 'promociones' && !borradorPromocion) setPedido({ n: Date.now(), plantilla, promocion });
     abrir(ir);
     // Con el nombre puesto, solo falta el logo: se abre su ventana.
-    if (ir === 'identidad' && valores.nombre.trim()) onCambiarLogo();
+    if (ir === 'identidad' && valores.nombre.trim()) perfil.onClick();
   };
 
   if (!datos) {
@@ -269,6 +271,18 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
   const cerrada = actual.permiso && !permitido(actual.permiso) ? actual.permiso : null;
   const enlaceTienda = storePath({ id: sellerId, nombre: guardados.nombre });
   const otras = EN_OTRA_VISTA.filter(({ id }) => disponibles.has(id));
+
+  /** Los destacados que su plan de hoy no trae no se muestran ni se cambian, pero se quitan uno por uno. */
+  const quitarDestacado = async ({ id }) => {
+    const respuesta = await guardarPersonalizacionTiendaApi(sellerId, { destacados: datos.destacados.filter((otro) => otro !== id) });
+    setDatos(respuesta);
+    setBorrador((actual) => ({ ...actual, destacados: respuesta.destacados || [] }));
+    refrescarPublica();
+  };
+  const destacadosGuardados = seccion === 'destacados' && bloqueada && (
+    <QuitarGuardado titulo="Tus destacados" onQuitar={quitarDestacado}
+      guardados={(datos.destacados || []).map((id) => ({ id, nombre: detalles[id]?.titulo || `Repuesto ${id}` }))} />
+  );
 
   const vistaPrevia = (
     <EstudioVistaPrevia tienda={valores} logo={logo} datos={datos} borrador={borrador} detalles={detalles} promociones={promociones}
@@ -314,9 +328,10 @@ export default function MiTiendaPersonalizar({ sellerId, user, tienda, logo, por
 
           {seccion !== 'promociones' && (
             <div key={`contenido-${seccion}-${vuelta}`} className="te-contenido">
-              {cerrada ? <OfertaPermiso clave={cerrada} /> : bloqueada && <div className="te-bloqueo"><Lock size={26} aria-hidden="true" /><FueraDelPlan /></div>}
+              {cerrada ? <OfertaPermiso clave={cerrada}>{destacadosGuardados}</OfertaPermiso> : bloqueada && <div className="te-bloqueo"><Lock size={26} aria-hidden="true" /><FueraDelPlan /></div>}
+              {!cerrada && destacadosGuardados}
 
-              {seccion === 'identidad' && <EditorIdentidad valores={valores} logo={logo} onDatos={onDatos} onCambiarLogo={onCambiarLogo} />}
+              {seccion === 'identidad' && <EditorIdentidad valores={valores} logo={logo} onDatos={onDatos} onCambiarLogo={onCambiarLogo} cerrado={perfil.candado ? perfil.onClick : undefined} />}
               {seccion === 'direccion' && <EditorDireccion valores={valores} onCampos={onDatos} />}
               {seccion === 'horario' && <EditorHorario horario={borrador.horario} onHorario={(valor) => onCampo('horario', valor)} />}
               {seccion === 'representante' && <EditorRepresentante valores={valores} onDatos={onDatos} />}

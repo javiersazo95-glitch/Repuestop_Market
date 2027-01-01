@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, Boxes, CheckCircle2, Lock, Package, PackageX, Pause, Plus, TriangleAlert, Trophy } from 'lucide-react';
+import { ArrowUpRight, Boxes, CheckCircle2, Package, PackageX, Pause, Plus, TriangleAlert, Trophy } from 'lucide-react';
 import { usePermisosTienda } from '../hooks/usePermisosTienda';
-import AvisoCupoProductos from './AvisoCupoProductos';
 import CatalogCard from './CatalogCard';
 import ConfirmDialog from './ConfirmDialog';
+import Candado from './planes/Candado';
+import Contador from './planes/Contador';
 import PaginationBar from './PaginationBar';
 import { consejoRepuestos, plural, POCAS_UNIDADES } from '../utils/consejosPerfil';
 import { situacionRepuesto } from '../utils/situacionRepuesto';
@@ -72,7 +73,8 @@ export default function ProfileCatalogPanel({
 
   return (
     <VistaPerfil className="vr" vista="productos" perfil="seller" icono={Package} consejo={consejo} accion={<button type="button" className="vp-boton" onClick={onAddProduct}><Plus size={18} aria-hidden="true" /> Publicar repuesto</button>}>
-      <AvisoCupoProductos />
+      <Contador clave="productos.max" chico />
+      <Contador clave="promocionados.max" chico />
 
       <Contadores
         etiqueta="Filtrar mis repuestos"
@@ -167,7 +169,7 @@ export default function ProfileCatalogPanel({
 
       <div className="vr-atajos">
         <Aviso icono={Boxes} titulo="¿Tienes muchos repuestos?" accion={panel.candado
-          ? <button type="button" className="vp-enlace" onClick={panel.onClick}>Ir al panel <Lock size={16} role="img" aria-label="No está en tu plan" /></button>
+          ? <button type="button" className="vp-enlace" onClick={panel.onClick}>Ir al panel <Candado clave="panel.acceso" /></button>
           : <a className="vp-enlace" href={inventoryPanelUrl} target="_blank" rel="noreferrer">Ir al panel <ArrowUpRight size={16} aria-hidden="true" /></a>}>
           Súbelos o cámbialos todos juntos en el Panel de inventario.
         </Aviso>

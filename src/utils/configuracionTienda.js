@@ -1,7 +1,7 @@
 import { Bell, CarFront, CreditCard, FolderOpen, Heart, Lock, Share2, Sparkles, Truck } from 'lucide-react';
 import { getShippingMethodDefs, parseShippingSelections } from '../data/shippingMethods';
 import { SELLER_SETTINGS } from '../data/sellerSettings';
-import { PERMISO_DE_VISTA } from './permisosTienda';
+import { PERMISO_DE_VISTA, SE_ENTRA_IGUAL } from './permisosTienda';
 import { SOCIAL_NETWORKS, socialLinksFromVerification } from './socialLinks';
 
 /** Las funciones de «Configuración» de la tienda. Cada `id` es también su dirección: `/perfil/<id>`. */
@@ -15,7 +15,7 @@ export const FUNCIONES = [
   { id: 'notificaciones', titulo: 'Notificaciones', Icono: Bell, tono: '#0284c7' },
   { id: 'cambiar_clave', titulo: 'Cambiar contraseña', Icono: Lock, tono: '#0e7490' },
   { id: 'favoritos', titulo: 'Favoritos', Icono: Heart, tono: '#d6161d' },
-].map((funcion) => ({ ...funcion, detalle: SELLER_SETTINGS[funcion.id]?.subtitle }));
+].map((funcion) => ({ ...funcion, permiso: PERMISO_DE_VISTA[funcion.id], detalle: SELLER_SETTINGS[funcion.id]?.subtitle }));
 
 /** El tablero o una de sus funciones: para la tienda son un mismo lugar. */
 export const esConfiguracion = (id) => id === 'configuracion' || FUNCIONES.some((funcion) => funcion.id === id);
@@ -82,7 +82,7 @@ export function estadoFunciones({ tienda, cuenta, cuentaLeida, cuentaCompleta, v
     cambiar_clave: { estado: 'neutro', dato: 'Con código a tu correo' },
     favoritos: { estado: 'neutro', dato: favoritos ? contar(favoritos, 'repuesto guardado', 'repuestos guardados') : 'Lo que guardes' },
   };
-  Object.entries(PERMISO_DE_VISTA).forEach(([id, permiso]) => { if (estados[id] && !permitido(permiso)) estados[id] = { estado: 'bloqueada', dato: 'No está en tu plan' }; });
+  Object.entries(PERMISO_DE_VISTA).forEach(([id, permiso]) => { if (estados[id] && !SE_ENTRA_IGUAL.includes(id) && !permitido(permiso)) estados[id] = { estado: 'bloqueada', dato: 'No está en tu plan' }; });
   return estados;
 }
 

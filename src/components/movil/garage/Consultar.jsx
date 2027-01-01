@@ -10,6 +10,7 @@ import { estadoDeConsulta } from '../../../utils/garage/recientes';
 import { isValidPlate, normalizePlate } from '../../../utils/vehicleLookup';
 import FotoAuto from '../../garage/FotoAuto';
 import AccesoInforme from '../../informes/AccesoInforme';
+import ConsultasGarage from '../../planes/ConsultasGarage';
 import { mensajeDe, plural, soloDigitos, useAccion } from '../../garage/comun';
 import useConsulta, { useHistorialConsultas } from '../../garage/useConsulta';
 import { sinMovimiento } from '../../vista';
@@ -100,7 +101,7 @@ function HojaQr({ onCerrar }) {
     <Hoja titulo="Escanear código QR" bajada="El que muestra el dueño desde su Llave digital" onCerrar={onCerrar} className="ai-hoja">
       <Txt c="muted" as="p">Apunta la cámara de tu teléfono al código: el Garage se abre solo. Para escanearlo desde RepuesTop, usa la app.</Txt>
       {GOOGLE_PLAY_URL && <Boton tipo="borde" ancho icono="logo-google-playstore" href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer">Abrir Google Play</Boton>}
-      <form onSubmit={abrir} noValidate><Campo etiqueta="¿Te mandaron el enlace? Pégalo aquí" error={error}><input value={texto} onChange={(e) => { setTexto(e.target.value); setError(''); }} inputMode="url" autoCapitalize="none" autoComplete="off" spellCheck="false" placeholder="Enlace o código" /></Campo><Boton type="submit" ancho disabled={!texto.trim()}>Abrir el Garage</Boton></form>
+      <form onSubmit={abrir} noValidate><Campo etiqueta="¿Te mandaron el enlace? Pégalo aquí" error={error}><input value={texto} onChange={(e) => { setTexto(e.target.value); setError(''); }} inputMode="url" autoCapitalize="none" autoComplete="off" spellCheck="false" placeholder="Enlace o código" maxLength={500} /></Campo><Boton type="submit" ancho disabled={!texto.trim()}>Abrir el Garage</Boton></form>
     </Hoja>
   );
 }
@@ -114,7 +115,7 @@ function useCerrado(objetivo, onAbierto, onPedido) {
   const { ocupado, error, correr } = useAccion();
   return {
     pin, setPin, error, abriendo: ocupado && cual === 'pin', pidiendo: ocupado && cual === 'pedir',
-    abrir: (e) => { e?.preventDefault(); if (pin.length < 4) return; setCual('pin'); correr(async () => onAbierto(await objetivo.abrir(pin))); },
+    abrir: (e) => { e?.preventDefault(); if (pin.length < 4) return; objetivo.antes(() => { setCual('pin'); correr(async () => onAbierto(await objetivo.abrir(pin))); }); },
     pedir: () => { setCual('pedir'); correr(async () => { await objetivo.pedir(); onPedido(); }); },
   };
 }
@@ -268,6 +269,7 @@ export default function Consultar() {
             <section className="ap-carta ai-formulario">
               <header><Ico n="m:garage-variant" s={40} c="var(--marino)" /><div><Txt v="h3" as="h2">Consultar el Garage de otro usuario</Txt><Txt v="caption" c="muted" as="p">Ingresa la patente del vehículo o el usuario que quieres consultar.</Txt></div><Pista titulo="Consultar otro Garage" parrafos={AYUDA_CONSULTAR} s={24} /></header>
               <div className="ai-modos" role="radiogroup" aria-label="Cómo buscarlo">{[['patente', 'Por patente'], ['usuario', 'Por usuario']].map(([id, texto]) => <button key={id} type="button" role="radio" aria-checked={modo === id} onClick={() => cambiarModo(id)}><Ico n={modo === id ? 'radio-button-on' : 'radio-button-off'} s={20} /><Txt v="strong">{texto}</Txt></button>)}</div>
+              <ConsultasGarage descuenta={modo === 'patente' && historial.data?.vistos.includes(patente) ? false : undefined} />
               {modo === 'patente' ? (
                 <form onSubmit={(e) => { e.preventDefault(); setRepite(false); porPatente(); }}>
                   <label className="ai-campo"><Ico n="m:card-text-outline" s={20} c="var(--gris)" /><input value={patente} onChange={(e) => { setPatente(normalizePlate(e.target.value)); if (objetivo || error) limpiar(); }} placeholder="Ej: ABCD12" aria-label="Patente del vehículo" maxLength={8} autoCapitalize="characters" autoComplete="off" spellCheck="false" /></label>
